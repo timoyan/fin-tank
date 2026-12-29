@@ -1,82 +1,94 @@
-# 貢獻指南（Contributing to fin-tank）
+# Contributing to fin-tank
 
-感謝你對 `fin-tank` 的興趣！提交 Issue 或 Pull Request 前，請先閱讀以下本機開發流程與專案規範。
+Thank you for your interest in `fin-tank`! Please read through the local development workflow and repository conventions below before opening an Issue or Pull Request.
 
-若你是第一次接觸本專案，建議先看 [docs/onboarding.md](docs/onboarding.md)（約 60 分鐘快速上手概念、資料流與目錄結構）。
+If you are new to the codebase, start with [docs/onboarding.md](docs/onboarding.md) (~60-minute walkthrough of core concepts, data flow, and directory layout).
 
----
-
-## 🧰 前置需求
-
-- **Node.js**（建議最新 LTS）與 **Yarn v4**（若未全域安裝，請統一使用 `npx yarn`）
-- **uv**（Windows 環境執行 Python 腳本時請使用 `uv run python ...`，避免呼叫到系統空 stub）
+> 🇹🇼 繁體中文精簡摘要請見文末「[繁體中文摘要](#繁體中文摘要)」。
 
 ---
 
-## 🚀 本機開發快速步驟
+## 🧰 Prerequisites
 
-1. **安裝依賴**：
+- **Node.js** (latest LTS recommended) and **Yarn v4** (if not installed globally, prefix commands with `npx yarn`)
+- **uv** (on Windows, always run Python scripts via `uv run python ...` rather than the system `python` stub)
+
+---
+
+## 🚀 Local Quick Start
+
+1. **Install dependencies**:
 
    ```bash
    npx yarn install
    ```
 
-2. **初始化本地 D1 資料庫與示範資料**：
+2. **Initialize local D1 database and demo data**:
 
    ```bash
    npx yarn db:local:smoke:reset
    ```
 
-   示範帳號：`test@example.com` / `password123`。
+   Demo account: `test@example.com` / `password123`.
 
-3. **複製本地環境變數**：
+3. **Copy local environment variables**:
 
-   將 [`apps/web/.dev.vars.example`](apps/web/.dev.vars.example) 複製為 `apps/web/.dev.vars`（已 gitignore）。
+   Copy [`apps/web/.dev.vars.example`](apps/web/.dev.vars.example) to `apps/web/.dev.vars` (gitignored).
 
-4. **啟動開發伺服器**（需先啟動 `dev:presence`）：
+4. **Start the dev servers** (start `dev:presence` first):
 
    ```bash
-   # 終端機 1：UserPresence Durable Object worker（port 8790）
+   # Terminal 1: UserPresence Durable Object worker (port 8790)
    npx yarn dev:presence
 
-   # 終端機 2：Pages Functions + Vite proxy（port 8788）
+   # Terminal 2: Pages Functions + Vite proxy (port 8788)
    npx yarn dev
    ```
 
-   請開啟 **`http://127.0.0.1:8788`**（不要只開 Vite 的 `:5173`，該埠沒有 `/api/*`）。
+   Open **`http://127.0.0.1:8788`** (do not use Vite's `:5173` directly, as it does not serve `/api/*`).
 
 ---
 
-## 🏗️ 架構與 UI 規範
+## 🏗️ Architecture & UI Conventions
 
-- **前端目錄（FSD 六層）**：遵循 `app → pages → widgets → features → entities → shared` 單向依賴，同層 slice 不得互相 import，詳見 [docs/fsd.md](docs/fsd.md)。
-- **匯入路徑別名**：前端使用 `@/`（`apps/web/src/`），Pages Functions 使用 `#fn/`（`apps/web/functions/lib/`），避免深層相對路徑。
-- **Design tokens 與 UI 複用**：統一使用 `--ft-*` tokens、Panda CSS recipes 與既有元件（詳見 [docs/ui-kit.md](docs/ui-kit.md)）。禁止硬編碼 hex / rgba 色碼，**本專案不使用 Tailwind**。
-- **狀態管理**：維持單一 Zustand store（`apps/web/src/shared/model/finance/`），詳見 [docs/store.md](docs/store.md)。
-- **新功能開發流程（Spec Kit）**：實質新功能或重大架構變更請先走 Spec Kit（[`.specify/memory/constitution.md`](.specify/memory/constitution.md)、`specs/`）。
+- **Frontend layout (6-layer FSD)**: Follow the unidirectional dependency rule `app → pages → widgets → features → entities → shared`. Same-layer slices must not import each other; see [docs/fsd.md](docs/fsd.md).
+- **Import path aliases**: Use `@/` (`apps/web/src/`) on the frontend and `#fn/` (`apps/web/functions/lib/`) in Pages Functions; avoid deep relative imports (`../../`).
+- **Design tokens & UI reuse**: Always reuse `--ft-*` tokens, Panda CSS recipes, and shared components (see [docs/ui-kit.md](docs/ui-kit.md)). Raw hex / `rgba` color literals are prohibited, and **Tailwind CSS is not used in this repo**.
+- **State management**: Keep a single Zustand finance store (`apps/web/src/shared/model/finance/`); see [docs/store.md](docs/store.md).
+- **New feature workflow (Spec Kit)**: Substantive features or architectural changes must go through Spec Kit ([`.specify/memory/constitution.md`](.specify/memory/constitution.md), `specs/`).
 
 ---
 
-## 🧪 品質檢查與 Pull Request 準則
+## 🧪 Quality Checks & Pull Request Guidelines
 
-提交 PR 前，請確認品質檢查皆通過（執行 `npx yarn test:harness --related=origin/main` 即可一次跑完下列全部檢查與相關測試；亦可視需要單獨執行各項）：
+Before submitting a PR, verify that all quality gates pass (running `npx yarn test:harness --related=origin/main` executes all checks and related tests in one command; individual commands are listed below):
 
 ```bash
-# 一次執行完整 PR 門檻（Biome + 色碼 + FSD 邊界 + 型別 + 相關測試）
+# Run the full PR gate (Biome + colors + FSD boundaries + i18n + typecheck + related tests)
 npx yarn test:harness --related=origin/main
 
-# 或單獨執行各項檢查：
-npx biome check --error-on-warnings .     # 格式與 Lint 檢查
-npx yarn check:colors --strict            # Design tokens 檢查（禁止硬編碼色碼）
-npx yarn fallow:boundaries                # FSD 邊界檢查
-npx yarn typecheck                        # TypeScript 型別檢查
+# Or run individual checks:
+npx biome check --error-on-warnings .     # Formatting & lint
+npx yarn check:colors --strict            # Design token enforcement (no raw hex/rgba)
+npx yarn fallow:boundaries                # FSD layer boundary verification
+npx yarn check:i18n                       # Bilingual catalog key & placeholder parity
+npx yarn typecheck                        # TypeScript typecheck
 ```
 
-### PR 提交注意事項
+### PR Checklist
 
-1. **更新變更紀錄**：所有會合併至 `main` 的改動皆須在 [CHANGELOG.md](CHANGELOG.md) 的 `## [Unreleased]` 區塊新增一行摘要。
-2. **同步文件**：若有變更用語、UI 標籤、環境變數或架構，請一併更新對應的 `.md` 文件。
-3. **單一聚焦**：保持 PR 範圍聚焦，避免混入無關的重構或未使用的檔案。
-4. **不要包含私人設定或機密**：請勿提交 `.dev.vars`、`wrangler.local.toml`、真實網域或任何 API Key／Secret。
+1. **Update the changelog**: Every change landing on `main` must add a one-line summary under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+2. **Keep docs in sync**: If you change terminology, UI labels, environment variables, or architecture, update the affected `.md` files in the same PR.
+3. **Stay focused**: Keep each PR scoped to a single concern without unrelated refactors or stray files.
+4. **Never commit secrets or private config**: Do not commit `.dev.vars`, `wrangler.local.toml`, real private domains, or any API keys/secrets.
 
-安全問題請參閱 [SECURITY.md](SECURITY.md)，**勿於公開 Issue 揭露漏洞細節**。
+For security issues, see [SECURITY.md](SECURITY.md) — **never disclose vulnerability details in a public Issue**.
+
+---
+
+## 繁體中文摘要
+
+- **環境需求**：Node.js（建議最新 LTS）、Yarn v4（統一使用 `npx yarn`）；Windows 執行 Python 請透過 `uv run python ...`。
+- **本機啟動**：依序執行 `npx yarn install` → `npx yarn db:local:smoke:reset`（示範帳號 `test@example.com` / `password123`）→ 複製 `apps/web/.dev.vars.example` 為 `apps/web/.dev.vars` → 先開 `npx yarn dev:presence`（8790）再開 `npx yarn dev`（8788），開啟 `http://127.0.0.1:8788`。
+- **架構與 UI 規範**：前端採 FSD 六層單向依賴（[docs/fsd.md](docs/fsd.md)）、路徑別名 `@/` 與 `#fn/`、統一複用 `--ft-*` tokens 與 Panda recipes（禁止裸色 hex/rgba、不使用 Tailwind，見 [docs/ui-kit.md](docs/ui-kit.md)）、維持單一 Zustand store（[docs/store.md](docs/store.md)）；實質新功能須走 Spec Kit（[`.specify/memory/constitution.md`](.specify/memory/constitution.md)）。
+- **PR 門檻**：提交前須通過 `npx yarn test:harness --related=origin/main`（含 Biome、色碼、FSD 邊界、i18n、型別與相關測試），並更新 [CHANGELOG.md](CHANGELOG.md)（`## [Unreleased]`）與對應文件、勿提交機密設定。安全漏洞請走 [SECURITY.md](SECURITY.md) 私下通報，勿開公開 Issue。
