@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { displayMoney } from "@/shared/lib/displayMoney";
 import {
   type LoanDetailTimelineRow,
@@ -12,7 +13,7 @@ import type {
   LoanRatePeriod,
   Transaction,
 } from "@/shared/model/finance/types";
-import { KIND_OPTS, sectionTitle } from "./loansPanelStyles";
+import { sectionTitle } from "./loansPanelStyles";
 
 export type LoanDetailViewProps = {
   loan: Loan;
@@ -31,19 +32,19 @@ export function LoanDetailView({
   categories,
   amountsVisible = true,
 }: LoanDetailViewProps) {
+  const { t } = useTranslation("loans");
   const rate = currentLoanRatePct(loanRatePeriods, loan.id);
-  const kindLabel =
-    KIND_OPTS.find((k) => k.value === loan.kind)?.label || loan.kind;
+  const kindLabel = t(`kinds.${loan.kind}`, { defaultValue: loan.kind });
   const debit = fundingLocations.find((l) => l.id === loan.debit_funding_id);
   const catName = (id: string | null) =>
     id ? categories.find((c) => c.id === id)?.name || id : "—";
 
   const rows: { label: string; value: string }[] = [
-    { label: "名稱", value: loan.name },
-    { label: "種類", value: kindLabel },
-    { label: "幣別", value: loan.currency },
+    { label: t("fields.name"), value: loan.name },
+    { label: t("fields.kind"), value: kindLabel },
+    { label: t("fields.currency"), value: loan.currency },
     {
-      label: "原額",
+      label: t("fields.original"),
       value: displayMoney(
         amountsVisible,
         loan.original_principal,
@@ -51,38 +52,50 @@ export function LoanDetailView({
       ),
     },
     {
-      label: "餘額",
+      label: t("fields.balance"),
       value: displayMoney(amountsVisible, loan.balance, loan.currency),
     },
     {
-      label: "期付",
+      label: t("fields.payment"),
       value: displayMoney(amountsVisible, loan.payment_amount, loan.currency),
     },
-    { label: "利率", value: `${rate}%` },
+    { label: t("summary.rate"), value: `${rate}%` },
     {
-      label: "期數",
-      value: loan.term_months != null ? `${loan.term_months} 月` : "—",
+      label: t("fields.termMonths"),
+      value:
+        loan.term_months != null
+          ? t("fields.termValue", { count: loan.term_months })
+          : "—",
     },
-    { label: "起迄", value: `${loan.start_date}～${loan.end_date}` },
     {
-      label: "寬限",
+      label: t("fields.period"),
+      value: `${loan.start_date} – ${loan.end_date}`,
+    },
+    {
+      label: t("fields.grace"),
       value: loan.grace_end_date || "—",
     },
-    { label: "扣款日", value: String(loan.payment_day) },
+    { label: t("fields.paymentDay"), value: String(loan.payment_day) },
     {
-      label: "扣款帳戶",
+      label: t("fields.debitAccount"),
       value: debit
-        ? `${debit.name}（${debit.currency}）`
+        ? `${debit.name} (${debit.currency})`
         : loan.debit_funding_id,
     },
-    { label: "利息科目", value: catName(loan.interest_category_id) },
-    { label: "本金科目", value: catName(loan.principal_category_id) },
-    { label: "手續費科目", value: catName(loan.fee_category_id) },
+    {
+      label: t("fields.interestCategory"),
+      value: catName(loan.interest_category_id),
+    },
+    {
+      label: t("fields.principalCategory"),
+      value: catName(loan.principal_category_id),
+    },
+    { label: t("fields.feeCategory"), value: catName(loan.fee_category_id) },
   ];
 
   return (
     <section
-      aria-label={`貸款詳情：${loan.name}`}
+      aria-label={t("dialogs.detailAria", { name: loan.name })}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -93,7 +106,7 @@ export function LoanDetailView({
         background: "var(--ft-glass-bg)",
       }}
     >
-      <h3 style={sectionTitle}>貸款詳情</h3>
+      <h3 style={sectionTitle}>{t("dialogs.detailTitle")}</h3>
       <dl
         style={{
           margin: 0,
@@ -149,6 +162,7 @@ export function LoanTimelinePanel({
   transactions,
   amountsVisible = true,
 }: LoanTimelinePanelProps) {
+  const { t } = useTranslation("loans");
   const timeline = useMemo(
     () =>
       listLoanDetailTimeline({
@@ -161,7 +175,7 @@ export function LoanTimelinePanel({
 
   return (
     <section
-      aria-label="貸款明細"
+      aria-label={t("dialogs.timelineAria")}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -175,7 +189,7 @@ export function LoanTimelinePanel({
         boxSizing: "border-box",
       }}
     >
-      <h3 style={sectionTitle}>明細</h3>
+      <h3 style={sectionTitle}>{t("dialogs.timelineTitle")}</h3>
       {timeline.length === 0 ? (
         <p
           style={{
@@ -184,7 +198,7 @@ export function LoanTimelinePanel({
             color: "var(--ft-text-faint)",
           }}
         >
-          尚無明細
+          {t("empty.noTimeline")}
         </p>
       ) : (
         <ul
@@ -219,7 +233,7 @@ export function LoanTimelinePanel({
                 <span style={{ color: "var(--ft-text-faint)", marginRight: 8 }}>
                   {row.sortDate}
                 </span>
-                {row.label}
+                {t(`timelineKinds.${row.kind}`, { defaultValue: row.label })}
               </span>
               <span style={{ flexShrink: 0, color: "var(--ft-text-dim)" }}>
                 {formatTimelineValue(row, amountsVisible)}

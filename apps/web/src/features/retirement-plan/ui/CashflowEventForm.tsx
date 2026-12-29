@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { newId } from "@/shared/lib/newId";
 import type {
   RetirementCashflowDirection,
@@ -27,6 +28,7 @@ export function CashflowEventForm({
   onSubmit,
   onCancel,
 }: CashflowEventFormProps) {
+  const { t } = useTranslation("retirement");
   const [form, setForm] = useState(() => ({
     name: initial?.name ?? "",
     category: (initial?.category ??
@@ -48,17 +50,17 @@ export function CashflowEventForm({
     e.preventDefault();
     const name = form.name.trim();
     if (!name) {
-      setForm((s) => ({ ...s, error: "請輸入事件名稱" }));
+      setForm((s) => ({ ...s, error: t("eventForm.errName") }));
       return;
     }
     const amt = Number(form.amountTwd);
     if (!Number.isFinite(amt) || amt <= 0) {
-      setForm((s) => ({ ...s, error: "金額須大於 0" }));
+      setForm((s) => ({ ...s, error: t("eventForm.errAmount") }));
       return;
     }
     const startAge = Math.round(Number(form.startAge));
     if (!Number.isFinite(startAge) || startAge < 0 || startAge > 120) {
-      setForm((s) => ({ ...s, error: "起始年齡須介於 0 至 120 歲" }));
+      setForm((s) => ({ ...s, error: t("eventForm.errStartAge") }));
       return;
     }
 
@@ -66,7 +68,7 @@ export function CashflowEventForm({
     if (form.frequency !== "one_time" && form.endAge.trim() !== "") {
       const parsedEnd = Math.round(Number(form.endAge));
       if (!Number.isFinite(parsedEnd) || parsedEnd < startAge) {
-        setForm((s) => ({ ...s, error: "結束年齡不可小於起始年齡" }));
+        setForm((s) => ({ ...s, error: t("eventForm.errEndAge") }));
         return;
       }
       endAge = parsedEnd;
@@ -93,7 +95,7 @@ export function CashflowEventForm({
       style={{ display: "grid", gap: "14px", padding: "16px 18px" }}
     >
       <div style={{ fontWeight: 700, fontSize: "0.95rem", color: ft.text }}>
-        {initial ? "編輯里程碑事件" : "新增里程碑事件"}
+        {initial ? t("eventForm.editTitle") : t("eventForm.addTitle")}
       </div>
 
       <div
@@ -104,11 +106,11 @@ export function CashflowEventForm({
         }}
       >
         <label style={retirementFieldLabelStyle}>
-          <span>事件名稱</span>
+          <span>{t("eventForm.nameLabel")}</span>
           <input
             type="text"
             className="ark-input"
-            placeholder="例如：子女教育金／房屋修繕"
+            placeholder={t("eventForm.namePlaceholder")}
             value={form.name}
             onChange={(e) =>
               setForm((s) => ({ ...s, name: e.target.value, error: null }))
@@ -117,16 +119,16 @@ export function CashflowEventForm({
         </label>
 
         <div style={retirementFieldLabelStyle}>
-          <span>類型</span>
+          <span>{t("eventForm.categoryLabel")}</span>
           <AppSelect
-            aria-label="事件類別"
+            aria-label={t("eventForm.categoryAria")}
             value={form.category}
             options={[
-              { value: "milestone", label: "里程碑" },
-              { value: "education", label: "教育" },
-              { value: "housing", label: "居住／修繕" },
-              { value: "insurance", label: "保險滿期" },
-              { value: "pension", label: "額外年金" },
+              { value: "milestone", label: t("eventForm.catMilestone") },
+              { value: "education", label: t("eventForm.catEducation") },
+              { value: "housing", label: t("eventForm.catHousing") },
+              { value: "insurance", label: t("eventForm.catInsurance") },
+              { value: "pension", label: t("eventForm.catPension") },
             ]}
             onChange={(v) =>
               setForm((s) => ({
@@ -138,13 +140,13 @@ export function CashflowEventForm({
         </div>
 
         <div style={retirementFieldLabelStyle}>
-          <span>方向</span>
+          <span>{t("eventForm.directionLabel")}</span>
           <AppSelect
-            aria-label="現金流方向"
+            aria-label={t("eventForm.directionAria")}
             value={form.direction}
             options={[
-              { value: "outflow", label: "支出（現金流出）" },
-              { value: "inflow", label: "收入（現金流入）" },
+              { value: "outflow", label: t("eventForm.dirOutflow") },
+              { value: "inflow", label: t("eventForm.dirInflow") },
             ]}
             onChange={(v) =>
               setForm((s) => ({
@@ -156,14 +158,14 @@ export function CashflowEventForm({
         </div>
 
         <div style={retirementFieldLabelStyle}>
-          <span>頻率</span>
+          <span>{t("eventForm.frequencyLabel")}</span>
           <AppSelect
-            aria-label="事件頻率"
+            aria-label={t("eventForm.frequencyAria")}
             value={form.frequency}
             options={[
-              { value: "one_time", label: "單次（指定年齡）" },
-              { value: "monthly", label: "每月（區間）" },
-              { value: "yearly", label: "每年（區間）" },
+              { value: "one_time", label: t("eventForm.freqOneTime") },
+              { value: "monthly", label: t("eventForm.freqMonthly") },
+              { value: "yearly", label: t("eventForm.freqYearly") },
             ]}
             onChange={(v) =>
               setForm((s) => ({
@@ -175,7 +177,7 @@ export function CashflowEventForm({
         </div>
 
         <label style={retirementFieldLabelStyle}>
-          <span>金額（TWD）</span>
+          <span>{t("eventForm.amountLabel")}</span>
           <input
             type="number"
             min="1"
@@ -188,7 +190,7 @@ export function CashflowEventForm({
         </label>
 
         <label style={retirementFieldLabelStyle}>
-          <span>開始年齡</span>
+          <span>{t("eventForm.startAgeLabel")}</span>
           <input
             type="number"
             min="0"
@@ -203,7 +205,7 @@ export function CashflowEventForm({
 
         {form.frequency !== "one_time" && (
           <label style={retirementFieldLabelStyle}>
-            <span>結束年齡（含；空白至規劃終點）</span>
+            <span>{t("eventForm.endAgeLabel")}</span>
             <input
               type="number"
               min="0"
@@ -237,7 +239,7 @@ export function CashflowEventForm({
             setForm((s) => ({ ...s, adjustForInflation: e.target.checked }))
           }
         />
-        <span>隨通膨率逐年調整（取消勾選則維持固定名目金額）</span>
+        <span>{t("eventForm.inflationCheckbox")}</span>
       </label>
 
       {form.error && (
@@ -252,14 +254,14 @@ export function CashflowEventForm({
           className="ft-btn ft-btn--ghost"
           onClick={onCancel}
         >
-          取消
+          {t("eventForm.cancel")}
         </button>
         <button
           type="submit"
           className="ft-btn"
           style={retirementPrimaryBtnStyle}
         >
-          儲存事件
+          {t("eventForm.save")}
         </button>
       </div>
     </form>

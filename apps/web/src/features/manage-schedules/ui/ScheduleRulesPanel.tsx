@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { nextOccurrence } from "@/entities/schedule";
 import { formatMoney } from "@/shared/lib/formatMoney";
@@ -9,7 +10,6 @@ import { todayLocalYmd } from "@/shared/model/finance/scheduleTime";
 import { useFinanceStore } from "@/shared/model/finance/store";
 import { formatScheduleMeta } from "./formatScheduleMeta";
 import { btnGhost, sectionTitleWarn } from "./schedulePanelStyles";
-import { KIND_LABEL } from "./schedulerLabels";
 
 type ScheduleRulesPanelProps = {
   selectedId?: string | null;
@@ -34,6 +34,7 @@ export default function ScheduleRulesPanel({
   onSelectLegacy,
   onDismissLegacy,
 }: ScheduleRulesPanelProps) {
+  const { t } = useTranslation("schedules");
   const listScrollRef = useRef<HTMLDivElement>(null);
   const storeSchedules = useFinanceStore(useShallow((s) => s.schedules));
   const catalogEnabled = useCatalogSessionEnabled();
@@ -101,7 +102,7 @@ export default function ScheduleRulesPanel({
               gap: 8,
             }}
           >
-            <h2 style={listTitle}>排程</h2>
+            <h2 style={listTitle}>{t("title")}</h2>
           </div>
           <p
             style={{
@@ -111,7 +112,7 @@ export default function ScheduleRulesPanel({
               flexShrink: 0,
             }}
           >
-            個人自動記帳規則；點選後於右側編輯。與貸款扣款分開。
+            {t("subtitle")}
           </p>
         </>
       )}
@@ -130,7 +131,7 @@ export default function ScheduleRulesPanel({
       >
         {v2Schedules.length === 0 ? (
           <div style={{ color: "var(--ft-text-faint)", fontSize: "0.85rem" }}>
-            尚無 v2 排程。點右上「新增排程」建立。
+            {t("empty.noV2")}
           </div>
         ) : (
           v2Schedules.map((rule) => {
@@ -172,8 +173,10 @@ export default function ScheduleRulesPanel({
                       fontSize: "0.9rem",
                     }}
                   >
-                    <span style={kindChip}>{KIND_LABEL[sk]}</span>
-                    {paused ? <span style={pausedChip}>已暫停</span> : null}
+                    <span style={kindChip}>{t(`kinds.${sk}`)}</span>
+                    {paused ? (
+                      <span style={pausedChip}>{t("status.paused")}</span>
+                    ) : null}
                     {rule.name}
                   </div>
                   <div
@@ -209,7 +212,9 @@ export default function ScheduleRulesPanel({
                     intervalDays: rule.intervalDays,
                   })}
                   {" · "}
-                  {next ? `下期 ${next}` : "無後續期次"}
+                  {next
+                    ? t("status.nextOccurrence", { date: next })
+                    : t("status.noNext")}
                 </div>
               </button>
             );
@@ -219,7 +224,7 @@ export default function ScheduleRulesPanel({
         {legacyPending.length > 0 && (
           <>
             <h3 style={{ ...sectionTitleWarn, marginTop: "0.75rem" }}>
-              舊規則對照
+              {t("legacy.sectionTitle")}
             </h3>
             {legacyPending.map((rule) => {
               const selected = rebuildFromId === rule.id;
@@ -262,7 +267,7 @@ export default function ScheduleRulesPanel({
                         fontSize: "0.9rem",
                       }}
                     >
-                      <span style={legacyChip}>舊規則</span>
+                      <span style={legacyChip}>{t("status.legacy")}</span>
                       {rule.name}
                     </div>
                     <div
@@ -272,7 +277,7 @@ export default function ScheduleRulesPanel({
                         marginTop: 4,
                       }}
                     >
-                      不會自動入帳 · 點選以重建
+                      {t("legacy.hint")}
                     </div>
                   </button>
                   <div style={{ marginTop: 8 }}>
@@ -288,7 +293,7 @@ export default function ScheduleRulesPanel({
                         onDismissLegacy?.(rule.id);
                       }}
                     >
-                      忽略
+                      {t("actions.dismiss")}
                     </button>
                   </div>
                 </div>
@@ -307,7 +312,7 @@ export default function ScheduleRulesPanel({
             flexShrink: 0,
           }}
         >
-          正在新增…
+          {t("status.creating")}
         </p>
       ) : null}
     </div>

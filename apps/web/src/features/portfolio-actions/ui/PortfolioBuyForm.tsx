@@ -1,9 +1,7 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { formatInstrumentLabel } from "@/shared/model/finance/portfolio";
-import {
-  normalizePortfolioAssetClass,
-  portfolioAssetClassLabel,
-} from "@/shared/model/finance/portfolioBooks";
+import { normalizePortfolioAssetClass } from "@/shared/model/finance/portfolioBooks";
 import type { Instrument, PositionView } from "@/shared/model/finance/types";
 import AppSelect from "@/shared/ui/AppSelect";
 import { Field } from "./PersonalPortfolioField";
@@ -35,6 +33,7 @@ export function PortfolioBuyForm({
   onSubmit,
   onCancel,
 }: PortfolioBuyFormProps) {
+  const { t } = useTranslation("portfolio");
   const [instrumentId, setInstrumentId] = useState(
     activeView?.instrument_id ||
       initialInstrumentId ||
@@ -66,15 +65,15 @@ export function PortfolioBuyForm({
       <h3
         style={{ margin: 0, color: "var(--ft-accent-pale)", fontSize: "1rem" }}
       >
-        買入
+        {t("dialogs.buyTitle")}
       </h3>
 
       {!activeView ? (
-        <Field label="標的">
+        <Field label={t("forms.instrument")}>
           <AppSelect
             value={instrumentId}
             onChange={setInstrumentId}
-            placeholder="請選擇"
+            placeholder={t("forms.selectPlaceholder")}
             required
             options={instruments
               .filter((i) => i.is_deleted !== 1)
@@ -85,7 +84,7 @@ export function PortfolioBuyForm({
               )
               .map((i) => ({
                 value: i.id,
-                label: `${portfolioAssetClassLabel(normalizePortfolioAssetClass(i.asset_class))} · ${formatInstrumentLabel(i)}`,
+                label: `${t(`assetClasses.${normalizePortfolioAssetClass(i.asset_class)}`)} · ${formatInstrumentLabel(i)}`,
               }))}
           />
         </Field>
@@ -100,7 +99,7 @@ export function PortfolioBuyForm({
           {formatInstrumentLabel(activeView.instrument)}
         </p>
       )}
-      <Field label="扣款水箱">
+      <Field label={t("forms.debitTank")}>
         <AppSelect
           value={cashTankId}
           onChange={setCashTankId}
@@ -108,7 +107,7 @@ export function PortfolioBuyForm({
           options={cashTankOpts}
         />
       </Field>
-      <Field label="數量">
+      <Field label={t("forms.quantity")}>
         <input
           type="number"
           step="any"
@@ -118,7 +117,7 @@ export function PortfolioBuyForm({
           style={inputStyle}
         />
       </Field>
-      <Field label="成交金額（含水費／手續）">
+      <Field label={t("forms.tradeAmountWithFees")}>
         <input
           type="number"
           step="any"
@@ -138,10 +137,10 @@ export function PortfolioBuyForm({
         }}
       >
         <button type="button" style={btnGhost} onClick={onCancel}>
-          取消
+          {t("actions.cancel")}
         </button>
         <button type="submit" style={btnPrimary}>
-          確定
+          {t("actions.confirm")}
         </button>
       </div>
     </form>

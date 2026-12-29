@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import {
   buildFundingSelectGroups,
@@ -19,10 +20,11 @@ import type { Loan } from "@/shared/model/finance/types";
 import { BlockBusy } from "@/shared/ui/partialLoad";
 import { LoanCreateForm } from "./LoanCreateForm";
 import { LoanWorkspaceDialog } from "./LoanWorkspaceDialog";
-import { btnPrimary, KIND_OPTS, newId } from "./loansPanelStyles";
+import { btnPrimary, newId } from "./loansPanelStyles";
 
 /** 個人貸款列表；點列開 dialog（左列表／右詳情編輯），主畫面高度不變 */
 export default function LoansPanel() {
+  const { t } = useTranslation("loans");
   const slice = useFinanceStore(
     useShallow((s) => ({
       storeLoans: s.loans || [],
@@ -118,7 +120,7 @@ export default function LoansPanel() {
   const doAdjustRate = (date: string, rate: number) => {
     if (selected?.status !== "open") return;
     const err = adjustLoanRate(selected.id, date, rate, selected);
-    setMsg(err || "已新增利率段（不影響過去扣款）");
+    setMsg(err || t("messages.rateAdded"));
   };
 
   const doPrepay = (date: string, amount: number, fee: number) => {
@@ -137,11 +139,10 @@ export default function LoansPanel() {
       selected,
       fundingSeed,
     );
-    setMsg(err || "已記錄提前清償");
+    setMsg(err || t("messages.prepayRecorded"));
   };
 
-  const kindLabel = (l: Loan) =>
-    KIND_OPTS.find((k) => k.value === l.kind)?.label || l.kind;
+  const kindLabel = (l: Loan) => t(`kinds.${l.kind}`, { defaultValue: l.kind });
 
   const selectLoan = (id: string) => {
     openLoanDetail(id);
@@ -152,7 +153,7 @@ export default function LoansPanel() {
   return (
     <BlockBusy
       busy={sectionLoading}
-      label="載入貸款…"
+      label={t("loading")}
       className="glass-panel"
       style={{
         display: "flex",
@@ -179,7 +180,7 @@ export default function LoansPanel() {
             fontWeight: 600,
           }}
         >
-          貸款
+          {t("title")}
         </h2>
         <button
           type="button"
@@ -190,7 +191,7 @@ export default function LoansPanel() {
             setMsg(null);
           }}
         >
-          新增貸款
+          {t("actions.add")}
         </button>
       </div>
 
@@ -210,7 +211,7 @@ export default function LoansPanel() {
         <p
           style={{ margin: 0, fontSize: "0.8rem", color: "var(--ft-warning)" }}
         >
-          尚無科目。請先到設定 → 分類與科目建立「貸款利息」「貸款還本」等科目。
+          {t("empty.noCategories")}
         </p>
       ) : null}
 
@@ -222,7 +223,7 @@ export default function LoansPanel() {
             saveLoanRatePeriod(ratePeriod);
             setCreating(false);
             openLoanDetail(loan.id);
-            setMsg("已新增貸款（自動扣款自今日起，不補過往流水）");
+            setMsg(t("messages.loanCreated"));
           }}
           onCancel={() => setCreating(false)}
           setMsg={setMsg}
@@ -262,9 +263,11 @@ export default function LoansPanel() {
                 <div
                   style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}
                 >
-                  餘額 {formatMoney(l.balance, l.currency)} · 利率 {rate}% ·{" "}
-                  {l.start_date}～{l.end_date}
-                  {l.grace_end_date ? ` · 寬限至 ${l.grace_end_date}` : ""}
+                  {t("summary.balance")} {formatMoney(l.balance, l.currency)} ·{" "}
+                  {t("summary.rate")} {rate}% · {l.start_date}～{l.end_date}
+                  {l.grace_end_date
+                    ? ` · ${t("summary.graceUntil", { date: l.grace_end_date })}`
+                    : ""}
                 </div>
               </button>
             </li>
@@ -280,7 +283,7 @@ export default function LoansPanel() {
             margin: 0,
           }}
         >
-          尚無進行中貸款
+          {t("empty.noOpenLoans")}
         </p>
       ) : null}
 
@@ -296,10 +299,10 @@ export default function LoansPanel() {
           onAdjustRate={doAdjustRate}
           onPrepay={doPrepay}
           onDelete={() => {
-            if (!window.confirm("軟刪除此貸款？")) return;
+            if (!window.confirm(t("messages.confirmDelete"))) return;
             deleteLoan(selected.id, selected);
             closeLoanDetail();
-            setMsg("已刪除貸款");
+            setMsg(t("messages.loanDeleted"));
           }}
           onClose={closeLoanDetail}
         />
@@ -314,7 +317,7 @@ export default function LoansPanel() {
               cursor: "pointer",
             }}
           >
-            已還清（{paidLoans.length}）
+            {t("summary.paidOffCount", { count: paidLoans.length })}
           </summary>
           <ul style={{ margin: "8px 0 0", padding: 0, listStyle: "none" }}>
             {paidLoans.map((l) => (

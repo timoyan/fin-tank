@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import { currentLoanRatePct } from "@/shared/model/finance/loanEngine";
 import type {
@@ -11,7 +12,7 @@ import type {
 import { DialogShell } from "@/shared/ui/DialogShell";
 import { LoanDetailView, LoanTimelinePanel } from "./LoanDetailView";
 import { LoanManagePanel } from "./LoanManagePanel";
-import { btnGhost, KIND_OPTS } from "./loansPanelStyles";
+import { btnGhost } from "./loansPanelStyles";
 
 export type LoanWorkspaceDialogProps = {
   openLoans: Loan[];
@@ -27,10 +28,6 @@ export type LoanWorkspaceDialogProps = {
   onClose: () => void;
 };
 
-function kindLabel(l: Loan) {
-  return KIND_OPTS.find((k) => k.value === l.kind)?.label || l.kind;
-}
-
 const colScroll: CSSProperties = {
   overflow: "auto",
   padding: 12,
@@ -39,7 +36,6 @@ const colScroll: CSSProperties = {
   minHeight: 0,
 };
 
-/** 貸款工作區 dialog：左列表／中詳情＋編輯／右明細 */
 export function LoanWorkspaceDialog({
   openLoans,
   selected,
@@ -53,9 +49,12 @@ export function LoanWorkspaceDialog({
   onDelete,
   onClose,
 }: LoanWorkspaceDialogProps) {
+  const { t } = useTranslation("loans");
+  const kindLabel = (l: Loan) => t(`kinds.${l.kind}`, { defaultValue: l.kind });
+
   return (
     <DialogShell
-      ariaLabel="貸款管理"
+      ariaLabel={t("dialogs.manageTitle")}
       onClose={onClose}
       layer="dialog"
       contentClassName="glass-panel"
@@ -81,14 +80,14 @@ export function LoanWorkspaceDialog({
         }}
       >
         <strong style={{ color: "var(--ft-text-secondary)", fontSize: "1rem" }}>
-          貸款管理
+          {t("dialogs.manageTitle")}
         </strong>
         <button
           type="button"
           style={{ ...btnGhost, minHeight: 44 }}
           onClick={onClose}
         >
-          關閉
+          {t("actions.close")}
         </button>
       </div>
 
@@ -102,7 +101,7 @@ export function LoanWorkspaceDialog({
         }}
       >
         <nav
-          aria-label="貸款列表"
+          aria-label={t("dialogs.listAria")}
           style={{
             ...colScroll,
             flex: "1 1 200px",
@@ -154,7 +153,9 @@ export function LoanWorkspaceDialog({
                         color: "var(--ft-text-muted)",
                       }}
                     >
-                      餘額 {formatMoney(l.balance, l.currency)} · 利率 {rate}%
+                      {t("summary.balance")}{" "}
+                      {formatMoney(l.balance, l.currency)} · {t("summary.rate")}{" "}
+                      {rate}%
                     </div>
                   </button>
                 </li>

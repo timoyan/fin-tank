@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { formatNumber } from "@/shared/i18n";
 import type { RetirementExternalAsset } from "@/shared/model/finance/types";
 import { ft } from "@/shared/ui/tokens";
 import type { ResolvedAssetPool } from "../lib/assetPool";
@@ -30,20 +32,9 @@ export interface AssetPoolSectionProps {
 }
 
 function fmtTwd(n: number): string {
-  return `NT$ ${Math.round(n).toLocaleString("zh-TW")}`;
+  return `NT$ ${formatNumber(Math.round(n))}`;
 }
 
-const CATEGORY_LABEL: Record<string, string> = {
-  insurance: "儲蓄險／年金險",
-  pension_account: "外部專戶",
-  other: "其他準備",
-};
-
-/**
- * Combines selectable existing personal tanks, personal instruments, signed-in
- * shared book equity, standalone external retirement assets, and active loan
- * cashflow-release inspection.
- */
 export function AssetPoolSection({
   assetPool,
   loanSchedule,
@@ -51,6 +42,7 @@ export function AssetPoolSection({
   onSaveExternalAsset,
   onDeleteExternalAsset,
 }: AssetPoolSectionProps) {
+  const { t } = useTranslation("retirement");
   const [formOpen, setFormOpen] = useState(false);
   const [editingAsset, setEditingAsset] =
     useState<RetirementExternalAsset | null>(null);
@@ -70,23 +62,21 @@ export function AssetPoolSection({
             lineHeight: 1.5,
           }}
         >
-          部分圈選外幣資產缺少匯率設定（
-          {assetPool.missingRateCurrencies.join("、")}
-          ），系統暫以安全預設匯率換算約當台幣，請至「匯率表」確認匯率以提升精準度。
+          {t("assetPool.missingRatesWarning", {
+            currencies: assetPool.missingRateCurrencies.join(", "),
+          })}
         </div>
       )}
 
       {/* System linked assets */}
       <section
         className="glass-panel"
-        aria-label="系統資產圈選"
+        aria-label={t("assetPool.linkedAria")}
         style={retirementSectionStyle}
       >
         <div>
-          <h3 style={retirementCardTitleStyle}>圈選既有系統資產納入退休池</h3>
-          <p style={retirementHintStyle}>
-            僅納入勾選的水箱、個人投資持倉與您在共享投資簿中的個人權益持分（自動依匯率換算約當台幣），未勾選之緊急預備金或日常周轉戶不計入。
-          </p>
+          <h3 style={retirementCardTitleStyle}>{t("assetPool.linkedTitle")}</h3>
+          <p style={retirementHintStyle}>{t("assetPool.linkedHint")}</p>
         </div>
 
         <div
@@ -111,13 +101,13 @@ export function AssetPoolSection({
                 color: ft.text,
               }}
             >
-              <span>個人水箱</span>
+              <span>{t("assetPool.tanksTitle")}</span>
               <span style={{ ...tabularNumStyle, color: ft.accentText }}>
                 {fmtTwd(assetPool.selectedTanksTwd)}
               </span>
             </div>
             {assetPool.tanks.length === 0 ? (
-              <div style={retirementHintStyle}>尚無水箱紀錄</div>
+              <div style={retirementHintStyle}>{t("assetPool.noTanks")}</div>
             ) : (
               assetPool.tanks.map((tank) => (
                 <label
@@ -178,13 +168,15 @@ export function AssetPoolSection({
                 color: ft.text,
               }}
             >
-              <span>個人投資持倉</span>
+              <span>{t("assetPool.instrumentsTitle")}</span>
               <span style={{ ...tabularNumStyle, color: ft.accentText }}>
                 {fmtTwd(assetPool.selectedInstrumentsTwd)}
               </span>
             </div>
             {assetPool.instruments.length === 0 ? (
-              <div style={retirementHintStyle}>尚無有效持倉標的</div>
+              <div style={retirementHintStyle}>
+                {t("assetPool.noInstruments")}
+              </div>
             ) : (
               assetPool.instruments.map((inst) => (
                 <label
@@ -238,13 +230,15 @@ export function AssetPoolSection({
                 color: ft.text,
               }}
             >
-              <span>共享持倉（本人持分）</span>
+              <span>{t("assetPool.sharedBooksTitle")}</span>
               <span style={{ ...tabularNumStyle, color: ft.accentText }}>
                 {fmtTwd(assetPool.selectedBooksTwd)}
               </span>
             </div>
             {assetPool.sharedBooks.length === 0 ? (
-              <div style={retirementHintStyle}>尚無進行中的共享投資簿持分</div>
+              <div style={retirementHintStyle}>
+                {t("assetPool.noSharedBooks")}
+              </div>
             ) : (
               assetPool.sharedBooks.map((book) => (
                 <label
@@ -288,7 +282,7 @@ export function AssetPoolSection({
       {/* External Retirement Assets */}
       <section
         className="glass-panel"
-        aria-label="外部退休資產清單"
+        aria-label={t("assetPool.externalAria")}
         style={retirementSectionStyle}
       >
         <div
@@ -302,11 +296,11 @@ export function AssetPoolSection({
         >
           <div>
             <h3 style={{ ...retirementCardTitleStyle, ...tabularNumStyle }}>
-              外部退休資產（{fmtTwd(assetPool.externalAssetsTwd)}）
+              {t("assetPool.externalTitle", {
+                total: fmtTwd(assetPool.externalAssetsTwd),
+              })}
             </h3>
-            <p style={retirementHintStyle}>
-              儲蓄險、年金險或境外專戶皆獨立記錄於此，不影響首頁與個人總覽的「個人淨值」與水箱餘額。
-            </p>
+            <p style={retirementHintStyle}>{t("assetPool.externalHint")}</p>
           </div>
           {!formOpen && (
             <button
@@ -318,7 +312,7 @@ export function AssetPoolSection({
                 setFormOpen(true);
               }}
             >
-              ＋ 新增外部資產
+              {t("assetPool.addExternal")}
             </button>
           )}
         </div>
@@ -339,7 +333,7 @@ export function AssetPoolSection({
         )}
 
         {assetPool.externalAssets.length === 0 ? (
-          <div style={retirementHintStyle}>尚無外部退休資產紀錄。</div>
+          <div style={retirementHintStyle}>{t("assetPool.noExternal")}</div>
         ) : (
           <div style={{ display: "grid", gap: "10px" }}>
             {assetPool.externalAssets.map((asset) => (
@@ -372,7 +366,10 @@ export function AssetPoolSection({
                         color: ft.textMuted,
                       }}
                     >
-                      · {CATEGORY_LABEL[asset.category] ?? asset.category}
+                      ·{" "}
+                      {t(`assetPool.categories.${asset.category}`, {
+                        defaultValue: asset.category,
+                      })}
                     </span>
                   </div>
                   <div
@@ -382,8 +379,10 @@ export function AssetPoolSection({
                       marginTop: "2px",
                     }}
                   >
-                    預估年化 {asset.expected_return_pct}%
-                    {asset.note ? ` ｜ ${asset.note}` : ""}
+                    {t("assetPool.expectedReturn", {
+                      rate: asset.expected_return_pct,
+                    })}
+                    {asset.note ? ` | ${asset.note}` : ""}
                   </div>
                 </div>
                 <div
@@ -412,7 +411,7 @@ export function AssetPoolSection({
                       setFormOpen(true);
                     }}
                   >
-                    編輯
+                    {t("assetPool.edit")}
                   </button>
                   <button
                     type="button"
@@ -420,7 +419,7 @@ export function AssetPoolSection({
                     style={retirementDeleteBtnStyle}
                     onClick={() => onDeleteExternalAsset(asset.id)}
                   >
-                    刪除
+                    {t("assetPool.delete")}
                   </button>
                 </div>
               </div>
@@ -432,20 +431,16 @@ export function AssetPoolSection({
       {/* Loans cashflow integration read-only summary */}
       <section
         className="glass-panel"
-        aria-label="個人貸款現金流整合"
+        aria-label={t("assetPool.loansAria")}
         style={retirementSectionStyle}
       >
         <div>
-          <h3 style={retirementCardTitleStyle}>現有貸款還清與現金流釋放</h3>
-          <p style={retirementHintStyle}>
-            不直接從起始資產扣除貸款本金，改為在還清年前依月付計入年度現金流出，還清後自動歸零釋放現金流。
-          </p>
+          <h3 style={retirementCardTitleStyle}>{t("assetPool.loansTitle")}</h3>
+          <p style={retirementHintStyle}>{t("assetPool.loansHint")}</p>
         </div>
 
         {loanSchedule.includedLoans.length === 0 ? (
-          <div style={retirementHintStyle}>
-            目前無進行中的個人貸款需要計入未來支出。
-          </div>
+          <div style={retirementHintStyle}>{t("assetPool.noLoans")}</div>
         ) : (
           <div style={{ display: "grid", gap: "8px" }}>
             {loanSchedule.includedLoans.map((l) => (
@@ -464,14 +459,16 @@ export function AssetPoolSection({
                 }}
               >
                 <span>
-                  <strong>{l.name}</strong> · 月付{" "}
+                  <strong>{l.name}</strong> · {t("assetPool.monthlyPayment")}{" "}
                   <span style={tabularNumStyle}>
                     {fmtTwd(l.monthlyPaymentTwd)}
                   </span>
                 </span>
                 <span style={{ ...tabularNumStyle, color: ft.success }}>
-                  預計 {l.payoffYear}-{String(l.payoffMonth).padStart(2, "0")}（
-                  {l.payoffAge} 歲）還清釋放
+                  {t("assetPool.payoffRelease", {
+                    ym: `${l.payoffYear}-${String(l.payoffMonth).padStart(2, "0")}`,
+                    age: l.payoffAge,
+                  })}
                 </span>
               </div>
             ))}
@@ -480,10 +477,10 @@ export function AssetPoolSection({
 
         {loanSchedule.skippedLoans.length > 0 && (
           <div style={{ fontSize: "0.8125rem", color: ft.textMuted }}>
-            略過項目：
+            {t("assetPool.skippedPrefix")}
             {loanSchedule.skippedLoans
-              .map((s) => `${s.name}（${s.reason}）`)
-              .join("；")}
+              .map((s) => `${s.name} (${s.reason})`)
+              .join("; ")}
           </div>
         )}
       </section>

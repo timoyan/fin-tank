@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import type { ScheduleRule } from "@/entities/schedule";
 import { useMergedSchedules } from "@/shared/lib/usePersonalDomainQuery";
@@ -37,6 +38,7 @@ export default function ScheduleWorkspace({
   showBack = false,
   onSelectSchedule,
 }: ScheduleWorkspaceProps) {
+  const { t } = useTranslation("schedules");
   const storeSchedules = useFinanceStore(useShallow((s) => s.schedules));
   const catalogEnabled = useCatalogSessionEnabled();
   const { value: schedules } = useMergedSchedules(
@@ -149,12 +151,12 @@ export default function ScheduleWorkspace({
         >
           <h2 style={panelTitle}>
             {formRebuildFromId
-              ? "重建為新規則"
+              ? t("workspace.rebuildTitle")
               : editingId
-                ? "編輯排程"
+                ? t("workspace.editTitle")
                 : creating || formOpen
-                  ? "新增排程"
-                  : "排程"}
+                  ? t("workspace.createTitle")
+                  : t("title")}
           </h2>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {editingId && selected && (
@@ -169,7 +171,7 @@ export default function ScheduleWorkspace({
                     })
                   }
                 >
-                  {editingPaused ? "恢復" : "暫停"}
+                  {editingPaused ? t("actions.resume") : t("actions.pause")}
                 </button>
                 <button
                   type="button"
@@ -177,7 +179,7 @@ export default function ScheduleWorkspace({
                   onClick={() => {
                     if (
                       !window.confirm(
-                        `確定刪除排程「${selected.name}」？此操作無法復原。`,
+                        t("workspace.confirmDelete", { name: selected.name }),
                       )
                     ) {
                       return;
@@ -186,18 +188,18 @@ export default function ScheduleWorkspace({
                     onDeleted?.();
                   }}
                 >
-                  刪除
+                  {t("actions.delete")}
                 </button>
               </>
             )}
             {showBack && (
               <button type="button" style={btnGhost} onClick={onClose}>
-                返回列表
+                {t("actions.backToList")}
               </button>
             )}
             {!showBack && !empty && (
               <button type="button" style={btnGhost} onClick={onClose}>
-                清除選取
+                {t("actions.clearSelection")}
               </button>
             )}
           </div>

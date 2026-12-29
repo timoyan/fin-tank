@@ -1,4 +1,5 @@
 import { StepUpRequiredError } from "@/shared/auth/sessionOpsApi";
+import { i18n } from "@/shared/i18n";
 
 export type CsvExportDataset = "transactions" | "investments" | "dividends";
 export type CsvExportPeriod = "month" | "year";
@@ -73,7 +74,10 @@ export async function downloadPersonalCsv(
   });
 
   if (!response.ok) {
-    let message = `匯出失敗（${response.status}）`;
+    let message = i18n.t("csvExport.errors.failedStatus", {
+      ns: "tools",
+      status: response.status,
+    });
     let code = "";
     try {
       const data = (await response.json()) as {
@@ -90,7 +94,9 @@ export async function downloadPersonalCsv(
       // Keep fallback status message when response body is not JSON.
     }
     if (response.status === 403 && code === "step_up_required") {
-      throw new StepUpRequiredError("請先重新驗證身份後再匯出 CSV。");
+      throw new StepUpRequiredError(
+        i18n.t("csvExport.errors.stepUpRequired", { ns: "tools" }),
+      );
     }
     throw new Error(message);
   }

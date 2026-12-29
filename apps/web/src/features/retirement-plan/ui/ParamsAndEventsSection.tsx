@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type {
   RetirementAssetCheckpoint,
   RetirementCashflowEvent,
@@ -35,12 +36,6 @@ export interface ParamsAndEventsSectionProps {
   onDeleteEvent: (id: string) => void;
 }
 
-const FREQ_LABEL: Record<string, string> = {
-  one_time: "單次",
-  monthly: "每月",
-  yearly: "每年",
-};
-
 function planDraftSignature(plan: RetirementPlan): string {
   return JSON.stringify([
     plan.birth_year,
@@ -67,11 +62,6 @@ function parseFiniteField(raw: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-/**
- * Core parameter configuration form (ages, inflation, bucket return rates,
- * one-click recent daily living expense suggestion) plus phased cashflow
- * milestone events CRUD.
- */
 export function ParamsAndEventsSection({
   plan,
   currentAge,
@@ -82,6 +72,13 @@ export function ParamsAndEventsSection({
   onSaveEvent,
   onDeleteEvent,
 }: ParamsAndEventsSectionProps) {
+  const { t } = useTranslation("retirement");
+  const freqLabel = (freq: string) =>
+    freq === "one_time"
+      ? t("params.freqOneTime")
+      : freq === "monthly"
+        ? t("params.freqMonthly")
+        : t("params.freqYearly");
   const [excludeLoans, setExcludeLoans] = useState(true);
   const [suggestionHint, setSuggestionHint] = useState<string | null>(null);
   const [eventFormState, setEventFormState] = useState<{
@@ -167,7 +164,7 @@ export function ParamsAndEventsSection({
       birthYear < 1920 ||
       birthYear > currentYear
     ) {
-      setDraft((d) => ({ ...d, validationError: "請輸入有效的出生西元年" }));
+      setDraft((d) => ({ ...d, validationError: t("params.errBirthYear") }));
       return;
     }
     if (
@@ -177,14 +174,14 @@ export function ParamsAndEventsSection({
     ) {
       setDraft((d) => ({
         ...d,
-        validationError: `規劃壽命終點年齡必須大於目前年齡（${derivedAge} 歲）與預定退休年齡`,
+        validationError: t("params.errLifeExpectancy", { age: derivedAge }),
       }));
       return;
     }
     if (swrPct === null || swrPct < 0.5 || swrPct > 20) {
       setDraft((d) => ({
         ...d,
-        validationError: "安全提領率 SWR 須介於 0.5% 至 20% 之間",
+        validationError: t("params.errSwr"),
       }));
       return;
     }
@@ -204,8 +201,7 @@ export function ParamsAndEventsSection({
     ) {
       setDraft((d) => ({
         ...d,
-        validationError:
-          "請確認所有金額與報酬率欄位皆為有效數值（金額不可為負）",
+        validationError: t("params.errNumbers"),
       }));
       return;
     }
@@ -233,9 +229,7 @@ export function ParamsAndEventsSection({
   const handleSuggestExpense = () => {
     const res = onComputeSuggestedExpense(excludeLoans);
     if (res.monthCount === 0 || res.monthlyAverageTwd <= 0) {
-      setSuggestionHint(
-        "近期尚無足夠日常支出紀錄可計算平均值，請直接手動填寫月生活費。",
-      );
+      setSuggestionHint(t("params.suggestEmpty"));
       return;
     }
     setDraft((d) => ({
@@ -245,7 +239,11 @@ export function ParamsAndEventsSection({
     }));
     onUpdatePlan({ post_retire_monthly_expense: res.monthlyAverageTwd });
     setSuggestionHint(
-      `已從最近 ${res.monthCount} 個月日常支出（排除投資損益${excludeLoans ? "與貸款科目" : ""}）帶入 NT$ ${res.monthlyAverageTwd.toLocaleString("zh-TW")}/月。`,
+      t("params.suggestApplied", {
+        months: res.monthCount,
+        loansNote: excludeLoans ? t("params.suggestLoansExcluded") : "",
+        amount: `NT$ ${res.monthlyAverageTwd.toLocaleString("zh-TW")}`,
+      }),
     );
   };
 
@@ -255,7 +253,7 @@ export function ParamsAndEventsSection({
         noValidate
         onSubmit={handleApplyParams}
         className="glass-panel"
-        aria-label="核心參數設定"
+        aria-label={t("params.formAria")}
         style={retirementSectionStyle}
       >
         <div
@@ -267,13 +265,13 @@ export function ParamsAndEventsSection({
             gap: "12px",
           }}
         >
-          <h3 style={retirementCardTitleStyle}>年齡、報酬率與基本支出參數</h3>
+          <h3 style={retirementCardTitleStyle}>{t("params.formTitle")}</h3>
           <button
             type="submit"
             className="ft-btn"
             style={retirementPrimaryBtnStyle}
           >
-            套用參數並更新模擬
+            {t("params.apply")}
           </button>
         </div>
 
@@ -285,7 +283,7 @@ export function ParamsAndEventsSection({
           }}
         >
           <label style={retirementFieldLabelStyle}>
-            <span>出生西元年</span>
+            <span>{t("params.birthYear")}</span>
             <input
               type="number"
               className="ark-input"
@@ -300,7 +298,7 @@ export function ParamsAndEventsSection({
             />
           </label>
           <label style={retirementFieldLabelStyle}>
-            <span>預定退休年齡</span>
+            <span>{t("params.targetRetireAge")}</span>
             <input
               type="number"
               min="1"
@@ -317,7 +315,7 @@ export function ParamsAndEventsSection({
             />
           </label>
           <label style={retirementFieldLabelStyle}>
-            <span>規劃壽命終點年齡</span>
+            <span>{t("params.lifeExpectancyAge")}</span>
             <input
               type="number"
               min="1"
@@ -334,7 +332,7 @@ export function ParamsAndEventsSection({
             />
           </label>
           <label style={retirementFieldLabelStyle}>
-            <span>退休前每月投資投入（TWD）</span>
+            <span>{t("params.preRetireContrib")}</span>
             <input
               type="number"
               min="0"
@@ -349,7 +347,7 @@ export function ParamsAndEventsSection({
             />
           </label>
           <label style={retirementFieldLabelStyle}>
-            <span>退休後基本月生活費（TWD）</span>
+            <span>{t("params.postRetireExpense")}</span>
             <input
               type="number"
               min="0"
@@ -364,7 +362,7 @@ export function ParamsAndEventsSection({
             />
           </label>
           <label style={retirementFieldLabelStyle}>
-            <span>預估年通膨率（%）</span>
+            <span>{t("params.inflationRate")}</span>
             <input
               type="number"
               step="0.1"
@@ -376,7 +374,7 @@ export function ParamsAndEventsSection({
             />
           </label>
           <label style={retirementFieldLabelStyle}>
-            <span>現金水箱年報酬（%）</span>
+            <span>{t("params.cashReturn")}</span>
             <input
               type="number"
               step="0.1"
@@ -388,7 +386,7 @@ export function ParamsAndEventsSection({
             />
           </label>
           <label style={retirementFieldLabelStyle}>
-            <span>退休前投資報酬率（%）</span>
+            <span>{t("params.investPreReturn")}</span>
             <input
               type="number"
               step="0.1"
@@ -400,7 +398,7 @@ export function ParamsAndEventsSection({
             />
           </label>
           <label style={retirementFieldLabelStyle}>
-            <span>退休後投資報酬率（%）</span>
+            <span>{t("params.investPostReturn")}</span>
             <input
               type="number"
               step="0.1"
@@ -427,7 +425,7 @@ export function ParamsAndEventsSection({
               color: ft.text,
             }}
           >
-            目標金額算法設定
+            {t("params.targetSettingsTitle")}
           </div>
           <div
             style={{
@@ -438,17 +436,20 @@ export function ParamsAndEventsSection({
             }}
           >
             <div style={retirementFieldLabelStyle}>
-              <span>目標計算模式</span>
+              <span>{t("params.targetModeLabel")}</span>
               <AppSelect
-                aria-label="目標計算模式"
+                aria-label={t("params.targetModeAria")}
                 value={draft.targetMode}
                 options={[
                   {
                     value: "living_expense",
-                    label: "依生活費推算（SWR 倍數）",
+                    label: t("params.modeLivingLong"),
                   },
-                  { value: "passive_income", label: "每月目標被動收入" },
-                  { value: "final_asset", label: "最終／里程碑資產目標" },
+                  {
+                    value: "passive_income",
+                    label: t("params.modePassiveLong"),
+                  },
+                  { value: "final_asset", label: t("params.modeFinalLong") },
                 ]}
                 onChange={(v) =>
                   setDraft((d) => ({
@@ -463,7 +464,7 @@ export function ParamsAndEventsSection({
             {draft.targetMode !== "final_asset" ? (
               <>
                 <label style={retirementFieldLabelStyle}>
-                  <span>安全提領率 SWR（%）</span>
+                  <span>{t("params.swrPct")}</span>
                   <input
                     type="number"
                     min="0.5"
@@ -483,7 +484,7 @@ export function ParamsAndEventsSection({
 
                 {draft.targetMode === "passive_income" && (
                   <label style={retirementFieldLabelStyle}>
-                    <span>目標每月被動收入（TWD）</span>
+                    <span>{t("params.targetMonthlyPassive")}</span>
                     <input
                       type="number"
                       min="0"
@@ -521,13 +522,13 @@ export function ParamsAndEventsSection({
                       }))
                     }
                   />
-                  <span>計算目標本金時先扣除三層年金月領</span>
+                  <span>{t("params.deductPensions")}</span>
                 </label>
               </>
             ) : (
               <>
                 <label style={retirementFieldLabelStyle}>
-                  <span>目標資產金額（TWD）</span>
+                  <span>{t("params.targetAssetAmount")}</span>
                   <input
                     type="number"
                     min="0"
@@ -543,18 +544,18 @@ export function ParamsAndEventsSection({
                 </label>
 
                 <div style={retirementFieldLabelStyle}>
-                  <span>檢核時點</span>
+                  <span>{t("params.checkpointLabel")}</span>
                   <AppSelect
-                    aria-label="最終資產檢核時點"
+                    aria-label={t("params.checkpointAria")}
                     value={draft.finalAssetCheckpoint}
                     options={[
                       {
                         value: "life_expectancy",
-                        label: "規劃壽命終點（最低留存資產）",
+                        label: t("params.checkpointLife"),
                       },
                       {
                         value: "retirement_age",
-                        label: "預定退休年齡（退休當下達標）",
+                        label: t("params.checkpointRetire"),
                       },
                     ]}
                     onChange={(v) =>
@@ -597,16 +598,14 @@ export function ParamsAndEventsSection({
               checked={excludeLoans}
               onChange={(e) => setExcludeLoans(e.target.checked)}
             />
-            <span>
-              計算日常支出參考值時自動排除貸款還款科目（避免重複計算）
-            </span>
+            <span>{t("params.excludeLoansLabel")}</span>
           </label>
           <button
             type="button"
             className="ft-btn ft-btn--ghost"
             onClick={handleSuggestExpense}
           >
-            從近期日常支出帶入參考值
+            {t("params.suggestExpenseBtn")}
           </button>
         </div>
 
@@ -628,7 +627,7 @@ export function ParamsAndEventsSection({
       {/* Milestone events */}
       <section
         className="glass-panel"
-        aria-label="里程碑與階段事件"
+        aria-label={t("params.eventsAria")}
         style={retirementSectionStyle}
       >
         <div
@@ -641,10 +640,8 @@ export function ParamsAndEventsSection({
           }}
         >
           <div>
-            <h3 style={retirementCardTitleStyle}>里程碑與階段事件</h3>
-            <p style={retirementHintStyle}>
-              自訂區間教育金、房屋修繕、保險滿期金等階段流入或大額支出。
-            </p>
+            <h3 style={retirementCardTitleStyle}>{t("params.eventsTitle")}</h3>
+            <p style={retirementHintStyle}>{t("params.eventsHint")}</p>
           </div>
           {!eventFormState.open && (
             <button
@@ -653,7 +650,7 @@ export function ParamsAndEventsSection({
               style={retirementPrimaryBtnStyle}
               onClick={() => setEventFormState({ open: true, editing: null })}
             >
-              ＋ 新增階段事件
+              {t("params.addEvent")}
             </button>
           )}
         </div>
@@ -671,7 +668,7 @@ export function ParamsAndEventsSection({
         )}
 
         {events.length === 0 ? (
-          <div style={retirementHintStyle}>尚無里程碑事件。</div>
+          <div style={retirementHintStyle}>{t("params.noEvents")}</div>
         ) : (
           <div style={{ display: "grid", gap: "10px" }}>
             {events.map((ev) => (
@@ -706,9 +703,16 @@ export function ParamsAndEventsSection({
                     }}
                   >
                     {ev.frequency === "one_time"
-                      ? `${ev.start_age} 歲單次`
-                      : `${ev.start_age}–${ev.end_age ?? plan.life_expectancy_age} 歲 · ${FREQ_LABEL[ev.frequency]}`}{" "}
-                    · {ev.adjust_for_inflation ? "隨通膨調整" : "固定名目"}
+                      ? t("params.oneTimeAge", { age: ev.start_age })
+                      : t("params.rangeAge", {
+                          start: ev.start_age,
+                          end: ev.end_age ?? plan.life_expectancy_age,
+                          freq: freqLabel(ev.frequency),
+                        })}{" "}
+                    ·{" "}
+                    {ev.adjust_for_inflation
+                      ? t("params.inflationAdjusted")
+                      : t("params.fixedNominal")}
                   </div>
                 </div>
                 <div
@@ -738,7 +742,7 @@ export function ParamsAndEventsSection({
                       setEventFormState({ open: true, editing: ev })
                     }
                   >
-                    編輯
+                    {t("assetPool.edit")}
                   </button>
                   <button
                     type="button"
@@ -746,7 +750,7 @@ export function ParamsAndEventsSection({
                     style={retirementDeleteBtnStyle}
                     onClick={() => onDeleteEvent(ev.id)}
                   >
-                    刪除
+                    {t("assetPool.delete")}
                   </button>
                 </div>
               </div>

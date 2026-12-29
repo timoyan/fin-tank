@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import {
   buildFundingSelectGroups,
@@ -48,6 +49,7 @@ const SYNC_COOLDOWN_MS = 60_000;
 
 /** 個人投資持倉工作區：狀態、對話、買賣／淨值編排 */
 export function usePersonalPortfolioWorkspace() {
+  const { t } = useTranslation("portfolio");
   const slice = useFinanceStore(
     useShallow((s) => ({
       storeInstruments: s.instruments || [],
@@ -466,8 +468,8 @@ export function usePersonalPortfolioWorkspace() {
       setDialogSyncState((prev) => ({
         ...prev,
         message: isStockPriceProvider(activeInstrument.data_source_provider)
-          ? "已隱藏的標的不會同步"
-          : "已隱藏的基金不會同步",
+          ? t("sync.hiddenNoSyncStock")
+          : t("sync.hiddenNoSyncFund"),
       }));
       return;
     }
@@ -489,12 +491,20 @@ export function usePersonalPortfolioWorkspace() {
       validated.asOfDate,
       activeInstrument,
     );
-    const fundName =
-      result.ok && result.fundName ? ` · ${result.fundName}` : "";
-    const dateLabel = isStockPriceProvider(provider) ? "收盤日期" : "淨值日期";
+    const extra = result.ok && result.fundName ? ` · ${result.fundName}` : "";
+    const dateLabel = isStockPriceProvider(provider)
+      ? t("sync.dateLabelClose")
+      : t("sync.dateLabelNav");
     setDialogSyncState((prev) => ({
       ...prev,
-      message: `已更新為 ${formatMoney(validated.price, activeInstrument.currency, { decimals: true })}（${dateLabel} ${validated.asOfDate}${fundName}）`,
+      message: t("sync.updatedOne", {
+        price: formatMoney(validated.price, activeInstrument.currency, {
+          decimals: true,
+        }),
+        dateLabel,
+        date: validated.asOfDate,
+        extra,
+      }),
     }));
   };
 
@@ -525,7 +535,7 @@ export function usePersonalPortfolioWorkspace() {
         setSyncAllState({
           running: false,
           cooldown: true,
-          message: `已同步 ${updated} 檔標的市價`,
+          message: t("sync.allSuccess", { count: updated }),
           tone: "success",
         });
       } else if (updated > 0 && failed > 0) {
@@ -533,14 +543,14 @@ export function usePersonalPortfolioWorkspace() {
         setSyncAllState({
           running: false,
           cooldown: true,
-          message: `已同步 ${updated} 檔，${failed} 檔失敗`,
+          message: t("sync.allPartial", { updated, failed }),
           tone: "warning",
         });
       } else if (updated === 0 && failed > 0) {
         setSyncAllState({
           running: false,
           cooldown: false,
-          message: `同步失敗（${failed} 檔），請稍後再試`,
+          message: t("sync.allFailed", { failed }),
           tone: "error",
         });
       } else {
@@ -556,7 +566,7 @@ export function usePersonalPortfolioWorkspace() {
         setSyncAllState({
           running: false,
           cooldown: false,
-          message: "同步失敗，請稍後再試",
+          message: t("sync.allError"),
           tone: "error",
         });
       }
@@ -715,9 +725,7 @@ export function usePersonalPortfolioWorkspace() {
     setDialogError(null);
     setDialogSyncState((prev) => ({ ...prev, message: null }));
     if (!isAllowedDataSourceProviderForInstrument(activeInstrument, provider)) {
-      setDialogError(
-        "目前僅支援基金、台幣台股／ETF 或美元美股／ETF 連結資料來源",
-      );
+      setDialogError(t("validation.unsupportedProvider"));
       return;
     }
     const result = await fetchFundNav(provider, code);
@@ -742,14 +750,19 @@ export function usePersonalPortfolioWorkspace() {
       validated.asOfDate,
       activeInstrument,
     );
-    const fundName =
-      result.ok && result.fundName ? ` · ${result.fundName}` : "";
-    const actionLabel = isStockPriceProvider(provider)
-      ? "已連結並更新收盤價"
-      : "已連結並更新淨值";
+    const extra = result.ok && result.fundName ? ` · ${result.fundName}` : "";
+    const msgKey = isStockPriceProvider(provider)
+      ? "sync.linkedAndUpdatedClose"
+      : "sync.linkedAndUpdatedNav";
     setDialogSyncState((prev) => ({
       ...prev,
-      message: `${actionLabel} ${formatMoney(validated.price, activeInstrument.currency, { decimals: true })}（${validated.asOfDate}${fundName}）`,
+      message: t(msgKey, {
+        price: formatMoney(validated.price, activeInstrument.currency, {
+          decimals: true,
+        }),
+        date: validated.asOfDate,
+        extra,
+      }),
     }));
     startDialogCooldown();
   };

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { displayMoney } from "@/shared/lib/displayMoney";
 import { useAmountsVisible } from "@/shared/lib/useAmountsVisible";
 import type { DividendCoverageSummary } from "@/shared/model/finance/dividendReport";
@@ -12,6 +13,7 @@ export function DividendCoverageSummaryCard({
   coverage,
   loading = false,
 }: DividendCoverageSummaryCardProps) {
+  const { t } = useTranslation("retirement");
   const amountsVisible = useAmountsVisible();
 
   const { year, annualTotalTwd, annualizedMonthlyTwd, retirementExpense } =
@@ -20,7 +22,7 @@ export function DividendCoverageSummaryCard({
   return (
     <section
       className="glass-panel"
-      aria-label="今年股息對退休月支出覆蓋率"
+      aria-label={t("dividend.sectionAria")}
       style={{
         padding: "14px 16px",
         display: "flex",
@@ -38,7 +40,7 @@ export function DividendCoverageSummaryCard({
         }}
       >
         <span style={{ fontSize: "0.9rem", fontWeight: 600, color: ft.text }}>
-          {year} 年股息對退休月生活費覆蓋率
+          {t("dividend.title", { year })}
         </span>
         <span
           style={{
@@ -49,7 +51,7 @@ export function DividendCoverageSummaryCard({
           }}
         >
           {loading
-            ? "載入中…"
+            ? t("dividend.loading")
             : retirementExpense
               ? `${retirementExpense.ratioPercent.toFixed(1)}%`
               : "—"}
@@ -58,7 +60,7 @@ export function DividendCoverageSummaryCard({
 
       <div
         role="progressbar"
-        aria-label="退休月支出覆蓋進度"
+        aria-label={t("dividend.progressAria")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={
@@ -92,16 +94,23 @@ export function DividendCoverageSummaryCard({
         }}
       >
         <span>
-          今年累積配息 {displayMoney(amountsVisible, annualTotalTwd, "TWD")}
-          （年化月均 {displayMoney(amountsVisible, annualizedMonthlyTwd, "TWD")}
-          ）
+          {t("dividend.ytdTotal", {
+            total: displayMoney(amountsVisible, annualTotalTwd, "TWD"),
+            monthly: displayMoney(amountsVisible, annualizedMonthlyTwd, "TWD"),
+          })}
         </span>
         <span>
           {!retirementExpense
-            ? "請於下方「核心參數與事件」設定退休目標月生活費"
+            ? t("dividend.hintSetExpense")
             : annualTotalTwd === 0
-              ? "本年度尚無配息紀錄，可至「個人持倉」記錄配息"
-              : `退休目標月生活費 ${displayMoney(amountsVisible, retirementExpense.monthlyExpenseTwd, "TWD")}`}
+              ? t("dividend.hintNoDividends")
+              : t("dividend.hintTargetExpense", {
+                  amount: displayMoney(
+                    amountsVisible,
+                    retirementExpense.monthlyExpenseTwd,
+                    "TWD",
+                  ),
+                })}
         </span>
       </div>
     </section>

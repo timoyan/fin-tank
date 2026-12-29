@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type {
   RetirementAssetCheckpoint,
   RetirementDisplayMode,
@@ -26,13 +27,10 @@ export interface RetirementKpiStripProps {
   onUpdatePlan?: (patch: Partial<Omit<RetirementPlan, "updated_at">>) => void;
 }
 
-const TARGET_MODE_OPTIONS: Array<{
-  id: RetirementTargetMode;
-  label: string;
-}> = [
-  { id: "living_expense", label: "依生活費推算" },
-  { id: "passive_income", label: "每月被動收入" },
-  { id: "final_asset", label: "最終資產目標" },
+const TARGET_MODE_IDS: RetirementTargetMode[] = [
+  "living_expense",
+  "passive_income",
+  "final_asset",
 ];
 
 const SWR_PRESETS = [3, 3.5, 4, 5];
@@ -53,6 +51,7 @@ export function RetirementKpiStrip({
   plan,
   onUpdatePlan,
 }: RetirementKpiStripProps) {
+  const { t } = useTranslation("retirement");
   const progressClamped = Math.min(
     100,
     Math.max(0, projection.fireProgressPct),
@@ -60,40 +59,68 @@ export function RetirementKpiStrip({
   const swrMultiple = (100 / projection.swrPct).toFixed(1).replace(/\.0$/, "");
   const targetMode = projection.targetMode;
 
-  let targetCardTitle = "FIRE 目標金額與達成率";
+  let targetCardTitle = t("kpi.targetTitleLiving");
   if (targetMode === "passive_income") {
-    targetCardTitle = "被動收入目標本金與達成率";
+    targetCardTitle = t("kpi.targetTitlePassive");
   } else if (targetMode === "final_asset") {
-    targetCardTitle = "最終資產目標與達成率";
+    targetCardTitle = t("kpi.targetTitleFinal");
   }
 
-  let targetCardHint = `目標：${formatTwd(projection.fireTargetTwd)}（SWR ${projection.swrPct}% ＝ ${swrMultiple} 倍${projection.deductPensionsFromTarget ? "，已扣年金" : ""}）`;
+  let targetCardHint = t("kpi.hintLiving", {
+    target: formatTwd(projection.fireTargetTwd),
+    swr: projection.swrPct,
+    multiple: swrMultiple,
+    deducted: projection.deductPensionsFromTarget
+      ? t("kpi.hintDeductedSuffix")
+      : "",
+  });
   if (targetMode === "living_expense" && projection.pensionFullyCoversTarget) {
-    targetCardHint = `政府與職業年金月領 ${formatTwd(projection.totalMonthlyPensionTwd)} 已全額覆蓋月生活費，無額外投資本金缺口`;
+    targetCardHint = t("kpi.hintLivingCovered", {
+      amount: formatTwd(projection.totalMonthlyPensionTwd),
+    });
   } else if (targetMode === "passive_income") {
     if (projection.pensionFullyCoversTarget) {
-      targetCardHint = `目標月領 ${formatTwd(projection.targetMonthlyBasisTwd)} 已由政府年金全額覆蓋；目前資產池約可再月領 ${formatTwd(projection.currentPortfolioMonthlyPassiveTwd)}`;
+      targetCardHint = t("kpi.hintPassiveCovered", {
+        target: formatTwd(projection.targetMonthlyBasisTwd),
+        pool: formatTwd(projection.currentPortfolioMonthlyPassiveTwd),
+      });
     } else {
-      targetCardHint = `目標月領 ${formatTwd(projection.targetMonthlyBasisTwd)} 需本金 ${formatTwd(projection.fireTargetTwd)}（目前資產約月領 ${formatTwd(projection.currentPortfolioMonthlyPassiveTwd)}${projection.deductPensionsFromTarget ? `，含年金合計 ${formatTwd(projection.combinedMonthlyPassiveWithPensionTwd)}` : ""}）`;
+      targetCardHint = t("kpi.hintPassive", {
+        target: formatTwd(projection.targetMonthlyBasisTwd),
+        capital: formatTwd(projection.fireTargetTwd),
+        pool: formatTwd(projection.currentPortfolioMonthlyPassiveTwd),
+        combined: projection.deductPensionsFromTarget
+          ? t("kpi.hintPassiveCombinedSuffix", {
+              amount: formatTwd(
+                projection.combinedMonthlyPassiveWithPensionTwd,
+              ),
+            })
+          : "",
+      });
     }
   } else if (targetMode === "final_asset") {
     const checkpointLabel =
       projection.finalAssetCheckpoint === "retirement_age"
-        ? "退休當下"
-        : "壽命終點";
+        ? t("kpi.checkpointNameRetire")
+        : t("kpi.checkpointNameLife");
     const projected = projection.checkpointProjectedTwd ?? 0;
     const surplus = projection.checkpointSurplusTwd ?? 0;
     const deltaText =
       surplus >= 0
-        ? `高於目標 +${formatTwd(surplus)}`
-        : `距離目標尚差 ${formatTwd(Math.abs(surplus))}`;
-    targetCardHint = `${checkpointLabel}目標 ${formatTwd(projection.fireTargetTwd)}｜推估 ${formatTwd(projected)}（${deltaText}）`;
+        ? t("kpi.deltaAbove", { amount: formatTwd(surplus) })
+        : t("kpi.deltaBelow", { amount: formatTwd(Math.abs(surplus)) });
+    targetCardHint = t("kpi.hintFinal", {
+      checkpoint: checkpointLabel,
+      target: formatTwd(projection.fireTargetTwd),
+      projected: formatTwd(projected),
+      delta: deltaText,
+    });
   }
 
   return (
     <section
       className="glass-panel"
-      aria-label="退休進度總覽"
+      aria-label={t("kpi.sectionAria")}
       style={retirementSectionStyle}
     >
       <div
@@ -106,15 +133,17 @@ export function RetirementKpiStrip({
         }}
       >
         <div style={{ minWidth: 0 }}>
-          <h2 style={retirementCardTitleStyle}>退休計畫總覽</h2>
+          <h2 style={retirementCardTitleStyle}>{t("kpi.title")}</h2>
           <p style={retirementHintStyle}>
-            目前 {projection.currentAge} 歲（{projection.currentYear}{" "}
-            年）｜系統自動整合圈選資產、外部保單、貸款還清與政府年金
+            {t("kpi.subtitle", {
+              age: projection.currentAge,
+              year: projection.currentYear,
+            })}
           </p>
         </div>
 
         <fieldset
-          aria-label="幣值檢視模式"
+          aria-label={t("kpi.displayModeAria")}
           style={{
             margin: 0,
             display: "inline-flex",
@@ -141,7 +170,7 @@ export function RetirementKpiStrip({
                 displayMode === "real" ? "var(--ft-on-rail)" : ft.textMuted,
             }}
           >
-            今日購買力（實質價值）
+            {t("kpi.displayReal")}
           </button>
           <button
             type="button"
@@ -159,7 +188,7 @@ export function RetirementKpiStrip({
                 displayMode === "nominal" ? "var(--ft-on-rail)" : ft.textMuted,
             }}
           >
-            名目金額
+            {t("kpi.displayNominal")}
           </button>
         </fieldset>
       </div>
@@ -167,7 +196,7 @@ export function RetirementKpiStrip({
       {plan && onUpdatePlan && (
         <section
           className="glass-panel-light"
-          aria-label="目標算法與指標切換"
+          aria-label={t("kpi.strategyAria")}
           style={{
             ...retirementSubCardStyle,
             gap: "12px",
@@ -183,7 +212,7 @@ export function RetirementKpiStrip({
             }}
           >
             <fieldset
-              aria-label="退休目標模式"
+              aria-label={t("kpi.targetModeAria")}
               style={{
                 margin: 0,
                 display: "inline-flex",
@@ -195,15 +224,21 @@ export function RetirementKpiStrip({
                 border: `1px solid ${ft.border}`,
               }}
             >
-              {TARGET_MODE_OPTIONS.map((opt) => {
-                const active = plan.target_mode === opt.id;
+              {TARGET_MODE_IDS.map((id) => {
+                const active = plan.target_mode === id;
+                const label =
+                  id === "living_expense"
+                    ? t("kpi.modeLivingExpense")
+                    : id === "passive_income"
+                      ? t("kpi.modePassiveIncome")
+                      : t("kpi.modeFinalAsset");
                 return (
                   <button
-                    key={opt.id}
+                    key={id}
                     type="button"
                     className="ft-btn"
                     aria-pressed={active}
-                    onClick={() => onUpdatePlan({ target_mode: opt.id })}
+                    onClick={() => onUpdatePlan({ target_mode: id })}
                     style={{
                       height: 34,
                       minHeight: 34,
@@ -214,7 +249,7 @@ export function RetirementKpiStrip({
                       color: active ? "var(--ft-on-rail)" : ft.textMuted,
                     }}
                   >
-                    {opt.label}
+                    {label}
                   </button>
                 );
               })}
@@ -236,7 +271,7 @@ export function RetirementKpiStrip({
                     color: ft.textMuted,
                   }}
                 >
-                  提領率 SWR：
+                  {t("kpi.swrLabel")}
                 </span>
                 {SWR_PRESETS.map((rate) => {
                   const active = Math.abs(plan.swr_pct - rate) < 0.001;
@@ -276,7 +311,7 @@ export function RetirementKpiStrip({
             {plan.target_mode !== "final_asset" ? (
               <>
                 <InlineNumericInput
-                  label="自訂提領率 SWR（0.5%–20%）"
+                  label={t("kpi.customSwr")}
                   value={plan.swr_pct}
                   min={0.5}
                   max={20}
@@ -288,7 +323,7 @@ export function RetirementKpiStrip({
 
                 {plan.target_mode === "passive_income" && (
                   <InlineNumericInput
-                    label="目標每月被動收入（TWD）"
+                    label={t("kpi.targetMonthlyPassive")}
                     value={plan.target_monthly_passive_income_twd}
                     min={0}
                     step="1000"
@@ -323,13 +358,13 @@ export function RetirementKpiStrip({
                       })
                     }
                   />
-                  <span>計算目標本金時先扣除三層年金月領</span>
+                  <span>{t("kpi.deductPensions")}</span>
                 </label>
               </>
             ) : (
               <>
                 <InlineNumericInput
-                  label="最終／里程碑目標資產（TWD）"
+                  label={t("kpi.targetFinalAsset")}
                   value={plan.target_final_asset_twd}
                   min={0}
                   step="100000"
@@ -341,18 +376,18 @@ export function RetirementKpiStrip({
                 />
 
                 <div style={retirementFieldLabelStyle}>
-                  <span>資產檢核時點</span>
+                  <span>{t("kpi.checkpointLabel")}</span>
                   <AppSelect
-                    aria-label="資產檢核時點"
+                    aria-label={t("kpi.checkpointLabel")}
                     value={plan.final_asset_checkpoint}
                     options={[
                       {
                         value: "life_expectancy",
-                        label: "規劃壽命終點（最低留存／遺產目標）",
+                        label: t("kpi.checkpointLifeExpectancy"),
                       },
                       {
                         value: "retirement_age",
-                        label: "預定退休年齡（退休當下累積資產）",
+                        label: t("kpi.checkpointRetirementAge"),
                       },
                     ]}
                     onChange={(val) =>
@@ -380,7 +415,7 @@ export function RetirementKpiStrip({
           <div
             style={{ fontSize: "0.8rem", fontWeight: 600, color: ft.textMuted }}
           >
-            目前退休池總值
+            {t("kpi.poolTotalTitle")}
           </div>
           <div
             style={{
@@ -394,9 +429,16 @@ export function RetirementKpiStrip({
             {formatTwd(projection.currentPoolTwd)}
           </div>
           <div style={{ fontSize: "0.8rem", color: ft.textMuted }}>
-            可即時動用部位：{formatTwd(projection.liquidPoolTwd)}
+            {t("kpi.liquidPool", {
+              amount: formatTwd(projection.liquidPoolTwd),
+            })}
             {targetMode !== "final_asset"
-              ? `｜依 ${projection.swrPct}% 約月領 ${formatTwd(projection.currentPortfolioMonthlyPassiveTwd)}`
+              ? t("kpi.estMonthlyPassive", {
+                  swr: projection.swrPct,
+                  amount: formatTwd(
+                    projection.currentPortfolioMonthlyPassiveTwd,
+                  ),
+                })
               : ""}
           </div>
         </div>
@@ -447,7 +489,7 @@ export function RetirementKpiStrip({
           <div
             style={{ fontSize: "0.8rem", fontWeight: 600, color: ft.textMuted }}
           >
-            預計達標年齡
+            {t("kpi.achievedAgeTitle")}
           </div>
           <div
             style={{
@@ -462,13 +504,15 @@ export function RetirementKpiStrip({
             }}
           >
             {projection.targetAchievedAge !== null
-              ? `${projection.targetAchievedAge} 歲`
-              : "尚未達標"}
+              ? t("kpi.ageYears", { age: projection.targetAchievedAge })
+              : t("kpi.notAchieved")}
           </div>
           <div style={{ fontSize: "0.8rem", color: ft.textMuted }}>
             {projection.targetAchievedYear !== null
-              ? `${projection.targetAchievedYear} 年首次跨過目標線`
-              : "規劃期內資產未達目前設定目標"}
+              ? t("kpi.achievedYearHint", {
+                  year: projection.targetAchievedYear,
+                })
+              : t("kpi.notAchievedHint")}
           </div>
         </div>
 
@@ -476,7 +520,7 @@ export function RetirementKpiStrip({
           <div
             style={{ fontSize: "0.8rem", fontWeight: 600, color: ft.textMuted }}
           >
-            資產可支撐年齡
+            {t("kpi.depletionTitle")}
           </div>
           <div
             style={{
@@ -491,13 +535,13 @@ export function RetirementKpiStrip({
             }}
           >
             {projection.depletionAge === null
-              ? "全期無虞"
-              : `可支撐至 ${projection.depletionAge} 歲`}
+              ? t("kpi.fullHorizon")
+              : t("kpi.depletionAgeValue", { age: projection.depletionAge })}
           </div>
           <div style={{ fontSize: "0.8rem", color: ft.textMuted }}>
             {projection.depletionYear === null
-              ? "模擬期末仍保有正向結餘"
-              : `${projection.depletionYear} 年首次出現資金缺口`}
+              ? t("kpi.noDepletionHint")
+              : t("kpi.depletionYearHint", { year: projection.depletionYear })}
           </div>
         </div>
 
@@ -505,7 +549,7 @@ export function RetirementKpiStrip({
           <div
             style={{ fontSize: "0.8rem", fontWeight: 600, color: ft.textMuted }}
           >
-            年金月支出覆蓋率
+            {t("kpi.pensionCoverageTitle")}
           </div>
           <div
             style={{
@@ -519,7 +563,9 @@ export function RetirementKpiStrip({
             {projection.pensionCoveragePct.toFixed(1)}%
           </div>
           <div style={{ fontSize: "0.8rem", color: ft.textMuted }}>
-            請領後預估月領：{formatTwd(projection.totalMonthlyPensionTwd)}
+            {t("kpi.pensionMonthlyHint", {
+              amount: formatTwd(projection.totalMonthlyPensionTwd),
+            })}
           </div>
         </div>
       </div>

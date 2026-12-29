@@ -1,17 +1,12 @@
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
-import {
-  formatFundDataSourceProviderLabel,
-  isInstrumentPriceSyncable,
-} from "@/shared/model/finance/fundNavSync";
+import { isInstrumentPriceSyncable } from "@/shared/model/finance/fundNavSync";
 import {
   canRecordDividendAssetClass,
   formatInstrumentLabel,
 } from "@/shared/model/finance/portfolio";
-import {
-  normalizePortfolioAssetClass,
-  portfolioAssetClassLabel,
-} from "@/shared/model/finance/portfolioBooks";
+import { normalizePortfolioAssetClass } from "@/shared/model/finance/portfolioBooks";
 import { DialogShell } from "@/shared/ui/DialogShell";
 import { BlockBusy } from "@/shared/ui/partialLoad";
 import { PortfolioAddInstrumentForm } from "./PortfolioAddInstrumentForm";
@@ -22,22 +17,30 @@ import { PortfolioSyncDataSourceForm } from "./PortfolioSyncDataSourceForm";
 import { PortfolioUpdatePriceForm } from "./PortfolioUpdatePriceForm";
 import { PositionDetailDialog } from "./PositionDetailDialog";
 import {
-  ASSET_FILTERS,
+  type AssetFilter,
   btnGhost,
   btnPrimary,
   chipStyle,
 } from "./personalPortfolioStyles";
 import { usePersonalPortfolioWorkspace } from "./usePersonalPortfolioWorkspace";
 
+const ASSET_FILTER_VALUES: readonly AssetFilter[] = [
+  "all",
+  "stock",
+  "etf",
+  "fund",
+];
+
 /** 個人投資持倉（扣可投資帳戶；與共享投資簿並存） */
 export default function PersonalPortfolioPanel() {
+  const { t } = useTranslation("portfolio");
   const ws = usePersonalPortfolioWorkspace();
   const rows = ws.showHidden ? ws.hiddenViews : ws.filteredViews;
 
   return (
     <BlockBusy
       busy={ws.sectionLoading}
-      label="載入投資…"
+      label={t("loading")}
       className="glass-panel"
       style={{
         display: "flex",
@@ -65,14 +68,14 @@ export default function PersonalPortfolioPanel() {
             fontWeight: 600,
           }}
         >
-          投資
+          {t("title")}
         </h2>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           <button type="button" style={btnPrimary} onClick={ws.openAdd}>
-            新增標的
+            {t("actions.addInstrument")}
           </button>
           <button type="button" style={btnGhost} onClick={() => ws.openBuy()}>
-            買入
+            {t("actions.buy")}
           </button>
           {ws.syncableLinkedCount > 0 ? (
             <button
@@ -83,10 +86,10 @@ export default function PersonalPortfolioPanel() {
               onClick={() => void ws.handleSyncAll()}
             >
               {ws.syncAllRunning
-                ? "同步中…"
+                ? t("actions.syncing")
                 : ws.syncAllCooldown
-                  ? "請稍後再試"
-                  : "一鍵同步"}
+                  ? t("actions.tryLater")
+                  : t("actions.syncAll")}
             </button>
           ) : null}
         </div>
@@ -98,8 +101,7 @@ export default function PersonalPortfolioPanel() {
           color: "var(--ft-text-muted)",
         }}
       >
-        個人持倉（股票／ETF／基金）。買賣會扣／入可投資水箱；與「共享 →
-        投資」簿分開。
+        {t("subtitle")}
       </p>
       {ws.syncAllMessage ? (
         <p
@@ -127,14 +129,14 @@ export default function PersonalPortfolioPanel() {
           alignItems: "center",
         }}
       >
-        {ASSET_FILTERS.map((f) => (
+        {ASSET_FILTER_VALUES.map((value) => (
           <button
-            key={f.value}
+            key={value}
             type="button"
-            style={chipStyle(ws.assetFilter === f.value)}
-            onClick={() => ws.setAssetFilter(f.value)}
+            style={chipStyle(ws.assetFilter === value)}
+            onClick={() => ws.setAssetFilter(value)}
           >
-            {f.label}
+            {t(`assetClasses.${value}`)}
           </button>
         ))}
         {ws.hiddenViews.length > 0 ? (
@@ -142,10 +144,10 @@ export default function PersonalPortfolioPanel() {
             type="button"
             style={chipStyle(ws.showHidden)}
             aria-pressed={ws.showHidden}
-            aria-label="已隱藏列表"
+            aria-label={t("actions.hiddenListAria")}
             onClick={() => ws.setShowHidden((on) => !on)}
           >
-            {ws.showHidden ? "隱藏已隱藏" : "顯示已隱藏"}
+            {ws.showHidden ? t("actions.hideHidden") : t("actions.showHidden")}
           </button>
         ) : null}
       </div>
@@ -160,11 +162,11 @@ export default function PersonalPortfolioPanel() {
         >
           {ws.views.length === 0
             ? ws.unboughtInstruments.length > 0
-              ? "尚無持倉。可直接從下方待買入標的點「買入」。"
-              : "尚無持倉。請先新增標的再買入。"
+              ? t("empty.withUnbought")
+              : t("empty.withoutUnbought")
             : ws.hiddenViews.length > 0
-              ? "持倉都已隱藏。"
-              : "此類別尚無持倉。"}
+              ? t("empty.allHidden")
+              : t("empty.inCategory")}
         </p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -180,7 +182,9 @@ export default function PersonalPortfolioPanel() {
                 <button
                   type="button"
                   aria-pressed={hidden}
-                  aria-label={`切換${formatInstrumentLabel(v.instrument)}顯示`}
+                  aria-label={t("actions.toggleVisibilityAria", {
+                    name: formatInstrumentLabel(v.instrument),
+                  })}
                   onClick={() => ws.toggleInstrumentHidden(v.instrument.id)}
                   style={{
                     display: "inline-flex",
@@ -251,9 +255,10 @@ export default function PersonalPortfolioPanel() {
                           color: "var(--ft-text-faint)",
                         }}
                       >
-                        {portfolioAssetClassLabel(cls)} · 數量 {v.quantity} ·
-                        成本 {formatMoney(v.cost_basis, v.instrument.currency)}{" "}
-                        · 市價{" "}
+                        {t(`assetClasses.${cls}`)} · {t("metrics.quantity")}{" "}
+                        {v.quantity} · {t("metrics.cost")}{" "}
+                        {formatMoney(v.cost_basis, v.instrument.currency)} ·{" "}
+                        {t("metrics.price")}{" "}
                         {formatMoney(
                           v.instrument.last_price,
                           v.instrument.currency,
@@ -272,8 +277,8 @@ export default function PersonalPortfolioPanel() {
                           }}
                         >
                           {v.instrument.last_synced_nav_date
-                            ? `${v.instrument.last_synced_nav_date} · ${formatFundDataSourceProviderLabel(v.instrument.data_source_provider)}`
-                            : "尚未同步"}
+                            ? `${v.instrument.last_synced_nav_date} · ${t(`providers.${v.instrument.data_source_provider}`)}`
+                            : t("metrics.notSynced")}
                         </span>
                       ) : null}
                     </span>
@@ -337,14 +342,14 @@ export default function PersonalPortfolioPanel() {
                       style={btnGhost}
                       onClick={() => ws.openBuy(v)}
                     >
-                      加碼
+                      {t("actions.addMore")}
                     </button>
                     <button
                       type="button"
                       style={btnGhost}
                       onClick={() => ws.openSell(v)}
                     >
-                      賣出
+                      {t("actions.sell")}
                     </button>
                     {canRecordDividendAssetClass(cls) ? (
                       <button
@@ -352,7 +357,7 @@ export default function PersonalPortfolioPanel() {
                         style={btnGhost}
                         onClick={() => ws.openDividend(v)}
                       >
-                        配息
+                        {t("actions.dividend")}
                       </button>
                     ) : null}
                     <button
@@ -360,7 +365,7 @@ export default function PersonalPortfolioPanel() {
                       style={btnGhost}
                       onClick={() => ws.openPrice(v)}
                     >
-                      改市價
+                      {t("actions.updatePrice")}
                     </button>
                     {isInstrumentPriceSyncable(v.instrument) ? (
                       <button
@@ -368,7 +373,7 @@ export default function PersonalPortfolioPanel() {
                         style={btnGhost}
                         onClick={() => ws.openDataSource(v)}
                       >
-                        資料來源
+                        {t("actions.dataSource")}
                       </button>
                     ) : null}
                   </div>
@@ -381,7 +386,7 @@ export default function PersonalPortfolioPanel() {
 
       {!ws.showHidden && ws.unboughtInstruments.length > 0 ? (
         <section
-          aria-label="待買入標的"
+          aria-label={t("watchlist.ariaLabel")}
           style={{
             display: "flex",
             flexDirection: "column",
@@ -397,7 +402,7 @@ export default function PersonalPortfolioPanel() {
               color: "var(--ft-text-muted)",
             }}
           >
-            待買入標的
+            {t("watchlist.title")}
           </h3>
           {ws.unboughtInstruments.map((inst) => {
             const cls = normalizePortfolioAssetClass(inst.asset_class);
@@ -432,9 +437,9 @@ export default function PersonalPortfolioPanel() {
                       color: "var(--ft-text-faint)",
                     }}
                   >
-                    {portfolioAssetClassLabel(cls)} · {inst.currency}
+                    {t(`assetClasses.${cls}`)} · {inst.currency}
                     {inst.last_price > 0
-                      ? ` · 市價 ${formatMoney(inst.last_price, inst.currency, { decimals: true })}`
+                      ? ` · ${t("metrics.price")} ${formatMoney(inst.last_price, inst.currency, { decimals: true })}`
                       : ""}
                   </span>
                   {isInstrumentPriceSyncable(inst) &&
@@ -449,8 +454,8 @@ export default function PersonalPortfolioPanel() {
                       }}
                     >
                       {inst.last_synced_nav_date
-                        ? `${inst.last_synced_nav_date} · ${formatFundDataSourceProviderLabel(inst.data_source_provider)}`
-                        : "尚未同步"}
+                        ? `${inst.last_synced_nav_date} · ${t(`providers.${inst.data_source_provider}`)}`
+                        : t("metrics.notSynced")}
                     </span>
                   ) : null}
                 </div>
@@ -466,14 +471,14 @@ export default function PersonalPortfolioPanel() {
                     style={btnGhost}
                     onClick={() => ws.openBuyForInstrument(inst)}
                   >
-                    買入
+                    {t("actions.buy")}
                   </button>
                   <button
                     type="button"
                     style={btnGhost}
                     onClick={() => ws.openPriceForInstrument(inst)}
                   >
-                    改市價
+                    {t("actions.updatePrice")}
                   </button>
                   {isInstrumentPriceSyncable(inst) ? (
                     <button
@@ -481,7 +486,7 @@ export default function PersonalPortfolioPanel() {
                       style={btnGhost}
                       onClick={() => ws.openDataSourceForInstrument(inst)}
                     >
-                      資料來源
+                      {t("actions.dataSource")}
                     </button>
                   ) : null}
                   <button
@@ -489,7 +494,7 @@ export default function PersonalPortfolioPanel() {
                     style={btnGhost}
                     onClick={() => ws.openDeleteInstrument(inst)}
                   >
-                    刪除
+                    {t("actions.delete")}
                   </button>
                 </div>
               </div>
@@ -502,18 +507,18 @@ export default function PersonalPortfolioPanel() {
         <DialogShell
           ariaLabel={
             ws.dialog === "add"
-              ? "新增標的"
+              ? t("dialogs.addTitle")
               : ws.dialog === "buy"
-                ? "買入"
+                ? t("dialogs.buyTitle")
                 : ws.dialog === "sell"
-                  ? "賣出"
+                  ? t("dialogs.sellTitle")
                   : ws.dialog === "dividend"
-                    ? "配息"
+                    ? t("dialogs.dividendTitle")
                     : ws.dialog === "price"
-                      ? "更新市價"
+                      ? t("dialogs.priceTitle")
                       : ws.dialog === "deleteInstrument"
-                        ? "刪除標的"
-                        : "資料來源"
+                        ? t("dialogs.deleteTitle")
+                        : t("dialogs.dataSourceTitle")
           }
           onClose={() => ws.setDialog(null)}
           layer="dialog"
@@ -602,7 +607,7 @@ export default function PersonalPortfolioPanel() {
                   fontSize: "1rem",
                 }}
               >
-                刪除標的
+                {t("dialogs.deleteTitle")}
               </h3>
               <p
                 style={{
@@ -611,7 +616,9 @@ export default function PersonalPortfolioPanel() {
                   color: "var(--ft-text-secondary)",
                 }}
               >
-                確定刪除「{formatInstrumentLabel(ws.activeInstrument)}」？
+                {t("dialogs.deleteConfirm", {
+                  name: formatInstrumentLabel(ws.activeInstrument),
+                })}
               </p>
               {ws.deleteInstrumentError ? (
                 <p
@@ -638,14 +645,14 @@ export default function PersonalPortfolioPanel() {
                   style={btnGhost}
                   onClick={() => ws.setDialog(null)}
                 >
-                  取消
+                  {t("actions.cancel")}
                 </button>
                 <button
                   type="button"
                   style={btnPrimary}
                   onClick={ws.handleDeleteInstrumentConfirm}
                 >
-                  確定刪除
+                  {t("actions.confirmDelete")}
                 </button>
               </div>
             </div>

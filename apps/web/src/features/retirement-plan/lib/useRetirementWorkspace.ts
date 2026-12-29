@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
 import {
@@ -60,6 +61,7 @@ export interface UseRetirementWorkspaceOpts {
  * multi-year projection output for the retirement planning workspace.
  */
 export function useRetirementWorkspace({ userId }: UseRetirementWorkspaceOpts) {
+  const { t } = useTranslation("retirement");
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth() + 1;
   const personalEnabled = usePersonalReadsEnabled();
@@ -159,7 +161,7 @@ export function useRetirementWorkspace({ userId }: UseRetirementWorkspaceOpts) {
     userId ?? "",
     "synced",
     identityStatsMap,
-    "無法載入年度支出統計",
+    t("errors.loadYearExpense"),
     { ...EMPTY_YEAR_STATS, year: currentYear },
   );
   const { value: previousYearStats } = useYearStatsQuery(
@@ -167,7 +169,7 @@ export function useRetirementWorkspace({ userId }: UseRetirementWorkspaceOpts) {
     userId ?? "",
     "synced",
     identityStatsMap,
-    "無法載入年度支出統計",
+    t("errors.loadYearExpense"),
     { ...EMPTY_YEAR_STATS, year: currentYear - 1 },
   );
   const emptyDividend = useMemo(
@@ -180,7 +182,7 @@ export function useRetirementWorkspace({ userId }: UseRetirementWorkspaceOpts) {
       userId ?? "",
       "synced",
       identityDividendStatsMap,
-      "無法載入配息統計",
+      t("errors.loadDividendStats"),
       emptyDividend,
       "dividend-year",
     );
@@ -255,6 +257,8 @@ export function useRetirementWorkspace({ userId }: UseRetirementWorkspaceOpts) {
         currentYear,
         currentMonth,
         maxYear: plan.birth_year + plan.life_expectancy_age,
+        translate: (key, values) =>
+          values ? String(t(key, values)) : String(t(key)),
       }),
     [
       loansCatalog.loans,
@@ -263,6 +267,7 @@ export function useRetirementWorkspace({ userId }: UseRetirementWorkspaceOpts) {
       plan.life_expectancy_age,
       currentYear,
       currentMonth,
+      t,
     ],
   );
 

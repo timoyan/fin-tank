@@ -1,5 +1,6 @@
 import type React from "react";
 import { useId, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import {
   buildFundingSelectGroups,
@@ -18,22 +19,17 @@ import {
   useMergedPositions,
 } from "@/shared/lib/usePersonalDomainQuery";
 import {
-  formatFundDataSourceProviderLabel,
   isInstrumentPriceSyncable,
   isStockPriceProvider,
 } from "@/shared/model/finance/fundNavSync";
 import {
   canRecordDividendAssetClass,
   formatInstrumentLabel,
-  formatPositionTradeKindLabel,
   getPositionViews,
   listPositionTradeDetails,
   sumPositionDividends,
 } from "@/shared/model/finance/portfolio";
-import {
-  normalizePortfolioAssetClass,
-  portfolioAssetClassLabel,
-} from "@/shared/model/finance/portfolioBooks";
+import { normalizePortfolioAssetClass } from "@/shared/model/finance/portfolioBooks";
 import { useFinanceStore } from "@/shared/model/finance/store";
 import type { PositionView } from "@/shared/model/finance/types";
 import AppSelect from "@/shared/ui/AppSelect";
@@ -89,12 +85,14 @@ function TradeRowBody({
   editable: boolean;
   onEdit: () => void;
 }) {
+  const { t } = useTranslation("portfolio");
   const customNote =
     row.kind === "dividend" &&
     row.description?.trim() &&
     row.description.trim() !== "配息"
       ? row.description.trim()
       : null;
+  const kindLabel = t(`tradeKinds.${row.kind}`, { defaultValue: row.kind });
   const rowContent = (
     <>
       <span style={{ display: "block", minWidth: 0 }}>
@@ -105,8 +103,13 @@ function TradeRowBody({
             fontWeight: 600,
           }}
         >
-          <span>{formatPositionTradeKindLabel(row.kind)}</span>
-          {row.quantity != null ? <span> · 數量 {row.quantity}</span> : null}
+          <span>{kindLabel}</span>
+          {row.quantity != null ? (
+            <span>
+              {" "}
+              · {t("metrics.quantity")} {row.quantity}
+            </span>
+          ) : null}
         </span>
         <span style={{ display: "block", color: "var(--ft-text-faint)" }}>
           {row.date} · {row.fundingLabel}
@@ -166,6 +169,7 @@ export function PositionDetailDialog({
   amountsVisible = true,
   onClose,
 }: PositionDetailDialogProps) {
+  const { t } = useTranslation("portfolio");
   const editDateId = useId();
   const slice = useFinanceStore(
     useShallow((s) => ({
@@ -256,26 +260,29 @@ export function PositionDetailDialog({
   const cls = normalizePortfolioAssetClass(liveView.instrument.asset_class);
   const cur = liveView.instrument.currency;
   const summaryRows: { label: string; value: string }[] = [
-    { label: "標的", value: formatInstrumentLabel(liveView.instrument) },
-    { label: "資產類別", value: portfolioAssetClassLabel(cls) },
-    { label: "幣別", value: cur },
-    { label: "數量", value: String(liveView.quantity) },
     {
-      label: "成本",
+      label: t("metrics.instrument"),
+      value: formatInstrumentLabel(liveView.instrument),
+    },
+    { label: t("metrics.assetClass"), value: t(`assetClasses.${cls}`) },
+    { label: t("metrics.currency"), value: cur },
+    { label: t("metrics.quantity"), value: String(liveView.quantity) },
+    {
+      label: t("metrics.cost"),
       value: displayMoney(amountsVisible, liveView.cost_basis, cur),
     },
     {
-      label: "市價",
+      label: t("metrics.price"),
       value: displayMoney(amountsVisible, liveView.instrument.last_price, cur, {
         decimals: true,
       }),
     },
     {
-      label: "市值",
+      label: t("metrics.marketValue"),
       value: displayMoney(amountsVisible, liveView.market_value, cur),
     },
     {
-      label: "未實現損益",
+      label: t("metrics.unrealizedPnl"),
       value: displayMoney(amountsVisible, liveView.unrealized_pnl, cur, {
         signed: true,
       }),
@@ -283,7 +290,7 @@ export function PositionDetailDialog({
     ...(canRecordDividendAssetClass(cls) || totalDividends > 0
       ? [
           {
-            label: "累計配息",
+            label: t("metrics.totalDividends"),
             value: displayMoney(amountsVisible, totalDividends, cur),
           },
         ]
@@ -295,11 +302,11 @@ export function PositionDetailDialog({
             label: isStockPriceProvider(
               liveView.instrument.data_source_provider,
             )
-              ? "收盤價資料來源"
-              : "淨值資料來源",
+              ? t("metrics.closePriceSource")
+              : t("metrics.navSource"),
             value: liveView.instrument.last_synced_nav_date
-              ? `${liveView.instrument.last_synced_nav_date} · ${formatFundDataSourceProviderLabel(liveView.instrument.data_source_provider)}`
-              : "尚未同步",
+              ? `${liveView.instrument.last_synced_nav_date} · ${t(`providers.${liveView.instrument.data_source_provider}`)}`
+              : t("metrics.notSynced"),
           },
         ]
       : []),
@@ -343,11 +350,7 @@ export function PositionDetailDialog({
   }
 
   function cancelBuy(txId: string) {
-    if (
-      !window.confirm(
-        "確定要取消這筆買入嗎？持股與成本會重算，扣款會退回原來的水箱。",
-      )
-    ) {
+    if (!window.confirm(t("confirm.cancelBuy"))) {
       return;
     }
     const error = deletePositionBuy({
@@ -375,8 +378,8 @@ export function PositionDetailDialog({
           t.position_id === view.id,
       );
     const confirmMsg = hasPairedDrip
-      ? "確定要刪除這筆配息嗎？此筆包含配息再投資，持股數量、成本與入帳水箱將一併沖銷。"
-      : "確定要刪除這筆配息嗎？入帳水箱餘額會扣回原配息金額。";
+      ? t("confirm.deleteDividendWithDrip")
+      : t("confirm.deleteDividend");
     if (!window.confirm(confirmMsg)) {
       return;
     }
@@ -417,7 +420,7 @@ export function PositionDetailDialog({
       !editForm.cashTankId ||
       (editForm.kind === "sell" && !editForm.realizedCategoryId)
     ) {
-      setEditError("請完整填寫所有欄位（數量／金額需大於 0）");
+      setEditError(t("validation.editIncomplete"));
       return;
     }
     const error = editPositionTrade({
@@ -441,7 +444,9 @@ export function PositionDetailDialog({
 
   return (
     <DialogShell
-      ariaLabel={`持倉詳情：${formatInstrumentLabel(liveView.instrument)}`}
+      ariaLabel={t("dialogs.detailAria", {
+        name: formatInstrumentLabel(liveView.instrument),
+      })}
       onClose={onClose}
       layer="dialog"
       contentClassName="glass-panel"
@@ -462,10 +467,10 @@ export function PositionDetailDialog({
         }}
       >
         <strong style={{ color: "var(--ft-text-secondary)", fontSize: "1rem" }}>
-          投資詳情
+          {t("dialogs.detailTitle")}
         </strong>
         <button type="button" style={btnGhost} onClick={onClose}>
-          關閉
+          {t("actions.close")}
         </button>
       </div>
       <dl
@@ -509,7 +514,7 @@ export function PositionDetailDialog({
             marginBottom: 8,
           }}
         >
-          交易明細
+          {t("dialogs.tradesTitle")}
         </strong>
         {cancelError ? (
           <p
@@ -531,7 +536,7 @@ export function PositionDetailDialog({
               color: "var(--ft-text-faint)",
             }}
           >
-            此持倉尚無任何交易明細。
+            {t("empty.noTrades")}
           </p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -571,7 +576,7 @@ export function PositionDetailDialog({
                         style={rowActionBtnStyle}
                         onClick={() => cancelBuy(row.id)}
                       >
-                        取消買入
+                        {t("actions.cancelBuy")}
                       </button>
                     ) : null}
                     {row.kind === "dividend" ? (
@@ -580,7 +585,7 @@ export function PositionDetailDialog({
                         style={rowActionBtnStyle}
                         onClick={() => deleteDividend(row.id)}
                       >
-                        刪除配息
+                        {t("actions.deleteDividend")}
                       </button>
                     ) : null}
                   </div>
@@ -609,7 +614,7 @@ export function PositionDetailDialog({
                           gap: 4,
                         }}
                       >
-                        日期
+                        {t("forms.date")}
                         <DateField
                           id={editDateId}
                           value={editForm.date}
@@ -631,7 +636,7 @@ export function PositionDetailDialog({
                           gap: 4,
                         }}
                       >
-                        數量
+                        {t("forms.quantity")}
                         <input
                           type="number"
                           step="any"
@@ -656,7 +661,7 @@ export function PositionDetailDialog({
                           gap: 4,
                         }}
                       >
-                        成交金額
+                        {t("forms.tradeAmount")}
                         <input
                           type="number"
                           step="any"
@@ -682,7 +687,9 @@ export function PositionDetailDialog({
                         }}
                       >
                         <span>
-                          {editForm.kind === "buy" ? "扣款水箱" : "入帳水箱"}
+                          {editForm.kind === "buy"
+                            ? t("forms.debitTank")
+                            : t("forms.creditTank")}
                         </span>
                         <AppSelect
                           value={editForm.cashTankId}
@@ -692,7 +699,9 @@ export function PositionDetailDialog({
                           required
                           options={cashTankOpts}
                           aria-label={
-                            editForm.kind === "buy" ? "扣款水箱" : "入帳水箱"
+                            editForm.kind === "buy"
+                              ? t("forms.debitTank")
+                              : t("forms.creditTank")
                           }
                         />
                       </div>
@@ -706,7 +715,7 @@ export function PositionDetailDialog({
                             gap: 4,
                           }}
                         >
-                          <span>已實現損益科目</span>
+                          <span>{t("forms.realizedCategory")}</span>
                           <PersonalCategorySelect
                             mode="payment"
                             value={editForm.realizedCategoryId}
@@ -717,7 +726,7 @@ export function PositionDetailDialog({
                               })
                             }
                             required
-                            aria-label="已實現損益科目"
+                            aria-label={t("forms.realizedCategory")}
                           />
                         </div>
                       ) : null}
@@ -747,10 +756,10 @@ export function PositionDetailDialog({
                           style={btnGhost}
                           onClick={closeEdit}
                         >
-                          取消
+                          {t("actions.cancel")}
                         </button>
                         <button type="submit" style={btnPrimary}>
-                          儲存
+                          {t("actions.save")}
                         </button>
                       </div>
                     </form>
@@ -764,7 +773,7 @@ export function PositionDetailDialog({
 
       <div>
         <button type="button" style={btnPrimary} onClick={onClose}>
-          關閉
+          {t("actions.close")}
         </button>
       </div>
     </DialogShell>

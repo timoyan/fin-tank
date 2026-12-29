@@ -1,14 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { normalizePortfolioAssetClass } from "@/shared/model/finance/portfolioBooks";
 import type { PortfolioAssetClass } from "@/shared/model/finance/types";
 import AppSelect from "@/shared/ui/AppSelect";
 import { Field } from "./PersonalPortfolioField";
-import {
-  ASSET_CLASS_OPTIONS,
-  btnGhost,
-  btnPrimary,
-  inputStyle,
-} from "./personalPortfolioStyles";
+import { btnGhost, btnPrimary, inputStyle } from "./personalPortfolioStyles";
 
 export interface PortfolioAddInstrumentFormProps {
   onSubmit: (values: {
@@ -25,11 +21,21 @@ export function PortfolioAddInstrumentForm({
   onSubmit,
   onCancel,
 }: PortfolioAddInstrumentFormProps) {
+  const { t } = useTranslation("portfolio");
   const [symbol, setSymbol] = useState("");
   const [name, setName] = useState("");
   const [currency, setCurrency] = useState<"TWD" | "USD">("TWD");
   const [assetClass, setAssetClass] = useState<PortfolioAssetClass>("stock");
   const [price, setPrice] = useState("");
+
+  const assetClassOptions = useMemo(
+    () => [
+      { value: "stock", label: t("assetClasses.stock") },
+      { value: "etf", label: t("assetClasses.etf") },
+      { value: "fund", label: t("assetClasses.fund") },
+    ],
+    [t],
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,10 +58,10 @@ export function PortfolioAddInstrumentForm({
       <h3
         style={{ margin: 0, color: "var(--ft-accent-pale)", fontSize: "1rem" }}
       >
-        新增標的
+        {t("dialogs.addTitle")}
       </h3>
 
-      <Field label="代號">
+      <Field label={t("forms.symbol")}>
         <input
           value={symbol}
           onChange={(e) => setSymbol(e.target.value)}
@@ -63,7 +69,7 @@ export function PortfolioAddInstrumentForm({
           style={inputStyle}
         />
       </Field>
-      <Field label="名稱">
+      <Field label={t("forms.name")}>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -71,14 +77,14 @@ export function PortfolioAddInstrumentForm({
           style={inputStyle}
         />
       </Field>
-      <Field label="類別">
+      <Field label={t("forms.category")}>
         <AppSelect
           value={assetClass}
           onChange={(v) => setAssetClass(normalizePortfolioAssetClass(v))}
-          options={ASSET_CLASS_OPTIONS}
+          options={assetClassOptions}
         />
       </Field>
-      <Field label="幣別">
+      <Field label={t("forms.currency")}>
         <AppSelect
           value={currency}
           onChange={(v) => setCurrency(v as "TWD" | "USD")}
@@ -88,7 +94,7 @@ export function PortfolioAddInstrumentForm({
           ]}
         />
       </Field>
-      <Field label="初始市價（可後改）">
+      <Field label={t("forms.initialPrice")}>
         <input
           type="number"
           step="any"
@@ -107,10 +113,10 @@ export function PortfolioAddInstrumentForm({
         }}
       >
         <button type="button" style={btnGhost} onClick={onCancel}>
-          取消
+          {t("actions.cancel")}
         </button>
         <button type="submit" style={btnPrimary}>
-          確定
+          {t("actions.confirm")}
         </button>
       </div>
     </form>

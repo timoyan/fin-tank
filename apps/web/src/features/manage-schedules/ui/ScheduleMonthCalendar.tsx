@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import { defaultCalendarMonth } from "@/shared/lib/monthCalendar";
 import type { ScheduleRule } from "@/shared/model/finance/types";
@@ -14,6 +15,7 @@ export default function ScheduleMonthCalendar({
   schedules,
   onSelectSchedule,
 }: ScheduleMonthCalendarProps) {
+  const { t } = useTranslation("schedules");
   const [yearMonth, setYearMonth] = useState(() =>
     defaultCalendarMonth(new Date().getFullYear()),
   );
@@ -36,7 +38,7 @@ export default function ScheduleMonthCalendar({
       <MonthCalendarGrid
         yearMonth={yearMonth}
         onYearMonthChange={setYearMonth}
-        caption="顯示進行中的排程日期 · 點選項目可編輯"
+        caption={t("workspace.calendarCaption")}
         fillAvailableHeight
         cellMinHeight={72}
         cellMaxHeight={140}

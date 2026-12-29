@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   type CsvExportDataset,
   type CsvExportParams,
@@ -14,22 +15,6 @@ import { StepUpModal } from "@/shared/auth/StepUpModal";
 import { isStepUpRequiredError } from "@/shared/auth/sessionOpsApi";
 import { useApp } from "@/shared/model/appContext";
 import AppSelect, { type AppSelectOption } from "@/shared/ui/AppSelect";
-
-const DATASET_OPTIONS: AppSelectOption[] = [
-  { value: "transactions", label: "日常流水" },
-  { value: "investments", label: "投資交易明細" },
-  { value: "dividends", label: "配息明細" },
-];
-
-const PERIOD_OPTIONS: AppSelectOption[] = [
-  { value: "year", label: "全年度" },
-  { value: "month", label: "單月" },
-];
-
-const MONTH_OPTIONS: AppSelectOption[] = Array.from({ length: 12 }, (_, i) => ({
-  value: String(i + 1),
-  label: `${i + 1} 月`,
-}));
 
 export type CsvExportSectionProps = {
   initialDataset?: CsvExportDataset;
@@ -52,9 +37,36 @@ export function CsvExportSection({
   online: onlineProp,
   downloadFn = downloadPersonalCsv,
 }: CsvExportSectionProps) {
+  const { t } = useTranslation("tools");
   const { user, isOnline } = useApp();
   const userId = userIdProp ?? user?.id ?? null;
   const online = onlineProp ?? isOnline;
+
+  const datasetOptions = useMemo<AppSelectOption[]>(
+    () => [
+      { value: "transactions", label: t("csvExport.datasets.transactions") },
+      { value: "investments", label: t("csvExport.datasets.investments") },
+      { value: "dividends", label: t("csvExport.datasets.dividends") },
+    ],
+    [t],
+  );
+
+  const periodOptions = useMemo<AppSelectOption[]>(
+    () => [
+      { value: "year", label: t("csvExport.periods.year") },
+      { value: "month", label: t("csvExport.periods.month") },
+    ],
+    [t],
+  );
+
+  const monthOptions = useMemo<AppSelectOption[]>(
+    () =>
+      Array.from({ length: 12 }, (_, i) => ({
+        value: String(i + 1),
+        label: t("csvExport.fields.monthOption", { month: i + 1 }),
+      })),
+    [t],
+  );
 
   const now = new Date();
   const currentYear = now.getFullYear();
@@ -79,10 +91,13 @@ export function CsvExportSection({
     const minYear = Math.min(2020, year);
     const opts: AppSelectOption[] = [];
     for (let y = maxYear; y >= minYear; y--) {
-      opts.push({ value: String(y), label: `${y} 年` });
+      opts.push({
+        value: String(y),
+        label: t("csvExport.fields.yearOption", { year: y }),
+      });
     }
     return opts;
-  }, [currentYear, year]);
+  }, [currentYear, year, t]);
 
   const disabled = !userId || !online || downloading;
 
@@ -91,9 +106,14 @@ export function CsvExportSection({
     try {
       const res = await downloadFn(params);
       if (res.rowCount === 0) {
-        setMessage(`此期間無資料，已下載空表頭檔案（${res.filename}）`);
+        setMessage(t("csvExport.status.emptyFile", { filename: res.filename }));
       } else {
-        setMessage(`已下載 ${res.filename}（共 ${res.rowCount} 筆）`);
+        setMessage(
+          t("csvExport.status.downloaded", {
+            filename: res.filename,
+            count: res.rowCount,
+          }),
+        );
       }
     } catch (e) {
       if (await isStepUpRequiredError(e)) {
@@ -106,11 +126,13 @@ export function CsvExportSection({
           });
           setError(null);
         } catch {
-          setError("請先重新驗證身份後再匯出 CSV");
+          setError(t("csvExport.errors.stepUpRequired"));
         }
         return;
       }
-      setError(e instanceof Error ? e.message : "匯出失敗，請稍後再試");
+      setError(
+        e instanceof Error ? e.message : t("csvExport.errors.genericFailed"),
+      );
     } finally {
       setDownloading(false);
     }
@@ -120,11 +142,11 @@ export function CsvExportSection({
     setMessage(null);
     setError(null);
     if (!userId) {
-      setError("請先登入後再匯出 CSV");
+      setError(t("csvExport.errors.loginRequired"));
       return;
     }
     if (!online) {
-      setError("需連線才能自遠端匯出 CSV");
+      setError(t("csvExport.errors.onlineRequired"));
       return;
     }
 
@@ -146,7 +168,7 @@ export function CsvExportSection({
             color: "var(--ft-text)",
           }}
         >
-          CSV 明細匯出
+          {t("csvExport.title")}
         </h3>
       ) : null}
       <p
@@ -157,8 +179,7 @@ export function CsvExportSection({
           lineHeight: 1.45,
         }}
       >
-        自雲端匯出個人 UTF-8 BOM CSV 明細檔，可直接於 Excel 或 Google Sheets
-        開啟與加總（不包含共享帳本與共享投資簿）。
+        {t("csvExport.description")}
       </p>
 
       <div
@@ -179,12 +200,12 @@ export function CsvExportSection({
           }}
         >
           <span style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}>
-            資料集
+            {t("csvExport.fields.dataset")}
           </span>
           <AppSelect
-            aria-label="資料集"
+            aria-label={t("csvExport.fields.dataset")}
             value={dataset}
-            options={DATASET_OPTIONS}
+            options={datasetOptions}
             onChange={(val) => {
               setDataset(val as CsvExportDataset);
               setMessage(null);
@@ -203,12 +224,12 @@ export function CsvExportSection({
           }}
         >
           <span style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}>
-            期間
+            {t("csvExport.fields.period")}
           </span>
           <AppSelect
-            aria-label="期間"
+            aria-label={t("csvExport.fields.period")}
             value={period}
-            options={PERIOD_OPTIONS}
+            options={periodOptions}
             onChange={(val) => {
               setPeriod(val as CsvExportPeriod);
               setMessage(null);
@@ -227,10 +248,10 @@ export function CsvExportSection({
           }}
         >
           <span style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}>
-            年份
+            {t("csvExport.fields.year")}
           </span>
           <AppSelect
-            aria-label="年份"
+            aria-label={t("csvExport.fields.year")}
             value={String(year)}
             options={yearOptions}
             onChange={(val) => {
@@ -255,12 +276,12 @@ export function CsvExportSection({
             <span
               style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}
             >
-              月份
+              {t("csvExport.fields.month")}
             </span>
             <AppSelect
-              aria-label="月份"
+              aria-label={t("csvExport.fields.month")}
               value={String(month)}
-              options={MONTH_OPTIONS}
+              options={monthOptions}
               onChange={(val) => {
                 const parsed = Number.parseInt(val, 10);
                 if (Number.isInteger(parsed)) setMonth(parsed);
@@ -284,7 +305,9 @@ export function CsvExportSection({
           width: compact ? "100%" : undefined,
         }}
       >
-        {downloading ? "匯出中…" : "匯出 CSV"}
+        {downloading
+          ? t("csvExport.actions.exporting")
+          : t("csvExport.actions.export")}
       </button>
 
       {!userId ? (
@@ -295,7 +318,7 @@ export function CsvExportSection({
             color: "var(--ft-text-muted)",
           }}
         >
-          請先登入後再匯出 CSV
+          {t("csvExport.errors.loginRequired")}
         </p>
       ) : !online ? (
         <p
@@ -305,7 +328,7 @@ export function CsvExportSection({
             color: "var(--ft-text-muted)",
           }}
         >
-          需連線才能自遠端匯出 CSV
+          {t("csvExport.errors.onlineRequired")}
         </p>
       ) : null}
 
@@ -359,7 +382,7 @@ export function CsvExportSection({
           hasPassword={stepUpState.data.hasPassword}
           passkeyCount={stepUpState.data.passkeyCount}
           linkedIdentities={stepUpState.data.identities}
-          description="匯出個人財務 CSV 屬於敏感操作，請先重新驗證身份（驗證後 10 分鐘內有效）。"
+          description={t("csvExport.stepUpDescription")}
           oidcRedirect="/settings?settingsTab=export"
         />
       ) : null}

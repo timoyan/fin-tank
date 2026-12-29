@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { PersonalCategorySelect } from "@/entities/category";
 import {
   AUTO_DIVIDEND_CATEGORY_VALUE,
@@ -28,13 +29,6 @@ export interface PortfolioDividendFormProps {
   onCancel: () => void;
 }
 
-const AUTO_DIVIDEND_TOP_OPTIONS = [
-  {
-    value: AUTO_DIVIDEND_CATEGORY_VALUE,
-    label: "投資 · 配息（送出時自動建立）",
-  },
-];
-
 const labelWrapStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
@@ -51,10 +45,21 @@ export function PortfolioDividendForm({
   onSubmit,
   onCancel,
 }: PortfolioDividendFormProps) {
+  const { t } = useTranslation("portfolio");
   const dateId = useId();
   const amountId = useId();
   const descId = useId();
   const reinvestQtyId = useId();
+
+  const autoDividendTopOptions = useMemo(
+    () => [
+      {
+        value: AUTO_DIVIDEND_CATEGORY_VALUE,
+        label: t("forms.autoDividendCategory"),
+      },
+    ],
+    [t],
+  );
 
   const [form, setForm] = useState({
     date: todayLocalYmd(),
@@ -101,26 +106,26 @@ export function PortfolioDividendForm({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (noCashTanks || !form.cashTankId) {
-      setError("請先建立並選擇入帳水箱");
+      setError(t("validation.selectCashTankFirst"));
       return;
     }
     if (!form.date) {
-      setError("請選擇配息日期");
+      setError(t("validation.selectDividendDate"));
       return;
     }
     const amt = Number.parseFloat(form.amount);
     if (!Number.isFinite(amt) || amt <= 0) {
-      setError("請輸入大於 0 的配息金額");
+      setError(t("validation.invalidDividendAmount"));
       return;
     }
     if (!form.categoryId) {
-      setError("請選擇收入科目");
+      setError(t("validation.selectIncomeCategory"));
       return;
     }
     if (form.reinvest) {
       const qty = Number.parseFloat(form.reinvestQuantity);
       if (!Number.isFinite(qty) || qty <= 0) {
-        setError("勾選配息再投資時，請輸入大於 0 的再投資單位數");
+        setError(t("validation.invalidReinvestQty"));
         return;
       }
     }
@@ -146,7 +151,7 @@ export function PortfolioDividendForm({
       <h3
         style={{ margin: 0, color: "var(--ft-accent-pale)", fontSize: "1rem" }}
       >
-        配息
+        {t("dialogs.dividendTitle")}
       </h3>
 
       <p
@@ -156,12 +161,12 @@ export function PortfolioDividendForm({
           color: "var(--ft-text-dim)",
         }}
       >
-        {formatInstrumentLabel(activeView.instrument)}（持有{" "}
-        {activeView.quantity}）
+        {formatInstrumentLabel(activeView.instrument)}（
+        {t("metrics.holdingQty", { qty: activeView.quantity })}）
       </p>
 
       <label htmlFor={dateId} style={labelWrapStyle}>
-        <span>日期</span>
+        <span>{t("forms.date")}</span>
         <DateField
           id={dateId}
           value={form.date}
@@ -173,7 +178,7 @@ export function PortfolioDividendForm({
         />
       </label>
 
-      <Field label="入帳水箱">
+      <Field label={t("forms.creditTank")}>
         <AppSelect
           value={form.cashTankId}
           onChange={(cashTankId) => {
@@ -182,7 +187,7 @@ export function PortfolioDividendForm({
           }}
           required
           options={cashTankOpts}
-          aria-label="入帳水箱"
+          aria-label={t("forms.creditTank")}
         />
       </Field>
 
@@ -194,12 +199,16 @@ export function PortfolioDividendForm({
             color: "var(--ft-warning-text)",
           }}
         >
-          尚無可投資水箱，請先於帳戶建立可投資水箱。
+          {t("validation.noInvestableTanks")}
         </p>
       ) : null}
 
       <label htmlFor={amountId} style={labelWrapStyle}>
-        <span>配息金額（{activeView.instrument.currency}）</span>
+        <span>
+          {t("forms.dividendAmount", {
+            currency: activeView.instrument.currency,
+          })}
+        </span>
         <input
           id={amountId}
           type="number"
@@ -215,7 +224,7 @@ export function PortfolioDividendForm({
         />
       </label>
 
-      <Field label="收入科目">
+      <Field label={t("forms.incomeCategory")}>
         <PersonalCategorySelect
           mode="payment"
           value={form.categoryId}
@@ -225,15 +234,15 @@ export function PortfolioDividendForm({
             setError(null);
           }}
           extraTopOptions={
-            defaultCategoryId ? undefined : AUTO_DIVIDEND_TOP_OPTIONS
+            defaultCategoryId ? undefined : autoDividendTopOptions
           }
           required
-          aria-label="收入科目"
+          aria-label={t("forms.incomeCategory")}
         />
       </Field>
 
       <label htmlFor={descId} style={labelWrapStyle}>
-        <span>備註（選填）</span>
+        <span>{t("forms.noteOptional")}</span>
         <input
           id={descId}
           type="text"
@@ -242,7 +251,7 @@ export function PortfolioDividendForm({
             setForm((prev) => ({ ...prev, description: e.target.value }));
             setError(null);
           }}
-          placeholder="例如：Q1 季配息"
+          placeholder={t("forms.notePlaceholder")}
           style={inputStyle}
         />
       </label>
@@ -270,13 +279,13 @@ export function PortfolioDividendForm({
             setError(null);
           }}
         />
-        <span>配息再投資（DRIP）</span>
+        <span>{t("forms.dripCheckbox")}</span>
       </label>
 
       {form.reinvest ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <label htmlFor={reinvestQtyId} style={labelWrapStyle}>
-            <span>再投資單位數</span>
+            <span>{t("forms.reinvestQuantity")}</span>
             <input
               id={reinvestQtyId}
               type="number"
@@ -301,7 +310,7 @@ export function PortfolioDividendForm({
               color: "var(--ft-text-muted)",
             }}
           >
-            自動增加持股數與成本，水箱淨變動為 0
+            {t("forms.dripHint")}
           </p>
         </div>
       ) : null}
@@ -328,10 +337,10 @@ export function PortfolioDividendForm({
         }}
       >
         <button type="button" style={btnGhost} onClick={onCancel}>
-          取消
+          {t("actions.cancel")}
         </button>
         <button type="submit" style={btnPrimary} disabled={noCashTanks}>
-          確定
+          {t("actions.confirm")}
         </button>
       </div>
     </form>

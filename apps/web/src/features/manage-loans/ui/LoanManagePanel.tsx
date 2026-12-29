@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import { currentLoanRatePct } from "@/shared/model/finance/loanEngine";
 import { todayLocalYmd } from "@/shared/model/finance/scheduleTime";
@@ -27,6 +28,7 @@ export function LoanManagePanel({
   onPrepay,
   onDelete,
 }: LoanManagePanelProps) {
+  const { t } = useTranslation("loans");
   const [adjFrom, setAdjFrom] = useState(todayLocalYmd());
   const [adjRate, setAdjRate] = useState("");
   const [prepayDate, setPrepayDate] = useState(todayLocalYmd());
@@ -56,44 +58,51 @@ export function LoanManagePanel({
         background: "var(--ft-glass-bg)",
       }}
     >
-      <h3 style={sectionTitle}>{selected.name} · 管理</h3>
+      <h3 style={sectionTitle}>
+        {t("dialogs.manageHeading", { name: selected.name })}
+      </h3>
       <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--ft-text-dim)" }}>
-        目前利率 {currentLoanRatePct(loanRatePeriods, selected.id)}% · 餘額{" "}
+        {t("summary.rate")} {currentLoanRatePct(loanRatePeriods, selected.id)}%
+        · {t("summary.balance")}{" "}
         {formatMoney(selected.balance, selected.currency)}
       </p>
 
-      <h4 style={{ ...sectionTitle, marginTop: 4 }}>調整利率</h4>
+      <h4 style={{ ...sectionTitle, marginTop: 4 }}>
+        {t("dialogs.adjustRateTitle")}
+      </h4>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         <DateField
           value={adjFrom}
           onChange={setAdjFrom}
-          aria-label="調息生效日"
+          aria-label={t("fields.rateEffectiveDate")}
         />
         <input
           style={{ ...inputStyle, flex: "1 1 80px" }}
           type="number"
           step="any"
-          placeholder="新利率 %"
+          placeholder={t("fields.newRatePct")}
           value={adjRate}
           onChange={(e) => setAdjRate(e.target.value)}
         />
         <button type="button" style={btnGhost} onClick={handleAdjustRate}>
-          新增利率段
+          {t("actions.addRatePeriod")}
         </button>
       </div>
 
-      <h4 style={{ ...sectionTitle, marginTop: 4 }}>提前清償</h4>
+      <h4 style={{ ...sectionTitle, marginTop: 4 }}>
+        {t("dialogs.prepayTitle")}
+      </h4>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         <DateField
           value={prepayDate}
           onChange={setPrepayDate}
-          aria-label="提前清償日期"
+          aria-label={t("fields.prepayDate")}
         />
         <input
           style={{ ...inputStyle, flex: "1 1 80px" }}
           type="number"
           step="any"
-          placeholder="還本金額"
+          placeholder={t("fields.prepayAmount")}
           value={prepayAmt}
           onChange={(e) => setPrepayAmt(e.target.value)}
         />
@@ -101,12 +110,12 @@ export function LoanManagePanel({
           style={{ ...inputStyle, flex: "1 1 80px" }}
           type="number"
           step="any"
-          placeholder="手續費"
+          placeholder={t("fields.prepayFee")}
           value={prepayFee}
           onChange={(e) => setPrepayFee(e.target.value)}
         />
         <button type="button" style={btnPrimary} onClick={handlePrepay}>
-          確認清償
+          {t("actions.confirmPrepay")}
         </button>
       </div>
 
@@ -119,7 +128,7 @@ export function LoanManagePanel({
         }}
         onClick={onDelete}
       >
-        刪除貸款
+        {t("actions.deleteLoan")}
       </button>
     </div>
   );

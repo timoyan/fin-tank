@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { PersonalCategorySelect } from "@/entities/category";
 import { formatInstrumentLabel } from "@/shared/model/finance/portfolio";
 import type { PositionView } from "@/shared/model/finance/types";
@@ -28,6 +29,7 @@ export function PortfolioSellForm({
   onSubmit,
   onCancel,
 }: PortfolioSellFormProps) {
+  const { t } = useTranslation("portfolio");
   const [cashTankId, setCashTankId] = useState(defaultCashTankId);
   const [qty, setQty] = useState("");
   const [amount, setAmount] = useState("");
@@ -54,7 +56,7 @@ export function PortfolioSellForm({
       <h3
         style={{ margin: 0, color: "var(--ft-accent-pale)", fontSize: "1rem" }}
       >
-        賣出
+        {t("dialogs.sellTitle")}
       </h3>
 
       <p
@@ -64,10 +66,10 @@ export function PortfolioSellForm({
           color: "var(--ft-text-dim)",
         }}
       >
-        {formatInstrumentLabel(activeView.instrument)}（持有{" "}
-        {activeView.quantity}）
+        {formatInstrumentLabel(activeView.instrument)}（
+        {t("metrics.holdingQty", { qty: activeView.quantity })}）
       </p>
-      <Field label="入帳水箱">
+      <Field label={t("forms.creditTank")}>
         <AppSelect
           value={cashTankId}
           onChange={setCashTankId}
@@ -75,7 +77,7 @@ export function PortfolioSellForm({
           options={cashTankOpts}
         />
       </Field>
-      <Field label="賣出數量">
+      <Field label={t("forms.sellQuantity")}>
         <input
           type="number"
           step="any"
@@ -85,7 +87,7 @@ export function PortfolioSellForm({
           style={inputStyle}
         />
       </Field>
-      <Field label="成交金額">
+      <Field label={t("forms.tradeAmount")}>
         <input
           type="number"
           step="any"
@@ -95,13 +97,13 @@ export function PortfolioSellForm({
           style={inputStyle}
         />
       </Field>
-      <Field label="已實現損益科目">
+      <Field label={t("forms.realizedCategory")}>
         <PersonalCategorySelect
           mode="payment"
           value={categoryId}
           onChange={setCategoryId}
           required
-          aria-label="已實現損益科目"
+          aria-label={t("forms.realizedCategory")}
         />
       </Field>
 
@@ -114,10 +116,10 @@ export function PortfolioSellForm({
         }}
       >
         <button type="button" style={btnGhost} onClick={onCancel}>
-          取消
+          {t("actions.cancel")}
         </button>
         <button type="submit" style={btnPrimary}>
-          確定
+          {t("actions.confirm")}
         </button>
       </div>
     </form>

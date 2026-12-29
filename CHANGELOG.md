@@ -15,6 +15,7 @@
 
 ### Added
 
+- 多國語言支援 Phase 3（Portfolio, Loans, Schedules, Retirement & Tools，Spec `166`）：新增 `portfolio`、`loans`、`schedules`、`retirement`、`tools` 五組按需載入雙語語言包（`en` / `zh-TW`，10 個獨立 Vite chunk），完成個人投資持倉與 6 項操作表單、個人貸款與時間軸、排程工作區／月曆／建立精靈、退休試算（含台灣年金英譯、走勢圖與逐年表）、命令面板（保留英繁雙向關鍵字與標題搜尋）以及個人 CSV 匯出 UI／錯誤提示之完整英繁雙語化與即時語系切換測試。
 - 多國語言支援 Phase 2（Dashboard & Personal Ledger，Spec `165`）：新增 `dashboard`、`ledger`、`tanks`、`report` 四組按需載入雙語語言包（`en` / `zh-TW`，8 個獨立 Vite chunk），實作預設水箱類型（`cash` / `credit_card`）與資金類型純 UI 顯示層雙語映射（零 D1／同步異動並保留使用者自訂名稱），並完成 `/dashboard`、`/personal`、交易流水與新增／編輯表單、水箱總覽與帳單彈窗、帳戶／水箱類型／科目管理、以及月報全分頁（含即時語系切換圖表／日曆）之英繁雙語化與雙語測試（[#7](https://github.com/timoyan/fin-tank/pull/7)）。
 - 多國語言支援 Phase 1（Foundation + Auth + Shell，Spec `164`）：於 `apps/web/src/shared/i18n/` 建立 `i18next` + `react-i18next` 雙層動態按需載入架構（`locales/{en,zh-TW}/{common,auth,shell}.json` 切分為獨立 Vite chunk）、語系偵測與持久化（`ft-locale` → 瀏覽器語系 → `en`）、日期／數字格式 helper、CI key 對齊檢查（`yarn check:i18n` 接入 `test:harness`）、共用 `LanguageSwitcher`（登入頁、設定「一般」分頁與手機更多帳號頁）及桌機側欄一鍵語系切換鈕，並完成登入／Passkey／OIDC／重設密碼／驗證信箱／錯誤邊界／桌機側欄／手機底欄／文件標題／設定外框之英繁雙語化（[#6](https://github.com/timoyan/fin-tank/pull/6)）。
 

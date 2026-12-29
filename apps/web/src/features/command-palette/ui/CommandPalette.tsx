@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import type {
   CategoryItem,
   FundingLocation,
@@ -15,7 +16,6 @@ import { DialogShell } from "@/shared/ui/DialogShell";
 import {
   filterCommands,
   PALETTE_COMMANDS,
-  PALETTE_GROUP_LABELS,
   type PaletteCommand,
   type PaletteOption,
   searchTransactions,
@@ -52,6 +52,7 @@ export function CommandPalette({
   categories,
   fundingLocations,
 }: CommandPaletteProps) {
+  const { t } = useTranslation("tools");
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -60,8 +61,11 @@ export function CommandPalette({
   const trimmedQuery = query.trim();
 
   const filteredCommands = useMemo(
-    () => filterCommands(PALETTE_COMMANDS, query),
-    [query],
+    () =>
+      filterCommands(PALETTE_COMMANDS, query, (key, opts) =>
+        opts ? String(t(key, opts)) : String(t(key)),
+      ),
+    [query, t],
   );
 
   const navCommands = useMemo(
@@ -74,12 +78,27 @@ export function CommandPalette({
     [filteredCommands],
   );
 
+  const unnamedTxLabel = t("commandPalette.unnamedTx");
   const txResults = useMemo(
     () =>
       trimmedQuery
-        ? searchTransactions(transactions, categories, fundingLocations, query)
+        ? searchTransactions(
+            transactions,
+            categories,
+            fundingLocations,
+            query,
+            8,
+            unnamedTxLabel,
+          )
         : [],
-    [trimmedQuery, transactions, categories, fundingLocations, query],
+    [
+      trimmedQuery,
+      transactions,
+      categories,
+      fundingLocations,
+      query,
+      unnamedTxLabel,
+    ],
   );
 
   const options = useMemo<PaletteOption[]>(() => {
@@ -259,11 +278,21 @@ export function CommandPalette({
     cursor += items.length;
     return (
       <div key={groupKey}>
-        <div style={groupLabelStyle}>{PALETTE_GROUP_LABELS[groupKey]}</div>
+        <div style={groupLabelStyle}>
+          {t(`commandPalette.groups.${groupKey}`)}
+        </div>
         {items.map((cmd, i) => {
           const flatIndex = startIdx + i;
           const isActive = flatIndex === safeActiveIndex;
           const option = options[flatIndex];
+          const cmdTitle = t(`commandPalette.commands.${cmd.id}.title`, {
+            defaultValue: cmd.title,
+          });
+          const cmdSubtitle = cmd.subtitle
+            ? t(`commandPalette.commands.${cmd.id}.subtitle`, {
+                defaultValue: cmd.subtitle,
+              })
+            : undefined;
           return (
             <button
               key={cmd.id}
@@ -281,9 +310,9 @@ export function CommandPalette({
               }}
             >
               <span style={{ fontWeight: 600, fontSize: "0.9rem" }}>
-                {cmd.title}
+                {cmdTitle}
               </span>
-              {cmd.subtitle ? (
+              {cmdSubtitle ? (
                 <span
                   style={{
                     fontSize: "0.78rem",
@@ -293,7 +322,7 @@ export function CommandPalette({
                     textOverflow: "ellipsis",
                   }}
                 >
-                  {cmd.subtitle}
+                  {cmdSubtitle}
                 </span>
               ) : null}
             </button>
@@ -309,7 +338,9 @@ export function CommandPalette({
     cursor += txResults.length;
     return (
       <div key="transactions">
-        <div style={groupLabelStyle}>流水紀錄</div>
+        <div style={groupLabelStyle}>
+          {t("commandPalette.groups.transactions")}
+        </div>
         {txResults.map((tx, i) => {
           const flatIndex = startIdx + i;
           const isActive = flatIndex === safeActiveIndex;
@@ -408,7 +439,7 @@ export function CommandPalette({
       onClose={onClose}
       layer="dialog"
       variant="center"
-      ariaLabel="全域命令面板"
+      ariaLabel={t("commandPalette.dialogAria")}
       contentStyle={cardStyle}
     >
       <div style={headerStyle}>
@@ -419,8 +450,8 @@ export function CommandPalette({
           aria-expanded="true"
           aria-controls={LISTBOX_ID}
           aria-activedescendant={activeOptionId}
-          aria-label="搜尋頁面、動作或個人流水"
-          placeholder="搜尋頁面、動作或個人流水…"
+          aria-label={t("commandPalette.searchAria")}
+          placeholder={t("commandPalette.searchPlaceholder")}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -434,7 +465,7 @@ export function CommandPalette({
       <div
         id={LISTBOX_ID}
         role="listbox"
-        aria-label="命令與搜尋結果"
+        aria-label={t("commandPalette.listboxAria")}
         style={listStyle}
       >
         {options.length === 0 ? (
@@ -446,7 +477,7 @@ export function CommandPalette({
               color: "var(--ft-text-muted)",
             }}
           >
-            找不到符合的項目
+            {t("commandPalette.empty")}
           </div>
         ) : (
           <>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { formatInstrumentLabel } from "@/entities/portfolio";
 import { nextOccurrence } from "@/entities/schedule";
 import { formatTankLabel } from "@/entities/tank";
@@ -12,7 +13,6 @@ import type {
 } from "@/shared/model/finance/types";
 import { formatScheduleMeta } from "./formatScheduleMeta";
 import { actionRowStyle, btnGhost, mutedText } from "./schedulePanelStyles";
-import { KIND_LABEL } from "./schedulerLabels";
 
 export type ScheduleListProps = {
   schedules: ScheduleRule[];
@@ -36,6 +36,8 @@ function ruleSummary(
   tankTypes: TankTypeDefinition[],
   categories: CategoryItem[],
   instruments: Instrument[],
+  instrumentFallback: string,
+  unknownCategory: string,
 ): string {
   const sk = schedule.kind || "cash";
   const sourceTank = tanks.find((t) => t.id === schedule.source_funding_id);
@@ -59,8 +61,9 @@ function ruleSummary(
   const instName = inst ? formatInstrumentLabel(inst) : null;
 
   if (sk === "transfer") return `${sourceName} → ${destName}`;
-  if (sk === "invest_buy") return `${instName || "標的"} · ${sourceName}`;
-  return catName || "未知科目";
+  if (sk === "invest_buy")
+    return `${instName || instrumentFallback} · ${sourceName}`;
+  return catName || unknownCategory;
 }
 
 /** 既有排程列表（v2 或 legacy 對照） */
@@ -70,7 +73,7 @@ export function ScheduleList({
   tankTypes,
   categories,
   instruments,
-  emptyText = "目前尚無排程。",
+  emptyText,
   onDelete,
   onEdit,
   onTogglePause,
@@ -78,12 +81,14 @@ export function ScheduleList({
   onDismiss,
   legacyMode = false,
 }: ScheduleListProps) {
+  const { t } = useTranslation("schedules");
   const today = todayLocalYmd();
+  const resolvedEmptyText = emptyText ?? t("empty.defaultList");
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
       {schedules.length === 0 ? (
-        <p style={mutedText}>{emptyText}</p>
+        <p style={mutedText}>{resolvedEmptyText}</p>
       ) : (
         schedules.map((schedule) => {
           const sk = schedule.kind || "cash";
@@ -93,6 +98,8 @@ export function ScheduleList({
             tankTypes,
             categories,
             instruments,
+            t("empty.instrumentFallback"),
+            t("empty.unknownCategory"),
           );
           const amountColor =
             sk === "cash"
@@ -150,7 +157,7 @@ export function ScheduleList({
                       fontWeight: 600,
                     }}
                   >
-                    {KIND_LABEL[sk]}
+                    {t(`kinds.${sk}`)}
                   </span>
                   {paused && (
                     <span
@@ -162,7 +169,7 @@ export function ScheduleList({
                         color: "var(--ft-text-muted)",
                       }}
                     >
-                      已暫停
+                      {t("status.paused")}
                     </span>
                   )}
                   {legacyMode && (
@@ -175,7 +182,7 @@ export function ScheduleList({
                         color: "var(--ft-warning)",
                       }}
                     >
-                      舊規則
+                      {t("status.legacy")}
                     </span>
                   )}
                   {schedule.name}
@@ -218,7 +225,9 @@ export function ScheduleList({
                   {!legacyMode && (
                     <>
                       {" · "}
-                      {next ? `下期 ${next}` : "無後續期次"}
+                      {next
+                        ? t("status.nextOccurrence", { date: next })
+                        : t("status.noNext")}
                     </>
                   )}
                 </span>
@@ -234,7 +243,7 @@ export function ScheduleList({
                         style={btnGhost}
                         onClick={() => onRebuild(schedule)}
                       >
-                        重建為新規則
+                        {t("actions.rebuild")}
                       </button>
                     )}
                     {onDismiss && (
@@ -243,7 +252,7 @@ export function ScheduleList({
                         style={btnGhost}
                         onClick={() => onDismiss(schedule)}
                       >
-                        忽略
+                        {t("actions.dismiss")}
                       </button>
                     )}
                   </>
@@ -255,7 +264,7 @@ export function ScheduleList({
                         style={btnGhost}
                         onClick={() => onEdit(schedule)}
                       >
-                        編輯
+                        {t("actions.edit")}
                       </button>
                     )}
                     {onTogglePause && (
@@ -264,7 +273,7 @@ export function ScheduleList({
                         style={btnGhost}
                         onClick={() => onTogglePause(schedule)}
                       >
-                        {paused ? "恢復" : "暫停"}
+                        {paused ? t("actions.resume") : t("actions.pause")}
                       </button>
                     )}
                   </>
@@ -276,7 +285,7 @@ export function ScheduleList({
                   type="button"
                   onClick={() => onDelete(schedule.id)}
                   className="delete-btn"
-                  title="刪除排程"
+                  title={t("actions.deleteTitle")}
                 >
                   ✕
                 </button>

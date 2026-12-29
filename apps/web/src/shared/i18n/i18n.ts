@@ -30,6 +30,11 @@ const CATALOG_LOADERS: Record<
     ledger: () => import("./locales/en/ledger.json"),
     tanks: () => import("./locales/en/tanks.json"),
     report: () => import("./locales/en/report.json"),
+    portfolio: () => import("./locales/en/portfolio.json"),
+    loans: () => import("./locales/en/loans.json"),
+    schedules: () => import("./locales/en/schedules.json"),
+    retirement: () => import("./locales/en/retirement.json"),
+    tools: () => import("./locales/en/tools.json"),
   },
   "zh-TW": {
     common: () => import("./locales/zh-TW/common.json"),
@@ -39,6 +44,11 @@ const CATALOG_LOADERS: Record<
     ledger: () => import("./locales/zh-TW/ledger.json"),
     tanks: () => import("./locales/zh-TW/tanks.json"),
     report: () => import("./locales/zh-TW/report.json"),
+    portfolio: () => import("./locales/zh-TW/portfolio.json"),
+    loans: () => import("./locales/zh-TW/loans.json"),
+    schedules: () => import("./locales/zh-TW/schedules.json"),
+    retirement: () => import("./locales/zh-TW/retirement.json"),
+    tools: () => import("./locales/zh-TW/tools.json"),
   },
 };
 

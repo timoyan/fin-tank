@@ -1,0 +1,136 @@
+{
+  "title": "Schedules",
+  "subtitle": "Personal auto-entry rules; select a rule to edit on the right. Separate from loan debits.",
+  "actions": {
+    "add": "+ Add Schedule",
+    "addPlain": "Add Schedule",
+    "save": "Save Schedule",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "pause": "Pause",
+    "resume": "Resume",
+    "delete": "Delete",
+    "deleteTitle": "Delete schedule",
+    "rebuild": "Rebuild as New Rule",
+    "dismiss": "Dismiss",
+    "backToList": "Back to List",
+    "clearSelection": "Clear Selection"
+  },
+  "status": {
+    "paused": "Paused",
+    "legacy": "Legacy",
+    "creating": "Creating…",
+    "nextOccurrence": "Next {{date}}",
+    "noNext": "No upcoming occurrences"
+  },
+  "kinds": {
+    "cash": "Cash Flow",
+    "transfer": "Transfer",
+    "invest_buy": "Invest",
+    "invest_buy_full": "Investment Buy"
+  },
+  "frequencies": {
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "custom": "Custom"
+  },
+  "weekdays": {
+    "0": "Sun",
+    "1": "Mon",
+    "2": "Tue",
+    "3": "Wed",
+    "4": "Thu",
+    "5": "Fri",
+    "6": "Sat"
+  },
+  "meta": {
+    "everyNDays": "Every {{count}} days",
+    "everyNWeeks": "Every {{count}} wks · {{weekday}}",
+    "weeklyOn": "Weekly · {{weekday}}",
+    "everyNMonths": "Every {{count}} mos · Day {{day}}",
+    "monthlyOn": "Monthly · Day {{day}}",
+    "yearlyOn": "Yearly · {{month}}/{{day}}",
+    "everyCustom": "Every {{parts}}",
+    "unitYear": "{{count}} yr",
+    "unitMonth": "{{count}} mo",
+    "unitWeek": "{{count}} wk",
+    "unitDay": "{{count}} d",
+    "monthOption": "Month {{month}}",
+    "dayOption": "Day {{day}}"
+  },
+  "empty": {
+    "noV2": "No v2 schedules yet. Click \"Add Schedule\" at top right to create one.",
+    "defaultList": "No schedules yet.",
+    "unknownCategory": "Unknown category",
+    "instrumentFallback": "Instrument"
+  },
+  "legacy": {
+    "sectionTitle": "Legacy Rules Reference",
+    "hint": "Will not auto-post · Click to rebuild"
+  },
+  "workspace": {
+    "rebuildTitle": "Rebuild as New Rule",
+    "editTitle": "Edit Schedule",
+    "createTitle": "Add Schedule",
+    "confirmDelete": "Delete schedule \"{{name}}\"? This cannot be undone.",
+    "calendarCaption": "Active schedule dates · Click an item to edit"
+  },
+  "form": {
+    "sections": {
+      "kind": "Kind",
+      "amount": "Amount & Accounts",
+      "frequency": "Frequency",
+      "preview": "Dates & Preview"
+    },
+    "kindLabel": "Type",
+    "nameLabel": "Schedule Name",
+    "namePlaceholder": "e.g., Mortgage, Salary Transfer, 0050 DCA",
+    "categoryLabel": "Category",
+    "categoryPlaceholder": "-- Select category --",
+    "instrumentLabel": "Instrument",
+    "instrumentPlaceholder": "-- Select instrument --",
+    "instrumentPrice": "Price {{price}}",
+    "amountLabel": "Amount (TWD)",
+    "investAmountLabel": "Contribution (TWD)",
+    "amountPlaceholder": "e.g., 20000",
+    "sourceAccount": "From Account",
+    "destAccount": "To Account",
+    "accountLabel": "Account",
+    "selectShort": "-- Select --",
+    "selectAccount": "-- Select account --",
+    "frequencyLabel": "Frequency",
+    "intervalDays": "Every N days",
+    "intervalWeeks": "Every N weeks",
+    "intervalMonths": "Every N months",
+    "unitYears": "Years",
+    "unitMonths": "Months",
+    "unitWeeks": "Weeks",
+    "unitDays": "Days",
+    "dayOfMonthLabel": "Day of Month (29–31 snaps to month-end)",
+    "weekdayLabel": "Weekday",
+    "monthLabel": "Month",
+    "dayLabel": "Day",
+    "previewPrefix": "Dates are interpreted in timezone",
+    "previewNextLabel": "Next preview:",
+    "startDateLabel": "Start Date ({{tz}})",
+    "endDateLabel": "End Date (optional)",
+    "previewNameFallback": "Preview"
+  },
+  "validation": {
+    "nameRequired": "Enter a schedule name",
+    "invalidAmount": "Enter a valid amount",
+    "accountRequired": "Select an account",
+    "categoryRequired": "Cash flow schedules require a category",
+    "destDifferentRequired": "Select a different destination account",
+    "instrumentRequired": "Select an investment instrument",
+    "investAccountRequired": "Select an investable account",
+    "positiveInterval": "Interval must be a positive integer",
+    "customIntervalRequired": "Custom cycle requires at least one of years/months/weeks/days > 0",
+    "weekdayRequired": "Select a weekday",
+    "monthRequired": "Select a month",
+    "dayRange": "Day must be between 1 and 31",
+    "startDateRequired": "Set a start date"
+  }
+}

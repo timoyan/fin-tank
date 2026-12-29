@@ -1,0 +1,92 @@
+{
+  "title": "Loans",
+  "loading": "Loading loans…",
+  "kinds": {
+    "mortgage": "Mortgage",
+    "personal_credit": "Personal Credit",
+    "other": "Other"
+  },
+  "timelineKinds": {
+    "rate": "Interest Rate",
+    "interest": "Interest",
+    "principal": "Principal",
+    "prepay_principal": "Prepayment (Principal)",
+    "prepay_fee": "Prepayment (Fee)",
+    "other_loan_tx": "Loan Transaction"
+  },
+  "actions": {
+    "add": "Add Loan",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "inferRate": "Infer Rate",
+    "addRatePeriod": "Add Rate Period",
+    "confirmPrepay": "Confirm Prepayment",
+    "deleteLoan": "Delete Loan"
+  },
+  "empty": {
+    "noOpenLoans": "No active loans",
+    "noCategories": "No categories yet. Go to Settings → Groups & Categories to create \"Loan Interest\", \"Loan Principal\", etc.",
+    "noTimeline": "No records yet"
+  },
+  "summary": {
+    "balance": "Balance",
+    "rate": "Rate",
+    "graceUntil": "Grace until {{date}}",
+    "paidOffCount": "Paid Off ({{count}})"
+  },
+  "dialogs": {
+    "manageTitle": "Manage Loan",
+    "listAria": "Loan list",
+    "detailTitle": "Loan Details",
+    "detailAria": "Loan details: {{name}}",
+    "timelineTitle": "Timeline",
+    "timelineAria": "Loan timeline",
+    "manageHeading": "{{name}} · Manage",
+    "adjustRateTitle": "Adjust Interest Rate",
+    "prepayTitle": "Early Prepayment"
+  },
+  "fields": {
+    "name": "Name",
+    "kind": "Kind",
+    "currency": "Currency",
+    "original": "Original Principal",
+    "balance": "Current Balance",
+    "payment": "Monthly Payment",
+    "termMonths": "Term (Months)",
+    "termValue": "{{count}} mo",
+    "ratePct": "Annual Rate %",
+    "period": "Term Period",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "graceEnd": "Grace Period End (optional)",
+    "grace": "Grace Period",
+    "paymentDay": "Payment Day (1–31)",
+    "debitAccount": "Debit Account",
+    "interestCategory": "Interest Category",
+    "principalCategory": "Principal Category",
+    "feeCategory": "Fee Category",
+    "feeCategoryPlaceholder": "Fee Category (optional = Interest)",
+    "rateEffectiveDate": "Rate Effective Date",
+    "newRatePct": "New Rate %",
+    "prepayDate": "Prepayment Date",
+    "prepayAmount": "Principal Amount",
+    "prepayFee": "Fee"
+  },
+  "messages": {
+    "loanCreated": "Loan added (auto-debit starts today; no past entries backfilled)",
+    "rateAdded": "Rate period added (does not affect past debits)",
+    "prepayRecorded": "Early prepayment recorded",
+    "loanDeleted": "Loan deleted",
+    "confirmDelete": "Soft-delete this loan?",
+    "rateInferred": "Inferred annual rate ~{{rate}}% (editable)"
+  },
+  "validation": {
+    "cannotInferRate": "Cannot infer rate (check original principal, payment, and term)",
+    "nameRequired": "Enter a loan name",
+    "invalidDateRange": "Enter a valid start and end date",
+    "invalidGraceDate": "Grace period end must be between start and end dates",
+    "accountsRequired": "Select debit account, interest category, and principal category",
+    "invalidRate": "Enter a valid annual rate (manual or inferred)"
+  }
+}

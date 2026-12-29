@@ -1,5 +1,6 @@
 import type React from "react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import {
   buildFundingSelectGroups,
@@ -116,6 +117,7 @@ export function ScheduleCreateForm({
   onSave,
   onCancel,
 }: ScheduleCreateFormProps) {
+  const { t } = useTranslation("schedules");
   const storeCategories = useFinanceStore(useShallow((s) => s.categories));
   const storeGroups = useFinanceStore(useShallow((s) => s.groups));
   const catalogEnabled = usePersonalReadsEnabled();
@@ -203,7 +205,7 @@ export function ScheduleCreateForm({
     return nextOccurrence(
       {
         id: "preview",
-        name: name || "預覽",
+        name: name || t("form.previewNameFallback"),
         kind,
         amount: Number.parseFloat(amount) || 0,
         currency: "TWD",
@@ -251,6 +253,7 @@ export function ScheduleCreateForm({
     destTankId,
     categoryId,
     instrumentId,
+    t,
   ]);
 
   const validationInput = (): ScheduleCreateValidationInput => ({
@@ -375,7 +378,7 @@ export function ScheduleCreateForm({
         data-testid="schedule-section-kind"
         style={{ display: "flex", flexDirection: "column", gap: 8 }}
       >
-        <h3 style={sectionTitle}>種類</h3>
+        <h3 style={sectionTitle}>{t("form.sections.kind")}</h3>
         <ScheduleCreateKindStep
           kind={kind}
           name={name}
@@ -392,7 +395,7 @@ export function ScheduleCreateForm({
         data-testid="schedule-section-amount"
         style={{ display: "flex", flexDirection: "column", gap: 8 }}
       >
-        <h3 style={sectionTitle}>金額與帳戶</h3>
+        <h3 style={sectionTitle}>{t("form.sections.amount")}</h3>
         <ScheduleCreateAmountStep
           kind={kind}
           categoryId={categoryId}
@@ -416,7 +419,7 @@ export function ScheduleCreateForm({
         data-testid="schedule-section-frequency"
         style={{ display: "flex", flexDirection: "column", gap: 8 }}
       >
-        <h3 style={sectionTitle}>週期</h3>
+        <h3 style={sectionTitle}>{t("form.sections.frequency")}</h3>
         <ScheduleCreateFrequencyStep
           frequency={frequency}
           interval={interval}
@@ -444,7 +447,7 @@ export function ScheduleCreateForm({
         data-testid="schedule-section-preview"
         style={{ display: "flex", flexDirection: "column", gap: 8 }}
       >
-        <h3 style={sectionTitle}>起迄與預覽</h3>
+        <h3 style={sectionTitle}>{t("form.sections.preview")}</h3>
         <ScheduleCreatePreviewStep
           browserTz={browserTz}
           browserTzLabel={browserTzLabel}
@@ -458,14 +461,14 @@ export function ScheduleCreateForm({
 
       <div className="settings-form-actions" style={{ marginTop: 4 }}>
         <button type="submit" style={{ ...btnSuccess, flex: 1 }}>
-          儲存排程
+          {t("actions.save")}
         </button>
         <button
           type="button"
           style={{ ...btnCancel, flex: 1 }}
           onClick={() => onCancel()}
         >
-          取消
+          {t("actions.cancel")}
         </button>
       </div>
     </form>

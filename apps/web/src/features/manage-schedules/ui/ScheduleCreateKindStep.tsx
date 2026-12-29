@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import type { ScheduleKind } from "@/entities/schedule";
 import AppSelect from "@/shared/ui/AppSelect";
 import { fieldLabel } from "./schedulePanelStyles";
@@ -14,28 +15,29 @@ export function ScheduleCreateKindStep({
   onKindChange: (kind: ScheduleKind) => void;
   onNameChange: (name: string) => void;
 }) {
+  const { t } = useTranslation("schedules");
   const kindLabelId = useId();
   return (
     <>
       <div style={fieldLabel}>
-        <span id={kindLabelId}>類型</span>
+        <span id={kindLabelId}>{t("form.kindLabel")}</span>
         <AppSelect
           value={kind}
           onChange={(v) => onKindChange(v as ScheduleKind)}
           aria-labelledby={kindLabelId}
           options={[
-            { value: "cash", label: "收支" },
-            { value: "transfer", label: "轉帳" },
-            { value: "invest_buy", label: "投資買入" },
+            { value: "cash", label: t("kinds.cash") },
+            { value: "transfer", label: t("kinds.transfer") },
+            { value: "invest_buy", label: t("kinds.invest_buy_full") },
           ]}
         />
       </div>
       <label style={fieldLabel}>
-        排程名稱
+        {t("form.nameLabel")}
         <input
           type="text"
           className="ark-input"
-          placeholder="例如：房貸、薪水轉帳、0050 定期定額"
+          placeholder={t("form.namePlaceholder")}
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
           required
