@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { OidcLoginButtons } from "@/features/manage-oidc";
 import { PasskeyLoginButton } from "@/features/manage-passkeys";
 import {
@@ -22,6 +23,7 @@ import {
 } from "@/shared/auth/authApi";
 import { oidcCallbackErrorMessage } from "@/shared/auth/oidcApi";
 import { EmailInput } from "@/shared/ui/EmailInput";
+import { LanguageSwitcher } from "@/shared/ui/LanguageSwitcher";
 import { authFieldStyle } from "@/shared/ui/panelControlStyles";
 
 type Mode = "login" | "register" | "forgot";
@@ -53,8 +55,9 @@ const errorBoxStyle: React.CSSProperties = {
   lineHeight: 1.45,
 };
 
-const RESEND_FAIL = "發送失敗，請稍後再試";
-const RESEND_RATE = "嘗試次數過多，請稍後再試";
+type OidcBanner =
+  | { kind: "status"; i18nKey: "login.oidcLinkRequired" }
+  | { kind: "error"; text: string };
 
 export type LoginPageProps = {
   onAuthenticated: (user: AuthUser) => void;
@@ -69,10 +72,7 @@ function readRegInviteFromUrl(): string {
   }
 }
 
-function readOidcBannerFromUrl(): {
-  kind: "status" | "error";
-  text: string;
-} | null {
+function readOidcBannerFromUrl(): OidcBanner | null {
   try {
     const q = new URLSearchParams(window.location.search);
     const err = (q.get("oidc_error") || "").trim();
@@ -90,7 +90,7 @@ function readOidcBannerFromUrl(): {
     if (oidc === "link_required") {
       return {
         kind: "status",
-        text: "此 Email 已註冊。請在此瀏覽器使用既有登入方式登入，系統將自動完成第三方帳號連結。",
+        i18nKey: "login.oidcLinkRequired",
       };
     }
   } catch {
@@ -100,6 +100,7 @@ function readOidcBannerFromUrl(): {
 }
 
 export default function LoginPage({ onAuthenticated }: LoginPageProps) {
+  const { t } = useTranslation("auth");
   const emailId = useId();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
@@ -113,7 +114,9 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
   const [resendState, setResendState] = useState<
     "idle" | "pending" | "sent" | "failed"
   >("idle");
-  const [resendMessage, setResendMessage] = useState(RESEND_FAIL);
+  const [resendErrorKind, setResendErrorKind] = useState<"fail" | "rate">(
+    "fail",
+  );
   const resendTicket = useRef(0);
   const [error, dispatch, isPending] = useActionState(
     async (_prevError: string | null, intent: "submit" | "reset") => {
@@ -215,10 +218,10 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
         setResendState("sent");
       } catch (err) {
         if (resendTicket.current !== ticket) return;
-        setResendMessage(
+        setResendErrorKind(
           err instanceof HTTPError && err.response.status === 429
-            ? RESEND_RATE
-            : RESEND_FAIL,
+            ? "rate"
+            : "fail",
         );
         setResendState("failed");
       }
@@ -227,6 +230,10 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
 
   const submitLooksBusy =
     isPending || resendState === "pending" || (mode === "forgot" && forgotSent);
+  const resendMessage =
+    resendErrorKind === "rate"
+      ? t("login.resendRateLimited")
+      : t("login.resendFailed");
 
   return (
     <main
@@ -250,10 +257,10 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
     >
       <title>
         {mode === "login"
-          ? "登入 - Fin Tank"
+          ? t("login.titleLogin")
           : mode === "forgot"
-            ? "忘記密碼 - Fin Tank"
-            : "註冊 - Fin Tank"}
+            ? t("login.titleForgot")
+            : t("login.titleRegister")}
       </title>
       <form
         onSubmit={handleSubmit}
@@ -271,17 +278,27 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
         }}
       >
         <div>
-          <h1
+          <div
             style={{
-              margin: 0,
-              fontSize: "18px",
-              fontWeight: 700,
-              letterSpacing: "0.04em",
-              color: "var(--ft-text)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "12px",
             }}
           >
-            Fin Tank
-          </h1>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: "18px",
+                fontWeight: 700,
+                letterSpacing: "0.04em",
+                color: "var(--ft-text)",
+              }}
+            >
+              {t("brand", { ns: "common" })}
+            </h1>
+            <LanguageSwitcher variant="compact" />
+          </div>
           <p
             style={{
               margin: "6px 0 0",
@@ -290,20 +307,20 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
             }}
           >
             {mode === "forgot"
-              ? "輸入 Email，我們會寄出重設連結（若該地址有帳號）"
+              ? t("login.subtitleForgot")
               : mode === "login"
-                ? "登入以同步你的私人帳本"
+                ? t("login.subtitleLogin")
                 : regConfig?.bootstrap_open
-                  ? "建立第一個帳號（無需邀請碼）"
+                  ? t("login.subtitleBootstrap")
                   : needInvite
-                    ? "使用邀請碼註冊新帳號"
-                    : "註冊新帳號（資料互相隔離）"}
+                    ? t("login.subtitleInvite")
+                    : t("login.subtitleRegister")}
           </p>
         </div>
 
         {mode === "register" ? (
           <label style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}>
-            暱稱
+            {t("login.nicknameLabel")}
             <input
               type="text"
               autoComplete="nickname"
@@ -311,7 +328,7 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
               maxLength={32}
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
-              placeholder="顯示名稱"
+              placeholder={t("login.nicknamePlaceholder")}
               style={{ ...authFieldStyle, marginTop: 6 }}
             />
           </label>
@@ -322,7 +339,7 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
             htmlFor={emailId}
             style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}
           >
-            Email
+            {t("login.emailLabel")}
           </label>
           <EmailInput
             id={emailId}
@@ -337,7 +354,7 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
 
         {mode !== "forgot" ? (
           <label style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}>
-            密碼（至少 8 碼）
+            {t("login.passwordLabel")}
             <input
               type="password"
               autoComplete={
@@ -354,14 +371,14 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
 
         {mode === "register" && needInvite ? (
           <label style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}>
-            註冊邀請碼
+            {t("login.inviteLabel")}
             <input
               type="text"
               autoComplete="off"
               required
               value={inviteToken}
               onChange={(e) => setInviteToken(e.target.value)}
-              placeholder="貼上邀請碼"
+              placeholder={t("login.invitePlaceholder")}
               style={{
                 ...authFieldStyle,
                 marginTop: 6,
@@ -387,7 +404,9 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
                   }
             }
           >
-            {oidcBanner.text}
+            {oidcBanner.kind === "error"
+              ? oidcBanner.text
+              : t(oidcBanner.i18nKey)}
           </div>
         ) : null}
 
@@ -399,7 +418,7 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
 
         {forgotSent && mode === "forgot" ? (
           <p role="status" style={noticeStyle}>
-            若此 Email 有帳號，我們已寄出重設連結。
+            {t("login.forgotSent")}
           </p>
         ) : null}
 
@@ -411,7 +430,7 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
               color: "var(--ft-warning)",
             }}
           >
-            目前未開放註冊。
+            {t("login.registerClosed")}
           </p>
         ) : (
           <button
@@ -438,12 +457,12 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
             }}
           >
             {isPending
-              ? "處理中…"
+              ? t("login.submitPending")
               : mode === "login"
-                ? "登入"
+                ? t("login.submitLogin")
                 : mode === "forgot"
-                  ? "寄出重設連結"
-                  : "註冊"}
+                  ? t("login.submitForgot")
+                  : t("login.submitRegister")}
           </button>
         )}
 
@@ -478,7 +497,7 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
               }}
               style={linkBtnStyle}
             >
-              忘記密碼
+              {t("login.forgotPassword")}
             </button>
             <button
               type="button"
@@ -486,20 +505,20 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
               onClick={sendVerificationAgain}
               style={linkBtnStyle}
             >
-              重發驗證信
+              {t("login.resendVerification")}
             </button>
           </div>
         ) : null}
 
         {mode === "login" && resendState === "pending" ? (
           <p role="status" style={noticeStyle}>
-            正在寄出驗證信…
+            {t("login.resendPending")}
           </p>
         ) : null}
 
         {mode === "login" && resendState === "sent" ? (
           <p role="status" style={noticeStyle}>
-            若此信箱尚未驗證，我們已寄出驗證信。
+            {t("login.resendSent")}
           </p>
         ) : null}
 
@@ -522,7 +541,7 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
             }}
             style={linkBtnStyle}
           >
-            回到登入
+            {t("login.backToLogin")}
           </button>
         ) : null}
 
@@ -537,7 +556,7 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
               }}
               style={linkBtnStyle}
             >
-              已有帳號？登入
+              {t("login.haveAccount")}
             </button>
           ) : null
         ) : mode === "forgot" ? null : (
@@ -550,7 +569,9 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
             }}
             style={linkBtnStyle}
           >
-            {mode === "register" ? "已有帳號？登入" : "還沒有帳號？註冊"}
+            {mode === "register"
+              ? t("login.haveAccount")
+              : t("login.noAccount")}
           </button>
         )}
       </form>

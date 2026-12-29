@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 import type { MoreTab } from "@/shared/lib/uiQuery";
 
 export interface MoreLayoutProps {
@@ -7,12 +8,12 @@ export interface MoreLayoutProps {
   children: React.ReactNode;
 }
 
-const TAB_ITEMS: Array<{ id: MoreTab; label: string }> = [
-  { id: "account", label: "帳號" },
-  { id: "schedule", label: "排程" },
-  { id: "retirement", label: "退休" },
-  { id: "settings", label: "設定" },
-  { id: "rates", label: "匯率" },
+const TAB_ITEMS: Array<{ id: MoreTab; labelKey: string }> = [
+  { id: "account", labelKey: "more.tabs.account" },
+  { id: "schedule", labelKey: "more.tabs.schedule" },
+  { id: "retirement", labelKey: "more.tabs.retirement" },
+  { id: "settings", labelKey: "more.tabs.settings" },
+  { id: "rates", labelKey: "more.tabs.rates" },
 ];
 
 /** 窄螢幕「更多」工作區殼：頂部 .ft-subnav 標籤列 + 內容滾動區 */
@@ -21,6 +22,7 @@ export default function MoreLayout({
   onTabChange,
   children,
 }: MoreLayoutProps) {
+  const { t } = useTranslation("shell");
   return (
     <div
       style={{
@@ -33,7 +35,7 @@ export default function MoreLayout({
         overflow: "hidden",
       }}
     >
-      <nav className="ft-subnav" aria-label="更多功能">
+      <nav className="ft-subnav" aria-label={t("more.ariaLabel")}>
         {TAB_ITEMS.map((item) => (
           <button
             key={item.id}
@@ -41,7 +43,7 @@ export default function MoreLayout({
             aria-pressed={activeTab === item.id}
             onClick={() => onTabChange(item.id)}
           >
-            {item.label}
+            {t(item.labelKey)}
           </button>
         ))}
       </nav>

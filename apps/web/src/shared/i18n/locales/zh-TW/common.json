@@ -1,0 +1,26 @@
+{
+  "brand": "Fin Tank",
+  "loading": "載入中…",
+  "close": "關閉",
+  "back": "返回",
+  "language": "語言",
+  "dismissNotice": "關閉通知",
+  "actions": {
+    "cancel": "取消",
+    "confirm": "確認",
+    "retry": "重試"
+  },
+  "errorBoundary": {
+    "heading": "頁面暫時無法顯示",
+    "message": "系統發生未預期的錯誤，您的已同步資料不會受到影響。請先返回總覽，或重新載入頁面再試一次。",
+    "goHome": "回到總覽",
+    "reload": "重新載入"
+  },
+  "session": {
+    "expired": "此裝置的登入階段已失效或已由其他裝置登出，請重新登入。"
+  },
+  "emailChange": {
+    "success": "信箱已成功變更為 {{email}}，其他裝置已登出。",
+    "error": "信箱變更連結已失效、過期或信箱已被使用。"
+  }
+}

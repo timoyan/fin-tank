@@ -30,6 +30,7 @@
     "db:backfill:net-worth-tanks": "npx tsx scripts/backfill-net-worth-tanks.ts",
     "db:check:drop-tanks-gate": "node scripts/check-tanks-drop-gate.mjs",
     "check:colors": "node scripts/check-no-hardcoded-colors.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "db:local:seed": "yarn workspace @fin-tank/web db:local:seed",
     "db:local:seed:demo": "node scripts/seed-local-demo.mjs",
     "db:local:smoke": "node scripts/seed-local-demo.mjs",

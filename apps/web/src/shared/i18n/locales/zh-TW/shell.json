@@ -1,0 +1,88 @@
+{
+  "skipToMain": "跳到主要內容",
+  "nav": {
+    "workspace": "工作區",
+    "dashboard": "總覽",
+    "personal": "個人",
+    "share": "共享",
+    "shareLedgers": "帳本",
+    "sharePortfolio": "投資",
+    "schedule": "排程",
+    "retirement": "退休",
+    "settings": "設定",
+    "more": "更多",
+    "rates": "匯率表"
+  },
+  "rail": {
+    "expand": "展開側欄",
+    "collapse": "收合側欄",
+    "quickSearch": "快速搜尋",
+    "quickSearchWithShortcut": "快速搜尋 ({{shortcut}})",
+    "shareChildTitle": "共享 · {{label}}",
+    "switchLanguage": "切換語言（{{next}}）",
+    "logout": "登出"
+  },
+  "pwa": {
+    "update": "點擊更新",
+    "updateTitle": "點擊以重新整理並更新至最新版本"
+  },
+  "sync": {
+    "syncing": "同步中…",
+    "offline": "離線",
+    "offlineWithTime": "離線 · {{time}}",
+    "live": "即時",
+    "synced": "已同步",
+    "syncedWithTime": "已同步 · {{time}}",
+    "titleOffline": "離線",
+    "titleOfflineWithTime": "離線；上次同步：{{time}}",
+    "titleLive": "即時連線（推送更新讀取）；點擊可手動同步",
+    "titleLiveWithTime": "即時連線（推送更新讀取）；上次同步：{{time}}（點擊重新同步）",
+    "titleLastSync": "最後同步：{{time}}（點擊重新同步）",
+    "titleNever": "尚未同步（點擊同步）"
+  },
+  "more": {
+    "ariaLabel": "更多功能",
+    "tabs": {
+      "account": "帳號",
+      "schedule": "排程",
+      "retirement": "退休",
+      "settings": "設定",
+      "rates": "匯率"
+    },
+    "account": {
+      "languageLabel": "語言",
+      "languageHint": "選擇此裝置顯示的介面語言。",
+      "logout": "登出帳號"
+    }
+  },
+  "documentTitle": {
+    "format": "{{label}} - Fin Tank",
+    "dashboard": "總覽",
+    "personal": "個人",
+    "share": "共享",
+    "schedule": "排程",
+    "retirement": "退休",
+    "settings": "設定",
+    "rates": "匯率表",
+    "more": "更多"
+  },
+  "settings": {
+    "title": "設定",
+    "subtitle": "依類型分別管理水箱、科目、已關閉帳本與註冊邀請",
+    "tablistLabel": "設定分類",
+    "tabs": {
+      "tanks": "帳戶",
+      "password": "密碼與安全",
+      "categories": "分類與科目",
+      "ledgers": "共享帳本",
+      "invites": "邀請註冊",
+      "agents": "代理授權",
+      "data": "資料",
+      "general": "一般"
+    },
+    "general": {
+      "heading": "語言",
+      "description": "選擇顯示語言。切換後會立即生效，並儲存在此裝置。"
+    }
+  }
+}

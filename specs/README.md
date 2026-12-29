@@ -55,6 +55,7 @@ Spec Kit 執行期產出在 `specs/<feature>/`（`spec.md`／`plan.md`／`tasks.
 | [161-react-shell-perf-resilience.md](./161-react-shell-perf-resilience.md) | 前端殼層效能與執行期容錯（`AppContext` 解耦、`AppErrorBoundary`、桌機／手機殼層延遲載入與 `matchMedia` 斷點切換） |
 | [162-collapsible-desktop-rail.md](./162-collapsible-desktop-rail.md) | 桌機左側導覽欄可收合與響應式自動縮放（`220px`／`64px` icon-only、`1024px` 跨門檻自動收合／展開與無障礙對齊） |
 | [163-chat-ui-polish.md](./163-chat-ui-polish.md) | 聊聊介面打磨與元件模組化（`useFinanceChat`、`ChatMessageItem`、回到底部浮動鈕、複製／重新生成、思考中／已中斷與財務 Markdown 表格排版） |
+| [164-i18n-foundation-auth-shell.md](./164-i18n-foundation-auth-shell.md) | 多國語言支援 Phase 1（Foundation + Auth + Shell：`i18next` 雙層按需載入、日期／數字格式 helper、CI `check:i18n`、語系切換器與認證／殼層／設定外框雙語化） |
 | [080-native-login.md](./080-native-login.md)–[084-native-transfer-payoff.md](./084-native-transfer-payoff.md) | Expo 登入／記帳／調撥繳卡 |
 
 ## 審查稿／總覽稿（尚未進 Spec Kit 或總覽索引）

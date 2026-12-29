@@ -4,6 +4,7 @@ import {
 } from "@simplewebauthn/browser";
 import { KeyRound } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { AuthUser } from "@/shared/auth/authApi";
 import {
   isPasskeyCancellationError,
@@ -21,6 +22,7 @@ export function PasskeyLoginButton({
   onAuthenticated,
   disabled = false,
 }: PasskeyLoginButtonProps) {
+  const { t } = useTranslation("auth");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,7 +66,7 @@ export function PasskeyLoginButton({
             background: "var(--ft-border-subtle)",
           }}
         />
-        <span>或</span>
+        <span>{t("login.orDivider")}</span>
         <span
           style={{
             flex: 1,
@@ -97,7 +99,9 @@ export function PasskeyLoginButton({
         }}
       >
         <KeyRound size={16} aria-hidden />
-        <span>{pending ? "驗證 Passkey 中…" : "使用 Passkey 登入"}</span>
+        <span>
+          {pending ? t("login.passkeyPending") : t("login.passkeySignIn")}
+        </span>
       </button>
 
       {error ? (

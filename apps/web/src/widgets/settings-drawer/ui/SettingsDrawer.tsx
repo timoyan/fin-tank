@@ -1,6 +1,7 @@
 import type React from "react";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { canManageLedger } from "@/shared/ledger/ledgerMembership";
 import {
@@ -50,20 +51,26 @@ const PasswordSecurityTab = lazy(() =>
     default: m.PasswordSecurityTab,
   })),
 );
+const GeneralSettingsTab = lazy(() =>
+  import("./GeneralSettingsTab").then((m) => ({
+    default: m.GeneralSettingsTab,
+  })),
+);
 
 interface SettingsDrawerProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const TABS: Array<{ id: SettingsTab; label: string }> = [
-  { id: "tanks", label: "帳戶" },
-  { id: "password", label: "密碼與安全" },
-  { id: "categories", label: "分類與科目" },
-  { id: "ledgers", label: "共享帳本" },
-  { id: "invites", label: "邀請註冊" },
-  { id: "agents", label: "代理授權" },
-  { id: "data", label: "資料" },
+const TABS: Array<{ id: SettingsTab; labelKey: string }> = [
+  { id: "tanks", labelKey: "settings.tabs.tanks" },
+  { id: "password", labelKey: "settings.tabs.password" },
+  { id: "categories", labelKey: "settings.tabs.categories" },
+  { id: "ledgers", labelKey: "settings.tabs.ledgers" },
+  { id: "invites", labelKey: "settings.tabs.invites" },
+  { id: "agents", labelKey: "settings.tabs.agents" },
+  { id: "data", labelKey: "settings.tabs.data" },
+  { id: "general", labelKey: "settings.tabs.general" },
 ];
 
 function ClosedLedgersSettings() {
@@ -248,6 +255,7 @@ export function SettingsPanel({
   /** `list`：桌機主區，左側項目清單。手機更多頁維持 `tabs`。 */
   layout?: "tabs" | "list";
 }) {
+  const { t } = useTranslation("shell");
   const { settingsTab, setSettingsTab } = useUiDrawer();
   const tab: SettingsTab =
     settingsTab && (SETTINGS_TABS as readonly string[]).includes(settingsTab)
@@ -268,20 +276,20 @@ export function SettingsPanel({
                 isPage ? "ft-more-page-title" : "settings-drawer-title"
               }
             >
-              設定
+              {t("settings.title")}
             </h2>
             <p
               className={
                 isPage ? "ft-more-page-subtitle" : "settings-drawer-subtitle"
               }
             >
-              依類型分別管理水箱、科目、已關閉帳本與註冊邀請
+              {t("settings.subtitle")}
             </p>
           </div>
           {isPage ? (
             onClose ? (
               <button type="button" className="ft-more-back" onClick={onClose}>
-                返回
+                {t("back", { ns: "common" })}
               </button>
             ) : null
           ) : (
@@ -289,7 +297,7 @@ export function SettingsPanel({
               type="button"
               onClick={onClose}
               className="settings-drawer-close"
-              aria-label="關閉"
+              aria-label={t("close", { ns: "common" })}
             >
               &times;
             </button>
@@ -297,17 +305,21 @@ export function SettingsPanel({
         </div>
       )}
 
-      <div className="settings-tabs" role="tablist" aria-label="設定分類">
-        {TABS.map((t) => (
+      <div
+        className="settings-tabs"
+        role="tablist"
+        aria-label={t("settings.tablistLabel")}
+      >
+        {TABS.map((item) => (
           <button
-            key={t.id}
+            key={item.id}
             type="button"
             role="tab"
-            aria-selected={tab === t.id}
-            className={`settings-tab${tab === t.id ? " active" : ""}`}
-            onClick={() => setSettingsTab(t.id)}
+            aria-selected={tab === item.id}
+            className={`settings-tab${tab === item.id ? " active" : ""}`}
+            onClick={() => setSettingsTab(item.id)}
           >
-            {t.label}
+            {t(item.labelKey)}
           </button>
         ))}
       </div>
@@ -325,7 +337,7 @@ export function SettingsPanel({
                 fontSize: "var(--ft-font-sm)",
               }}
             >
-              載入中…
+              {t("loading", { ns: "common" })}
             </div>
           }
         >
@@ -350,6 +362,7 @@ export function SettingsPanel({
               <ForceLocalResyncSection />
             </div>
           )}
+          {tab === "general" && <GeneralSettingsTab />}
         </Suspense>
       </div>
     </>
@@ -359,7 +372,7 @@ export function SettingsPanel({
     return (
       <section
         className={`settings-drawer-panel settings-page-panel${isList ? " settings-desk" : ""}`}
-        aria-label="設定"
+        aria-label={t("settings.title")}
       >
         {body}
       </section>
@@ -370,7 +383,7 @@ export function SettingsPanel({
     return (
       <OverlayDialogSurface
         onClose={onClose}
-        label="設定"
+        label={t("settings.title")}
         className="drawer-panel settings-drawer-panel open"
       >
         {body}
@@ -382,7 +395,7 @@ export function SettingsPanel({
     <div
       className={`drawer-panel settings-drawer-panel${isOpen ? " open" : ""}`}
       role="dialog"
-      aria-label="設定"
+      aria-label={t("settings.title")}
       aria-modal
       aria-hidden={!isOpen}
     >

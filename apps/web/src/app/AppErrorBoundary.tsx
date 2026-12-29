@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { i18n } from "@/shared/i18n";
 
 export interface AppErrorBoundaryProps {
   children: ReactNode;
@@ -101,7 +102,7 @@ class ErrorBoundaryInner extends Component<InnerProps, InnerState> {
                 letterSpacing: "0.02em",
               }}
             >
-              Fin Tank
+              {i18n.t("brand", { ns: "common" })}
             </div>
             <h1
               style={{
@@ -112,7 +113,7 @@ class ErrorBoundaryInner extends Component<InnerProps, InnerState> {
                 color: "var(--ft-text)",
               }}
             >
-              頁面暫時無法顯示
+              {i18n.t("errorBoundary.heading", { ns: "common" })}
             </h1>
             <p
               style={{
@@ -122,7 +123,7 @@ class ErrorBoundaryInner extends Component<InnerProps, InnerState> {
                 color: "var(--ft-text-muted)",
               }}
             >
-              系統發生未預期的錯誤，您的已同步資料不會受到影響。請先返回總覽，或重新載入頁面再試一次。
+              {i18n.t("errorBoundary.message", { ns: "common" })}
             </p>
           </div>
 
@@ -151,7 +152,7 @@ class ErrorBoundaryInner extends Component<InnerProps, InnerState> {
                 cursor: "pointer",
               }}
             >
-              回到總覽
+              {i18n.t("errorBoundary.goHome", { ns: "common" })}
             </button>
             <button
               type="button"
@@ -170,7 +171,7 @@ class ErrorBoundaryInner extends Component<InnerProps, InnerState> {
                 cursor: "pointer",
               }}
             >
-              重新載入
+              {i18n.t("errorBoundary.reload", { ns: "common" })}
             </button>
           </div>
         </div>

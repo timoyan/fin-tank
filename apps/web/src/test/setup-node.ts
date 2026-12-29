@@ -1,12 +1,39 @@
+import { initReactI18next } from "react-i18next";
 import { beforeEach } from "vitest";
+import { i18n } from "@/shared/i18n";
+import enAuth from "@/shared/i18n/locales/en/auth.json";
+import enCommon from "@/shared/i18n/locales/en/common.json";
+import enShell from "@/shared/i18n/locales/en/shell.json";
+import zhTwAuth from "@/shared/i18n/locales/zh-TW/auth.json";
+import zhTwCommon from "@/shared/i18n/locales/zh-TW/common.json";
+import zhTwShell from "@/shared/i18n/locales/zh-TW/shell.json";
 import {
   clearPersonalBootSyncArm,
   setPersonalReadsReady,
 } from "@/shared/lib/personalReadsGate";
 
-beforeEach(() => {
+if (!i18n.isInitialized) {
+  void i18n.use(initReactI18next).init({
+    lng: "zh-TW",
+    fallbackLng: "en",
+    defaultNS: "common",
+    ns: ["common", "auth", "shell"],
+    initAsync: false,
+    resources: {
+      en: { common: enCommon, auth: enAuth, shell: enShell },
+      "zh-TW": { common: zhTwCommon, auth: zhTwAuth, shell: zhTwShell },
+    },
+    interpolation: { escapeValue: false },
+    react: { useSuspense: false },
+  });
+}
+
+beforeEach(async () => {
   clearPersonalBootSyncArm();
   setPersonalReadsReady(true);
+  if (i18n.language !== "zh-TW") {
+    await i18n.changeLanguage("zh-TW");
+  }
 });
 
 if (typeof globalThis.localStorage === "undefined") {

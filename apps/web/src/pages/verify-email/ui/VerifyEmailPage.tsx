@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   authErrorMessage,
@@ -9,11 +10,19 @@ import {
 import { EmailInput } from "@/shared/ui/EmailInput";
 import { authFieldStyle } from "@/shared/ui/panelControlStyles";
 
+type VerifyError =
+  | {
+      kind: "i18n";
+      key: "verifyEmail.invalidToken" | "verifyEmail.resendFailed";
+    }
+  | { kind: "raw"; text: string };
+
 export default function VerifyEmailPage() {
+  const { t } = useTranslation("auth");
   const emailId = useId();
   const [params] = useSearchParams();
   const token = useMemo(() => (params.get("token") || "").trim(), [params]);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<VerifyError | null>(null);
   const [done, setDone] = useState(false);
   const [pending, setPending] = useState(false);
   const [email, setEmail] = useState("");
@@ -24,7 +33,7 @@ export default function VerifyEmailPage() {
   useEffect(() => {
     let cancelled = false;
     if (!token) {
-      setError("無效的驗證碼或已過期，請重新索取");
+      setError({ kind: "i18n", key: "verifyEmail.invalidToken" });
       return;
     }
     if (verifyCalled.current) return;
@@ -35,7 +44,9 @@ export default function VerifyEmailPage() {
         await verifyEmailRequest(token);
         if (!cancelled) setDone(true);
       } catch (err) {
-        if (!cancelled) setError(await authErrorMessage(err, "login"));
+        if (!cancelled) {
+          setError({ kind: "raw", text: await authErrorMessage(err, "login") });
+        }
       } finally {
         if (!cancelled) setPending(false);
       }
@@ -55,7 +66,7 @@ export default function VerifyEmailPage() {
       setResendDone(true);
       setError(null);
     } catch {
-      setError("發送失敗，請稍後再試");
+      setError({ kind: "i18n", key: "verifyEmail.resendFailed" });
     } finally {
       setResendPending(false);
     }
@@ -75,7 +86,7 @@ export default function VerifyEmailPage() {
         boxSizing: "border-box",
       }}
     >
-      <title>信箱驗證 - Fin Tank</title>
+      <title>{t("verifyEmail.pageTitle")}</title>
       <div
         style={{
           width: "100%",
@@ -98,11 +109,11 @@ export default function VerifyEmailPage() {
             color: "var(--ft-text)",
           }}
         >
-          信箱驗證
+          {t("verifyEmail.heading")}
         </h1>
         {pending ? (
           <p style={{ margin: 0, fontSize: "0.85rem" }}>
-            正在驗證您的信箱，請稍候...
+            {t("verifyEmail.pending")}
           </p>
         ) : done ? (
           <>
@@ -114,7 +125,7 @@ export default function VerifyEmailPage() {
                 color: "var(--ft-accent-text)",
               }}
             >
-              信箱驗證成功！
+              {t("verifyEmail.doneMessage")}
             </p>
             <Link
               to="/"
@@ -128,7 +139,7 @@ export default function VerifyEmailPage() {
                 marginTop: 8,
               }}
             >
-              前往控制板
+              {t("verifyEmail.goToDashboard")}
             </Link>
           </>
         ) : resendDone ? (
@@ -141,7 +152,7 @@ export default function VerifyEmailPage() {
                 color: "var(--ft-accent-text)",
               }}
             >
-              驗證信已重新發送，請至信箱查收。
+              {t("verifyEmail.resendDone")}
             </p>
             <Link
               to="/"
@@ -155,7 +166,7 @@ export default function VerifyEmailPage() {
                 marginTop: 8,
               }}
             >
-              返回首頁
+              {t("verifyEmail.backHome")}
             </Link>
           </>
         ) : (
@@ -164,7 +175,11 @@ export default function VerifyEmailPage() {
               role="alert"
               style={{ fontSize: "0.85rem", color: "var(--ft-danger-pale)" }}
             >
-              {error}
+              {error
+                ? error.kind === "i18n"
+                  ? t(error.key)
+                  : error.text
+                : null}
             </div>
 
             <form
@@ -182,7 +197,7 @@ export default function VerifyEmailPage() {
                   htmlFor={emailId}
                   style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}
                 >
-                  重發驗證信 (Email)
+                  {t("verifyEmail.resendLabel")}
                 </label>
                 <EmailInput
                   id={emailId}
@@ -200,7 +215,9 @@ export default function VerifyEmailPage() {
                 disabled={resendPending}
                 style={{ minHeight: 44 }}
               >
-                {resendPending ? "發送中..." : "重新發送"}
+                {resendPending
+                  ? t("verifyEmail.resendPending")
+                  : t("verifyEmail.resendSubmit")}
               </button>
             </form>
 
@@ -216,7 +233,7 @@ export default function VerifyEmailPage() {
                 marginTop: 8,
               }}
             >
-              返回首頁
+              {t("verifyEmail.backHome")}
             </Link>
           </>
         )}

@@ -1,16 +1,28 @@
 import type React from "react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { authErrorMessage, resetPasswordRequest } from "@/shared/auth/authApi";
 import { authFieldStyle } from "@/shared/ui/panelControlStyles";
 
+type ResetError =
+  | {
+      kind: "i18n";
+      key:
+        | "resetPassword.invalidLink"
+        | "resetPassword.mismatch"
+        | "resetPassword.tooShort";
+    }
+  | { kind: "raw"; text: string };
+
 export default function ResetPasswordPage() {
+  const { t } = useTranslation("auth");
   const [params] = useSearchParams();
   const token = useMemo(() => (params.get("token") || "").trim(), [params]);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState<string | null>(
-    token ? null : "連結無效或已過期，請重新申請",
+  const [error, setError] = useState<ResetError | null>(
+    token ? null : { kind: "i18n", key: "resetPassword.invalidLink" },
   );
   const [done, setDone] = useState(false);
   const [pending, setPending] = useState(false);
@@ -20,15 +32,15 @@ export default function ResetPasswordPage() {
     if (pending) return;
     setError(null);
     if (!token) {
-      setError("連結無效或已過期，請重新申請");
+      setError({ kind: "i18n", key: "resetPassword.invalidLink" });
       return;
     }
     if (password !== confirm) {
-      setError("兩次新密碼不一致");
+      setError({ kind: "i18n", key: "resetPassword.mismatch" });
       return;
     }
     if (password.length < 8) {
-      setError("密碼至少需要 8 個字元");
+      setError({ kind: "i18n", key: "resetPassword.tooShort" });
       return;
     }
     setPending(true);
@@ -36,7 +48,7 @@ export default function ResetPasswordPage() {
       await resetPasswordRequest(token, password);
       setDone(true);
     } catch (err) {
-      setError(await authErrorMessage(err, "reset"));
+      setError({ kind: "raw", text: await authErrorMessage(err, "reset") });
     } finally {
       setPending(false);
     }
@@ -56,7 +68,7 @@ export default function ResetPasswordPage() {
         boxSizing: "border-box",
       }}
     >
-      <title>重設密碼 - Fin Tank</title>
+      <title>{t("resetPassword.pageTitle")}</title>
       <form
         data-testid="reset-password-form"
         onSubmit={(e) => void onSubmit(e)}
@@ -80,18 +92,18 @@ export default function ResetPasswordPage() {
             color: "var(--ft-text)",
           }}
         >
-          重設密碼
+          {t("resetPassword.heading")}
         </h1>
         {done ? (
           <>
             <p role="status" style={{ margin: 0, fontSize: "0.85rem" }}>
-              密碼已更新，請用新密碼登入。
+              {t("resetPassword.doneMessage")}
             </p>
             <Link
               to="/"
               style={{ color: "var(--ft-accent-text)", fontSize: "0.85rem" }}
             >
-              回到登入
+              {t("resetPassword.backToLogin")}
             </Link>
           </>
         ) : (
@@ -99,7 +111,7 @@ export default function ResetPasswordPage() {
             <label
               style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}
             >
-              新密碼（至少 8 碼）
+              {t("resetPassword.newPasswordLabel")}
               <input
                 type="password"
                 autoComplete="new-password"
@@ -113,7 +125,7 @@ export default function ResetPasswordPage() {
             <label
               style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}
             >
-              確認新密碼
+              {t("resetPassword.confirmPasswordLabel")}
               <input
                 type="password"
                 autoComplete="new-password"
@@ -129,7 +141,7 @@ export default function ResetPasswordPage() {
                 role="alert"
                 style={{ fontSize: "0.8rem", color: "var(--ft-danger-pale)" }}
               >
-                {error}
+                {error.kind === "i18n" ? t(error.key) : error.text}
               </div>
             ) : null}
             <button
@@ -138,13 +150,15 @@ export default function ResetPasswordPage() {
               disabled={pending || !token}
               style={{ minHeight: 44 }}
             >
-              {pending ? "處理中…" : "設定新密碼"}
+              {pending
+                ? t("resetPassword.submitPending")
+                : t("resetPassword.submit")}
             </button>
             <Link
               to="/"
               style={{ color: "var(--ft-accent-text)", fontSize: "0.8rem" }}
             >
-              回到登入
+              {t("resetPassword.backToLogin")}
             </Link>
           </>
         )}

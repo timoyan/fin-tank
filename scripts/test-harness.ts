@@ -84,6 +84,11 @@ const steps: TestStep[] = [
     args: ["yarn", "check:colors", "--strict"],
   },
   {
+    name: "i18n catalog parity",
+    command: "npx",
+    args: ["yarn", "check:i18n"],
+  },
+  {
     name: "TypeScript Type Check",
     command: "npx",
     args: ["yarn", "typecheck"],
