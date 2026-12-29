@@ -20,6 +20,13 @@
 | 個人貸款 | **已完成** |
 | 個人退休試算與目標模式（124、125） | **已完成**；[124](../specs/124-retirement-plan.md)、[125](../specs/125-retirement-target-modes.md) |
 | 雙儲蓄率追蹤（廣義／流動性儲蓄率，127） | **已完成**；[127](../specs/127-dual-savings-rate.md) |
+| 淨資產時間軸走勢圖＋月度自動快照（142） | **已完成**；[142](../specs/142-net-worth-history.md) |
+| 年度配息報表與股息月曆（137、141） | **已完成**；[141](../specs/141-annual-dividend-report.md) |
+| 台股／美股／ETF／境內外基金市價一鍵同步（140、147、148） | **已完成**；[140](../specs/140-tw-stock-price-sync.md)、[147](../specs/147-us-stock-price-sync.md)、[148](../specs/148-official-fund-nav.md) |
+| 站內「聊聊」AI 財務助理（口語查帳／收據圖片分析／草稿卡，135–163） | **已完成**；[ai-chat-walkthrough.md](./ai-chat-walkthrough.md) |
+| OAuth 2.1 + MCP Server（資源限縮／授權同意頁／稽核日誌，130–160） | **已完成**；[156](../specs/156-agent-grant-hardening.md)、[160](../specs/160-oauth-consent-redesign.md) |
+| Passkey / WebAuthn＋Google OIDC＋Step-Up 驗證（138、151–153） | **已完成**；[138](../specs/138-passkey-webauthn.md)、[152](../specs/152-authn-oidc.md) |
+| 命令面板（`Cmd/Ctrl+K`）、CSV 匯出、PWA Shortcuts、可收合側欄（139、144、145、162） | **已完成**；[144](../specs/144-csv-export.md)、[145](../specs/145-command-palette.md) |
 | 共享收據（多圖／R2） | **已完成** |
 | 讀模型 RQ＋專用 GET＋invalidate | **已完成**（P0–P4／105–114）；[react-query-read-model.md](./react-query-read-model.md) |
 | 結構健康 067–073、115–119、126 | **已全數收斂**；詳見 [codebase-health.md](./codebase-health.md) |
