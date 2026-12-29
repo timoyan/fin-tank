@@ -3,6 +3,7 @@ import {
   BookOpen,
   CalendarClock,
   Landmark,
+  Languages,
   LayoutDashboard,
   LogOut,
   PanelLeftClose,
@@ -15,7 +16,15 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { lazy, Suspense, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import {
+  formatDateTime,
+  getActiveLocale,
+  LOCALE_LABELS,
+  SUPPORTED_LOCALES,
+  setLocale,
+} from "@/shared/i18n";
 import { getCommandShortcutLabel } from "@/shared/lib/commandShortcut";
 import { usePwaUpdate } from "@/shared/lib/pwa/pwaUpdate";
 import { useUiDrawer } from "@/shared/lib/uiQuery";
@@ -47,23 +56,28 @@ const ICON_PROPS = {
 };
 
 const TOP_TABS = [
-  { to: "/dashboard", label: "總覽", Icon: LayoutDashboard },
-  { to: "/personal", label: "個人", Icon: Wallet },
+  { to: "/dashboard", labelKey: "nav.dashboard", Icon: LayoutDashboard },
+  { to: "/personal", labelKey: "nav.personal", Icon: Wallet },
 ] as const;
 
 const SHARE_CHILDREN = [
-  { to: "/share", label: "帳本", kind: "ledgers", Icon: BookOpen },
+  {
+    to: "/share",
+    labelKey: "nav.shareLedgers",
+    kind: "ledgers",
+    Icon: BookOpen,
+  },
   {
     to: "/share?shareTab=portfolio",
-    label: "投資",
+    labelKey: "nav.sharePortfolio",
     kind: "portfolio",
     Icon: TrendingUp,
   },
 ] as const;
 
 const BOTTOM_TABS = [
-  { to: "/schedule", label: "排程", Icon: CalendarClock },
-  { to: "/retirement", label: "退休", Icon: Landmark },
+  { to: "/schedule", labelKey: "nav.schedule", Icon: CalendarClock },
+  { to: "/retirement", labelKey: "nav.retirement", Icon: Landmark },
 ] as const;
 
 /** Align with useShareSelection：book／newBook 暗示投資簿 */
@@ -89,6 +103,7 @@ export default function AppHeader({
 }: {
   onOpenCommandPalette?: () => void;
 }) {
+  const { t, i18n } = useTranslation("shell");
   const { user, logout, syncStatus, wsLive, triggerSync } = useApp();
   const { collapsed, toggle } = useCollapsibleRail();
   const shortcutLabel = useMemo(() => getCommandShortcutLabel(), []);
@@ -101,14 +116,16 @@ export default function AppHeader({
 
   const lastSyncLabel = useMemo(() => {
     if (!lastSyncTime) return "";
-    return new Date(lastSyncTime).toLocaleString("zh-TW", {
+    // Depend on active language so formatted sync time updates immediately
+    void i18n.language;
+    return formatDateTime(lastSyncTime, {
       month: "2-digit",
       day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
       hour12: false,
     });
-  }, [lastSyncTime]);
+  }, [lastSyncTime, i18n.language]);
 
   const settledStatusRef = useRef<"synced" | "offline">(
     syncStatus === "offline" ? "offline" : "synced",
@@ -185,7 +202,17 @@ export default function AppHeader({
     boxSizing: "border-box",
   };
 
-  const toggleLabel = collapsed ? "展開側欄" : "收合側欄";
+  const toggleLabel = collapsed ? t("rail.expand") : t("rail.collapse");
+  // Depend on i18n.language so active/next locale labels update reactively
+  void i18n.language;
+  const activeLocale = getActiveLocale();
+  const nextLocale =
+    SUPPORTED_LOCALES[
+      (SUPPORTED_LOCALES.indexOf(activeLocale) + 1) % SUPPORTED_LOCALES.length
+    ];
+  const switchLanguageLabel = t("rail.switchLanguage", {
+    next: LOCALE_LABELS[nextLocale],
+  });
 
   return (
     <>
@@ -221,7 +248,7 @@ export default function AppHeader({
                   whiteSpace: "nowrap",
                 }}
               >
-                Fin Tank
+                {t("brand", { ns: "common" })}
               </div>
             )}
             <button
@@ -257,8 +284,8 @@ export default function AppHeader({
               type="button"
               className="action-btn"
               onClick={() => void updateServiceWorker(true)}
-              aria-label="點擊更新"
-              title="點擊以重新整理並更新至最新版本"
+              aria-label={t("pwa.update")}
+              title={t("pwa.updateTitle")}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -284,7 +311,7 @@ export default function AppHeader({
                 style={{ flexShrink: 0 }}
               />
               {collapsed ? null : (
-                <span style={{ whiteSpace: "nowrap" }}>點擊更新</span>
+                <span style={{ whiteSpace: "nowrap" }}>{t("pwa.update")}</span>
               )}
             </button>
           ) : null}
@@ -293,8 +320,12 @@ export default function AppHeader({
           <button
             type="button"
             onClick={onOpenCommandPalette}
-            aria-label={collapsed ? "快速搜尋" : undefined}
-            title={collapsed ? `快速搜尋 (${shortcutLabel})` : undefined}
+            aria-label={collapsed ? t("rail.quickSearch") : undefined}
+            title={
+              collapsed
+                ? t("rail.quickSearchWithShortcut", { shortcut: shortcutLabel })
+                : undefined
+            }
             style={{
               ...footBtn,
               justifyContent: collapsed ? "center" : "space-between",
@@ -312,7 +343,9 @@ export default function AppHeader({
             >
               <Search {...ICON_PROPS} />
               {collapsed ? null : (
-                <span style={{ whiteSpace: "nowrap" }}>快速搜尋</span>
+                <span style={{ whiteSpace: "nowrap" }}>
+                  {t("rail.quickSearch")}
+                </span>
               )}
             </span>
             {collapsed ? null : (
@@ -336,8 +369,8 @@ export default function AppHeader({
         ) : null}
         <NavLink
           to="/settings"
-          aria-label={collapsed ? "設定" : undefined}
-          title={collapsed ? "設定" : undefined}
+          aria-label={collapsed ? t("nav.settings") : undefined}
+          title={collapsed ? t("nav.settings") : undefined}
           style={({ isActive }) => ({
             ...footBtn,
             marginBottom: 16,
@@ -351,27 +384,30 @@ export default function AppHeader({
         >
           <Settings {...ICON_PROPS} />
           {collapsed ? null : (
-            <span style={{ whiteSpace: "nowrap" }}>設定</span>
+            <span style={{ whiteSpace: "nowrap" }}>{t("nav.settings")}</span>
           )}
         </NavLink>
         <nav
-          aria-label="工作區"
+          aria-label={t("nav.workspace")}
           style={{ display: "flex", flexDirection: "column", gap: 4 }}
         >
-          {TOP_TABS.map(({ to, label, Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              aria-label={collapsed ? label : undefined}
-              title={collapsed ? label : undefined}
-              style={({ isActive }) => navItem(isActive)}
-            >
-              <Icon {...ICON_PROPS} />
-              {collapsed ? null : (
-                <span style={{ whiteSpace: "nowrap" }}>{label}</span>
-              )}
-            </NavLink>
-          ))}
+          {TOP_TABS.map(({ to, labelKey, Icon }) => {
+            const label = t(labelKey);
+            return (
+              <NavLink
+                key={to}
+                to={to}
+                aria-label={collapsed ? label : undefined}
+                title={collapsed ? label : undefined}
+                style={({ isActive }) => navItem(isActive)}
+              >
+                <Icon {...ICON_PROPS} />
+                {collapsed ? null : (
+                  <span style={{ whiteSpace: "nowrap" }}>{label}</span>
+                )}
+              </NavLink>
+            );
+          })}
           <div
             style={{
               display: "flex",
@@ -402,39 +438,47 @@ export default function AppHeader({
                   whiteSpace: "nowrap",
                 }}
               >
-                共享
+                {t("nav.share")}
               </div>
             )}
-            {SHARE_CHILDREN.map(({ to, label, kind, Icon }) => (
-              <Link
-                key={kind}
+            {SHARE_CHILDREN.map(({ to, labelKey, kind, Icon }) => {
+              const label = t(labelKey);
+              return (
+                <Link
+                  key={kind}
+                  to={to}
+                  aria-label={collapsed ? label : undefined}
+                  title={
+                    collapsed ? t("rail.shareChildTitle", { label }) : undefined
+                  }
+                  style={navItem(activeShare === kind, true)}
+                  aria-current={activeShare === kind ? "page" : undefined}
+                >
+                  <Icon {...ICON_PROPS} />
+                  {collapsed ? null : (
+                    <span style={{ whiteSpace: "nowrap" }}>{label}</span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+          {BOTTOM_TABS.map(({ to, labelKey, Icon }) => {
+            const label = t(labelKey);
+            return (
+              <NavLink
+                key={to}
                 to={to}
                 aria-label={collapsed ? label : undefined}
-                title={collapsed ? `共享 · ${label}` : undefined}
-                style={navItem(activeShare === kind, true)}
-                aria-current={activeShare === kind ? "page" : undefined}
+                title={collapsed ? label : undefined}
+                style={({ isActive }) => navItem(isActive)}
               >
                 <Icon {...ICON_PROPS} />
                 {collapsed ? null : (
                   <span style={{ whiteSpace: "nowrap" }}>{label}</span>
                 )}
-              </Link>
-            ))}
-          </div>
-          {BOTTOM_TABS.map(({ to, label, Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              aria-label={collapsed ? label : undefined}
-              title={collapsed ? label : undefined}
-              style={({ isActive }) => navItem(isActive)}
-            >
-              <Icon {...ICON_PROPS} />
-              {collapsed ? null : (
-                <span style={{ whiteSpace: "nowrap" }}>{label}</span>
-              )}
-            </NavLink>
-          ))}
+              </NavLink>
+            );
+          })}
         </nav>
         <div
           style={{
@@ -447,16 +491,33 @@ export default function AppHeader({
         >
           <button
             type="button"
+            data-testid="rail-language-toggle"
+            onClick={() => {
+              void setLocale(nextLocale);
+            }}
+            aria-label={switchLanguageLabel}
+            title={switchLanguageLabel}
+            style={footBtn}
+          >
+            <Languages {...ICON_PROPS} />
+            {collapsed ? null : (
+              <span style={{ whiteSpace: "nowrap" }}>
+                {LOCALE_LABELS[activeLocale]}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
             onClick={() => openDrawer("rates")}
             onPointerEnter={preloadExchangeRateDrawer}
             onFocus={preloadExchangeRateDrawer}
-            aria-label={collapsed ? "匯率表" : undefined}
-            title={collapsed ? "匯率表" : undefined}
+            aria-label={collapsed ? t("nav.rates") : undefined}
+            title={collapsed ? t("nav.rates") : undefined}
             style={footBtn}
           >
             <ArrowLeftRight {...ICON_PROPS} />
             {collapsed ? null : (
-              <span style={{ whiteSpace: "nowrap" }}>匯率表</span>
+              <span style={{ whiteSpace: "nowrap" }}>{t("nav.rates")}</span>
             )}
           </button>
           <button
@@ -465,7 +526,11 @@ export default function AppHeader({
             disabled={isSyncing}
             aria-busy={isSyncing}
             aria-label={
-              collapsed ? (isSyncing ? "同步中…" : syncLabel) : undefined
+              collapsed
+                ? isSyncing
+                  ? t("sync.syncing")
+                  : syncLabel
+                : undefined
             }
             title={formatSyncStatusTitle({
               syncing: isSyncing,
@@ -525,7 +590,7 @@ export default function AppHeader({
                   textOverflow: "ellipsis",
                 }}
               >
-                {isSyncing ? "同步中…" : syncLabel}
+                {isSyncing ? t("sync.syncing") : syncLabel}
               </span>
             )}
           </button>
@@ -586,13 +651,13 @@ export default function AppHeader({
             onClick={() => {
               void logout();
             }}
-            aria-label={collapsed ? "登出" : undefined}
-            title={collapsed ? "登出" : undefined}
+            aria-label={collapsed ? t("rail.logout") : undefined}
+            title={collapsed ? t("rail.logout") : undefined}
             style={footBtn}
           >
             <LogOut {...ICON_PROPS} />
             {collapsed ? null : (
-              <span style={{ whiteSpace: "nowrap" }}>登出</span>
+              <span style={{ whiteSpace: "nowrap" }}>{t("rail.logout")}</span>
             )}
           </button>
         </div>

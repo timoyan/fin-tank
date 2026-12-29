@@ -1,0 +1,88 @@
+{
+  "skipToMain": "Skip to main content",
+  "nav": {
+    "workspace": "Workspace",
+    "dashboard": "Dashboard",
+    "personal": "Personal",
+    "share": "Shared",
+    "shareLedgers": "Ledgers",
+    "sharePortfolio": "Portfolio",
+    "schedule": "Schedule",
+    "retirement": "Retirement",
+    "settings": "Settings",
+    "more": "More",
+    "rates": "Exchange rates"
+  },
+  "rail": {
+    "expand": "Expand sidebar",
+    "collapse": "Collapse sidebar",
+    "quickSearch": "Quick search",
+    "quickSearchWithShortcut": "Quick search ({{shortcut}})",
+    "shareChildTitle": "Shared · {{label}}",
+    "switchLanguage": "Switch language ({{next}})",
+    "logout": "Sign out"
+  },
+  "pwa": {
+    "update": "Update available",
+    "updateTitle": "Click to reload and update to the latest version"
+  },
+  "sync": {
+    "syncing": "Syncing…",
+    "offline": "Offline",
+    "offlineWithTime": "Offline · {{time}}",
+    "live": "Live",
+    "synced": "Synced",
+    "syncedWithTime": "Synced · {{time}}",
+    "titleOffline": "Offline",
+    "titleOfflineWithTime": "Offline; last synced: {{time}}",
+    "titleLive": "Connected live (push updates); click to sync manually",
+    "titleLiveWithTime": "Connected live (push updates); last synced: {{time}} (click to re-sync)",
+    "titleLastSync": "Last synced: {{time}} (click to re-sync)",
+    "titleNever": "Not synced yet (click to sync)"
+  },
+  "more": {
+    "ariaLabel": "More features",
+    "tabs": {
+      "account": "Account",
+      "schedule": "Schedule",
+      "retirement": "Retirement",
+      "settings": "Settings",
+      "rates": "Rates"
+    },
+    "account": {
+      "languageLabel": "Language",
+      "languageHint": "Choose the interface language for this device.",
+      "logout": "Sign out"
+    }
+  },
+  "documentTitle": {
+    "format": "{{label}} - Fin Tank",
+    "dashboard": "Dashboard",
+    "personal": "Personal",
+    "share": "Shared",
+    "schedule": "Schedule",
+    "retirement": "Retirement",
+    "settings": "Settings",
+    "rates": "Exchange rates",
+    "more": "More"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage tanks, categories, closed ledgers, registration invites, and preferences",
+    "tablistLabel": "Settings categories",
+    "tabs": {
+      "tanks": "Accounts",
+      "password": "Password & Security",
+      "categories": "Categories",
+      "ledgers": "Shared ledgers",
+      "invites": "Registration invites",
+      "agents": "Agent access",
+      "data": "Data",
+      "general": "General"
+    },
+    "general": {
+      "heading": "Language",
+      "description": "Choose your preferred display language. Changes apply immediately and are saved on this device."
+    }
+  }
+}

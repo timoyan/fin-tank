@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { confirmEmailChange } from "@/shared/auth/sessionOpsApi";
+import { i18n } from "@/shared/i18n";
 
 export type EmailChangeBanner = {
   kind: "status" | "error";
@@ -26,14 +27,17 @@ export function useEmailChangeConfirmOnLoad(onConfirmed?: () => void) {
       .then((res) => {
         setBanner({
           kind: "status",
-          text: `信箱已成功變更為 ${res.email}，其他裝置已登出。`,
+          text: i18n.t("emailChange.success", {
+            ns: "common",
+            email: res.email,
+          }),
         });
         onConfirmed?.();
       })
       .catch(() => {
         setBanner({
           kind: "error",
-          text: "信箱變更連結已失效、過期或信箱已被使用。",
+          text: i18n.t("emailChange.error", { ns: "common" }),
         });
       });
   }, [onConfirmed]);

@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { useTranslation } from "react-i18next";
 import { ExchangeRatePanel } from "@/features/manage-exchange-rates";
 import { useMoreTab } from "@/shared/lib/uiQuery";
 import { useFinanceStore } from "@/shared/model/finance/store";
@@ -20,6 +21,7 @@ function MoreRatesTab() {
 
 /** `/more` — 窄螢幕更多工作區（帳號｜排程｜退休｜設定｜匯率 Tab） */
 export default function MorePage() {
+  const { t } = useTranslation("common");
   const { moreTab, setMoreTab } = useMoreTab();
 
   return (
@@ -37,7 +39,7 @@ export default function MorePage() {
                 fontSize: "var(--ft-font-sm)",
               }}
             >
-              載入中…
+              {t("loading")}
             </div>
           }
         >

@@ -1,3 +1,5 @@
+import { formatDateTime, i18n } from "@/shared/i18n";
+
 /** Header／mobile sync chip copy — do not reuse last_sync_time as live-read freshness. */
 
 export function formatSyncStatusLabel(opts: {
@@ -8,10 +10,20 @@ export function formatSyncStatusLabel(opts: {
   lastSyncLabel: string;
 }): string {
   if (opts.offline) {
-    return opts.lastSyncLabel ? `離線 · ${opts.lastSyncLabel}` : "離線";
+    return opts.lastSyncLabel
+      ? i18n.t("sync.offlineWithTime", {
+          ns: "shell",
+          time: opts.lastSyncLabel,
+        })
+      : i18n.t("sync.offline", { ns: "shell" });
   }
-  if (opts.wsLive) return "即時";
-  return opts.lastSyncLabel ? `已同步 · ${opts.lastSyncLabel}` : "已同步";
+  if (opts.wsLive) return i18n.t("sync.live", { ns: "shell" });
+  return opts.lastSyncLabel
+    ? i18n.t("sync.syncedWithTime", {
+        ns: "shell",
+        time: opts.lastSyncLabel,
+      })
+    : i18n.t("sync.synced", { ns: "shell" });
 }
 
 export function formatSyncStatusTitle(opts: {
@@ -20,17 +32,28 @@ export function formatSyncStatusTitle(opts: {
   wsLive: boolean;
   lastSyncTime: number;
 }): string {
-  if (opts.syncing) return "同步中…";
+  if (opts.syncing) return i18n.t("sync.syncing", { ns: "shell" });
   const last = opts.lastSyncTime
-    ? new Date(opts.lastSyncTime).toLocaleString("zh-TW")
+    ? formatDateTime(opts.lastSyncTime, {
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit",
+      })
     : "";
   if (opts.offline) {
-    return last ? `離線；上次同步：${last}` : "離線";
+    return last
+      ? i18n.t("sync.titleOfflineWithTime", { ns: "shell", time: last })
+      : i18n.t("sync.titleOffline", { ns: "shell" });
   }
   if (opts.wsLive) {
     return last
-      ? `即時連線（推送更新讀取）；上次同步：${last}（點擊重新同步）`
-      : "即時連線（推送更新讀取）；點擊可手動同步";
+      ? i18n.t("sync.titleLiveWithTime", { ns: "shell", time: last })
+      : i18n.t("sync.titleLive", { ns: "shell" });
   }
-  return last ? `最後同步：${last}（點擊重新同步）` : "尚未同步（點擊同步）";
+  return last
+    ? i18n.t("sync.titleLastSync", { ns: "shell", time: last })
+    : i18n.t("sync.titleNever", { ns: "shell" });
 }

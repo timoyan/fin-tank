@@ -9,6 +9,7 @@ import { NuqsAdapter } from "nuqs/adapters/react-router/v7";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setLocale } from "@/shared/i18n";
 import { setNeedRefresh, setUpdateSwFn } from "@/shared/lib/pwa/pwaUpdate";
 import { DEFAULT_STATE } from "@/shared/model/finance/persistMerge";
 import { useFinanceStore } from "@/shared/model/finance/store";
@@ -392,5 +393,56 @@ describe("AppHeader collapsible rail", () => {
     expect(syncBtn).toBeDisabled();
     expect(syncBtn).toHaveAttribute("aria-busy", "true");
     expect(syncBtn.querySelector("svg.ft-spin")).not.toBeNull();
+  });
+
+  it("renders English navigation labels when locale is en", async () => {
+    mockSyncStatus = "synced";
+    mockMatchMedia(false);
+    await setLocale("en");
+
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <NuqsAdapter>
+          <AppHeader onOpenCommandPalette={vi.fn()} />
+        </NuqsAdapter>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("navigation", { name: "Workspace" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Dashboard" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Personal" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Settings" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeDefined();
+  });
+
+  it("toggles locale via rail-language-toggle in the desktop footer", async () => {
+    mockSyncStatus = "synced";
+    mockMatchMedia(false);
+    await setLocale("zh-TW");
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <NuqsAdapter>
+          <AppHeader onOpenCommandPalette={vi.fn()} />
+        </NuqsAdapter>
+      </MemoryRouter>,
+    );
+
+    const toggle = screen.getByTestId("rail-language-toggle");
+    expect(toggle).toHaveTextContent("繁體中文");
+    expect(screen.getByRole("link", { name: "總覽" })).toBeDefined();
+
+    await user.click(toggle);
+
+    expect(
+      await screen.findByRole("link", { name: "Dashboard" }),
+    ).toBeDefined();
+    expect(toggle).toHaveTextContent("English");
+
+    await user.click(toggle);
+
+    expect(await screen.findByRole("link", { name: "總覽" })).toBeDefined();
+    expect(toggle).toHaveTextContent("繁體中文");
   });
 });

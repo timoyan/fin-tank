@@ -1969,6 +1969,7 @@ __metadata:
     "@vitest/coverage-v8": "npm:^5.1.2"
     currency.js: "npm:^2.0.4"
     fallow: "npm:^3.59.0"
+    i18next: "npm:^27.2.17"
     jsdom: "npm:^31.3.0"
     ky: "npm:^2.3.0"
     lucide-react: "npm:^1.94.0"
@@ -1976,6 +1977,7 @@ __metadata:
     openid-client: "npm:^6.9.1"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
+    react-i18next: "npm:^18.0.5"
     react-markdown: "npm:^10.1.0"
     react-router-dom: "npm:^7.18.8"
     remark-gfm: "npm:^4.0.1"
@@ -6924,6 +6926,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"html-parse-stringify@npm:^4.0.1":
+  version: 4.0.1
+  resolution: "html-parse-stringify@npm:4.0.1"
+  checksum: 10c0/8d7267acbc8b70a50096176e28ba491af89fb31613b6a062bce4b8201b2703fd652bedfbe0db6efe90145379c89524a3319b1b58b8c96a72779b0f49e4c2c180
+  languageName: node
+  linkType: hard
+
 "html-url-attributes@npm:^3.0.0":
   version: 3.0.1
   resolution: "html-url-attributes@npm:3.0.1"
@@ -6959,6 +6968,18 @@ __metadata:
   bin:
     husky: bin.js
   checksum: 10c0/35bb110a71086c48906aa7cd3ed4913fb913823715359d65e32e0b964cb1e255593b0ae8014a5005c66a68e6fa66c38dcfa8056dbbdfb8b0187c0ffe7ee3a58f
+  languageName: node
+  linkType: hard
+
+"i18next@npm:^27.2.17":
+  version: 27.2.17
+  resolution: "i18next@npm:27.2.17"
+  peerDependencies:
+    typescript: ^5 || ^6 || ^7
+  peerDependenciesMeta:
+    typescript:
+      optional: true
+  checksum: 10c0/dca94c982011c1c29dfe9a325ad82e236761c9020cb0d45896aa011b94f4440e60d57a85273b458dc1fe97ba4284d907454d22a073a4e42f2da4c7c5eacba537
   languageName: node
   linkType: hard
 
@@ -8943,6 +8964,25 @@ __metadata:
   peerDependencies:
     react: ^19.3.1
   checksum: 10c0/382700916313b2ebc46acee80642f300bb8601eac6a9e7fefade5b8b30e66b05bf3aaa56a3c964589fcd578d27b486e847470c2697d879264e766661ff49fac7
+  languageName: node
+  linkType: hard
+
+"react-i18next@npm:^18.0.5":
+  version: 18.0.5
+  resolution: "react-i18next@npm:18.0.5"
+  dependencies:
+    html-parse-stringify: "npm:^4.0.1"
+  peerDependencies:
+    "@types/react": "*"
+    i18next: ">= 27.0.1"
+    react: ">= 18.0.0"
+    typescript: ^5 || ^6 || ^7
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+    typescript:
+      optional: true
+  checksum: 10c0/fd4f44cd399bebb438722beae17ee7c43a35cfbb256d73f85f77116f1cef01e8837f1b46b6f21b50ef3ff35b6dfec83ad5be2b4ba8dae726fa04f0a66061ff26
   languageName: node
   linkType: hard
 

@@ -1,4 +1,5 @@
 import { ShieldCheck } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { OidcProviderSummary } from "@/shared/auth/authApi";
 import { oidcStartUrl } from "@/shared/auth/oidcApi";
 import { peekOAuthAuthorizeReturn } from "@/shared/oauth/oauthSession";
@@ -14,6 +15,7 @@ export function OidcLoginButtons({
   inviteToken,
   disabled = false,
 }: OidcLoginButtonsProps) {
+  const { t } = useTranslation("auth");
   if (!providers.length) {
     return null;
   }
@@ -51,7 +53,7 @@ export function OidcLoginButtons({
             }}
           >
             <ShieldCheck size={16} aria-hidden />
-            <span>使用 {provider.label} 登入</span>
+            <span>{t("login.oidcSignIn", { provider: provider.label })}</span>
           </button>
         );
       })}

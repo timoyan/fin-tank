@@ -1,0 +1,184 @@
+import i18next, { type BackendModule, type ReadCallback } from "i18next";
+import { initReactI18next } from "react-i18next";
+import {
+  DEFAULT_LOCALE,
+  DEFAULT_NAMESPACE,
+  detectInitialLocale,
+  type I18nNamespace,
+  normalizeLocale,
+  type SupportedLocale,
+  safeWriteStoredLocale,
+} from "./config";
+
+type CatalogModule = { default: Record<string, unknown> };
+type CatalogLoader = () => Promise<CatalogModule>;
+
+/**
+ * Explicit Vite dynamic import map so every `(locale, namespace)` catalog is
+ * emitted as its own hashed JS chunk and loaded strictly on demand.
+ */
+const CATALOG_LOADERS: Record<
+  SupportedLocale,
+  Record<I18nNamespace, CatalogLoader>
+> = {
+  en: {
+    common: () => import("./locales/en/common.json"),
+    auth: () => import("./locales/en/auth.json"),
+    shell: () => import("./locales/en/shell.json"),
+  },
+  "zh-TW": {
+    common: () => import("./locales/zh-TW/common.json"),
+    auth: () => import("./locales/zh-TW/auth.json"),
+    shell: () => import("./locales/zh-TW/shell.json"),
+  },
+};
+
+function isNamespace(ns: string): ns is I18nNamespace {
+  return ns === "common" || ns === "auth" || ns === "shell";
+}
+
+function loadCatalog(
+  locale: SupportedLocale,
+  namespace: I18nNamespace,
+): Promise<Record<string, unknown>> {
+  const loader = CATALOG_LOADERS[locale]?.[namespace];
+  if (!loader) {
+    return Promise.reject(
+      new Error(`Missing i18n catalog loader for ${locale}/${namespace}`),
+    );
+  }
+  return loader().then(
+    (mod) => mod.default ?? (mod as Record<string, unknown>),
+  );
+}
+
+const dynamicImportBackend: BackendModule = {
+  type: "backend",
+  init() {},
+  read(language: string, namespace: string, callback: ReadCallback) {
+    const locale = normalizeLocale(language);
+    if (!locale || !isNamespace(namespace)) {
+      callback(
+        new Error(`Unsupported i18n resource: ${language}/${namespace}`),
+        false,
+      );
+      return;
+    }
+    loadCatalog(locale, namespace)
+      .then((data) => callback(null, data))
+      .catch((err) =>
+        callback(err instanceof Error ? err : new Error(String(err)), false),
+      );
+  },
+};
+
+export const i18n = i18next.createInstance();
+
+function syncDocumentLang(locale: SupportedLocale): void {
+  if (typeof document !== "undefined" && document.documentElement) {
+    document.documentElement.lang = locale;
+  }
+}
+
+export function getActiveLocale(): SupportedLocale {
+  return (
+    normalizeLocale(i18n.resolvedLanguage ?? i18n.language) ?? DEFAULT_LOCALE
+  );
+}
+
+let initPromise: Promise<SupportedLocale> | null = null;
+
+/**
+ * Initialize the i18next instance once, detect the initial locale, load the
+ * `common` namespace for the active locale, and sync `document.documentElement.lang`.
+ */
+export function initI18n(): Promise<SupportedLocale> {
+  if (i18n.isInitialized) {
+    const active = getActiveLocale();
+    syncDocumentLang(active);
+    return Promise.resolve(active);
+  }
+  if (initPromise) return initPromise;
+
+  const initialLocale = detectInitialLocale();
+  syncDocumentLang(initialLocale);
+
+  initPromise = i18n
+    .use(dynamicImportBackend)
+    .use(initReactI18next)
+    .init({
+      lng: initialLocale,
+      fallbackLng: DEFAULT_LOCALE,
+      defaultNS: DEFAULT_NAMESPACE,
+      ns: [DEFAULT_NAMESPACE],
+      partialBundledLanguages: true,
+      interpolation: {
+        escapeValue: false,
+      },
+      react: {
+        useSuspense: false,
+      },
+      load: "currentOnly",
+    })
+    .then(() => {
+      const resolved = getActiveLocale();
+      syncDocumentLang(resolved);
+      return resolved;
+    })
+    .catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+
+  return initPromise;
+}
+
+/**
+ * Switch the active UI locale.
+ * Preloads all currently loaded namespaces for `next` before changing language.
+ * If any chunk load fails, the current language is preserved and `false` is returned.
+ */
+export async function setLocale(next: SupportedLocale): Promise<boolean> {
+  if (!i18n.isInitialized) {
+    await initI18n();
+  }
+
+  const normalized = normalizeLocale(next);
+  if (!normalized) return false;
+
+  const loadedNamespaces = new Set<I18nNamespace>([DEFAULT_NAMESPACE]);
+  const optionsNs = i18n.options.ns;
+  if (Array.isArray(optionsNs)) {
+    for (const ns of optionsNs) {
+      if (isNamespace(ns)) loadedNamespaces.add(ns);
+    }
+  }
+  const currentLang = getActiveLocale();
+  const storeData = i18n.services.resourceStore?.data?.[currentLang];
+  if (storeData && typeof storeData === "object") {
+    for (const ns of Object.keys(storeData)) {
+      if (isNamespace(ns)) loadedNamespaces.add(ns);
+    }
+  }
+
+  try {
+    const missingNamespaces = Array.from(loadedNamespaces).filter(
+      (ns) => !i18n.hasResourceBundle(normalized, ns),
+    );
+    await Promise.all(
+      missingNamespaces.map(async (ns) => {
+        const bundle = await loadCatalog(normalized, ns);
+        i18n.addResourceBundle(normalized, ns, bundle, true, true);
+      }),
+    );
+
+    await i18n.changeLanguage(normalized);
+    safeWriteStoredLocale(normalized);
+    syncDocumentLang(normalized);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export { CATALOG_LOADERS };

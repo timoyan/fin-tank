@@ -352,4 +352,22 @@ describe("LoginPage", () => {
       window.history.replaceState({}, "", prevUrl);
     }
   });
+
+  it("switches UI copy live to English via the compact LanguageSwitcher", async () => {
+    const user = userEvent.setup();
+    render(<LoginPage onAuthenticated={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "登入" })).toBeInTheDocument();
+
+    const langTrigger = screen.getByRole("combobox", { name: "語言" });
+    await user.click(langTrigger);
+    await user.click(screen.getByRole("option", { name: "English" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Sign in" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Sign in to sync your personal ledger"),
+    ).toBeInTheDocument();
+  });
 });

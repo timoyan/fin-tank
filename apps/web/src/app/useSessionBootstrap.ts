@@ -11,6 +11,7 @@ import {
   bindStoreToUser,
   resetFinanceStoreForLogout,
 } from "@/shared/auth/sessionStore";
+import { i18n } from "@/shared/i18n";
 
 export const SESSION_EXPIRED_NOTICE =
   "此裝置的登入階段已失效或已由其他裝置登出，請重新登入。";
@@ -45,7 +46,9 @@ export function useSessionBootstrap() {
         resetFinanceStoreForLogout(current.id);
         queryClient?.clear();
         setUser(null);
-        setSessionNotice(expired ? SESSION_EXPIRED_NOTICE : null);
+        setSessionNotice(
+          expired ? i18n.t("session.expired", { ns: "common" }) : null,
+        );
       } finally {
         handlingClearRef.current = false;
       }

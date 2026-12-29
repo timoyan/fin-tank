@@ -1,7 +1,10 @@
+import { useTranslation } from "react-i18next";
 import { useApp } from "@/shared/model/appContext";
+import { LanguageSwitcher } from "@/shared/ui/LanguageSwitcher";
 
 /** 更多工作區：帳號資訊與登出面板 */
 export function MoreAccountPanel() {
+  const { t } = useTranslation("shell");
   const { user, logout } = useApp();
 
   const initial = (user.nickname || user.email || "U")
@@ -78,6 +81,39 @@ export function MoreAccountPanel() {
         </div>
       </div>
 
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+          padding: "14px 16px",
+          borderRadius: 8,
+          background: "var(--ft-surface)",
+          border: "1px solid var(--ft-border-subtle)",
+        }}
+      >
+        <div
+          style={{
+            fontWeight: 600,
+            fontSize: "0.9rem",
+            color: "var(--ft-text)",
+          }}
+        >
+          {t("more.account.languageLabel")}
+        </div>
+        <p
+          style={{
+            margin: 0,
+            fontSize: "0.8rem",
+            color: "var(--ft-text-muted)",
+            lineHeight: 1.4,
+          }}
+        >
+          {t("more.account.languageHint")}
+        </p>
+        <LanguageSwitcher ariaLabel={t("more.account.languageLabel")} />
+      </div>
+
       <button
         type="button"
         className="ft-btn"
@@ -98,7 +134,7 @@ export function MoreAccountPanel() {
           gap: 6,
         }}
       >
-        登出帳號
+        {t("more.account.logout")}
       </button>
     </div>
   );

@@ -14,6 +14,7 @@
 | 需求 | 使用 | 路徑 |
 |------|------|------|
 | 下拉選單 | `AppSelect` | `@/shared/ui/AppSelect` |
+| 語系切換器（`en` / `zh-TW`） | `LanguageSwitcher` | `@/shared/ui/LanguageSwitcher`（包 `AppSelect`、`compact` / `default` 兩版；供登入頁、設定一般分頁與手機更多帳號面板共用） |
 | 日期欄（桌機自訂彈窗／手機原生） | `DateField` | `@/shared/ui/DateField`（`.ft-dp-*`／`.date-field`；`pointer: fine` 展開自訂日曆） |
 | 月份欄（桌機自訂彈窗／手機原生） | `MonthField` | `@/shared/ui/MonthField`（`.ft-dp-*`／`.date-field`；`pointer: fine` 展開自訂月曆） |
 | Email 與網域後綴下拉提示 | `EmailInput` | `@/shared/ui/EmailInput`（`.ft-email-dropdown`／`.ft-email-option`，支援鍵盤導覽；helpers：`@/shared/lib/emailSuggestions`） |

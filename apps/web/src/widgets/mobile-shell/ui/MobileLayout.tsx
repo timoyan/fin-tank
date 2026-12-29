@@ -1,6 +1,8 @@
 import type React from "react";
 import { useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { NavLink, Outlet } from "react-router-dom";
+import { formatDateTime } from "@/shared/i18n";
 import { usePwaUpdate } from "@/shared/lib/pwa/pwaUpdate";
 import { useApp } from "@/shared/model/appContext";
 import { useFinanceStore } from "@/shared/model/finance/store";
@@ -12,28 +14,30 @@ import { SkipToMain } from "@/shared/ui/SkipToMain";
 import { AiChatDock } from "@/widgets/ai-chat";
 
 const TABS = [
-  { to: "/dashboard", label: "總覽", end: true },
-  { to: "/personal", label: "個人", end: false },
-  { to: "/share", label: "共享", end: false },
-  { to: "/more", label: "更多", end: false },
+  { to: "/dashboard", labelKey: "nav.dashboard", end: true },
+  { to: "/personal", labelKey: "nav.personal", end: false },
+  { to: "/share", labelKey: "nav.share", end: false },
+  { to: "/more", labelKey: "nav.more", end: false },
 ] as const;
 
 /** 手機殼：頂欄同步 + Outlet + 底部分頁 */
 export default function MobileLayout() {
+  const { t, i18n } = useTranslation("shell");
   const { syncStatus, wsLive, triggerSync } = useApp();
   const { needRefresh, updateServiceWorker } = usePwaUpdate();
   const lastSyncTime = useFinanceStore((s) => s.last_sync_time);
 
   const lastSyncLabel = useMemo(() => {
     if (!lastSyncTime) return "";
-    return new Date(lastSyncTime).toLocaleString("zh-TW", {
+    void i18n.language;
+    return formatDateTime(lastSyncTime, {
       month: "2-digit",
       day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
       hour12: false,
     });
-  }, [lastSyncTime]);
+  }, [lastSyncTime, i18n.language]);
 
   const settledStatusRef = useRef<"synced" | "offline">(
     syncStatus === "offline" ? "offline" : "synced",
@@ -124,14 +128,14 @@ export default function MobileLayout() {
                 color: "var(--ft-text)",
               }}
             >
-              Fin Tank
+              {t("brand", { ns: "common" })}
             </div>
             {needRefresh ? (
               <button
                 type="button"
                 className="action-btn"
                 onClick={() => void updateServiceWorker(true)}
-                title="點擊以重新整理並更新至最新版本"
+                title={t("pwa.updateTitle")}
                 style={{
                   background: "var(--ft-accent-soft)",
                   border: "1px solid var(--ft-accent-border)",
@@ -147,7 +151,7 @@ export default function MobileLayout() {
                   lineHeight: 1.3,
                 }}
               >
-                點擊更新
+                {t("pwa.update")}
               </button>
             ) : null}
           </div>
@@ -237,7 +241,7 @@ export default function MobileLayout() {
         <Outlet />
       </main>
       <nav
-        aria-label="工作區"
+        aria-label={t("nav.workspace")}
         style={{ ...navStyle, position: "relative", zIndex: 20 }}
       >
         {TABS.map((tab) => (
@@ -247,7 +251,7 @@ export default function MobileLayout() {
             end={tab.end}
             style={({ isActive }) => tabStyle(isActive)}
           >
-            {tab.label}
+            {t(tab.labelKey)}
           </NavLink>
         ))}
       </nav>

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useClientSyncRhythm } from "@/app/useClientSyncRhythm";
 import { useEmailChangeConfirmOnLoad } from "@/app/useEmailChangeConfirmOnLoad";
@@ -67,6 +68,7 @@ function DesktopMoreRedirect() {
 }
 
 function OAuthAuthorizeRoute() {
+  const { t } = useTranslation("common");
   return (
     <Suspense
       fallback={
@@ -80,7 +82,7 @@ function OAuthAuthorizeRoute() {
             color: "var(--ft-text-muted)",
           }}
         >
-          載入中…
+          {t("loading")}
         </div>
       }
     >
@@ -90,6 +92,7 @@ function OAuthAuthorizeRoute() {
 }
 
 function ShellFallback() {
+  const { t } = useTranslation("common");
   return (
     <div
       style={{
@@ -102,7 +105,7 @@ function ShellFallback() {
         color: "var(--ft-text-muted)",
       }}
     >
-      載入中…
+      {t("loading")}
     </div>
   );
 }
@@ -284,6 +287,7 @@ function FloatingBanner({
   text: string;
   onDismiss: () => void;
 }) {
+  const { t } = useTranslation("common");
   return (
     <div
       role={kind === "error" ? "alert" : "status"}
@@ -311,7 +315,7 @@ function FloatingBanner({
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="關閉通知"
+        aria-label={t("dismissNotice")}
         style={{
           background: "transparent",
           border: "none",
@@ -333,6 +337,7 @@ function FloatingBanner({
 }
 
 export default function App() {
+  const { t } = useTranslation("common");
   const location = useLocation();
   const {
     user,
@@ -406,7 +411,7 @@ export default function App() {
               color: "var(--ft-text-muted)",
             }}
           >
-            載入中…
+            {t("loading")}
           </div>
         }
       >
@@ -430,7 +435,7 @@ export default function App() {
               color: "var(--ft-text-muted)",
             }}
           >
-            載入中…
+            {t("loading")}
           </div>
         }
       >
@@ -453,7 +458,7 @@ export default function App() {
           color: "var(--ft-text-muted)",
         }}
       >
-        載入中…
+        {t("loading")}
       </div>
     );
   }
@@ -490,7 +495,7 @@ export default function App() {
                 color: "var(--ft-text-muted)",
               }}
             >
-              載入中…
+              {t("loading")}
             </div>
           }
         >

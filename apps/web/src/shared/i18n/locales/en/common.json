@@ -1,0 +1,26 @@
+{
+  "brand": "Fin Tank",
+  "loading": "Loading…",
+  "close": "Close",
+  "back": "Back",
+  "language": "Language",
+  "dismissNotice": "Dismiss notification",
+  "actions": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "retry": "Retry"
+  },
+  "errorBoundary": {
+    "heading": "Unable to display this page",
+    "message": "An unexpected error occurred. Your synced data is unaffected. Return to the dashboard or reload the page to try again.",
+    "goHome": "Go to Dashboard",
+    "reload": "Reload page"
+  },
+  "session": {
+    "expired": "This device's session has expired or was signed out from another device. Please sign in again."
+  },
+  "emailChange": {
+    "success": "Email changed to {{email}}. Other devices have been signed out.",
+    "error": "This email change link is invalid, expired, or the email is already in use."
+  }
+}

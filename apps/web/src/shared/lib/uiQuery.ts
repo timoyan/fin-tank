@@ -25,6 +25,7 @@ export const SETTINGS_TABS = [
   "invites",
   "agents",
   "data",
+  "general",
 ] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 export const settingsTabParser = parseAsStringLiteral(SETTINGS_TABS);

@@ -13,6 +13,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 多國語言支援 Phase 1（Foundation + Auth + Shell，Spec `164`）：於 `apps/web/src/shared/i18n/` 建立 `i18next` + `react-i18next` 雙層動態按需載入架構（`locales/{en,zh-TW}/{common,auth,shell}.json` 切分為獨立 Vite chunk）、語系偵測與持久化（`ft-locale` → 瀏覽器語系 → `en`）、日期／數字格式 helper、CI key 對齊檢查（`yarn check:i18n` 接入 `test:harness`）、共用 `LanguageSwitcher`（登入頁、設定「一般」分頁與手機更多帳號頁）及桌機側欄一鍵語系切換鈕，並完成登入／Passkey／OIDC／重設密碼／驗證信箱／錯誤邊界／桌機側欄／手機底欄／文件標題／設定外框之英繁雙語化（[#6](https://github.com/timoyan/fin-tank/pull/6)）。
+
 ### Docs
 
 - 新增 AI Agent 可讀的 Cloudflare 自架部署手冊 [`docs/cloudflare-setup.md`](docs/cloudflare-setup.md)，並於 `README.md` 與 `docs/README.md` 加入入口連結與提示詞範例（[#1](https://github.com/timoyan/fin-tank/pull/1)）。

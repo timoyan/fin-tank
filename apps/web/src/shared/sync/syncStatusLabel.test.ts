@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { setLocale } from "@/shared/i18n";
 import {
   formatSyncStatusLabel,
   formatSyncStatusTitle,
@@ -46,5 +47,31 @@ describe("formatSyncStatusTitle", () => {
         lastSyncTime: 0,
       }),
     ).toMatch(/即時連線/);
+  });
+
+  it("renders English sync labels and titles when locale is en", async () => {
+    await setLocale("en");
+    expect(
+      formatSyncStatusLabel({
+        offline: false,
+        wsLive: true,
+        lastSyncLabel: "",
+      }),
+    ).toBe("Live");
+    expect(
+      formatSyncStatusLabel({
+        offline: true,
+        wsLive: false,
+        lastSyncLabel: "12/29 19:00",
+      }),
+    ).toBe("Offline · 12/29 19:00");
+    expect(
+      formatSyncStatusTitle({
+        syncing: true,
+        offline: false,
+        wsLive: false,
+        lastSyncTime: 0,
+      }),
+    ).toBe("Syncing…");
   });
 });
