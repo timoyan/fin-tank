@@ -19,6 +19,7 @@
 - 於 [`docs/cloudflare-setup.md`](docs/cloudflare-setup.md) 補充多電腦部署的 `wrangler.local.toml` Bitwarden 備份與還原指南（含 PowerShell／macOS／Linux 剪貼簿一鍵腳本與 `bw` CLI 用法）（[#2](https://github.com/timoyan/fin-tank/pull/2)）。
 - 梳理文件索引與狀態：[`docs/README.md`](docs/README.md) 依讀者角色重編 4 大分區並更新至 2026-12 現況、[`docs/task.md`](docs/task.md) 瘦身為僅保留未完成待辦、[`docs/roadmap.md`](docs/roadmap.md) 補齊 2026-12 已落地功能，並清理 `docs/architecture/` 內 6 個繪圖驗證暫存檔（[#3](https://github.com/timoyan/fin-tank/pull/3)）。
 - 將首頁 `README.md` 調整為英文為主，原繁體中文版移至 [`README.zh-TW.md`](README.zh-TW.md) 並於頂部互連切換（[#4](https://github.com/timoyan/fin-tank/pull/4)）。
+- 於 [`docs/roadmap.md`](docs/roadmap.md) 與 [`docs/task.md`](docs/task.md) 歸檔多國語言（i18n：`en` + `zh-TW`）5 階段架構與 Spec Kit 實施路線（[#5](https://github.com/timoyan/fin-tank/pull/5)）。
 
 ## 2026-12-29
 
