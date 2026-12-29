@@ -54,14 +54,20 @@ describe("authorizeSession", () => {
       ownerUserId: "u_bob",
     });
     expect(personalRes?.status).toBe(403);
-    expect(await personalRes?.json()).toEqual({ error: "Forbidden" });
+    expect(await personalRes?.json()).toEqual({
+      error: "Forbidden",
+      code: "forbidden",
+    });
 
     const accountRes = authorizeSession(ALICE, "account.export", {
       kind: "account",
       ownerUserId: "u_bob",
     });
     expect(accountRes?.status).toBe(403);
-    expect(await accountRes?.json()).toEqual({ error: "Forbidden" });
+    expect(await accountRes?.json()).toEqual({
+      error: "Forbidden",
+      code: "forbidden",
+    });
   });
 
   it("returns 404 Not found for not_member on shared container (non-leaking)", async () => {
@@ -72,7 +78,10 @@ describe("authorizeSession", () => {
       role: null,
     });
     expect(res?.status).toBe(404);
-    expect(await res?.json()).toEqual({ error: "Not found" });
+    expect(await res?.json()).toEqual({
+      error: "Not found",
+      code: "not_found",
+    });
   });
 
   it("returns 403 Forbidden for forbidden_role, container_closed, and sharing_paused", async () => {

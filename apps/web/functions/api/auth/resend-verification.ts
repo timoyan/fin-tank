@@ -4,6 +4,7 @@ import {
   sendVerificationEmail,
   verifyLinkForRequest,
 } from "#fn/emailVerification";
+import { resolveRequestLocale } from "#fn/locale";
 import { AuthResendVerificationBodySchema } from "#fn/schemas/auth";
 import { safeParseSchema } from "#fn/schemas/parse";
 
@@ -55,7 +56,12 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     const token = await issueVerificationToken(env.DB, user.id);
     if (token) {
       const link = verifyLinkForRequest(request, token, env.PUBLIC_APP_ORIGIN);
-      await sendVerificationEmail(env, email, link);
+      await sendVerificationEmail(
+        env,
+        email,
+        link,
+        resolveRequestLocale(request),
+      );
     }
   }
 

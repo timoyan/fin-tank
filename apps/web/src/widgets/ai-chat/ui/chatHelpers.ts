@@ -4,6 +4,8 @@
  * allowlist checks, and starter quick-prompt catalog (143-chat-ai-enhancements).
  */
 
+import { i18n } from "@/shared/i18n";
+
 export type Mode = "unknown" | "delta" | "full";
 
 export const MAX_VERIFIED_TX_IDS = 30;
@@ -424,7 +426,9 @@ export function priorPayload(turns: Turn[]): Turn[] {
     .map(({ role, text, context, hasImage }) => {
       const effectiveText =
         role === "user" && hasImage && !text.trim()
-          ? "[使用者附上一張圖片]"
+          ? i18n.t("chat:message.priorImagePlaceholder", {
+              defaultValue: "[使用者附上一張圖片]",
+            })
           : text;
       const base: Turn =
         role === "user" && hasImage === true

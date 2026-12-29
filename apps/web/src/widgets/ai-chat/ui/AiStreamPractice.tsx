@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { useApp } from "@/shared/model/appContext";
 import { useFinanceChat } from "../model/useFinanceChat";
 import { ChatComposer } from "./ChatComposer";
@@ -60,6 +61,7 @@ export function AiStreamPractice({
   openRequestNonce?: number;
   initialOpen?: boolean;
 }) {
+  const { t } = useTranslation("chat");
   const { user, triggerSync } = useApp();
   const storageKey = threadKey(user.id);
   const {
@@ -67,6 +69,7 @@ export function AiStreamPractice({
     draft,
     setDraft,
     status,
+    statusKey,
     busy,
     composerResetNonce,
     canRegenerate,
@@ -278,7 +281,11 @@ export function AiStreamPractice({
       ? lastTurn.text
       : "";
   const isRoutineStatus =
-    status === "待命" || status === "串流中" || status === "完成";
+    statusKey === "idle" || statusKey === "streaming" || statusKey === "done";
+  const statusText =
+    statusKey === "error"
+      ? status
+      : t(`status.${statusKey}`, { defaultValue: status });
 
   return (
     <div
@@ -294,7 +301,7 @@ export function AiStreamPractice({
         <section
           ref={panelRef}
           className="glass-panel"
-          aria-label="聊聊"
+          aria-label={t("title")}
           style={{
             position: "relative",
             width: maximized
@@ -312,7 +319,7 @@ export function AiStreamPractice({
         >
           <button
             type="button"
-            aria-label="拖拉調整大小"
+            aria-label={t("resizeAria")}
             onPointerDown={onResizeDown}
             style={{
               position: "absolute",
@@ -340,7 +347,7 @@ export function AiStreamPractice({
             }}
           >
             <h2 className="ft-section-title" style={{ margin: 0 }}>
-              聊聊
+              {t("title")}
             </h2>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               {turns.length > 0 && (
@@ -355,13 +362,13 @@ export function AiStreamPractice({
                       : undefined
                   }
                 >
-                  新對話
+                  {t("newChat")}
                 </button>
               )}
               <button
                 type="button"
                 className="ft-btn ft-btn--icon ft-btn--ghost"
-                aria-label={maximized ? "恢復預設大小" : "放到最大"}
+                aria-label={maximized ? t("restoreSize") : t("maximize")}
                 onClick={() => {
                   if (maximized) {
                     resetPanelSize();
@@ -394,7 +401,7 @@ export function AiStreamPractice({
                     : undefined
                 }
               >
-                關閉
+                {t("close")}
               </button>
             </div>
           </header>
@@ -469,7 +476,7 @@ export function AiStreamPractice({
               <button
                 type="button"
                 className="ft-btn ft-btn--ghost"
-                aria-label="回到底部"
+                aria-label={t("scrollToBottom")}
                 onClick={scrollToBottom}
                 style={{
                   position: "absolute",
@@ -491,7 +498,7 @@ export function AiStreamPractice({
                 }}
               >
                 <ArrowDown size={12} aria-hidden="true" />
-                <span>回到底部</span>
+                <span>{t("scrollToBottom")}</span>
               </button>
             ) : null}
           </div>
@@ -510,7 +517,7 @@ export function AiStreamPractice({
                   }
             }
           >
-            {status}
+            {statusText}
           </p>
           <div className="ft-sr-only" aria-live="polite" aria-atomic="true">
             {lastCompletedReply}
@@ -532,7 +539,7 @@ export function AiStreamPractice({
           onClick={openPanel}
           style={{ minHeight: 44, minWidth: 44 }}
         >
-          聊聊
+          {t("title")}
         </button>
       )}
     </div>

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { resolveApiErrorMessage } from "@/shared/api/apiErrorCode";
 import { notifySessionExpired } from "@/shared/auth/sessionEvents";
+import { getActiveLocale, i18n } from "@/shared/i18n";
 import type { PendingChatImage } from "../ui/ChatComposer";
 import {
   appendTurns,
@@ -32,7 +34,10 @@ export function useFinanceChat({ userId, triggerSync }: UseFinanceChatOptions) {
     key: storageKey,
     turns: loadTurns(storageKey),
   }));
-  const [status, setStatus] = useState("待命");
+  const [status, setStatus] = useState<string>(() =>
+    i18n.t("chat:status.idle"),
+  );
+  const [statusKey, setStatusKey] = useState<string>("idle");
   const [busy, setBusy] = useState(false);
   const [composerResetNonce, setComposerResetNonce] = useState(0);
 
@@ -66,7 +71,8 @@ export function useFinanceChat({ userId, triggerSync }: UseFinanceChatOptions) {
     setThread({ key: storageKey, turns: loadTurns(storageKey) });
     setDraft("");
     setComposerResetNonce((n) => n + 1);
-    setStatus("待命");
+    setStatusKey("idle");
+    setStatus(i18n.t("chat:status.idle"));
     setBusy(false);
   }, [storageKey]);
 
@@ -107,7 +113,8 @@ export function useFinanceChat({ userId, triggerSync }: UseFinanceChatOptions) {
           text: "",
         }),
       });
-      setStatus("串流中");
+      setStatusKey("streaming");
+      setStatus(i18n.t("chat:status.streaming"));
       let acc = "";
       let mode: Mode = "unknown";
       let saw = false;
@@ -123,7 +130,10 @@ export function useFinanceChat({ userId, triggerSync }: UseFinanceChatOptions) {
         const res = await fetch("/api/chat", {
           method: "POST",
           credentials: "include",
-          headers: { "content-type": "application/json" },
+          headers: {
+            "content-type": "application/json",
+            "Accept-Language": getActiveLocale(),
+          },
           body: JSON.stringify(requestBody),
           signal: controller.signal,
         });
@@ -134,17 +144,22 @@ export function useFinanceChat({ userId, triggerSync }: UseFinanceChatOptions) {
           }
           let detail = "";
           try {
-            const err = (await res.json()) as { error?: unknown };
-            if (typeof err.error === "string") detail = err.error;
+            const err = (await res.json()) as {
+              error?: unknown;
+              code?: unknown;
+            };
+            detail = resolveApiErrorMessage(err, `HTTP ${res.status}`);
           } catch {
             /* body was not JSON */
           }
           if (activeKeyRef.current !== sendKey) return;
+          setStatusKey("error");
           setStatus(detail || `HTTP ${res.status}`);
           return;
         }
         if (!res.body) {
-          setStatus("空串流");
+          setStatusKey("emptyStream");
+          setStatus(i18n.t("chat:status.emptyStream"));
           return;
         }
         const reader = res.body.getReader();
@@ -194,16 +209,27 @@ export function useFinanceChat({ userId, triggerSync }: UseFinanceChatOptions) {
         if (!finished && !controller.signal.aborted && buf.startsWith("data:"))
           take(buf.slice(5).trim());
         if (activeKeyRef.current !== sendKey) return;
-        if (controller.signal.aborted) setStatus("已停止");
-        else if (!saw) setStatus("空串流");
-        else if (finished) setStatus("完成");
-        else setStatus("已結束，沒有 [DONE]");
+        if (controller.signal.aborted) {
+          setStatusKey("stopped");
+          setStatus(i18n.t("chat:status.stopped"));
+        } else if (!saw) {
+          setStatusKey("emptyStream");
+          setStatus(i18n.t("chat:status.emptyStream"));
+        } else if (finished) {
+          setStatusKey("done");
+          setStatus(i18n.t("chat:status.done"));
+        } else {
+          setStatusKey("endedWithoutDone");
+          setStatus(i18n.t("chat:status.endedWithoutDone"));
+        }
       } catch (error) {
         if (activeKeyRef.current !== sendKey) return;
         if (error instanceof DOMException && error.name === "AbortError") {
-          setStatus("已停止");
+          setStatusKey("stopped");
+          setStatus(i18n.t("chat:status.stopped"));
         } else {
-          setStatus("串流中斷");
+          setStatusKey("interrupted");
+          setStatus(i18n.t("chat:status.interrupted"));
         }
       } finally {
         if (abortRef.current === controller) abortRef.current = null;
@@ -281,7 +307,8 @@ export function useFinanceChat({ userId, triggerSync }: UseFinanceChatOptions) {
     setThread({ key: storageKey, turns: [] });
     setDraft("");
     setComposerResetNonce((n) => n + 1);
-    setStatus("待命");
+    setStatusKey("idle");
+    setStatus(i18n.t("chat:status.idle"));
     try {
       sessionStorage.removeItem(storageKey);
     } catch {
@@ -338,6 +365,7 @@ export function useFinanceChat({ userId, triggerSync }: UseFinanceChatOptions) {
     draft,
     setDraft,
     status,
+    statusKey,
     busy,
     composerResetNonce,
     canRegenerate,

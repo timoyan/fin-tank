@@ -221,8 +221,9 @@ describe("Workers API A1 auth", () => {
       env,
     );
     expect(res.status).toBe(429);
-    expect(await readJson<{ error: string }>(res)).toEqual({
+    expect(await readJson<{ error: string; code?: string }>(res)).toEqual({
       error: "Too many attempts; try again later",
+      code: "rate_limited",
     });
   });
 

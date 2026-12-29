@@ -1,5 +1,6 @@
 import { jsonError, jsonOk, normalizeEmail } from "#fn/auth";
 import { AUTH_RATE_LIMIT_MESSAGE, authAttemptAllowed } from "#fn/authRateLimit";
+import { resolveRequestLocale } from "#fn/locale";
 import {
   FORGOT_OK_MESSAGE,
   issuePasswordReset,
@@ -56,6 +57,6 @@ export const onRequestPost: PagesFunction<PasswordResetEnv> = async (
   if (!token) return generic;
 
   const link = resetLinkForRequest(request, token, env.PUBLIC_APP_ORIGIN);
-  await sendPasswordResetEmail(env, email, link);
+  await sendPasswordResetEmail(env, email, link, resolveRequestLocale(request));
   return generic;
 };

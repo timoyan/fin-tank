@@ -356,4 +356,32 @@ describe("AuthorizeConsentPage", () => {
     expect(screen.getByText("請先登入以授權代理…")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "前往登入" })).toBeInTheDocument();
   });
+
+  it("renders consent page in English and reacts to live switch to zh-TW", async () => {
+    const { act } = await import("@testing-library/react");
+    const { i18n } = await import("@/shared/i18n");
+    await act(async () => {
+      await i18n.changeLanguage("en");
+    });
+    fetchOAuthClientPublic.mockResolvedValue({
+      client_id: "c1",
+      name: "Bot",
+    });
+
+    renderConsent();
+
+    expect(
+      await screen.findByRole("heading", { name: "Authorize agent access" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Deny" })).toBeInTheDocument();
+
+    await act(async () => {
+      await i18n.changeLanguage("zh-TW");
+    });
+    expect(
+      screen.getByRole("heading", { name: "授權代理存取" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "同意" })).toBeInTheDocument();
+  });
 });

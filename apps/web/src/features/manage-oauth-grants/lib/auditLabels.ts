@@ -1,3 +1,5 @@
+import { getActiveLocale, i18n } from "@/shared/i18n";
+
 export const CAPABILITY_LABELS: Record<string, string> = {
   "personal.read": "讀取個人帳務",
   "personal.tx.write": "新增個人交易",
@@ -41,24 +43,28 @@ export const RESOURCE_TYPE_LABELS: Record<string, string> = {
 };
 
 export function capabilityLabel(capability: string): string {
-  return CAPABILITY_LABELS[capability] ?? capability;
+  const key = `oauth:audit.capabilities.${capability}`;
+  return i18n.exists(key) ? i18n.t(key) : capability;
 }
 
 export function denyReasonLabel(reason: string): string {
-  return DENY_REASON_LABELS[reason] ?? reason;
+  const key = `oauth:audit.denyReasons.${reason}`;
+  return i18n.exists(key) ? i18n.t(key) : reason;
 }
 
 export function principalKindLabel(kind: string): string {
-  return PRINCIPAL_KIND_LABELS[kind] ?? kind;
+  const key = `oauth:audit.principalKinds.${kind}`;
+  return i18n.exists(key) ? i18n.t(key) : kind;
 }
 
 export function resourceTypeLabel(resourceType: string): string {
-  return RESOURCE_TYPE_LABELS[resourceType] ?? resourceType;
+  const key = `oauth:audit.resourceTypes.${resourceType}`;
+  return i18n.exists(key) ? i18n.t(key) : resourceType;
 }
 
 export function formatAuditTime(ms: number): string {
   try {
-    return new Date(ms).toLocaleString("zh-TW", { hour12: false });
+    return new Date(ms).toLocaleString(getActiveLocale(), { hour12: false });
   } catch {
     return String(ms);
   }

@@ -19,24 +19,24 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   try {
     raw = await request.json();
   } catch {
-    return jsonError("Invalid JSON", 400);
+    return jsonError("Invalid JSON", 400, "invalid_json");
   }
 
   const parsed = safeParseSchema(AuthLoginBodySchema, raw, "Invalid body");
   if (!parsed.ok) {
-    return jsonError(parsed.message, 400);
+    return jsonError(parsed.message, 400, "invalid_body");
   }
   const body = parsed.data;
 
   const email = normalizeEmail(body.email || "");
   const password = body.password || "";
   if (!email || !password) {
-    return jsonError("Email and password required", 400);
+    return jsonError("Email and password required", 400, "invalid_body");
   }
 
   const allowed = await authAttemptAllowed(env.DB, "login", request, email);
   if (!allowed) {
-    return jsonError(AUTH_RATE_LIMIT_MESSAGE, 429);
+    return jsonError(AUTH_RATE_LIMIT_MESSAGE, 429, "rate_limited");
   }
 
   const deviceSummary = extractDeviceSummary(request);
@@ -54,7 +54,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       deviceSummary,
       metadata: { reason: "invalid_credentials" },
     });
-    return jsonError("Invalid email or password", 401);
+    return jsonError("Invalid email or password", 401, "invalid_credentials");
   }
 
   await recordAuthAuditEvent(env.DB, {

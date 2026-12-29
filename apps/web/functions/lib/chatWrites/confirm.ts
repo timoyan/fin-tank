@@ -45,8 +45,8 @@ const RESTRICTED_PATCH_KEYS = new Set([
 
 type EnvBits = { DB: D1Database; USER_PRESENCE?: unknown };
 
-function fail(message: string, status: number): Response {
-  return jsonError(message, status);
+function fail(message: string, status: number, code?: string): Response {
+  return jsonError(message, status, code);
 }
 
 function loanPrepayTxId(
@@ -952,9 +952,17 @@ export async function patchOwnedDraft(
   nowMs = Date.now(),
 ): Promise<Response> {
   const row = await loadOwnedDraft(db, userId, draftId, nowMs);
-  if (!row) return fail("找不到草稿", 404);
-  if (row.status === "expired") return fail("草稿已過期", 409);
-  if (!isMutableDraft(row, nowMs)) return fail("草稿已無法改正", 409);
+  if (!row) return fail("找不到草稿", 404, "chat_draft_not_found");
+  if (row.status === "expired") {
+    return fail("草稿已過期", 409, "chat_draft_expired");
+  }
+  if (!isMutableDraft(row, nowMs)) {
+    return fail(
+      "草稿已無法改正",
+      409,
+      row.status === "cancelled" ? "chat_draft_cancelled" : undefined,
+    );
+  }
   for (const key of Object.keys(fields)) {
     if (RESTRICTED_PATCH_KEYS.has(key)) {
       return fail("不可改正這個欄位", 400);
@@ -1103,7 +1111,7 @@ export async function cancelOwnedDraft(
   nowMs = Date.now(),
 ): Promise<Response> {
   const row = await loadOwnedDraft(db, userId, draftId, nowMs);
-  if (!row) return fail("找不到草稿", 404);
+  if (!row) return fail("找不到草稿", 404, "chat_draft_not_found");
   if (row.status === "cancelled" || row.status === "expired") {
     return jsonOk({ draft: toDraftView(row) });
   }
@@ -1224,14 +1232,20 @@ export async function confirmOwnedDraft(
     principal ??
     userSessionFromAuthUser({ id: userId, email: "", nickname: "" });
   const row = await loadOwnedDraft(env.DB, userId, draftId, nowMs);
-  if (!row) return fail("找不到草稿", 404);
+  if (!row) return fail("找不到草稿", 404, "chat_draft_not_found");
   if (row.status === "confirmed") {
     return replayConfirmedDraft(env, userId, draftId, row, nowMs);
   }
   if (row.status === "cancelled" || row.status === "expired") {
-    return fail(row.status === "expired" ? "草稿已過期" : "草稿已取消", 409);
+    return fail(
+      row.status === "expired" ? "草稿已過期" : "草稿已取消",
+      409,
+      row.status === "expired" ? "chat_draft_expired" : "chat_draft_cancelled",
+    );
   }
-  if (!isMutableDraft(row, nowMs)) return fail("草稿已過期", 409);
+  if (!isMutableDraft(row, nowMs)) {
+    return fail("草稿已過期", 409, "chat_draft_expired");
+  }
   const view = toDraftView(row);
   if (view.missing.length > 0) {
     return fail("草稿還缺必要欄位，請先改正", 400);

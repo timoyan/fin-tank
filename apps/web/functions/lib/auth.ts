@@ -56,8 +56,12 @@ export function jsonOk(body: unknown, headers?: HeadersInit): Response {
   return json(body, 200, headers);
 }
 
-export function jsonError(message: string, status: number): Response {
-  return json({ error: message }, status);
+export function jsonError(
+  message: string,
+  status: number,
+  code?: string,
+): Response {
+  return json(code ? { error: message, code } : { error: message }, status);
 }
 
 export async function requireUser(

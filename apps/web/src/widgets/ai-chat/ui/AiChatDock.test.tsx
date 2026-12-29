@@ -1,6 +1,7 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/shared/i18n";
 import { AiChatDock } from "./AiChatDock";
 
 const streamMountSpy = vi.fn();
@@ -131,5 +132,18 @@ describe("AiChatDock", () => {
     const panel = await screen.findByTestId("mock-ai-stream");
     expect(panel).toHaveAttribute("data-open", "true");
     consoleError.mockRestore();
+  });
+
+  it("renders Chat label in English and switches live between en and zh-TW", async () => {
+    await act(async () => {
+      await i18n.changeLanguage("en");
+    });
+    render(<AiChatDock dock="desk" openRequestNonce={0} />);
+    expect(screen.getByRole("button", { name: "Chat" })).toBeInTheDocument();
+
+    await act(async () => {
+      await i18n.changeLanguage("zh-TW");
+    });
+    expect(screen.getByRole("button", { name: "聊聊" })).toBeInTheDocument();
   });
 });

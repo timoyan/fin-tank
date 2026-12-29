@@ -1,4 +1,6 @@
 import { hashToken, newId } from "#fn/auth";
+import { passwordResetEmailTemplate } from "#fn/emailTemplates";
+import { DEFAULT_LOCALE, type SupportedLocale } from "#fn/locale";
 
 export const RESET_TTL_MS = 60 * 60 * 1000;
 export const RESET_MAX_UNUSED_PER_HOUR = 3;
@@ -93,13 +95,13 @@ export async function sendPasswordResetEmail(
   env: PasswordResetEnv,
   to: string,
   link: string,
+  locale: SupportedLocale = DEFAULT_LOCALE,
 ): Promise<void> {
   const base = (env.MAIL_WORKER_URL || "").trim().replace(/\/+$/, "");
   const secret = (env.MAIL_SEND_SECRET || "").trim();
   if (!base || !secret) return;
 
-  const text = `請在一小時內開啟此連結重設 Fin Tank 密碼：\n${link}\n\n若你沒有申請，請忽略此信。`;
-  const html = `<p>請在一小時內開啟此連結重設 Fin Tank 密碼：</p><p><a href="${link}">${link}</a></p><p>若你沒有申請，請忽略此信。</p>`;
+  const { subject, text, html } = passwordResetEmailTemplate(link, locale);
   try {
     const res = await fetch(`${base}/send`, {
       method: "POST",
@@ -110,7 +112,7 @@ export async function sendPasswordResetEmail(
       body: JSON.stringify({
         purpose: "password_reset",
         to,
-        subject: "Fin Tank 重設密碼",
+        subject,
         text,
         html,
       }),

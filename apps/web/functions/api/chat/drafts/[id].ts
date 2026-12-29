@@ -19,12 +19,12 @@ export const onRequestPatch: PagesFunction<Env> = async (context) => {
   );
   if (principal instanceof Response) return principal;
   const id = draftId(context.params as Record<string, string | undefined>);
-  if (!id) return jsonError("找不到草稿", 404);
+  if (!id) return jsonError("找不到草稿", 404, "chat_draft_not_found");
   let body: unknown;
   try {
     body = await context.request.json();
   } catch {
-    return jsonError("請傳送 JSON", 400);
+    return jsonError("請傳送 JSON", 400, "invalid_json");
   }
   const fields =
     body &&
@@ -35,6 +35,7 @@ export const onRequestPatch: PagesFunction<Env> = async (context) => {
     !Array.isArray((body as { fields: unknown }).fields)
       ? (body as { fields: Record<string, unknown> }).fields
       : null;
-  if (!fields) return jsonError("fields 必填", 400);
+  if (!fields)
+    return jsonError("fields 必填", 400, "chat_draft_fields_required");
   return patchOwnedDraft(context.env.DB, principal.userId, id, fields);
 };

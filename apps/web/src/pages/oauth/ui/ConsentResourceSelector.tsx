@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type {
   GrantResourceConstraints,
   OAuthAvailableResources,
@@ -28,6 +29,7 @@ export function ConsentResourceSelector({
   value,
   onChange,
 }: ConsentResourceSelectorProps) {
+  const { t } = useTranslation("oauth");
   const [fundingQuery, setFundingQuery] = useState("");
   const [ledgerQuery, setLedgerQuery] = useState("");
 
@@ -119,14 +121,14 @@ export function ConsentResourceSelector({
       className="oauth-consent-section"
       data-testid="consent-resource-selector"
     >
-      <h2 className="oauth-consent-section-title">資源存取範圍（選填）</h2>
-      <p className="oauth-consent-section-hint">
-        預設不限制；若勾選「限縮為指定資源」，此代理僅能存取所選水箱或共享帳本。
-      </p>
+      <h2 className="oauth-consent-section-title">{t("resources.title")}</h2>
+      <p className="oauth-consent-section-hint">{t("resources.hint")}</p>
 
       {resources.funding_locations.length > 0 ? (
         <fieldset className="oauth-consent-resource-group">
-          <legend className="oauth-consent-resource-legend">個人水箱</legend>
+          <legend className="oauth-consent-resource-legend">
+            {t("resources.tanksLegend")}
+          </legend>
           <label className="oauth-consent-resource-mode">
             <input
               type="checkbox"
@@ -136,17 +138,23 @@ export function ConsentResourceSelector({
               onChange={(e) => toggleFundingMode(e.target.checked)}
             />
             <span>
-              限縮為指定水箱（
-              {fundingRestricted ? `${selectedFundings.length} 個已選` : "全部"}
-              ）
+              {t("resources.restrictTanks", {
+                detail: fundingRestricted
+                  ? t("resources.selectedCountTanks", {
+                      count: selectedFundings.length,
+                    })
+                  : t("resources.all"),
+              })}
             </span>
           </label>
           {fundingRestricted ? (
             <div>
               <div className="oauth-consent-resource-toolbar">
                 <span className="oauth-consent-resource-count">
-                  已選 {selectedFundings.length} /{" "}
-                  {resources.funding_locations.length} 個
+                  {t("resources.counterTanks", {
+                    selected: selectedFundings.length,
+                    total: resources.funding_locations.length,
+                  })}
                 </span>
                 <div className="oauth-consent-resource-actions">
                   <button
@@ -154,14 +162,14 @@ export function ConsentResourceSelector({
                     className="oauth-consent-mini-btn"
                     onClick={selectAllVisibleFundings}
                   >
-                    全選
+                    {t("resources.selectAll")}
                   </button>
                   <button
                     type="button"
                     className="oauth-consent-mini-btn"
                     onClick={clearFundings}
                   >
-                    清除
+                    {t("resources.clear")}
                   </button>
                 </div>
               </div>
@@ -172,8 +180,8 @@ export function ConsentResourceSelector({
                   className="oauth-consent-filter-input"
                   value={fundingQuery}
                   onChange={(e) => setFundingQuery(e.target.value)}
-                  placeholder="篩選水箱或銀行…"
-                  aria-label="篩選水箱或銀行"
+                  placeholder={t("resources.filterTanksPlaceholder")}
+                  aria-label={t("resources.filterTanksAria")}
                 />
               ) : null}
 
@@ -215,14 +223,14 @@ export function ConsentResourceSelector({
                   })
                 ) : (
                   <div className="oauth-consent-empty-filter">
-                    找不到符合「{fundingQuery}」的水箱
+                    {t("resources.noMatchingTanks", { query: fundingQuery })}
                   </div>
                 )}
               </div>
 
               {selectedFundings.length === 0 ? (
                 <div className="oauth-consent-empty-warn">
-                  未選取任何水箱（此代理將無法存取任何水箱）
+                  {t("resources.emptyTanksWarn")}
                 </div>
               ) : null}
             </div>
@@ -232,7 +240,9 @@ export function ConsentResourceSelector({
 
       {resources.shared_ledgers.length > 0 ? (
         <fieldset className="oauth-consent-resource-group">
-          <legend className="oauth-consent-resource-legend">共享帳本</legend>
+          <legend className="oauth-consent-resource-legend">
+            {t("resources.ledgersLegend")}
+          </legend>
           <label className="oauth-consent-resource-mode">
             <input
               type="checkbox"
@@ -242,16 +252,23 @@ export function ConsentResourceSelector({
               onChange={(e) => toggleLedgerMode(e.target.checked)}
             />
             <span>
-              限縮為指定帳本（
-              {ledgerRestricted ? `${selectedLedgers.length} 本已選` : "全部"}）
+              {t("resources.restrictLedgers", {
+                detail: ledgerRestricted
+                  ? t("resources.selectedCountLedgers", {
+                      count: selectedLedgers.length,
+                    })
+                  : t("resources.all"),
+              })}
             </span>
           </label>
           {ledgerRestricted ? (
             <div>
               <div className="oauth-consent-resource-toolbar">
                 <span className="oauth-consent-resource-count">
-                  已選 {selectedLedgers.length} /{" "}
-                  {resources.shared_ledgers.length} 本
+                  {t("resources.counterLedgers", {
+                    selected: selectedLedgers.length,
+                    total: resources.shared_ledgers.length,
+                  })}
                 </span>
                 <div className="oauth-consent-resource-actions">
                   <button
@@ -259,14 +276,14 @@ export function ConsentResourceSelector({
                     className="oauth-consent-mini-btn"
                     onClick={selectAllVisibleLedgers}
                   >
-                    全選
+                    {t("resources.selectAll")}
                   </button>
                   <button
                     type="button"
                     className="oauth-consent-mini-btn"
                     onClick={clearLedgers}
                   >
-                    清除
+                    {t("resources.clear")}
                   </button>
                 </div>
               </div>
@@ -277,8 +294,8 @@ export function ConsentResourceSelector({
                   className="oauth-consent-filter-input"
                   value={ledgerQuery}
                   onChange={(e) => setLedgerQuery(e.target.value)}
-                  placeholder="篩選共享帳本…"
-                  aria-label="篩選共享帳本"
+                  placeholder={t("resources.filterLedgersPlaceholder")}
+                  aria-label={t("resources.filterLedgersAria")}
                 />
               ) : null}
 
@@ -306,14 +323,14 @@ export function ConsentResourceSelector({
                   ))
                 ) : (
                   <div className="oauth-consent-empty-filter">
-                    找不到符合「{ledgerQuery}」的共享帳本
+                    {t("resources.noMatchingLedgers", { query: ledgerQuery })}
                   </div>
                 )}
               </div>
 
               {selectedLedgers.length === 0 ? (
                 <div className="oauth-consent-empty-warn">
-                  未選取任何帳本（此代理將無法存取任何共享帳本）
+                  {t("resources.emptyLedgersWarn")}
                 </div>
               ) : null}
             </div>

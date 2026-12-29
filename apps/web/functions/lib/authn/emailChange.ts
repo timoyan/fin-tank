@@ -2,6 +2,8 @@
  * Email change verification token issuance and mail delivery (153-authn-session-ops).
  */
 
+import { emailChangeEmailTemplate } from "#fn/emailTemplates";
+import { DEFAULT_LOCALE, type SupportedLocale } from "#fn/locale";
 import { bytesToHex } from "./password";
 import { hashToken, newId } from "./session";
 
@@ -68,6 +70,7 @@ export async function sendEmailChangeVerificationEmail(
   env: EmailChangeEnv,
   to: string,
   link: string,
+  locale: SupportedLocale = DEFAULT_LOCALE,
 ): Promise<{ sent: boolean; previewLink?: string }> {
   const base = (env.MAIL_WORKER_URL || "").trim().replace(/\/+$/, "");
   const secret = (env.MAIL_SEND_SECRET || "").trim();
@@ -75,8 +78,7 @@ export async function sendEmailChangeVerificationEmail(
     return { sent: false, previewLink: link };
   }
 
-  const text = `請在一小時內開啟此連結以確認變更您的 Fin Tank 帳號信箱：\n${link}\n\n若您未申請變更信箱，請忽略此信。`;
-  const html = `<p>請在一小時內開啟此連結以確認變更您的 Fin Tank 帳號信箱：</p><p><a href="${link}">${link}</a></p><p>若您未申請變更信箱，請忽略此信。</p>`;
+  const { subject, text, html } = emailChangeEmailTemplate(link, locale);
 
   try {
     const res = await fetch(`${base}/send`, {
@@ -88,7 +90,7 @@ export async function sendEmailChangeVerificationEmail(
       body: JSON.stringify({
         purpose: "email_change",
         to,
-        subject: "Fin Tank 信箱變更確認",
+        subject,
         text,
         html,
       }),

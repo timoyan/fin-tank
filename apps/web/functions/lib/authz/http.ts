@@ -10,11 +10,14 @@ import type {
   UserSessionPrincipal,
 } from "./types";
 
-function jsonError(message: string, status: number): Response {
-  return new Response(JSON.stringify({ error: message }), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
+function jsonError(message: string, status: number, code?: string): Response {
+  return new Response(
+    JSON.stringify(code ? { error: message, code } : { error: message }),
+    {
+      status,
+      headers: { "Content-Type": "application/json" },
+    },
+  );
 }
 
 function defaultResourceForCapability(
@@ -64,9 +67,9 @@ function auditMetaForResource(resource: AuthzResource): {
 
 function deniedResponse(reason: AuthzDenyReason): Response {
   if (reason === "not_member") {
-    return jsonError("Not found", 404);
+    return jsonError("Not found", 404, "not_found");
   }
-  return jsonError("Forbidden", 403);
+  return jsonError("Forbidden", 403, "forbidden");
 }
 
 /**

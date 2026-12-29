@@ -14,6 +14,7 @@ import {
   sendEmailChangeVerificationEmail,
 } from "#fn/authn/emailChange";
 import { requireSessionCapability } from "#fn/authz";
+import { resolveRequestLocale } from "#fn/locale";
 import { AuthEmailChangeRequestBodySchema } from "#fn/schemas/auth";
 import { safeParseSchema } from "#fn/schemas/parse";
 
@@ -41,7 +42,7 @@ export const onRequestPost: PagesFunction<AuthEnv & EmailChangeEnv> = async (
   try {
     raw = await request.json();
   } catch {
-    return jsonError("Invalid JSON", 400);
+    return jsonError("Invalid JSON", 400, "invalid_json");
   }
 
   const parsed = safeParseSchema(
@@ -49,15 +50,19 @@ export const onRequestPost: PagesFunction<AuthEnv & EmailChangeEnv> = async (
     raw,
     "new_email is required",
   );
-  if (!parsed.ok) return jsonError(parsed.message, 400);
+  if (!parsed.ok) return jsonError(parsed.message, 400, "email_required");
 
   const newEmail = normalizeEmail(parsed.data.new_email);
   if (!EMAIL_FORMAT_RE.test(newEmail)) {
-    return jsonError("Invalid email format", 400);
+    return jsonError("Invalid email format", 400, "email_required");
   }
 
   if (newEmail === normalizeEmail(principal.email)) {
-    return jsonError("New email must differ from current email", 400);
+    return jsonError(
+      "New email must differ from current email",
+      400,
+      "email_same_as_current",
+    );
   }
 
   await purgeExpiredUnverifiedUserByEmail(env.DB, newEmail);
@@ -69,7 +74,7 @@ export const onRequestPost: PagesFunction<AuthEnv & EmailChangeEnv> = async (
     .first<{ id: string }>();
 
   if (existing) {
-    return jsonError("Email is already in use", 409);
+    return jsonError("Email is already in use", 409, "email_in_use");
   }
 
   const token = await issueEmailChangeToken(env.DB, principal.userId, newEmail);
@@ -78,6 +83,7 @@ export const onRequestPost: PagesFunction<AuthEnv & EmailChangeEnv> = async (
     env,
     newEmail,
     link,
+    resolveRequestLocale(request),
   );
 
   await recordAuthAuditEvent(env.DB, {

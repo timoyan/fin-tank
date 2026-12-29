@@ -15,6 +15,7 @@
 
 ### Added
 
+- 多國語言支援 Phase 5（AI Chat, OAuth/MCP & Backend，Spec `168`）：新增 `chat`、`oauth` 兩組按需載入雙語語言包（`en` / `zh-TW`，獨立 Vite chunk）並於預載 `common` 補齊 `chatDock.*` 與 `apiErrors.*`，完成聊聊 AI 介面／草稿卡／圖片壓縮錯誤與雙語 System Prompt（跟隨 `Accept-Language`）、OAuth 授權同意頁與設定「外部代理」／稽核紀錄（含語系化時間與資源標籤）、4 封帳號交易信雙語範本（HTML 跳脫保護，零 `apps/mail` 變動），以及向後相容的後端 API 錯誤碼（`{ error, code? }`）與前端自動映射，正式完成全站 5 階段（16 namespaces × 2 語系）多國語言支援。
 - 多國語言支援 Phase 4（Shared Ledgers & Portfolio Books，Spec `167`）：新增 `share`、`portfolioBooks` 兩組按需載入雙語語言包（`en` / `zh-TW`，4 個獨立 Vite chunk）並於預載 `common` 補齊 `inviteAccept.*` 冷啟動邀請提示，完成 `/share` 共享帳本（列表、建立、分頁、狀態橫幅、科目與範本、費用／多幣別／分攤／唯讀檢視、R2 收據上傳／壓縮／替代文字、統計報表、成員／參與者／邀請／MCP 權限）、共享投資簿（列表、建立、管理、成員與邀請、資本紀錄、月／年統計表）、共享殼層元件與網址邀請接受流程之完整英繁雙語化與即時語系切換測試（[#10](https://github.com/timoyan/fin-tank/pull/10)）。
 - 多國語言支援 Phase 3（Portfolio, Loans, Schedules, Retirement & Tools，Spec `166`）：新增 `portfolio`、`loans`、`schedules`、`retirement`、`tools` 五組按需載入雙語語言包（`en` / `zh-TW`，10 個獨立 Vite chunk），完成個人投資持倉與 6 項操作表單、個人貸款與時間軸、排程工作區／月曆／建立精靈、退休試算（含台灣年金英譯、走勢圖與逐年表）、命令面板（保留英繁雙向關鍵字與標題搜尋）以及個人 CSV 匯出 UI／錯誤提示之完整英繁雙語化與即時語系切換測試（[#9](https://github.com/timoyan/fin-tank/pull/9)）。
 - 多國語言支援 Phase 2（Dashboard & Personal Ledger，Spec `165`）：新增 `dashboard`、`ledger`、`tanks`、`report` 四組按需載入雙語語言包（`en` / `zh-TW`，8 個獨立 Vite chunk），實作預設水箱類型（`cash` / `credit_card`）與資金類型純 UI 顯示層雙語映射（零 D1／同步異動並保留使用者自訂名稱），並完成 `/dashboard`、`/personal`、交易流水與新增／編輯表單、水箱總覽與帳單彈窗、帳戶／水箱類型／科目管理、以及月報全分頁（含即時語系切換圖表／日曆）之英繁雙語化與雙語測試（[#7](https://github.com/timoyan/fin-tank/pull/7)）。

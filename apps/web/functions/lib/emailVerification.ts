@@ -1,4 +1,9 @@
 import { hashToken, newId } from "#fn/auth";
+import {
+  accountExistsEmailTemplate,
+  verificationEmailTemplate,
+} from "#fn/emailTemplates";
+import { DEFAULT_LOCALE, type SupportedLocale } from "#fn/locale";
 
 export const VERIFY_TTL_MS = 60 * 60 * 1000;
 export const VERIFY_MAX_UNUSED_PER_HOUR = 3;
@@ -107,13 +112,13 @@ export async function sendVerificationEmail(
   env: EmailVerificationEnv,
   to: string,
   link: string,
+  locale: SupportedLocale = DEFAULT_LOCALE,
 ): Promise<void> {
   const base = (env.MAIL_WORKER_URL || "").trim().replace(/\/+$/, "");
   const secret = (env.MAIL_SEND_SECRET || "").trim();
   if (!base || !secret) return;
 
-  const text = `請在一小時內開啟此連結以驗證您的 Fin Tank 帳號：\n${link}\n\n若你沒有註冊，請忽略此信。`;
-  const html = `<p>請在一小時內開啟此連結以驗證您的 Fin Tank 帳號：</p><p><a href="${link}">${link}</a></p><p>若你沒有註冊，請忽略此信。</p>`;
+  const { subject, text, html } = verificationEmailTemplate(link, locale);
   try {
     const res = await fetch(`${base}/send`, {
       method: "POST",
@@ -124,7 +129,7 @@ export async function sendVerificationEmail(
       body: JSON.stringify({
         purpose: "registration",
         to,
-        subject: "Fin Tank 信箱驗證",
+        subject,
         text,
         html,
       }),
@@ -145,6 +150,7 @@ export async function sendAccountExistsEmail(
   env: EmailVerificationEnv,
   to: string,
   publicOrigin?: string,
+  locale: SupportedLocale = DEFAULT_LOCALE,
 ): Promise<void> {
   const base = (env.MAIL_WORKER_URL || "").trim().replace(/\/+$/, "");
   const secret = (env.MAIL_SEND_SECRET || "").trim();
@@ -153,8 +159,7 @@ export async function sendAccountExistsEmail(
   const configured = (publicOrigin || "").trim().replace(/\/+$/, "");
   const loginLink = `${configured || "https://fin-tank.com"}/login`;
 
-  const text = `Someone (hopefully you) just tried to register a Fin Tank account with this email address.\n\nHowever, this email is already registered.\n\nYou can log in here: ${loginLink}\n\nIf you forgot your password, you can reset it from the login page.`;
-  const html = `<p>Someone (hopefully you) just tried to register a Fin Tank account with this email address.</p><p>However, this email is already registered.</p><p>You can log in here: <a href="${loginLink}">${loginLink}</a></p><p>If you forgot your password, you can reset it from the login page.</p>`;
+  const { subject, text, html } = accountExistsEmailTemplate(loginLink, locale);
 
   try {
     const res = await fetch(`${base}/send`, {
@@ -166,7 +171,7 @@ export async function sendAccountExistsEmail(
       body: JSON.stringify({
         purpose: "registration", // Reuse purpose since we just want to deliver it
         to,
-        subject: "Fin Tank Account Notice",
+        subject,
         text,
         html,
       }),

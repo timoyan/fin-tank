@@ -1,5 +1,6 @@
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   type AuthzAuditDecisionFilter,
   type AuthzAuditEventItem,
@@ -19,22 +20,20 @@ export type AgentAuditLogProps = {
   grants: OAuthGrantListItem[];
 };
 
-const DECISION_OPTIONS: Array<{
-  value: AuthzAuditDecisionFilter;
-  label: string;
-}> = [
-  { value: "all", label: "全部" },
-  { value: "deny", label: "僅拒絕" },
-  { value: "allow", label: "僅允許" },
+const DECISION_VALUES: readonly AuthzAuditDecisionFilter[] = [
+  "all",
+  "deny",
+  "allow",
 ];
 
 export function AgentAuditLog({ grants }: AgentAuditLogProps) {
+  const { t } = useTranslation("oauth");
   const mountedRef = useRef(true);
   const requestIdRef = useRef(0);
 
   const [events, setEvents] = useState<AuthzAuditEventItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [hasError, setHasError] = useState(false);
   const [decisionFilter, setDecisionFilter] =
     useState<AuthzAuditDecisionFilter>("all");
   const [grantFilter, setGrantFilter] = useState<string>("");
@@ -52,10 +51,10 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
         });
         if (!mountedRef.current || reqId !== requestIdRef.current) return;
         setEvents(list);
-        setError(null);
+        setHasError(false);
       } catch {
         if (!mountedRef.current || reqId !== requestIdRef.current) return;
-        setError("無法載入授權活動紀錄。");
+        setHasError(true);
       } finally {
         if (mountedRef.current && reqId === requestIdRef.current) {
           setLoading(false);
@@ -81,16 +80,19 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
     for (const event of events) {
       if (!event.grant_id || map.has(event.grant_id)) continue;
       const base = event.client_name || event.grant_id;
-      map.set(event.grant_id, event.grant_revoked ? `${base}（已撤銷）` : base);
+      map.set(
+        event.grant_id,
+        event.grant_revoked ? `${base}${t("audit.revokedSuffix")}` : base,
+      );
     }
     if (grantFilter && !map.has(grantFilter)) {
       map.set(grantFilter, grantFilter);
     }
     return [
-      { value: "", label: "所有代理" },
+      { value: "", label: t("audit.allAgents") },
       ...[...map.entries()].map(([value, label]) => ({ value, label })),
     ];
-  }, [events, grantFilter, grants]);
+  }, [events, grantFilter, grants, t]);
 
   const isFiltered = decisionFilter !== "all" || grantFilter !== "";
 
@@ -125,7 +127,7 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
               color: "var(--ft-text)",
             }}
           >
-            授權與代理活動紀錄
+            {t("audit.title")}
           </h3>
           <p
             style={{
@@ -135,8 +137,7 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
               lineHeight: 1.45,
             }}
           >
-            系統保留最近 90 天內的外部代理寫入與授權拒絕紀錄，顯示最新 50
-            筆（不記錄常規唯讀查詢）。
+            {t("audit.intro")}
           </p>
         </div>
         <button
@@ -147,7 +148,7 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
           onClick={() => void loadEvents(decisionFilter, grantFilter)}
           style={refreshBtnStyle}
         >
-          {loading ? "載入中…" : "重新整理"}
+          {loading ? t("audit.loading") : t("audit.refresh")}
         </button>
       </div>
 
@@ -160,7 +161,7 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
         }}
       >
         <fieldset
-          aria-label="決策篩選"
+          aria-label={t("audit.decisionFilterAria")}
           style={{
             display: "inline-flex",
             gap: "6px",
@@ -170,15 +171,15 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
             border: "none",
           }}
         >
-          {DECISION_OPTIONS.map((opt) => {
-            const active = decisionFilter === opt.value;
+          {DECISION_VALUES.map((value) => {
+            const active = decisionFilter === value;
             return (
               <button
-                key={opt.value}
+                key={value}
                 type="button"
-                data-testid={`agent-audit-filter-${opt.value}`}
+                data-testid={`agent-audit-filter-${value}`}
                 aria-pressed={active}
-                onClick={() => setDecisionFilter(opt.value)}
+                onClick={() => setDecisionFilter(value)}
                 style={{
                   ...filterBtnStyle,
                   background: active
@@ -190,7 +191,7 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
                   color: active ? "var(--ft-accent)" : "var(--ft-text-muted)",
                 }}
               >
-                {opt.label}
+                {t(`audit.decisions.${value}`)}
               </button>
             );
           })}
@@ -198,17 +199,17 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
 
         <div style={{ minWidth: 180, flex: "1 1 180px", maxWidth: 260 }}>
           <AppSelect
-            aria-label="依代理篩選"
+            aria-label={t("audit.grantFilterAria")}
             value={grantFilter}
             onChange={setGrantFilter}
             options={grantOptions}
-            placeholder="所有代理"
+            placeholder={t("audit.allAgents")}
             style={{ minHeight: "var(--ft-touch-min, 44px)" }}
           />
         </div>
       </div>
 
-      {error ? (
+      {hasError ? (
         <p
           role="alert"
           data-testid="agent-audit-error"
@@ -218,7 +219,7 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
             color: "var(--ft-danger-pale)",
           }}
         >
-          {error}
+          {t("audit.error")}
         </p>
       ) : null}
 
@@ -231,9 +232,9 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
             color: "var(--ft-text-faint)",
           }}
         >
-          載入中…
+          {t("audit.loading")}
         </p>
-      ) : events.length === 0 && !error ? (
+      ) : events.length === 0 && !hasError ? (
         <p
           data-testid="agent-audit-empty"
           style={{
@@ -242,7 +243,7 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
             color: "var(--ft-text-faint)",
           }}
         >
-          {isFiltered ? "沒有符合篩選條件的紀錄。" : "尚無授權與代理活動紀錄。"}
+          {isFiltered ? t("audit.emptyFiltered") : t("audit.empty")}
         </p>
       ) : events.length > 0 ? (
         <ul
@@ -262,7 +263,10 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
               : principalKindLabel(event.principal_kind);
             const resourceBase = resourceTypeLabel(event.resource_type);
             const resourceText = event.resource_label
-              ? `${resourceBase}：${event.resource_label}`
+              ? t("audit.resourceWithLabel", {
+                  type: resourceBase,
+                  label: event.resource_label,
+                })
               : resourceBase;
             return (
               <li
@@ -318,7 +322,9 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
                         fontWeight: 600,
                       }}
                     >
-                      {isAllow ? "允許" : "拒絕"}
+                      {isAllow
+                        ? t("audit.decisions.allowBadge")
+                        : t("audit.decisions.denyBadge")}
                     </span>
                   </div>
                   <span
@@ -346,7 +352,7 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
                         color: "var(--ft-text-faint)",
                       }}
                     >
-                      （已撤銷）
+                      {t("audit.revokedSuffix")}
                     </span>
                   ) : null}
                   <span> · {resourceText}</span>
@@ -360,7 +366,8 @@ export function AgentAuditLog({ grants }: AgentAuditLogProps) {
                       wordBreak: "break-word",
                     }}
                   >
-                    拒絕原因：{denyReasonLabel(event.reason)}
+                    {t("audit.denyReasonPrefix")}
+                    {denyReasonLabel(event.reason)}
                   </div>
                 ) : null}
               </li>

@@ -24,7 +24,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   try {
     raw = await request.json();
   } catch {
-    return jsonError("Invalid JSON", 400);
+    return jsonError("Invalid JSON", 400, "invalid_json");
   }
 
   const parsed = safeParseSchema(
@@ -33,17 +33,21 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     "Invalid body",
   );
   if (!parsed.ok) {
-    return jsonError(parsed.message, 400);
+    return jsonError(parsed.message, 400, "invalid_body");
   }
 
   const password = parsed.data.password || "";
   if (password.length < 8) {
-    return jsonError("Password must be at least 8 characters", 400);
+    return jsonError(
+      "Password must be at least 8 characters",
+      400,
+      "password_too_short",
+    );
   }
 
   const looked = await lookupPasswordReset(env.DB, parsed.data.token || "");
   if (!looked.ok) {
-    return jsonError(RESET_INVALID_MESSAGE, 400);
+    return jsonError(RESET_INVALID_MESSAGE, 400, "reset_token_invalid");
   }
 
   const user = await env.DB.prepare(
@@ -56,16 +60,20 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     .bind(looked.userId)
     .first<{ password_hash: string }>();
   if (!user) {
-    return jsonError(RESET_INVALID_MESSAGE, 400);
+    return jsonError(RESET_INVALID_MESSAGE, 400, "reset_token_invalid");
   }
   if (await verifyPassword(password, user.password_hash)) {
-    return jsonError("New password must differ from the current password", 400);
+    return jsonError(
+      "New password must differ from the current password",
+      400,
+      "password_same_as_current",
+    );
   }
 
   const passwordHash = await hashPassword(password);
   const marked = await markPasswordResetUsed(env.DB, looked.tokenHash);
   if (!marked) {
-    return jsonError(RESET_INVALID_MESSAGE, 400);
+    return jsonError(RESET_INVALID_MESSAGE, 400, "reset_token_invalid");
   }
 
   await env.DB.prepare(

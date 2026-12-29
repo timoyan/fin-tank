@@ -1,5 +1,6 @@
 import { Check, Copy, RotateCcw } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import { Link } from "react-router-dom";
 import remarkGfm from "remark-gfm";
@@ -41,6 +42,7 @@ export const ChatMessageItem = memo(function ChatMessageItem({
   onUpdateDraft,
   onSettleDraft,
 }: ChatMessageItemProps) {
+  const { t } = useTranslation("chat");
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
 
@@ -137,12 +139,14 @@ export const ChatMessageItem = memo(function ChatMessageItem({
         }}
       >
         <span className="ft-sr-only">
-          {turn.role === "user" ? "你" : "助理"}
+          {turn.role === "user"
+            ? t("message.roleUser")
+            : t("message.roleAssistant")}
         </span>
         {turn.role === "user" && turn.imagePreviewUrl ? (
           <img
             src={turn.imagePreviewUrl}
-            alt="已附圖片"
+            alt={t("message.attachedImage")}
             style={{
               display: "block",
               maxWidth: "100%",
@@ -161,12 +165,12 @@ export const ChatMessageItem = memo(function ChatMessageItem({
               marginBottom: turn.text ? "var(--ft-space-1)" : 0,
             }}
           >
-            已附圖片
+            {t("message.attachedImage")}
           </div>
         ) : null}
         {showThinking ? (
           <span className="ft-chat-thinking">
-            <span>思考中</span>
+            <span>{t("message.thinking")}</span>
             <span className="ft-chat-thinking-dots" aria-hidden="true">
               <span className="ft-chat-thinking-dot" />
               <span className="ft-chat-thinking-dot" />
@@ -244,14 +248,16 @@ export const ChatMessageItem = memo(function ChatMessageItem({
                 padding: "1px var(--ft-space-1)",
               }}
             >
-              已中斷
+              {t("message.interrupted")}
             </span>
           ) : null}
           {showActions ? (
             <button
               type="button"
               className="ft-btn ft-btn--ghost"
-              aria-label={copied ? "已複製" : "複製回覆"}
+              aria-label={
+                copied ? t("message.copiedAria") : t("message.copyAria")
+              }
               onClick={() => {
                 void handleCopy();
               }}
@@ -262,19 +268,19 @@ export const ChatMessageItem = memo(function ChatMessageItem({
               ) : (
                 <Copy size={12} aria-hidden="true" />
               )}
-              <span>{copied ? "已複製" : "複製"}</span>
+              <span>{copied ? t("message.copied") : t("message.copy")}</span>
             </button>
           ) : null}
           {showRegenerate ? (
             <button
               type="button"
               className="ft-btn ft-btn--ghost"
-              aria-label="重新生成"
+              aria-label={t("message.regenerate")}
               onClick={onRegenerate}
               style={actionButtonStyle}
             >
               <RotateCcw size={12} aria-hidden="true" />
-              <span>重新生成</span>
+              <span>{t("message.regenerate")}</span>
             </button>
           ) : null}
         </div>
@@ -300,7 +306,7 @@ export const ChatMessageItem = memo(function ChatMessageItem({
       ) : null}
       {turn.draftSettled?.status === "cancelled" ? (
         <p style={{ marginTop: 8, color: "var(--ft-text-muted)" }}>
-          已取消，沒有入帳。
+          {t("message.draftCancelled")}
         </p>
       ) : null}
     </div>
