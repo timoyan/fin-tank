@@ -96,6 +96,11 @@ npx yarn dev
 
 ## ☁️ 自架部署到 Cloudflare (Self-Hosting)
 
+> 🤖 **交給 AI Agent 一鍵協助部署**：完整步驟、CLI 指令、選填 Worker 與部署後驗證腳本已整理為 AI 可讀手冊 **[docs/cloudflare-setup.md](docs/cloudflare-setup.md)**。你可以直接請 Claude Code / Cursor / Codex / Antigravity：
+> ```text
+> 請閱讀 docs/cloudflare-setup.md，幫我把 fin-tank 部署到我的 Cloudflare 帳號。
+> ```
+
 本倉庫追蹤的 `wrangler.toml` 皆使用安全佔位符（`00000000-0000-0000-0000-000000000000` 與 `example.com`），**不包含任何私人帳號資訊**。部署前請複製為已 gitignore 的 `wrangler.local.toml` 並填入你自己的設定：
 
 1. **建立 Cloudflare 資源**：
