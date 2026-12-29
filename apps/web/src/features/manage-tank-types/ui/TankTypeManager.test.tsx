@@ -142,8 +142,8 @@ describe("TankTypeManager", () => {
     render(<TankTypeManager />);
 
     // Find the edit button for "信用卡" (credit_card)
-    // The edit button has text ✏️
-    const editButtons = screen.getAllByRole("button", { name: "✏️" });
+    // The edit button has accessible label 編輯類型
+    const editButtons = screen.getAllByRole("button", { name: "編輯類型" });
     // Assuming credit_card is the second one
     await user.click(editButtons[1]);
 

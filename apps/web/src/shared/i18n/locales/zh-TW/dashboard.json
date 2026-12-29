@@ -1,0 +1,35 @@
+{
+  "monthStatsAria": "本月統計",
+  "kpi": {
+    "income": "收入",
+    "expense": "支出",
+    "balance": "結餘"
+  },
+  "record": "記帳",
+  "cash": {
+    "title": "本月流水",
+    "caption": "本月交易流水",
+    "columns": {
+      "date": "日期",
+      "summary": "摘要",
+      "amount": "金額"
+    },
+    "empty": "本月尚無交易",
+    "editLinkAria": "{{summary}}，編輯流水"
+  },
+  "shared": {
+    "title": "共享",
+    "ledgers": "共享帳本",
+    "books": "共享投資",
+    "empty": "尚無進行中的共享"
+  },
+  "fallback": {
+    "uncategorized": "未分類",
+    "twdUnavailable": "{{original}}（台幣暫無）",
+    "twdEquivalent": "{{original}}（{{twd}}）"
+  },
+  "errors": {
+    "monthStats": "無法載入本月收支",
+    "recentStats": "無法載入近期流水"
+  }
+}

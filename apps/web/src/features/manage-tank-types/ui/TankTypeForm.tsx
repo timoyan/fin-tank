@@ -1,5 +1,6 @@
 import type React from "react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type {
   TankClassification,
   TankTypeDefinition,
@@ -25,7 +26,12 @@ export function TankTypeForm({
   onSubmit,
   onCancel,
 }: TankTypeFormProps) {
+  const { t } = useTranslation("tanks");
   const isEdit = !!initialData;
+  const classOptions = [
+    { value: "asset", label: t("tankTypes.asset") },
+    { value: "liability", label: t("tankTypes.liability") },
+  ];
 
   const [id, setId] = useState(initialData?.id || "");
   const [name, setName] = useState(initialData?.name || "");
@@ -65,17 +71,14 @@ export function TankTypeForm({
           onChange={(e) => setName(e.target.value)}
           className="ark-input ark-input--plain"
           required
-          aria-label="名稱"
+          aria-label={t("tankTypes.formNameAria")}
         />
         <div>
           <AppSelect
-            aria-label="資產／負債歸類"
+            aria-label={t("tankTypes.formClassLabel")}
             value={classification}
             onChange={(v) => setClassification(v as TankClassification)}
-            options={[
-              { value: "asset", label: "資產" },
-              { value: "liability", label: "負債" },
-            ]}
+            options={classOptions}
           />
         </div>
         <div className="settings-check-stack">
@@ -85,7 +88,7 @@ export function TankTypeForm({
               checked={canPayoff}
               onChange={(e) => setCanPayoff(e.target.checked)}
             />
-            可一鍵結清
+            {t("tankTypes.formCanPayoff")}
           </label>
           <label>
             <input
@@ -93,7 +96,7 @@ export function TankTypeForm({
               checked={canInvest}
               onChange={(e) => setCanInvest(e.target.checked)}
             />
-            可作投資出入金帳戶
+            {t("tankTypes.formCanInvest")}
           </label>
         </div>
         <div className="settings-form-actions">
@@ -102,10 +105,10 @@ export function TankTypeForm({
             onClick={onCancel}
             className="settings-toolbar-btn cancel"
           >
-            取消
+            {t("tankTypes.cancel")}
           </button>
           <button type="submit" className="settings-toolbar-btn primary">
-            ✅ 儲存
+            {t("tankTypes.save")}
           </button>
         </div>
       </form>
@@ -119,7 +122,7 @@ export function TankTypeForm({
       data-testid="tank-type-add-form"
     >
       <h4 className="ft-text-accent" style={{ margin: 0, fontSize: "0.9rem" }}>
-        新增水箱類型
+        {t("tankTypes.formAddTitle")}
       </h4>
       {submitError && (
         <p
@@ -138,11 +141,11 @@ export function TankTypeForm({
           fontSize: "0.75rem",
         }}
       >
-        類型 ID（英數，建立後不可改）
+        {t("tankTypes.formIdLabel")}
         <input
           value={id}
           onChange={(e) => setId(e.target.value)}
-          placeholder="例如 payroll_account"
+          placeholder={t("tankTypes.formIdPlaceholder")}
           required
           className="ark-input ark-input--plain"
         />
@@ -156,7 +159,7 @@ export function TankTypeForm({
           fontSize: "0.75rem",
         }}
       >
-        顯示名稱
+        {t("tankTypes.formNameLabel")}
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -173,15 +176,12 @@ export function TankTypeForm({
           fontSize: "0.75rem",
         }}
       >
-        <span>資產／負債歸類</span>
+        <span>{t("tankTypes.formClassLabel")}</span>
         <AppSelect
-          aria-label="資產／負債歸類"
+          aria-label={t("tankTypes.formClassLabel")}
           value={classification}
           onChange={(v) => setClassification(v as TankClassification)}
-          options={[
-            { value: "asset", label: "資產" },
-            { value: "liability", label: "負債" },
-          ]}
+          options={classOptions}
         />
       </div>
       <div className="settings-check-stack">
@@ -191,7 +191,7 @@ export function TankTypeForm({
             checked={canPayoff}
             onChange={(e) => setCanPayoff(e.target.checked)}
           />
-          可一鍵結清
+          {t("tankTypes.formCanPayoff")}
         </label>
         <label>
           <input
@@ -199,7 +199,7 @@ export function TankTypeForm({
             checked={canInvest}
             onChange={(e) => setCanInvest(e.target.checked)}
           />
-          可作投資出入金帳戶
+          {t("tankTypes.formCanInvest")}
         </label>
       </div>
       <div className="settings-form-actions">
@@ -208,10 +208,10 @@ export function TankTypeForm({
           onClick={onCancel}
           className="settings-toolbar-btn cancel"
         >
-          取消
+          {t("tankTypes.cancel")}
         </button>
         <button type="submit" className="settings-toolbar-btn primary">
-          新增
+          {t("tankTypes.add")}
         </button>
       </div>
     </form>

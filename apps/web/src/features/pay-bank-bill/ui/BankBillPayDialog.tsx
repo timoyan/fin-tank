@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
 import {
@@ -26,6 +27,7 @@ export type BankBillPayDialogProps = {
 };
 
 export function BankBillPayDialog(props: BankBillPayDialogProps) {
+  const { t } = useTranslation("tanks");
   const {
     transactions,
     rates,
@@ -76,7 +78,7 @@ export function BankBillPayDialog(props: BankBillPayDialogProps) {
 
   return (
     <DialogShell
-      ariaLabel={`${props.bankName} 繳費`}
+      ariaLabel={t("billPay.dialogAria", { bank: props.bankName })}
       onClose={props.onCancel}
       layer="dialog"
       contentStyle={{

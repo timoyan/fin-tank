@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 
 export type RecentCashDisplay = {
@@ -20,6 +21,7 @@ export function RecentTxList({
   categoryName: Map<string, string>;
   emptyText: string;
 }) {
+  const { t } = useTranslation("dashboard");
   if (items.length === 0) {
     return (
       <p
@@ -39,7 +41,7 @@ export function RecentTxList({
         const cat =
           (tx.category_name || "").trim() ||
           categoryName.get(tx.category_id || "") ||
-          "未分類";
+          t("fallback.uncategorized");
         const note = (tx.description || "").trim();
         return (
           <li

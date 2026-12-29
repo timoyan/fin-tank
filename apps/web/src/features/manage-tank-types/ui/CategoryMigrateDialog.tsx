@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   listLegalMigrateTargets,
   type MoveCategoryRejectReason,
@@ -25,6 +26,7 @@ export function CategoryMigrateDialog({
   onConfirm,
   onClose,
 }: Props) {
+  const { t } = useTranslation("tanks");
   const targets = useMemo(
     () => listLegalMigrateTargets(groups, sourceGroup.id),
     [groups, sourceGroup.id],
@@ -68,11 +70,13 @@ export function CategoryMigrateDialog({
           id="category-migrate-title"
           className="category-migrate-dialog__title"
         >
-          遷移分類
+          {t("categories.migrateTitle")}
         </h3>
         <p className="category-migrate-dialog__meta">
-          科目「{category.name}」目前在「{sourceGroup.name}
-          」。選擇目標分類後確認；既有流水仍指向同一科目。
+          {t("categories.migrateMeta", {
+            name: category.name,
+            group: sourceGroup.name,
+          })}
         </p>
         {noTarget ? (
           <p className="category-migrate-dialog__error" role="alert">
@@ -89,12 +93,12 @@ export function CategoryMigrateDialog({
             }}
             data-testid="category-migrate-target"
           >
-            <span>目標分類</span>
+            <span>{t("categories.targetGroup")}</span>
             <AppSelect
               value={targetId}
               onChange={setTargetId}
               options={targets.map((g) => ({ value: g.id, label: g.name }))}
-              aria-label="目標分類"
+              aria-label={t("categories.targetGroup")}
             />
           </div>
         )}
@@ -109,7 +113,7 @@ export function CategoryMigrateDialog({
             className="settings-toolbar-btn cancel"
             onClick={onClose}
           >
-            取消
+            {t("categories.cancel")}
           </button>
           <button
             type="button"
@@ -126,7 +130,7 @@ export function CategoryMigrateDialog({
               onClose();
             }}
           >
-            確認遷移
+            {t("categories.confirmMigrate")}
           </button>
         </div>
       </OverlayDialogSurface>

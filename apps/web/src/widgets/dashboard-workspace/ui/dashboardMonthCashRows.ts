@@ -1,3 +1,4 @@
+import { i18n } from "@/shared/i18n";
 import type { Transaction } from "@/shared/model/finance/types";
 import type { RecentCashDisplay } from "./RecentTxList";
 
@@ -23,7 +24,14 @@ export function buildDashboardMonthCashRows(
   transactions: readonly Transaction[],
   recentCashTx: readonly RecentCashDisplay[],
   categoryName: ReadonlyMap<string, string>,
+  uncategorizedLabel?: string,
 ): MonthCashRow[] {
+  const fallbackLabel =
+    uncategorizedLabel ??
+    i18n.t("fallback.uncategorized", {
+      ns: "dashboard",
+      defaultValue: "未分類",
+    });
   const map = new Map<string, MonthCashRow>();
 
   for (const tx of transactions) {
@@ -35,7 +43,7 @@ export function buildDashboardMonthCashRows(
     map.set(tx.id, {
       id: tx.id,
       date: tx.date,
-      summary: note || cat || "未分類",
+      summary: note || cat || fallbackLabel,
       amount: tx.amount,
       currency: tx.currency,
     });
@@ -53,7 +61,7 @@ export function buildDashboardMonthCashRows(
     map.set(tx.id, {
       id: tx.id,
       date: tx.date,
-      summary: note || cat || "未分類",
+      summary: note || cat || fallbackLabel,
       amount: tx.amount,
       currency: tx.currency,
     });

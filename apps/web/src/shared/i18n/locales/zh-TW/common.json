@@ -22,5 +22,41 @@
   "emailChange": {
     "success": "信箱已成功變更為 {{email}}，其他裝置已登出。",
     "error": "信箱變更連結已失效、過期或信箱已被使用。"
+  },
+  "tankTypes": {
+    "cash": "現金水箱",
+    "credit_card": "信用卡水箱",
+    "cashShort": "現金",
+    "creditCardShort": "信用卡"
+  },
+  "fundingKinds": {
+    "bank_account": "帳號",
+    "credit_card": "信用卡",
+    "cash": "現金",
+    "other": "其他"
+  },
+  "categories": {
+    "income": "收入",
+    "expense": "支出",
+    "uncategorized": "未分類",
+    "all": "全部科目",
+    "pickPlaceholder": "請選擇科目"
+  },
+  "validation": {
+    "cardLast4": "卡號末四碼須為 4 位數字"
+  },
+  "calendar": {
+    "navAria": "切換日曆月份",
+    "prevMonth": "上一月",
+    "nextMonth": "下一月",
+    "weekdays": {
+      "mon": "一",
+      "tue": "二",
+      "wed": "三",
+      "thu": "四",
+      "fri": "五",
+      "sat": "六",
+      "sun": "日"
+    }
   }
 }

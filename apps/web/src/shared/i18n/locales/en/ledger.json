@@ -1,0 +1,87 @@
+{
+  "workspace": {
+    "subnavAria": "Personal sections",
+    "tabTx": "Activity",
+    "tabAccounts": "Accounts",
+    "unknownBank": "Unknown Bank"
+  },
+  "list": {
+    "title": "📒 Transactions",
+    "count": "{{count}} items",
+    "loadingFiltered": "Loading filtered results…",
+    "loadingList": "Loading transactions…",
+    "loadingMore": "Loading…",
+    "empty": "No transactions yet. Tap \"Record\" to start.",
+    "unknownCategory": "Unknown Category",
+    "transfer": "Transfer",
+    "noDescription": "(No description)",
+    "uncategorized": "Uncategorized",
+    "remoteError": "Unable to load filtered results"
+  },
+  "actions": {
+    "add": "Record",
+    "report": "Report"
+  },
+  "filters": {
+    "from": "Start date",
+    "fromAria": "Filter start date",
+    "to": "End date",
+    "toAria": "Filter end date",
+    "category": "Category",
+    "allCategories": "All categories",
+    "categoryAria": "Filter by category",
+    "clear": "Clear filters"
+  },
+  "compose": {
+    "opening": "Opening transaction form…",
+    "noCategorySelected": "No category selected",
+    "missingCategoryOnEdit": "This entry has no category. Please select one before updating.",
+    "pickCategory": "Please select a category",
+    "invalidAmount": "Please enter a valid amount",
+    "sameTransferTank": "Please select different source and destination accounts",
+    "transferCurrencyMismatch": "Transfer accounts must match the selected currency",
+    "defaultTransferDesc": "Account transfer",
+    "editTransferUnsupported": "To modify a transfer, please delete it and create a new one.",
+    "tankCurrencyMismatch": "Please select an account matching the selected currency"
+  },
+  "drawer": {
+    "editTitle": "📝 Edit Entry",
+    "newTitle": "📝 New Entry",
+    "cellTitle": "📝 Add / Edit Entry ({{category}} - {{month}})",
+    "investmentHint": "Use \"Investments\" to buy or sell holdings; record only fees, dividends, or realized gains/losses in this category.",
+    "close": "Close",
+    "editDetail": "✏️ Edit Detail",
+    "newDetail": "✨ New Detail",
+    "transferMode": "Transfer mode (move funds, excluded from reports)",
+    "cancelEdit": "Cancel edit",
+    "dateAria": "Transaction date",
+    "pickCategory": "Select category",
+    "categoryAria": "Category",
+    "descriptionPlaceholder": "Notes...",
+    "descriptionAria": "Notes",
+    "currencyLabel": "Currency (shows matching accounts only)",
+    "currencyAria": "Currency",
+    "noPayableForCurrency": "No payable accounts for {{currency}}",
+    "sourceAria": "Source account",
+    "destPlaceholder": "Select destination account (same currency, non-card)",
+    "destAria": "Destination account",
+    "amountPlaceholder": "Amount (positive)",
+    "update": "Update",
+    "save": "Save",
+    "placeholders": {
+      "transferSource": "Select source account",
+      "incomeSource": "Select deposit asset account",
+      "liabilitySource": "Select liability account",
+      "expenseSource": "Select debit asset account"
+    }
+  },
+  "related": {
+    "empty": "No entries for this month yet",
+    "clickToEdit": "Click to edit this entry",
+    "editing": " · Editing",
+    "unknown": "Unknown",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteThis": "🗑️ Delete entry"
+  }
+}

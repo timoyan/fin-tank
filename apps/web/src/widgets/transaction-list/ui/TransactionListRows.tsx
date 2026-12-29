@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import type { Transaction } from "@/shared/model/finance/types";
 
@@ -15,6 +16,7 @@ export function TransactionListRows({
   tankName: Map<string, string>;
   onEdit: (txId: string) => void;
 }) {
+  const { t } = useTranslation("ledger");
   if (listedTxs.length === 0) {
     return (
       <p
@@ -25,7 +27,7 @@ export function TransactionListRows({
           fontSize: "0.85rem",
         }}
       >
-        尚無流水。點「記帳」開始。
+        {t("list.empty")}
       </p>
     );
   }
@@ -35,10 +37,11 @@ export function TransactionListRows({
       {listedTxs.map((tx) => {
         const isTransfer = tx.dest_funding_id != null;
         const catName =
-          categoryLabels.nameById.get(tx.category_id) || "未知科目";
+          categoryLabels.nameById.get(tx.category_id) ||
+          t("list.unknownCategory");
         const groupLabel = categoryLabels.groupLabelByCatId.get(tx.category_id);
         const catLabel = isTransfer
-          ? "轉帳"
+          ? t("list.transfer")
           : groupLabel
             ? `${groupLabel} · ${catName}`
             : catName;
@@ -116,7 +119,7 @@ export function TransactionListRows({
                 marginBottom: "2px",
               }}
             >
-              {tx.description || "（無備註）"}
+              {tx.description || t("list.noDescription")}
             </div>
             <div style={{ fontSize: "0.7rem", color: "var(--ft-text-faint)" }}>
               {tankLabel}

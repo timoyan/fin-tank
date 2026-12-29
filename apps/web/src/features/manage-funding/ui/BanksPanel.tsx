@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { shouldShowBalanceSummary } from "@/entities/bank";
 import { newId } from "@/shared/lib/newId";
@@ -72,6 +73,7 @@ export function BanksPanel({
   clearFormSlot,
   registerDirtyChecker,
 }: BanksPanelProps) {
+  const { t } = useTranslation("tanks");
   const { storeBanks, storeFundingLocations } = useFinanceStore(
     useShallow((s) => ({
       storeBanks: s.banks || [],
@@ -269,7 +271,7 @@ export function BanksPanel({
     if (!bankForm.bankName.trim()) return;
     const day = parseDay(bankForm.statementDay);
     if (day === "invalid") {
-      setError("大概出帳日須為 1–31 或留空");
+      setError(t("funding.errStatementDay"));
       return;
     }
     if (bankForm.editingBankId) {
@@ -297,11 +299,11 @@ export function BanksPanel({
     e.preventDefault();
     setError(null);
     if (!childForm.childBankId) {
-      setError("請先選擇銀行");
+      setError(t("funding.errPickBank"));
       return;
     }
     if (!childForm.childName.trim()) {
-      setError("請填寫名稱");
+      setError(t("funding.errNameRequired"));
       return;
     }
 
@@ -311,7 +313,7 @@ export function BanksPanel({
         )
       : undefined;
     if (childForm.editingChildId && !existing) {
-      setError("項目不存在或已停用");
+      setError(t("funding.errNotFound"));
       resetChildForm();
       clearFormSlot();
       return;
@@ -359,14 +361,14 @@ export function BanksPanel({
 
   const childFormTitle = isEditingChild
     ? childForm.childKind === "credit_card"
-      ? "編輯信用卡"
-      : "編輯帳號"
-    : "於銀行下新增帳號／信用卡";
+      ? t("funding.childFormEditCard")
+      : t("funding.childFormEditAccount")
+    : t("funding.childFormCreate");
 
   return (
     <section
       className="funding-section funding-section--banks"
-      aria-label="銀行"
+      aria-label={t("funding.banksTitle")}
     >
       <div
         className="funding-section-forms"
@@ -443,7 +445,7 @@ export function BanksPanel({
                 fontSize: "0.85rem",
               }}
             >
-              尚無銀行。請先點「新增」建立銀行。
+              {t("funding.noBanks")}
             </p>
           ) : (
             <ul className="funding-card-list">
@@ -464,7 +466,9 @@ export function BanksPanel({
                               fontSize: "0.8rem",
                             }}
                           >
-                            約每月 {b.typical_statement_day} 日出帳
+                            {t("funding.statementDayApprox", {
+                              day: b.typical_statement_day,
+                            })}
                           </span>
                         )}
                       </div>
@@ -474,13 +478,15 @@ export function BanksPanel({
                           className="settings-toolbar-btn"
                           onClick={() => startEditBank(b.id)}
                         >
-                          編輯
+                          {t("funding.edit")}
                         </button>
                         <RowOverflowMenu
-                          aria-label={`${b.name} 更多操作`}
+                          aria-label={t("funding.moreActions", {
+                            name: b.name,
+                          })}
                           items={[
                             {
-                              label: "刪除",
+                              label: t("funding.delete"),
                               onSelect: () => {
                                 const err = deleteBank(
                                   b.id,
@@ -501,12 +507,14 @@ export function BanksPanel({
                           className="funding-row-head funding-row-head--child"
                         >
                           <span className="funding-row-label">
-                            {c.kind === "credit_card" ? "卡" : "帳"} · {c.name}{" "}
-                            · {c.currency}
+                            {c.kind === "credit_card"
+                              ? t("funding.cardShort")
+                              : t("funding.accountShort")}{" "}
+                            · {c.name} · {c.currency}
                             {c.card_last4 ? ` · ****${c.card_last4}` : ""}
                             {shouldShowBalanceSummary(c)
                               ? ""
-                              : " · 支付用（不顯示未付）"}
+                              : t("funding.paymentOnly")}
                           </span>
                           <span className="settings-row-actions funding-row-actions">
                             <button
@@ -514,13 +522,15 @@ export function BanksPanel({
                               className="settings-toolbar-btn"
                               onClick={() => startEditChild(c.id)}
                             >
-                              編輯
+                              {t("funding.edit")}
                             </button>
                             <RowOverflowMenu
-                              aria-label={`${c.name} 更多操作`}
+                              aria-label={t("funding.moreActions", {
+                                name: c.name,
+                              })}
                               items={[
                                 {
-                                  label: "停用",
+                                  label: t("funding.disable"),
                                   onSelect: () =>
                                     deleteFundingLocation(c.id, c),
                                 },
@@ -530,7 +540,9 @@ export function BanksPanel({
                         </li>
                       ))}
                       {children.length === 0 && (
-                        <li className="funding-child-empty">尚無帳號／卡</li>
+                        <li className="funding-child-empty">
+                          {t("funding.noChildren")}
+                        </li>
                       )}
                     </ul>
                   </li>

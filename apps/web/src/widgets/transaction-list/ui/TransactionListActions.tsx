@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 export type TransactionListActionsProps = {
   onAdd: () => void;
   onOpenReport: () => void;
@@ -8,6 +10,7 @@ export function TransactionListActions({
   onAdd,
   onOpenReport,
 }: TransactionListActionsProps) {
+  const { t } = useTranslation("ledger");
   return (
     <div
       style={{
@@ -22,7 +25,7 @@ export function TransactionListActions({
         className="settings-toolbar-btn primary"
         onClick={onAdd}
       >
-        記帳
+        {t("actions.add")}
       </button>
 
       <button
@@ -30,7 +33,7 @@ export function TransactionListActions({
         className="settings-toolbar-btn primary"
         onClick={onOpenReport}
       >
-        統計
+        {t("actions.report")}
       </button>
     </div>
   );

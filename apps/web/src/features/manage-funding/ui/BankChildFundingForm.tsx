@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import type { FundingKind } from "@/shared/model/finance/types";
 import AppSelect from "@/shared/ui/AppSelect";
 
@@ -8,11 +9,6 @@ const CURRENCY_OPTIONS = [
   { value: "JPY", label: "JPY" },
   { value: "EUR", label: "EUR" },
   { value: "CAD", label: "CAD" },
-];
-
-const KIND_OPTIONS = [
-  { value: "bank_account", label: "帳號" },
-  { value: "credit_card", label: "信用卡" },
 ];
 
 export function BankChildFundingForm({
@@ -48,6 +44,11 @@ export function BankChildFundingForm({
   onSubmit: (e: FormEvent) => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation("tanks");
+  const kindOptions = [
+    { value: "bank_account", label: t("bankSection.kindAccount") },
+    { value: "credit_card", label: t("bankSection.kindCard") },
+  ];
   return (
     <form
       onSubmit={onSubmit}
@@ -58,40 +59,43 @@ export function BankChildFundingForm({
       <AppSelect
         value={childBankId}
         onChange={onBankChange}
-        placeholder="選擇銀行"
+        placeholder={t("funding.childSelectBank")}
         required
         disabled={isEditingChild}
-        aria-label="選擇銀行"
-        options={[{ value: "", label: "選擇銀行" }, ...bankOptions]}
+        aria-label={t("funding.childSelectBank")}
+        options={[
+          { value: "", label: t("funding.childSelectBank") },
+          ...bankOptions,
+        ]}
       />
       <AppSelect
         value={childKind}
         onChange={(v) => onKindChange(v as FundingKind)}
         disabled={isEditingChild}
-        aria-label="帳號類型"
-        options={KIND_OPTIONS}
+        aria-label={t("funding.childKindAria")}
+        options={kindOptions}
       />
       <input
         className="ark-input"
-        placeholder="名稱"
+        placeholder={t("funding.childNamePlaceholder")}
         value={childName}
         onChange={(e) => onNameChange(e.target.value)}
-        aria-label="帳號或信用卡名稱"
+        aria-label={t("funding.childNameAria")}
       />
       <AppSelect
         value={childCurrency}
         onChange={onCurrencyChange}
         disabled={isEditingChild}
-        aria-label="幣別"
+        aria-label={t("funding.childCurrencyAria")}
         options={CURRENCY_OPTIONS}
       />
       {childKind === "credit_card" && (
         <input
           className="ark-input"
-          placeholder="卡號末四碼（選填）"
+          placeholder={t("funding.childLast4Placeholder")}
           value={childLast4}
           onChange={(e) => onLast4Change(e.target.value)}
-          aria-label="卡號末四碼"
+          aria-label={t("funding.childLast4Aria")}
         />
       )}
       <div className="funding-form-actions">
@@ -100,14 +104,14 @@ export function BankChildFundingForm({
           className="settings-toolbar-btn primary"
           disabled={bankOptions.length === 0}
         >
-          {isEditingChild ? "儲存" : "新增"}
+          {isEditingChild ? t("funding.save") : t("funding.add")}
         </button>
         <button
           type="button"
           className="settings-toolbar-btn cancel"
           onClick={onCancel}
         >
-          取消
+          {t("funding.cancel")}
         </button>
       </div>
     </form>

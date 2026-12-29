@@ -1,4 +1,8 @@
-import { normalizeCardLast4 } from "@/shared/model/finance/tankTypes";
+import { i18n } from "@/shared/i18n";
+import {
+  getFundingKindDisplayName,
+  normalizeCardLast4,
+} from "@/shared/model/finance/tankTypes";
 import type {
   Bank,
   FundingKind,
@@ -64,7 +68,12 @@ export function normalizeFundingKind(raw: unknown): FundingKind {
 export function validateCreditCardLast4Input(raw: string): string | null {
   const digits = String(raw ?? "").replace(/\D/g, "");
   if (digits.length === 0) return null;
-  if (digits.length !== 4) return "卡號末四碼須為 4 位數字";
+  if (digits.length !== 4) {
+    return i18n.t("validation.cardLast4", {
+      ns: "common",
+      defaultValue: "卡號末四碼須為 4 位數字",
+    });
+  }
   return null;
 }
 
@@ -159,13 +168,6 @@ export function listPayableFunding(locs: FundingLocation[]): FundingLocation[] {
   return locs.filter(isPayableFunding);
 }
 
-const KIND_LABEL: Record<FundingKind, string> = {
-  bank_account: "帳號",
-  credit_card: "信用卡",
-  cash: "現金",
-  other: "其他",
-};
-
 /** 支付／列表標籤：含 kind、幣別、銀行名、末四碼 */
 export function formatFundingLabel(
   loc: Pick<
@@ -174,7 +176,7 @@ export function formatFundingLabel(
   >,
   banks: Bank[] = [],
 ): string {
-  const kindName = KIND_LABEL[loc.kind] || loc.kind;
+  const kindName = getFundingKindDisplayName(loc.kind) ?? loc.kind;
   const currency = (loc.currency || "TWD").toUpperCase();
   const last4 = normalizeCardLast4(loc.card_last4);
   const suffix = last4 ? ` ${last4}` : "";
@@ -221,7 +223,7 @@ export function buildFundingSelectGroups(
   }
   if (other.length) {
     groups.push({
-      label: "其他",
+      label: getFundingKindDisplayName("other") ?? "其他",
       options: other.map((l) => ({
         value: l.id,
         label: formatFundingLabel(l, banks),

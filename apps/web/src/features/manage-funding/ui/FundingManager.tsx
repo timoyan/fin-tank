@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import {
   useMergedBanks,
@@ -39,6 +40,7 @@ export function FundingManager({
   embedded = false,
   allowSplitColumns = false,
 }: Props) {
+  const { t } = useTranslation("tanks");
   const [activeFormSlot, setActiveFormSlot] = useState<ActiveFormSlot>(null);
   const [accountsSegment, setAccountsSegment] =
     useState<AccountsSegment>("banks");
@@ -144,14 +146,15 @@ export function FundingManager({
   const bankAddMenu = (
     <SectionAddMenu
       testId="funding-section-add-bank"
-      aria-label="新增銀行或帳號"
+      aria-label={t("funding.addBankOrAccountAria")}
+      triggerLabel={t("funding.add")}
       items={[
         {
-          label: "銀行",
+          label: t("funding.bank"),
           onSelect: () => banksRef.current?.openCreateBank(),
         },
         {
-          label: "帳號／信用卡",
+          label: t("funding.accountOrCard"),
           onSelect: () => banksRef.current?.openCreateChild(),
           disabled: activeBanksCount === 0,
         },
@@ -166,7 +169,7 @@ export function FundingManager({
       data-testid="funding-section-add-other"
       onClick={() => otherRef.current?.openCreate()}
     >
-      新增
+      {t("funding.add")}
     </button>
   );
 
@@ -193,10 +196,8 @@ export function FundingManager({
         className="funding-accounts-intro"
         data-testid="funding-accounts-intro"
       >
-        <summary>先建立銀行，再新增帳號／信用卡。</summary>
-        <p className="funding-accounts-intro__body">
-          以「銀行｜其他」管理水箱。銀行先建檔，再於其下新增帳號與信用卡；信用卡僅作支付選擇。
-        </p>
+        <summary>{t("funding.introSummary")}</summary>
+        <p className="funding-accounts-intro__body">{t("funding.introBody")}</p>
       </details>
 
       {isSplitColumns ? (
@@ -207,7 +208,7 @@ export function FundingManager({
           <div className="funding-accounts-col funding-accounts-col--banks">
             <div className="funding-col-header">
               <h3 className="funding-col-header__title">
-                銀行
+                {t("funding.banksTitle")}
                 <span className="funding-col-header__count">
                   {activeBanksCount}
                 </span>
@@ -225,7 +226,7 @@ export function FundingManager({
           <div className="funding-accounts-col funding-accounts-col--other">
             <div className="funding-col-header">
               <h3 className="funding-col-header__title">
-                其他水箱
+                {t("funding.otherTanksTitle")}
                 <span className="funding-col-header__count">{othersCount}</span>
               </h3>
               {otherAddBtn}
@@ -245,7 +246,7 @@ export function FundingManager({
             className="funding-accounts-segment"
             data-testid="funding-accounts-segment"
             role="tablist"
-            aria-label="帳戶分段"
+            aria-label={t("funding.segmentAria")}
           >
             <div className="funding-accounts-segment__tabs">
               <button
@@ -256,7 +257,7 @@ export function FundingManager({
                 aria-selected={accountsSegment === "banks"}
                 onClick={() => requestSegment("banks")}
               >
-                銀行
+                {t("funding.segmentBanks")}
               </button>
               <button
                 type="button"
@@ -266,7 +267,7 @@ export function FundingManager({
                 aria-selected={accountsSegment === "other"}
                 onClick={() => requestSegment("other")}
               >
-                其他
+                {t("funding.segmentOther")}
               </button>
             </div>
             <div className="funding-accounts-segment__actions">

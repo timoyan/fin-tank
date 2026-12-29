@@ -1,4 +1,5 @@
 import { formatCategoryLabel } from "@/entities/category/lib/formatCategoryLabel";
+import { i18n } from "@/shared/i18n";
 import type { CategoryGroup, CategoryItem } from "@/shared/model/finance/types";
 
 export type PersonalCategorySelectGroup = {
@@ -44,7 +45,10 @@ export function buildPersonalCategorySelectGroups(
   }
   if (ungrouped.length) {
     out.push({
-      label: "未分類",
+      label: i18n.t("categories.uncategorized", {
+        ns: "common",
+        defaultValue: "未分類",
+      }),
       options: ungrouped.map((c) => ({
         value: c.id,
         label: formatCategoryLabel(c),

@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { newId } from "@/shared/lib/newId";
 import { useMergedFundingLocations } from "@/shared/lib/usePersonalCatalogQuery";
@@ -39,6 +40,7 @@ export function OtherFundingPanel({
   clearFormSlot,
   registerDirtyChecker,
 }: OtherFundingPanelProps) {
+  const { t } = useTranslation("tanks");
   const storeFundingLocations = useFinanceStore(
     useShallow((s) => s.fundingLocations || []),
   );
@@ -146,7 +148,10 @@ export function OtherFundingPanel({
       editingId && existing?.kind === "cash" ? ("cash" as const) : "other";
     const err = saveFundingLocation({
       id: editingId || newId("other"),
-      name: kind === "cash" ? name.trim() || "身上現金" : name.trim(),
+      name:
+        kind === "cash"
+          ? name.trim() || t("funding.otherCashDefaultName")
+          : name.trim(),
       kind,
       bank_id: null,
       currency,
@@ -167,7 +172,7 @@ export function OtherFundingPanel({
   return (
     <section
       className="funding-section funding-section--other"
-      aria-label="其他"
+      aria-label={t("funding.otherSectionAria")}
     >
       <div className="funding-section-forms">
         {(error || loadError) && (
@@ -187,22 +192,30 @@ export function OtherFundingPanel({
             <strong style={{ fontSize: "0.9rem" }}>
               {editingId
                 ? isEditingCash
-                  ? "編輯身上現金"
-                  : "編輯自訂項目"
-                : "新增其他（自訂項目）"}
+                  ? t("funding.otherEditCash")
+                  : t("funding.otherEditCustom")
+                : t("funding.otherCreate")}
             </strong>
             <input
               className="ark-input"
-              placeholder={isEditingCash ? "名稱（預設：身上現金）" : "名稱"}
+              placeholder={
+                isEditingCash
+                  ? t("funding.otherCashNamePlaceholder")
+                  : t("funding.otherNamePlaceholder")
+              }
               value={name}
               onChange={(e) => setName(e.target.value)}
               required={!isEditingCash}
-              aria-label={isEditingCash ? "現金名稱" : "其他項目名稱"}
+              aria-label={
+                isEditingCash
+                  ? t("funding.otherCashNameAria")
+                  : t("funding.otherNameAria")
+              }
             />
             <AppSelect
               value={currency}
               onChange={setCurrency}
-              aria-label="其他幣別"
+              aria-label={t("funding.otherCurrencyAria")}
               options={CURRENCY_OPTIONS}
             />
             {!isEditingCash && (
@@ -212,19 +225,19 @@ export function OtherFundingPanel({
                   checked={canPay}
                   onChange={(e) => setCanPay(e.target.checked)}
                 />{" "}
-                可作為支付來源
+                {t("funding.otherCanPay")}
               </label>
             )}
             <div className="funding-form-actions">
               <button type="submit" className="settings-toolbar-btn primary">
-                {editingId ? "儲存" : "新增"}
+                {editingId ? t("funding.save") : t("funding.add")}
               </button>
               <button
                 type="button"
                 className="settings-toolbar-btn cancel"
                 onClick={cancelForm}
               >
-                取消
+                {t("funding.cancel")}
               </button>
             </div>
           </form>
@@ -241,7 +254,7 @@ export function OtherFundingPanel({
                 fontSize: "0.85rem",
               }}
             >
-              尚無其他項目。請點「新增」建立。
+              {t("funding.otherEmpty")}
             </p>
           ) : (
             <ul className="funding-card-list">
@@ -257,11 +270,14 @@ export function OtherFundingPanel({
                           fontSize: "0.8rem",
                         }}
                       >
-                        {o.kind === "cash" ? "現金" : "其他"} · {o.currency}
+                        {o.kind === "cash"
+                          ? t("funding.otherKindCash")
+                          : t("funding.otherKindOther")}{" "}
+                        · {o.currency}
                         {o.kind === "other"
                           ? o.can_pay
-                            ? " · 可支付"
-                            : " · 不可支付"
+                            ? t("funding.otherPayable")
+                            : t("funding.otherNotPayable")
                           : ""}
                       </span>
                     </div>
@@ -271,13 +287,13 @@ export function OtherFundingPanel({
                         className="settings-toolbar-btn"
                         onClick={() => startEdit(o.id)}
                       >
-                        編輯
+                        {t("funding.edit")}
                       </button>
                       <RowOverflowMenu
-                        aria-label={`${o.name} 更多操作`}
+                        aria-label={t("funding.moreActions", { name: o.name })}
                         items={[
                           {
-                            label: "停用",
+                            label: t("funding.disable"),
                             onSelect: () => deleteFundingLocation(o.id, o),
                           },
                         ]}

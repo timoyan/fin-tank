@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import type { CategoryItem } from "@/entities/category";
 import { CategoryMigrateDialog } from "@/features/manage-tank-types/ui/CategoryMigrateDialog";
@@ -16,6 +17,7 @@ type CategoryGroupsPanelProps = {
 export function CategoryGroupsPanel({
   embedded = false,
 }: CategoryGroupsPanelProps) {
+  const { t } = useTranslation("tanks");
   const {
     storeGroups,
     storeCategories,
@@ -174,9 +176,7 @@ export function CategoryGroupsPanel({
       data-testid="categories-settings-layout"
       style={embedded ? undefined : { padding: "1.5rem" }}
     >
-      <p className="categories-settings-intro">
-        左側新增／編輯群組與科目；右側為目前選取分類下的科目列表。可用「⋯」遷移科目到其他分類（保留同一科目身分，既有流水不會斷線）。
-      </p>
+      <p className="categories-settings-intro">{t("categories.intro")}</p>
 
       <div className="categories-settings-body">
         <div
@@ -198,13 +198,13 @@ export function CategoryGroupsPanel({
                 className="ark-input"
                 value={newGroupName}
                 onChange={(e) => setNewGroupName(e.target.value)}
-                placeholder="例如：水電瓦斯"
-                aria-label="新增群組"
+                placeholder={t("categories.groupPlaceholder")}
+                aria-label={t("categories.addGroupAria")}
                 required
               />
             </label>
             <button type="submit" className="settings-toolbar-btn primary">
-              新增群組
+              {t("categories.addGroup")}
             </button>
           </form>
 
@@ -216,7 +216,7 @@ export function CategoryGroupsPanel({
                 color: "var(--ft-text-faint)",
               }}
             >
-              尚無群組，請先新增。
+              {t("categories.noGroups")}
             </p>
           ) : (
             <div className="settings-group-switcher">
@@ -227,7 +227,7 @@ export function CategoryGroupsPanel({
                     className="ark-input"
                     value={editingGroupName}
                     onChange={(e) => setEditingGroupName(e.target.value)}
-                    aria-label="群組名稱"
+                    aria-label={t("categories.groupNameAria")}
                     style={{ flex: 1, minWidth: 0 }}
                     onBlur={() => saveEditGroup(selectedGroup.id)}
                     onKeyDown={(e) =>
@@ -240,7 +240,7 @@ export function CategoryGroupsPanel({
                       onClick={() => saveEditGroup(selectedGroup.id)}
                       className="settings-toolbar-btn"
                     >
-                      儲存
+                      {t("categories.save")}
                     </button>
                   </div>
                 </>
@@ -260,10 +260,16 @@ export function CategoryGroupsPanel({
                         ).length;
                         return {
                           value: g.id,
-                          label: n > 0 ? `${g.name}（${n}）` : g.name,
+                          label:
+                            n > 0
+                              ? t("categories.groupOptionWithCount", {
+                                  name: g.name,
+                                  count: n,
+                                })
+                              : g.name,
                         };
                       })}
-                      aria-label="檢視群組"
+                      aria-label={t("categories.viewGroupAria")}
                     />
                   </div>
                   <div className="settings-row-actions">
@@ -274,19 +280,29 @@ export function CategoryGroupsPanel({
                       }
                       className="settings-toolbar-btn"
                     >
-                      編輯
+                      {t("categories.edit")}
                     </button>
                     <RowOverflowMenu
-                      aria-label={`群組 ${selectedGroup.name} 更多操作`}
+                      aria-label={t("categories.groupMoreAria", {
+                        name: selectedGroup.name,
+                      })}
                       items={[
                         {
-                          label: "刪除",
+                          label: t("categories.delete"),
                           onSelect: () => {
                             const childCount = selectedGroupItems.length;
                             const msg =
                               childCount > 0
-                                ? `確定刪除群組「${selectedGroup.name}」？其中 ${childCount} 個科目也會一併刪除。`
-                                : `確定刪除群組「${selectedGroup.name}」？`;
+                                ? t(
+                                    "categories.confirmDeleteGroupWithChildren",
+                                    {
+                                      name: selectedGroup.name,
+                                      count: childCount,
+                                    },
+                                  )
+                                : t("categories.confirmDeleteGroup", {
+                                    name: selectedGroup.name,
+                                  });
                             if (confirm(msg)) {
                               deleteCategoryGroup(selectedGroup.id);
                               setEditingGroupId(null);
@@ -320,14 +336,14 @@ export function CategoryGroupsPanel({
                 minWidth: 0,
               }}
             >
-              <span>類型</span>
+              <span>{t("categories.type")}</span>
               <AppSelect
                 value={newCatType}
                 onChange={(v) => setNewCatType(v as "income" | "expense")}
-                aria-label="科目類型"
+                aria-label={t("categories.typeAria")}
                 options={[
-                  { value: "expense", label: "支出" },
-                  { value: "income", label: "收入" },
+                  { value: "expense", label: t("categories.expense") },
+                  { value: "income", label: t("categories.income") },
                 ]}
               />
             </div>
@@ -342,7 +358,7 @@ export function CategoryGroupsPanel({
                 flex: 1,
               }}
             >
-              科目名稱
+              {t("categories.nameLabel")}
               <input
                 type="text"
                 className="ark-input"
@@ -353,7 +369,11 @@ export function CategoryGroupsPanel({
                 }}
                 required={!editingCatId}
                 disabled={!selectedGroupId && !editingCatId}
-                aria-label={editingCatId ? "編輯科目名稱" : "科目名稱"}
+                aria-label={
+                  editingCatId
+                    ? t("categories.editNameAria")
+                    : t("categories.nameLabel")
+                }
               />
             </label>
             {editingCatId ? (
@@ -363,14 +383,14 @@ export function CategoryGroupsPanel({
                   className="settings-toolbar-btn primary"
                   onClick={() => saveEditCat(editingCatId)}
                 >
-                  儲存科目
+                  {t("categories.saveCategory")}
                 </button>
                 <button
                   type="button"
                   className="settings-toolbar-btn cancel"
                   onClick={() => leaveEditCat()}
                 >
-                  取消
+                  {t("categories.cancel")}
                 </button>
               </div>
             ) : (
@@ -379,7 +399,7 @@ export function CategoryGroupsPanel({
                 className="settings-toolbar-btn primary"
                 disabled={!selectedGroupId}
               >
-                新增科目
+                {t("categories.addCategory")}
               </button>
             )}
           </form>
@@ -396,7 +416,11 @@ export function CategoryGroupsPanel({
               fontWeight: 600,
             }}
           >
-            {selectedGroup ? `${selectedGroup.name} · 科目列表` : "科目列表"}
+            {selectedGroup
+              ? t("categories.listTitleWithGroup", {
+                  name: selectedGroup.name,
+                })
+              : t("categories.listTitle")}
           </div>
           <div className="categories-settings-list-scroll settings-group-card">
             {!selectedGroup ? (
@@ -408,7 +432,7 @@ export function CategoryGroupsPanel({
                   display: "block",
                 }}
               >
-                請先新增並選擇群組
+                {t("categories.selectGroupPrompt")}
               </span>
             ) : selectedGroupItems.length === 0 ? (
               <span
@@ -419,7 +443,7 @@ export function CategoryGroupsPanel({
                   display: "block",
                 }}
               >
-                此群組尚無科目
+                {t("categories.emptyGroup")}
               </span>
             ) : (
               <div className="settings-cat-list">
@@ -428,7 +452,11 @@ export function CategoryGroupsPanel({
                     <div className="settings-row-main">
                       <span
                         className={`settings-type-dot ${item.type}`}
-                        title={item.type === "income" ? "收入" : "支出"}
+                        title={
+                          item.type === "income"
+                            ? t("categories.income")
+                            : t("categories.expense")
+                        }
                       />
                       <span className="funding-row-label">{item.name}</span>
                     </div>
@@ -440,19 +468,27 @@ export function CategoryGroupsPanel({
                         }
                         className="settings-toolbar-btn"
                       >
-                        編輯
+                        {t("categories.edit")}
                       </button>
                       <RowOverflowMenu
-                        aria-label={`${item.name} 更多操作`}
+                        aria-label={t("categories.itemMoreAria", {
+                          name: item.name,
+                        })}
                         items={[
                           {
-                            label: "遷移分類",
+                            label: t("categories.migrate"),
                             onSelect: () => setMigrateCatId(item.id),
                           },
                           {
-                            label: "刪除",
+                            label: t("categories.delete"),
                             onSelect: () => {
-                              if (confirm(`確定刪除 ${item.name}?`))
+                              if (
+                                confirm(
+                                  t("categories.confirmDeleteItem", {
+                                    name: item.name,
+                                  }),
+                                )
+                              )
                                 deleteCategoryItem(item.id);
                             },
                           },

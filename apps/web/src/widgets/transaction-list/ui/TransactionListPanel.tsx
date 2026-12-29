@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useUiDrawer } from "@/shared/lib/uiQuery";
 import { BlockBusy, PartialLoadBars } from "@/shared/ui/partialLoad";
 import { TransactionListActions } from "./TransactionListActions";
@@ -16,6 +17,7 @@ const MonthReportDrawer = lazy(() =>
 );
 
 export default function TransactionListPanel() {
+  const { t } = useTranslation("ledger");
   const ws = useTransactionListWorkspace();
   const txLink = usePersonalTxDeepLink(ws);
   const {
@@ -56,8 +58,9 @@ export default function TransactionListPanel() {
     return () => io.disconnect();
   }, [ws.listHasMore, ws.hasRemoteList, ws.fetchMoreListedTxs]);
 
-  const countLabel =
-    ws.listTotal != null ? `${ws.listTotal} 筆` : `${ws.listedTxs.length} 筆`;
+  const countLabel = t("list.count", {
+    count: ws.listTotal != null ? ws.listTotal : ws.listedTxs.length,
+  });
   const coldLoading = ws.remoteLoading && !ws.hasRemoteList;
 
   return (
@@ -97,7 +100,7 @@ export default function TransactionListPanel() {
               fontWeight: "bold",
             }}
           >
-            📒 交易流水
+            {t("list.title")}
           </h2>
           <span style={{ fontSize: "0.75rem", color: "var(--ft-text-faint)" }}>
             {countLabel}
@@ -133,7 +136,11 @@ export default function TransactionListPanel() {
         aria-busy={ws.remoteLoading || ws.listFetchingMore || undefined}
       >
         {coldLoading ? (
-          <PartialLoadBars rows={8} minHeight={360} label="載入篩選結果…" />
+          <PartialLoadBars
+            rows={8}
+            minHeight={360}
+            label={t("list.loadingFiltered")}
+          />
         ) : ws.remoteError && !ws.hasRemoteList ? (
           <p
             role="alert"
@@ -161,7 +168,7 @@ export default function TransactionListPanel() {
                 {ws.remoteError}
               </p>
             ) : null}
-            <BlockBusy busy={ws.remoteLoading} label="載入流水…">
+            <BlockBusy busy={ws.remoteLoading} label={t("list.loadingList")}>
               <TransactionListRows
                 listedTxs={ws.listedTxs}
                 categoryLabels={ws.categoryLabels}
@@ -186,7 +193,7 @@ export default function TransactionListPanel() {
                   fontSize: "0.8rem",
                 }}
               >
-                載入中…
+                {t("list.loadingMore")}
               </p>
             ) : null}
           </>

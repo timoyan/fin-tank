@@ -1,3 +1,4 @@
+import { i18n } from "@/shared/i18n";
 import type {
   Tank,
   TankClassification,
@@ -121,21 +122,64 @@ export function resolveTankTypeDef(
   return fallback || DEFAULT_TANK_TYPES[0];
 }
 
-export function tankTypeLabel(
-  typeId: string | undefined | null,
-  tankTypes: TankTypeDefinition[],
+/**
+ * UI-layer read-only display name for a tank type definition.
+ * Unmodified built-in defaults (`cash` / `credit_card`) localize via `common:tankTypes.*`
+ * without mutating persisted records. User-renamed or custom tank types stay verbatim.
+ */
+export function getTankTypeDisplayName(
+  def: Pick<TankTypeDefinition, "id" | "name">,
+  opts?: { short?: boolean },
 ): string {
-  return resolveTankTypeDef(typeId, tankTypes).name;
+  const trimmed = (def.name ?? "").trim();
+  const short = Boolean(opts?.short);
+
+  if (def.id === "cash" && (!trimmed || trimmed === "現金水箱")) {
+    return i18n.t(short ? "tankTypes.cashShort" : "tankTypes.cash", {
+      ns: "common",
+      defaultValue: short ? "現金" : "現金水箱",
+    });
+  }
+  if (def.id === "credit_card" && (!trimmed || trimmed === "信用卡水箱")) {
+    return i18n.t(
+      short ? "tankTypes.creditCardShort" : "tankTypes.credit_card",
+      {
+        ns: "common",
+        defaultValue: short ? "信用卡" : "信用卡水箱",
+      },
+    );
+  }
+  return short ? def.name.replace(/水箱$/u, "") || def.name : def.name;
 }
 
-/** Select／列表用：`(類別)(幣別) 水箱名稱`，例 `(信用卡)(TWD) 國泰 Cube 卡`；有末四碼時附 ` 1234` */
-const FUNDING_KIND_LABEL: Record<string, string> = {
+const FUNDING_KIND_FALLBACK: Record<string, string> = {
   bank_account: "帳號",
   credit_card: "信用卡",
   cash: "現金",
   other: "其他",
 };
 
+/**
+ * UI-layer read-only display label for a funding kind code.
+ */
+export function getFundingKindDisplayName(
+  kind: string | null | undefined,
+): string | null {
+  if (!kind || !(kind in FUNDING_KIND_FALLBACK)) return null;
+  return i18n.t(`fundingKinds.${kind}`, {
+    ns: "common",
+    defaultValue: FUNDING_KIND_FALLBACK[kind],
+  });
+}
+
+export function tankTypeLabel(
+  typeId: string | undefined | null,
+  tankTypes: TankTypeDefinition[],
+): string {
+  return getTankTypeDisplayName(resolveTankTypeDef(typeId, tankTypes));
+}
+
+/** Select／列表用：`(類別)(幣別) 水箱名稱`，例 `(信用卡)(TWD) 國泰 Cube 卡`；有末四碼時附 ` 1234` */
 export function formatTankLabel(
   tank: Pick<Tank, "name" | "type" | "currency" | "card_last4"> & {
     kind?: string | null;
@@ -147,15 +191,18 @@ export function formatTankLabel(
   const currency = (tank.currency || "TWD").toUpperCase();
   const last4 = normalizeCardLast4(tank.card_last4);
   const suffix = last4 ? ` ${last4}` : "";
-  if (tank.kind && FUNDING_KIND_LABEL[tank.kind]) {
+  const kindLabel = getFundingKindDisplayName(tank.kind);
+  if (kindLabel) {
     const bank = tank.bank_id
       ? banks.find((b) => b.id === tank.bank_id && b.is_deleted !== 1)
       : undefined;
     const bankPrefix = bank ? `${bank.name} · ` : "";
-    return `(${FUNDING_KIND_LABEL[tank.kind]})(${currency}) ${bankPrefix}${tank.name}${suffix}`;
+    return `(${kindLabel})(${currency}) ${bankPrefix}${tank.name}${suffix}`;
   }
-  const rawType = tankTypeLabel(tank.type, tankTypes);
-  const typeName = rawType.replace(/水箱$/u, "") || rawType;
+  const typeName = getTankTypeDisplayName(
+    resolveTankTypeDef(tank.type, tankTypes),
+    { short: true },
+  );
   return `(${typeName})(${currency}) ${tank.name}${suffix}`;
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { cx, settingsToolbarBtn } from "@/shared/ui/panda";
 
 export type SectionAddMenuItem = {
@@ -16,10 +17,13 @@ type Props = {
 
 export function SectionAddMenu({
   items,
-  "aria-label": ariaLabel = "新增",
+  "aria-label": ariaLabelProp,
   testId = "funding-section-add",
-  triggerLabel = "新增",
+  triggerLabel: triggerLabelProp,
 }: Props) {
+  const { t } = useTranslation("tanks");
+  const ariaLabel = ariaLabelProp ?? t("funding.add");
+  const triggerLabel = triggerLabelProp ?? t("funding.add");
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
