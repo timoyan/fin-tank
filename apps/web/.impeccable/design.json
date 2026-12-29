@@ -1,0 +1,582 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-26T16:30:00.000Z",
+  "title": "Design System: fin-tank",
+  "extensions": {
+    "colorMeta": {
+      "rail": {
+        "role": "primary",
+        "displayName": "Rail Ink",
+        "canonical": "#2c241e",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 58.8)",
+          "oklch(26.4% 0.016 58.8)",
+          "oklch(37.9% 0.016 58.8)",
+          "oklch(49.3% 0.016 58.8)",
+          "oklch(60.7% 0.016 58.8)",
+          "oklch(72.1% 0.016 58.8)",
+          "oklch(83.6% 0.016 58.8)",
+          "oklch(95.0% 0.016 58.8)"
+        ]
+      },
+      "rail-deep": {
+        "role": "primary",
+        "displayName": "Rail Deep",
+        "canonical": "#3d322a",
+        "tonalRamp": [
+          "oklch(15.0% 0.021 57.9)",
+          "oklch(26.4% 0.021 57.9)",
+          "oklch(37.9% 0.021 57.9)",
+          "oklch(49.3% 0.021 57.9)",
+          "oklch(60.7% 0.021 57.9)",
+          "oklch(72.1% 0.021 57.9)",
+          "oklch(83.6% 0.021 57.9)",
+          "oklch(95.0% 0.021 57.9)"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#241910",
+        "tonalRamp": [
+          "oklch(15.0% 0.024 60.4)",
+          "oklch(26.4% 0.024 60.4)",
+          "oklch(37.9% 0.024 60.4)",
+          "oklch(49.3% 0.024 60.4)",
+          "oklch(60.7% 0.024 60.4)",
+          "oklch(72.1% 0.024 60.4)",
+          "oklch(83.6% 0.024 60.4)",
+          "oklch(95.0% 0.024 60.4)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#3c2e24",
+        "tonalRamp": [
+          "oklch(15.0% 0.027 57.1)",
+          "oklch(26.4% 0.027 57.1)",
+          "oklch(37.9% 0.027 57.1)",
+          "oklch(49.3% 0.027 57.1)",
+          "oklch(60.7% 0.027 57.1)",
+          "oklch(72.1% 0.027 57.1)",
+          "oklch(83.6% 0.027 57.1)",
+          "oklch(95.0% 0.027 57.1)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#5a4638",
+        "tonalRamp": [
+          "oklch(15.0% 0.035 56.5)",
+          "oklch(26.4% 0.035 56.5)",
+          "oklch(37.9% 0.035 56.5)",
+          "oklch(49.3% 0.035 56.5)",
+          "oklch(60.7% 0.035 56.5)",
+          "oklch(72.1% 0.035 56.5)",
+          "oklch(83.6% 0.035 56.5)",
+          "oklch(95.0% 0.035 56.5)"
+        ]
+      },
+      "brick": {
+        "role": "secondary",
+        "displayName": "Brick",
+        "canonical": "#9f2d2d",
+        "tonalRamp": [
+          "oklch(15.0% 0.150 25.0)",
+          "oklch(26.4% 0.150 25.0)",
+          "oklch(37.9% 0.150 25.0)",
+          "oklch(49.3% 0.150 25.0)",
+          "oklch(60.7% 0.150 25.0)",
+          "oklch(72.1% 0.150 25.0)",
+          "oklch(83.6% 0.150 25.0)",
+          "oklch(95.0% 0.150 25.0)"
+        ]
+      },
+      "brick-wash": {
+        "role": "secondary",
+        "displayName": "Brick Wash",
+        "canonical": "rgba(159, 45, 45, 0.12)",
+        "tonalRamp": [
+          "oklch(15.0% 0.150 25.0)",
+          "oklch(26.4% 0.150 25.0)",
+          "oklch(37.9% 0.150 25.0)",
+          "oklch(49.3% 0.150 25.0)",
+          "oklch(60.7% 0.150 25.0)",
+          "oklch(72.1% 0.150 25.0)",
+          "oklch(83.6% 0.150 25.0)",
+          "oklch(95.0% 0.150 25.0)"
+        ]
+      },
+      "brick-line": {
+        "role": "secondary",
+        "displayName": "Brick Line",
+        "canonical": "rgba(159, 45, 45, 0.45)",
+        "tonalRamp": [
+          "oklch(15.0% 0.150 25.0)",
+          "oklch(26.4% 0.150 25.0)",
+          "oklch(37.9% 0.150 25.0)",
+          "oklch(49.3% 0.150 25.0)",
+          "oklch(60.7% 0.150 25.0)",
+          "oklch(72.1% 0.150 25.0)",
+          "oklch(83.6% 0.150 25.0)",
+          "oklch(95.0% 0.150 25.0)"
+        ]
+      },
+      "settled": {
+        "role": "tertiary",
+        "displayName": "Settled",
+        "canonical": "#047857",
+        "tonalRamp": [
+          "oklch(15.0% 0.105 165.6)",
+          "oklch(26.4% 0.105 165.6)",
+          "oklch(37.9% 0.105 165.6)",
+          "oklch(49.3% 0.105 165.6)",
+          "oklch(60.7% 0.105 165.6)",
+          "oklch(72.1% 0.105 165.6)",
+          "oklch(83.6% 0.105 165.6)",
+          "oklch(95.0% 0.105 165.6)"
+        ]
+      },
+      "clay": {
+        "role": "tertiary",
+        "displayName": "Clay",
+        "canonical": "#92400e",
+        "tonalRamp": [
+          "oklch(15.0% 0.125 46.2)",
+          "oklch(26.4% 0.125 46.2)",
+          "oklch(37.9% 0.125 46.2)",
+          "oklch(49.3% 0.125 46.2)",
+          "oklch(60.7% 0.125 46.2)",
+          "oklch(72.1% 0.125 46.2)",
+          "oklch(83.6% 0.125 46.2)",
+          "oklch(95.0% 0.125 46.2)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Warm Stone",
+        "canonical": "#f3ece4",
+        "tonalRamp": [
+          "oklch(15.0% 0.013 71.3)",
+          "oklch(26.4% 0.013 71.3)",
+          "oklch(37.9% 0.013 71.3)",
+          "oklch(49.3% 0.013 71.3)",
+          "oklch(60.7% 0.013 71.3)",
+          "oklch(72.1% 0.013 71.3)",
+          "oklch(83.6% 0.013 71.3)",
+          "oklch(95.0% 0.013 71.3)"
+        ]
+      },
+      "on-rail": {
+        "role": "neutral",
+        "displayName": "On Rail",
+        "canonical": "#f6f0e8",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 75.3)",
+          "oklch(26.4% 0.012 75.3)",
+          "oklch(37.9% 0.012 75.3)",
+          "oklch(49.3% 0.012 75.3)",
+          "oklch(60.7% 0.012 75.3)",
+          "oklch(72.1% 0.012 75.3)",
+          "oklch(83.6% 0.012 75.3)",
+          "oklch(95.0% 0.012 75.3)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fffaf4",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 72.6)",
+          "oklch(26.4% 0.009 72.6)",
+          "oklch(37.9% 0.009 72.6)",
+          "oklch(49.3% 0.009 72.6)",
+          "oklch(60.7% 0.009 72.6)",
+          "oklch(72.1% 0.009 72.6)",
+          "oklch(83.6% 0.009 72.6)",
+          "oklch(95.0% 0.009 72.6)"
+        ]
+      },
+      "recessed": {
+        "role": "neutral",
+        "displayName": "Recessed",
+        "canonical": "#efe4d6",
+        "tonalRamp": [
+          "oklch(15.0% 0.022 74.1)",
+          "oklch(26.4% 0.022 74.1)",
+          "oklch(37.9% 0.022 74.1)",
+          "oklch(49.3% 0.022 74.1)",
+          "oklch(60.7% 0.022 74.1)",
+          "oklch(72.1% 0.022 74.1)",
+          "oklch(83.6% 0.022 74.1)",
+          "oklch(95.0% 0.022 74.1)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e3d5c6",
+        "tonalRamp": [
+          "oklch(15.0% 0.025 69.4)",
+          "oklch(26.4% 0.025 69.4)",
+          "oklch(37.9% 0.025 69.4)",
+          "oklch(49.3% 0.025 69.4)",
+          "oklch(60.7% 0.025 69.4)",
+          "oklch(72.1% 0.025 69.4)",
+          "oklch(83.6% 0.025 69.4)",
+          "oklch(95.0% 0.025 69.4)"
+        ]
+      },
+      "border-faint": {
+        "role": "neutral",
+        "displayName": "Faint Line",
+        "canonical": "#efe6db",
+        "tonalRamp": [
+          "oklch(15.0% 0.018 73.0)",
+          "oklch(26.4% 0.018 73.0)",
+          "oklch(37.9% 0.018 73.0)",
+          "oklch(49.3% 0.018 73.0)",
+          "oklch(60.7% 0.018 73.0)",
+          "oklch(72.1% 0.018 73.0)",
+          "oklch(83.6% 0.018 73.0)",
+          "oklch(95.0% 0.018 73.0)"
+        ]
+      },
+      "border-muted": {
+        "role": "neutral",
+        "displayName": "Muted Line",
+        "canonical": "#c9b7a4",
+        "tonalRamp": [
+          "oklch(15.0% 0.033 68.8)",
+          "oklch(26.4% 0.033 68.8)",
+          "oklch(37.9% 0.033 68.8)",
+          "oklch(49.3% 0.033 68.8)",
+          "oklch(60.7% 0.033 68.8)",
+          "oklch(72.1% 0.033 68.8)",
+          "oklch(83.6% 0.033 68.8)",
+          "oklch(95.0% 0.033 68.8)"
+        ]
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Scrim",
+        "canonical": "rgba(36, 26, 20, 0.45)",
+        "tonalRamp": [
+          "oklch(15.0% 0.021 168.6)",
+          "oklch(26.4% 0.021 168.6)",
+          "oklch(37.9% 0.021 168.6)",
+          "oklch(49.3% 0.021 168.6)",
+          "oklch(60.7% 0.021 168.6)",
+          "oklch(72.1% 0.021 168.6)",
+          "oklch(83.6% 0.021 168.6)",
+          "oklch(95.0% 0.021 168.6)"
+        ]
+      },
+      "focus-ring": {
+        "role": "primary",
+        "displayName": "Focus Ring",
+        "canonical": "rgba(44, 36, 30, 0.35)",
+        "tonalRamp": [
+          "oklch(15.0% 0.013 170.5)",
+          "oklch(26.4% 0.013 170.5)",
+          "oklch(37.9% 0.013 170.5)",
+          "oklch(49.3% 0.013 170.5)",
+          "oklch(60.7% 0.013 170.5)",
+          "oklch(72.1% 0.013 170.5)",
+          "oklch(83.6% 0.013 170.5)",
+          "oklch(95.0% 0.013 170.5)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The open tank balance in the inspector. A figure, not a marketing hero."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The month heading on the desk. 18px below 768px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Rail destinations and the inspector tank name."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Month-table cells. Inspector lines and panel copy often sit at 0.85rem."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Month-table column headers in muted ink."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Fin Tank on the desktop rail, 18px at weight 700."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Inspector lines and most panel copy at 0.85rem."
+      },
+      "control-md": {
+        "displayName": "Control medium",
+        "purpose": "Field text at 0.9rem."
+      },
+      "control-sm": {
+        "displayName": "Control small",
+        "purpose": "Button labels and field labels at 0.75rem."
+      },
+      "ui": {
+        "displayName": "UI",
+        "purpose": "The repeated panel size at 0.8rem."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Form section titles at 0.7rem, weight 600."
+      },
+      "fine": {
+        "displayName": "Fine",
+        "purpose": "The smallest chip and hint copy at 0.65rem."
+      },
+      "dense": {
+        "displayName": "Dense",
+        "purpose": "Occasional panel copy at 0.95rem."
+      },
+      "wordmark-narrow": {
+        "displayName": "Narrow wordmark",
+        "purpose": "The mobile wordmark at 1.05rem, weight 700."
+      },
+      "figure-sm": {
+        "displayName": "Small figure",
+        "purpose": "A secondary money figure at 1.25rem."
+      }
+    },
+    "shadows": [
+      {
+        "name": "none",
+        "value": "none",
+        "purpose": "Resting paper, the rail, the month table, and the inspector."
+      },
+      {
+        "name": "drawer",
+        "value": "-8px 0 32px 0 rgba(36, 26, 20, 0.45)",
+        "purpose": "The side drawer while it covers the desk."
+      },
+      {
+        "name": "menu",
+        "value": "0 8px 24px rgba(36, 26, 20, 0.45)",
+        "purpose": "A small overflow or add menu on paper."
+      },
+      {
+        "name": "confirm",
+        "value": "0 12px 32px rgba(36, 26, 20, 0.45)",
+        "purpose": "The compact confirm panel."
+      },
+      {
+        "name": "field-focus",
+        "value": "0 0 0 2px rgba(44, 36, 30, 0.35)",
+        "purpose": "A focused or open field. A ring, not elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "inspector-in",
+        "value": "180ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Inspector body settles from opacity 0.72 and translateY(6px). Content is visible first. prefers-reduced-motion disables it."
+      },
+      {
+        "name": "drawer",
+        "value": "transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Drawer slide. The overlay fades in 0.3s ease. Reduced motion does not remove this."
+      },
+      {
+        "name": "control",
+        "value": "0.2s ease",
+        "purpose": "Field and select color, border, and ring."
+      },
+      {
+        "name": "sync-spin",
+        "value": "0.8s linear infinite",
+        "purpose": "The sync stroke while work is in flight."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "shell",
+        "value": "768px"
+      },
+      {
+        "name": "desk",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid brick 記帳. The only brick button, with on-rail text.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">記帳</button>",
+      "css": ".ds-btn-primary { background: var(--ft-danger, #9f2d2d); color: var(--ft-on-rail, #f6f0e8); border: 1px solid var(--ft-danger, #9f2d2d); border-radius: var(--ft-radius-md, 8px); height: var(--ft-control-h, 40px); min-height: 44px; padding: 0 var(--ft-space-5, 12px); font-family: \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif; font-size: var(--ft-font-md, 0.75rem); font-weight: 600; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; } .ds-btn-primary:focus-visible { outline: 2px solid var(--ft-accent, #2c241e); outline-offset: 2px; } .ds-btn-primary:disabled { cursor: default; opacity: 0.85; }"
+    },
+    {
+      "name": "Submit Button",
+      "kind": "button",
+      "refersTo": "button-submit",
+      "description": "Ink fill and an on-rail label for 建立, 儲存, and 新增. An edit uses clay with the same label. Not the brick 記帳 button.",
+      "html": "<button class=\"ds-btn-submit\" type=\"button\">儲存</button><button class=\"ds-btn-submit is-edit\" type=\"button\">更新</button>",
+      "css": ".ds-btn-submit { background: var(--ft-accent-strong, #241910); color: var(--ft-on-rail, #f6f0e8); border: none; border-radius: var(--ft-radius-md, 8px); min-height: var(--ft-control-h, 40px); padding: 10px 16px; font-family: \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif; font-size: var(--ft-font-md, 0.75rem); font-weight: 600; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; } .ds-btn-submit.is-edit { background: var(--ft-warning, #92400e); } .ds-btn-submit:focus-visible { outline: 2px solid var(--ft-accent, #2c241e); outline-offset: 2px; } .ds-btn-submit:disabled { cursor: default; opacity: 0.85; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Transparent control with a muted line, for a quiet action such as sync.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">即時</button>",
+      "css": ".ds-btn-ghost { background: transparent; color: var(--ft-text-muted, #5a4638); border: 1px solid var(--ft-border-muted, #c9b7a4); border-radius: var(--ft-radius-md, 8px); height: var(--ft-control-h, 40px); padding: 0 var(--ft-space-5, 12px); font-family: \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif; font-size: var(--ft-font-md, 0.75rem); font-weight: 500; line-height: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; } .ds-btn-ghost:focus-visible { outline: 2px solid var(--ft-accent, #2c241e); outline-offset: 2px; } .ds-btn-ghost:disabled { cursor: default; opacity: 0.85; }"
+    },
+    {
+      "name": "Cancel Button",
+      "kind": "button",
+      "refersTo": "button-cancel",
+      "description": "Brick wash and brick words for a cancel, not a light pink button.",
+      "html": "<button class=\"ds-btn-cancel\" type=\"button\">取消</button>",
+      "css": ".ds-btn-cancel { background: var(--ft-danger-soft, rgba(159, 45, 45, 0.12)); color: var(--ft-danger-text, #9f2d2d); border: 1px solid var(--ft-danger-border, rgba(159, 45, 45, 0.45)); border-radius: var(--ft-radius-md, 8px); height: var(--ft-control-h, 40px); padding: 0 var(--ft-space-5, 12px); font-family: \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif; font-size: var(--ft-font-md, 0.75rem); font-weight: 600; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; } .ds-btn-cancel:focus-visible { outline: 2px solid var(--ft-accent, #2c241e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Paper field, hairline border, rail-ink focus ring.",
+      "html": "<label class=\"ds-field\"><span>摘要</span><input type=\"text\" value=\"排程：示範：Netflix\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; font-family: \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif; font-size: 0.75rem; font-weight: 600; color: var(--ft-text-muted, #5a4638); } .ds-field input { height: var(--ft-control-h, 40px); padding: 0 var(--ft-space-5, 12px); border: 1px solid var(--ft-border, #e3d5c6); border-radius: var(--ft-radius-md, 8px); background: var(--ft-surface, #fffaf4); color: var(--ft-text, #241910); font: inherit; font-size: var(--ft-font-lg, 0.9rem); font-weight: 400; } .ds-field input:hover { background: var(--ft-hover-wash, #efe4d6); border-color: var(--ft-border, #e3d5c6); } .ds-field input:focus { outline: none; border-color: var(--ft-accent, #2c241e); box-shadow: 0 0 0 2px var(--ft-focus-ring, rgba(44, 36, 30, 0.35)); }"
+    },
+    {
+      "name": "Workspace Rail",
+      "kind": "nav",
+      "refersTo": "rail-item-active",
+      "description": "220px rail. Words, a light selected block, utilities at the foot.",
+      "html": "<aside class=\"ds-rail\"><div class=\"ds-rail-brand\">Fin Tank</div><nav class=\"ds-rail-nav\" aria-label=\"工作區\"><a class=\"ds-rail-item is-active\" href=\"#overview\">總覽</a><a class=\"ds-rail-item\" href=\"#personal\">個人</a><a class=\"ds-rail-item\" href=\"#share\">共享</a><a class=\"ds-rail-item\" href=\"#schedule\">排程</a></nav><button class=\"ds-rail-foot\" type=\"button\">匯率表</button></aside>",
+      "css": ".ds-rail { width: 220px; box-sizing: border-box; display: flex; flex-direction: column; min-height: 420px; padding: 18px 12px 16px; background: var(--ft-rail, #2c241e); color: var(--ft-on-rail, #f6f0e8); font-family: \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif; } .ds-rail-brand { font-weight: 700; font-size: 18px; padding: 0 8px 16px; } .ds-rail-nav { display: flex; flex-direction: column; gap: 4px; } .ds-rail-item { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 6px; font-size: 16px; font-weight: 600; color: var(--ft-on-rail, #f6f0e8); background: transparent; text-decoration: none; } .ds-rail-item.is-active { background: var(--ft-on-rail, #f6f0e8); color: var(--ft-text, #241910); } .ds-rail-foot { margin-top: auto; display: flex; align-items: center; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--ft-on-rail, #f6f0e8) 28%, transparent); background: transparent; color: var(--ft-on-rail, #f6f0e8); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; } .ds-rail-item:focus-visible, .ds-rail-foot:focus-visible { outline: 2px solid var(--ft-on-rail, #f6f0e8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Bottom Tabs",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Narrow shell. Four words. The active tab is ink on the recessed wash.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"工作區\"><a class=\"ds-tab is-active\" href=\"#overview\">總覽</a><a class=\"ds-tab\" href=\"#personal\">個人</a><a class=\"ds-tab\" href=\"#share\">共享</a><a class=\"ds-tab\" href=\"#more\">更多</a></nav>",
+      "css": ".ds-tabs { display: flex; background: var(--ft-surface, #fffaf4); border-top: 1px solid var(--ft-border-subtle, #efe6db); font-family: \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif; } .ds-tab { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 8px; font-size: 0.85rem; font-weight: 600; text-decoration: none; color: var(--ft-text-muted, #5a4638); background: transparent; border-top: 2px solid transparent; } .ds-tab.is-active { color: var(--ft-text, #241910); background: var(--ft-surface-raised, #efe4d6); } .ds-tab:focus-visible { outline: 2px solid var(--ft-accent, #2c241e); outline-offset: -2px; }"
+    },
+    {
+      "name": "Month Table",
+      "kind": "card",
+      "refersTo": "paper-table",
+      "description": "White paper ledger. Selected row is recessed. Outflows are brick. Inflows stay ink.",
+      "html": "<div class=\"ds-table-wrap\"><table class=\"ds-table\"><thead><tr><th>日期</th><th>摘要</th><th>金額</th></tr></thead><tbody><tr class=\"is-selected\"><td>10/25</td><td>排程：示範：手機費</td><td class=\"is-out\">NT$ -799</td></tr><tr><td>10/02</td><td>排程：示範：Netflix</td><td class=\"is-out\">NT$ -390</td></tr></tbody></table></div>",
+      "css": ".ds-table-wrap { background: var(--ft-surface, #fffaf4); border: 1px solid var(--ft-border, #e3d5c6); border-radius: 6px; overflow: hidden; font-family: \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif; } .ds-table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--ft-text, #241910); } .ds-table th { text-align: left; font-size: 13px; font-weight: 600; color: var(--ft-text-muted, #5a4638); padding: 8px 12px; border-bottom: 1px solid var(--ft-border, #e3d5c6); } .ds-table td { padding: 8px 12px; border-bottom: 1px solid var(--ft-border-faint, #efe6db); } .ds-table th:last-child, .ds-table td:last-child { text-align: right; } .ds-table tr.is-selected td { background: var(--ft-surface-raised, #efe4d6); } .ds-table td.is-out { color: var(--ft-danger, #9f2d2d); }"
+    },
+    {
+      "name": "Tank Inspector",
+      "kind": "custom",
+      "refersTo": "paper-table",
+      "description": "320px paper pane. The balance settles in; shared books stay marked 不進水箱.",
+      "html": "<aside class=\"ds-inspector\"><div class=\"ds-inspector-body\"><p class=\"ds-inspector-name\">活存 TWD</p><p class=\"ds-inspector-balance\">NT$ -221,820</p><h2>不進水箱</h2><a class=\"ds-inspector-shared\" href=\"#share\"><span>共享帳本</span><span>共享帳本 · 不進水箱</span></a></div></aside>",
+      "css": ".ds-inspector { width: 320px; box-sizing: border-box; background: var(--ft-surface, #fffaf4); border-left: 1px solid var(--ft-border, #e3d5c6); padding: 16px 18px 28px; color: var(--ft-text, #241910); font-family: \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif; } .ds-inspector-name { margin: 0; font-size: 16px; font-weight: 600; } .ds-inspector-balance { margin: 4px 0 12px; font-size: 36px; font-weight: 600; line-height: 1.15; letter-spacing: 0; font-variant-numeric: tabular-nums; } .ds-inspector h2 { margin: 18px 0 6px; font-size: 0.85rem; font-weight: 600; } .ds-inspector-shared { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; width: 100%; min-height: 44px; padding: 8px 0; border-bottom: 1px solid var(--ft-border-faint, #efe6db); color: var(--ft-text, #241910); font-size: 0.85rem; text-decoration: none; } .ds-inspector-body { animation: ds-inspector-in 180ms cubic-bezier(0.16, 1, 0.3, 1); } @keyframes ds-inspector-in { from { opacity: 0.72; transform: translateY(6px); } to { opacity: 1; transform: none; } } @media (prefers-reduced-motion: reduce) { .ds-inspector-body { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Daily Desk",
+    "overview": "fin-tank is a daily bookkeeping desk. Warm stone ground, warm paper, and a brown rail hold a Traditional Chinese ledger someone opens every day. Density is a month table and a side inspector, not a grid of metric cards. The month is the subject. Money figures use tabular numbers. Shared books stay marked and never rewrite personal tanks.\n\nThe accent is rail ink. Brick appears only on outflows and the solid 記帳 button. Depth is a hairline, a recessed wash on the selected row, and a scrim when a drawer covers the desk. Resting surfaces are solid. There is no backdrop blur. The one signature motion is the inspector body settling over 180ms; the content is already visible, and reduced motion removes that animation.\n\nThe shell is the same on every workspace. At 768px and up, a 220px rail carries 總覽, 個人, 共享, and 排程, with utilities at the foot. Below that, a bottom bar carries 總覽, 個人, 共享, and 更多, and 排程 moves under 更多. The side-by-side month table and 320px inspector belong to 總覽 at 1280px and up. They are not a template for every screen. The desk refuses a nocturnal translucent theme, a bright teal accent, a white-and-blue KPI card grid, and anything louder than a book opened every day.",
+    "keyCharacteristics": [
+      "Warm stone ground, ink text, warm paper, and hairline borders",
+      "Rail ink as the accent; brick only for outflows and 記帳",
+      "Flat paper; drawers cover the desk with a scrim",
+      "Noto Sans TC, with emphasis at weight 600",
+      "Traditional Chinese labels; the glossary names stay stable",
+      "Selection is a recessed wash or a light block on the rail, not a glow"
+    ],
+    "rules": [
+      {
+        "name": "The Brick Rule",
+        "body": "Brick is outflows and the solid 記帳 button only. It is not the accent. The accent is rail ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pale-Is-Ink Rule",
+        "body": "A token named pale, faint, dim, or muted is a dark text color in this desk. Do not paint a light pastel from the name.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Label Rule",
+        "body": "A fill of ink, rail ink, muted ink, or clay takes an on-rail label. Body text is the same ink, or too close to clay to read.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "Set Noto Sans TC, then PingFang TC, then Microsoft JhengHei, then the system sans. Emphasis is weight 600, never 650. Do not introduce a second display face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Money Rule",
+        "body": "Amounts use tabular numerals. On the month desk, an inflow stays ink and an outflow turns brick.",
+        "section": "typography"
+      },
+      {
+        "name": "The Glossary Rule",
+        "body": "Keep 水箱, 交易流水, 共享帳本, 共享投資簿, and 新增 as Traditional Chinese product words. Do not restyle them into a tracking treatment or another face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Shell Break Rule",
+        "body": "From 768px up every workspace uses the 220px rail with 總覽, 個人, 共享, and 排程, utilities at the foot. Below 768px the bottom bar is 總覽, 個人, 共享, and 更多, and 排程 lives under 更多.",
+        "section": "layout"
+      },
+      {
+        "name": "The Desk Split Rule",
+        "body": "Only 總覽, and only from 1280px up, places the month table beside a 320px inspector. Below that the inspector stacks under the list. Do not turn that split into the layout of every workspace.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Desk Rule",
+        "body": "Resting paper and the rail stay flat. Separate them with a hairline or a recessed wash. Reach for the scrim only when a layer covers the desk.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Visible First Rule",
+        "body": "Inspector content is readable before it moves. The settle is 180ms from opacity 0.72 and `translateY(6px)`. Reduced motion disables that animation and leaves the content in place.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Short Radius Rule",
+        "body": "Use 4px on a dense chip, 6px on the table and the rail mark, 8px on controls and fields, 10px or 12px on a grouped panel, and 16px on the sign-in card. Do not turn a selected destination into a pill.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep signed-in surfaces on warm stone, ink text, and warm paper, separated by the hairline.",
+      "Do use rail ink as the accent, including focus and the sign-in button.",
+      "Do use brick only for outflows and the solid 記帳 button, with on-rail text on that button.",
+      "Do label an ink, rail, muted-ink, or clay fill with on-rail.",
+      "Do keep the 220px rail from 768px up and the four-word bottom bar below it, on every workspace.",
+      "Do put the 320px inspector beside the month table only from 1280px up, and stack it under the table below that.",
+      "Do leave inspector content visible, and honor reduced motion by dropping the 180ms settle.",
+      "Do set amounts in tabular numerals, and keep month-desk inflows in ink.",
+      "Do mark shared books 不進水箱. Shared splits never post into personal tanks.",
+      "Do keep the interface in Traditional Chinese and keep 水箱, 交易流水, 共享帳本, 共享投資簿, and 新增 stable."
+    ],
+    "donts": [
+      "Don't build a nocturnal translucent theme, a backdrop blur, or a bright teal accent.",
+      "Don't build a white-and-blue KPI card grid or a giant net-worth hero.",
+      "Don't treat brick as the global accent, and don't paint month-desk inflows brick or green.",
+      "Don't read a token named pale, faint, dim, or muted as a light pastel. Those values are dark text.",
+      "Don't set a dark fill's label to the body text color. Ink on ink, and ink on clay, cannot be read.",
+      "Don't swap in a geometric display face, and don't set a weight of 650.",
+      "Don't turn the 總覽 split into the layout of 個人, 共享, or 排程.",
+      "Don't present 共享帳本 or 共享投資簿 as personal tanks.",
+      "Don't put a hard offset shadow on resting paper. Resting surfaces stay flat.",
+      "Don't hide resting content behind an entrance animation. The inspector settle starts from opacity 0.72."
+    ]
+  }
+}

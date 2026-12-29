@@ -1,0 +1,302 @@
+{
+  "tankTypes": [
+    {
+      "id": "cash",
+      "name": "現金水箱",
+      "classification": "asset",
+      "can_payoff": 0,
+      "can_use_for_investment": 1,
+      "updated_at": 1,
+      "is_deleted": 0
+    },
+    {
+      "id": "credit_card",
+      "name": "信用卡水箱",
+      "classification": "liability",
+      "can_payoff": 1,
+      "can_use_for_investment": 0,
+      "updated_at": 1,
+      "is_deleted": 0
+    }
+  ],
+  "tanks": [
+    {
+      "id": "checking_cathay",
+      "name": "國泰世華 活存",
+      "type": "cash",
+      "balance": 0,
+      "currency": "TWD"
+    },
+    {
+      "id": "checking_ctbc",
+      "name": "中信 活存",
+      "type": "cash",
+      "balance": 0,
+      "currency": "TWD"
+    },
+    {
+      "id": "credit_fubon",
+      "name": "富邦 信用卡",
+      "type": "credit_card",
+      "balance": 0,
+      "currency": "TWD"
+    },
+    {
+      "id": "credit_ctbc",
+      "name": "中信 信用卡",
+      "type": "credit_card",
+      "balance": 0,
+      "currency": "TWD"
+    },
+    {
+      "id": "credit_dbs",
+      "name": "星展 信用卡",
+      "type": "credit_card",
+      "balance": 0,
+      "currency": "TWD"
+    },
+    {
+      "id": "credit_cathay",
+      "name": "國泰 信用卡",
+      "type": "credit_card",
+      "balance": 0,
+      "currency": "TWD"
+    },
+    {
+      "id": "credit_shinkong",
+      "name": "新光 信用卡",
+      "type": "credit_card",
+      "balance": 0,
+      "currency": "TWD"
+    },
+    {
+      "id": "credit_hsbc",
+      "name": "匯豐 信用卡",
+      "type": "credit_card",
+      "balance": 0,
+      "currency": "TWD"
+    }
+  ],
+  "transactions": [],
+  "schedules": [],
+  "groups": [
+    {
+      "id": "group_47bf1bc0",
+      "name": "薪資明細"
+    },
+    {
+      "id": "group_12a26baa",
+      "name": "固定支出"
+    },
+    {
+      "id": "group_2ba946e6",
+      "name": "房屋相關"
+    },
+    {
+      "id": "group_f2097b8e",
+      "name": "貸款相關"
+    },
+    {
+      "id": "group_5ec53f9d",
+      "name": "娛樂"
+    },
+    {
+      "id": "group_8de02a0a",
+      "name": "負債費用"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat_6262ed5b",
+      "group_id": "group_47bf1bc0",
+      "name": "月薪",
+      "type": "income"
+    },
+    {
+      "id": "cat_1f78e170",
+      "group_id": "group_47bf1bc0",
+      "name": "勞保",
+      "type": "expense"
+    },
+    {
+      "id": "cat_03e2af2e",
+      "group_id": "group_47bf1bc0",
+      "name": "健保",
+      "type": "expense"
+    },
+    {
+      "id": "cat_fb8f7311",
+      "group_id": "group_47bf1bc0",
+      "name": "月代扣所得稅",
+      "type": "expense"
+    },
+    {
+      "id": "cat_a1ce22ff",
+      "group_id": "group_47bf1bc0",
+      "name": "勞退自提",
+      "type": "expense"
+    },
+    {
+      "id": "cat_80a6adbc",
+      "group_id": "group_12a26baa",
+      "name": "孝親",
+      "type": "expense"
+    },
+    {
+      "id": "cat_50cfe555",
+      "group_id": "group_12a26baa",
+      "name": "保費",
+      "type": "expense"
+    },
+    {
+      "id": "cat_dfcbfbde",
+      "group_id": "group_12a26baa",
+      "name": "手機",
+      "type": "expense"
+    },
+    {
+      "id": "cat_a922e2eb",
+      "group_id": "group_12a26baa",
+      "name": "網路",
+      "type": "expense"
+    },
+    {
+      "id": "cat_69a8840d",
+      "group_id": "group_12a26baa",
+      "name": "所得稅分期",
+      "type": "expense"
+    },
+    {
+      "id": "cat_3eb2f655",
+      "group_id": "group_2ba946e6",
+      "name": "水費",
+      "type": "expense"
+    },
+    {
+      "id": "cat_06d3da6b",
+      "group_id": "group_2ba946e6",
+      "name": "電費",
+      "type": "expense"
+    },
+    {
+      "id": "cat_4c4bda05",
+      "group_id": "group_2ba946e6",
+      "name": "房貸",
+      "type": "expense"
+    },
+    {
+      "id": "cat_ac709112",
+      "group_id": "group_2ba946e6",
+      "name": "房貸壽險",
+      "type": "expense"
+    },
+    {
+      "id": "cat_5ae97e1d",
+      "group_id": "group_2ba946e6",
+      "name": "管理費",
+      "type": "expense"
+    },
+    {
+      "id": "cat_44927d11",
+      "group_id": "group_f2097b8e",
+      "name": "汽車貸款",
+      "type": "expense"
+    },
+    {
+      "id": "cat_b7d2eba1",
+      "group_id": "group_5ec53f9d",
+      "name": "羽球",
+      "type": "expense"
+    },
+    {
+      "id": "cat_1806bca3",
+      "group_id": "group_5ec53f9d",
+      "name": "按摩",
+      "type": "expense"
+    },
+    {
+      "id": "cat_0c17b102",
+      "group_id": "group_5ec53f9d",
+      "name": "紅包",
+      "type": "expense"
+    },
+    {
+      "id": "cat_ac0c082a",
+      "group_id": "group_5ec53f9d",
+      "name": "Netflix",
+      "type": "expense"
+    },
+    {
+      "id": "cat_c38fff44",
+      "group_id": "group_5ec53f9d",
+      "name": "Youtube",
+      "type": "expense"
+    },
+    {
+      "id": "cat_bc941155",
+      "group_id": "group_5ec53f9d",
+      "name": "旅遊",
+      "type": "expense"
+    },
+    {
+      "id": "cat_7670431f",
+      "group_id": "group_5ec53f9d",
+      "name": "3C",
+      "type": "expense"
+    },
+    {
+      "id": "cat_1b789b72",
+      "group_id": "group_5ec53f9d",
+      "name": "書籍",
+      "type": "expense"
+    },
+    {
+      "id": "cat_b7ca2efd",
+      "group_id": "group_5ec53f9d",
+      "name": "衣鞋包購物",
+      "type": "expense"
+    },
+    {
+      "id": "cat_4f01d24d",
+      "group_id": "group_5ec53f9d",
+      "name": "大餐",
+      "type": "expense"
+    },
+    {
+      "id": "cat_79a9b3e6",
+      "group_id": "group_8de02a0a",
+      "name": "富邦",
+      "type": "expense"
+    },
+    {
+      "id": "cat_b4a54c20",
+      "group_id": "group_8de02a0a",
+      "name": "中信 5",
+      "type": "expense"
+    },
+    {
+      "id": "cat_edc027bc",
+      "group_id": "group_8de02a0a",
+      "name": "星展 8",
+      "type": "expense"
+    },
+    {
+      "id": "cat_c00d810c",
+      "group_id": "group_8de02a0a",
+      "name": "國泰世華 19",
+      "type": "expense"
+    },
+    {
+      "id": "cat_d90d2b44",
+      "group_id": "group_8de02a0a",
+      "name": "新光 12",
+      "type": "expense"
+    },
+    {
+      "id": "cat_6ced1663",
+      "group_id": "group_8de02a0a",
+      "name": "匯豐 24",
+      "type": "expense"
+    }
+  ]
+}

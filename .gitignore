@@ -1,0 +1,102 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+.vite
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Panda CSS generated styles
+styled-system
+
+# Fallow analysis cache (cwd = apps/web)
+.fallow
+
+# Cloudflare Wrangler local state
+.wrangler
+wrangler.local.toml
+.dev.vars
+.env
+.env.*
+!.env.example
+!.dev.vars.example
+
+# Yarn v4
+.yarn/*
+!.yarn/releases
+!.yarn/patches
+!.yarn/plugins
+.pnp.*
+
+# Playwright
+playwright-report/
+test-results/
+
+# Vitest coverage
+coverage/
+
+# Agent / local scratch outputs
+*.tmp
+
+# Local/private D1 seeds (do not commit personal capital demo data)
+sql/seed_portfolio_us_equity.sql
+sql/_tmp_test_user.sql
+sql/_tmp_demo_bump.sql
+
+
+# Spec Kit local extension state
+.specify/extensions/.cache/
+.specify/extensions/.backup/
+.specify/extensions/*/local-config.yml
+
+# Spec Kit workflow runs and execution state
+.specify/workflows/runs/
+
+# Grok local credentials and session state
+.grok/auth.json
+.grok/mcp_credentials.json
+.grok/sessions/
+.grok/logs/
+.grok/memory/
+
+# Antigravity Agents local config
+.agents/mcp_config.json
+
+# Per-agent skill mounts (canonical copy is .agents/skills only)
+# Recreate after clone: node scripts/link-agent-skills.mjs
+.github/skills/
+.grok/skills/
+.cursor/skills/
+.claude/skills/
+.claude/settings.local.json
+.codex/skills/
+.gemini/skills/
+
+apps/web/.vitest/
+
+# Impeccable engine binary. The launcher downloads it and checks the release .sha256.
+.agents/skills/impeccable/scripts/bin/
+
+# Impeccable session artifacts. The design record is apps/web/DESIGN.md and apps/web/.impeccable/design.json.
+.impeccable/mocks/
+apps/web/.impeccable/mocks/
+apps/web/.impeccable/live/
+apps/web/.impeccable/review/
+apps/web/.impeccable/surfaces/

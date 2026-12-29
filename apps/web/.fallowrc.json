@@ -1,0 +1,66 @@
+{
+  "$schema": "https://docs.fallow.tools/schema.json",
+  "entry": ["src/app/main.tsx", "src/app/App.tsx"],
+  "rules": {
+    "boundary-violation": "error"
+  },
+  "boundaries": {
+    "zones": [
+      {
+        "name": "app",
+        "patterns": ["src/app/**"]
+      },
+      {
+        "name": "pages",
+        "patterns": ["src/pages/**"]
+      },
+      {
+        "name": "widgets",
+        "patterns": ["src/widgets/**"]
+      },
+      {
+        "name": "features",
+        "patterns": ["src/features/**"],
+        "autoDiscover": ["src/features"]
+      },
+      {
+        "name": "entities",
+        "patterns": ["src/entities/**"],
+        "autoDiscover": ["src/entities"]
+      },
+      {
+        "name": "shared",
+        "patterns": ["src/shared/**"]
+      }
+    ],
+    "rules": [
+      {
+        "from": "shared",
+        "allow": []
+      },
+      {
+        "from": "entities",
+        "allow": ["shared"]
+      },
+      {
+        "from": "features",
+        "allow": ["shared", "entities"]
+      },
+      {
+        "from": "widgets",
+        "allow": ["features", "entities", "shared"]
+      },
+      {
+        "from": "pages",
+        "allow": ["widgets", "features", "entities", "shared"]
+      },
+      {
+        "from": "app",
+        "allow": ["pages", "widgets", "features", "entities", "shared"]
+      }
+    ],
+    "coverage": {
+      "requireAllFiles": false
+    }
+  }
+}

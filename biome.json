@@ -1,0 +1,85 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        "noUnusedTemplateLiteral": "warn",
+        "noNonNullAssertion": "error",
+        "noDescendingSpecificity": "error"
+      },
+      "correctness": {
+        "noUnusedVariables": "error"
+      },
+      "complexity": {
+        "useLiteralKeys": "off",
+        "noForEach": "error",
+        "useOptionalChain": "error",
+        "useMathMinMax": "error",
+        "noImportantStyles": "error"
+      },
+      "suspicious": {
+        "noExplicitAny": "error"
+      },
+      "a11y": {
+        "noLabelWithoutControl": "error",
+        "useKeyWithClickEvents": "error",
+        "useKeyWithMouseEvents": "error",
+        "noSvgWithoutTitle": "error",
+        "useSemanticElements": "error",
+        "noStaticElementInteractions": "error",
+        "useAriaPropsSupportedByRole": "error"
+      }
+    }
+  },
+  "formatter": {
+    "enabled": true,
+    "formatWithErrors": false,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 80,
+    "lineEnding": "lf"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always"
+    }
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/styled-system",
+      "!**/.yarn",
+      "!**/dist",
+      "!**/coverage",
+      "!**/test-results",
+      "!**/playwright-report",
+      "!**/package-lock.json",
+      "!**/yarn.lock",
+      "!**/tsconfig.json",
+      "!**/tsconfig.app.json",
+      "!**/tsconfig.node.json",
+      "!**/src/core/state/mock_data.json",
+      "!**/.wrangler",
+      "!**/scripts/seed-d1.ts",
+      "!**/scripts/lint-summary.mjs",
+      "!**/docs/architecture/*.html",
+      "!**/.biome-lint.json",
+      "!**/.biome-lint-summary.json",
+      "!**/skills/impeccable/scripts",
+      "!**/.impeccable/questions",
+      "!**/.impeccable/hook.cache.json",
+      "!**/.impeccable/mocks",
+      "!**/.impeccable/review",
+      "!**/.impeccable/live",
+      "!**/.impeccable/surfaces",
+      "!**/*.md",
+      "!**/*.yml",
+      "!**/*.yaml"
+    ]
+  }
+}

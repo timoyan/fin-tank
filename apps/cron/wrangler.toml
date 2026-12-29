@@ -1,0 +1,10 @@
+name = "fin-tank-cron"
+main = "src/index.ts"
+compatibility_date = "2026-04-07"
+compatibility_flags = ["nodejs_compat"]
+
+[triggers]
+crons = ["5 16 * * *"]
+
+[vars]
+PAGES_ORIGIN = "https://your-fin-tank.example.com"

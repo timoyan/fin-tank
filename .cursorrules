@@ -1,0 +1,11 @@
+# Cursor Rules
+
+This project follows GitHub Spec Kit for Spec-Driven Development.
+Primary rules, role definitions, and workflow pipeline are documented in:
+👉 **.agents/AGENTS.md**
+
+## Quick Reference
+- **Multi-pane roles (Orca / Herdr)**: `.agents/rules/herdr-role-collaboration.md` + `.cursor/rules/herdr-role-collaboration.mdc` (Cursor / Agy / Claude Code 皆同)
+- **Workflow Pipeline**: `specify → clarify → plan → tasks → analyze → implement → converge`
+- **Detailed Rules**: See `.cursor/rules/speckit-pipeline.mdc` and `.agents/AGENTS.md`.
+- **Principles**: Spec-first. Keep transient execution artifacts in `specs/<feature>/` until converged.

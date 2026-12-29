@@ -1,0 +1,379 @@
+import { jsonError } from "#fn/auth";
+import { authenticate } from "#fn/authn";
+import type { UserSessionPrincipal } from "#fn/authz";
+import {
+  buildChatUserContent,
+  chatLooksLikeImageFollowupConfirm,
+  parseChatImage,
+} from "#fn/chatImage";
+import {
+  chatPrior,
+  chatReadTools,
+  chatSystemPrompt,
+  chatToolArgs,
+  chatUserText,
+  priorEndedWithImageSummary,
+  runChatRead,
+} from "#fn/chatReads";
+import {
+  type ChatDraftView,
+  chatLooksLikeQuery,
+  chatLooksLikeWrite,
+  chatWriteTools,
+  DRAFT_CAP_REFUSAL,
+  expireStaleDrafts,
+  MASTER_DATA_REFUSAL,
+  NO_PAYABLE_TANK_REFUSAL,
+  proposeFinanceEvent,
+} from "#fn/chatWrites";
+
+interface Env {
+  DB: D1Database;
+  AI: Ai;
+}
+
+const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+
+type ToolCall = {
+  id?: string;
+  type?: string;
+  function?: { name?: string; arguments?: unknown };
+};
+
+type NormalizedCall = {
+  id: string;
+  type: "function";
+  function: { name: string; arguments: string };
+};
+
+type ToolMessage = {
+  role: "tool";
+  tool_call_id: string;
+  content: string;
+};
+
+type ModelMessage = {
+  choices?: {
+    message?: { content?: string | null; tool_calls?: ToolCall[] };
+  }[];
+};
+
+const SSE = { "content-type": "text/event-stream" };
+
+function normalizeToolCalls(raw: ToolCall[] | undefined): NormalizedCall[] {
+  return (raw ?? [])
+    .filter((c) => c.type === "function" || c.function?.name)
+    .map((c, i) => ({
+      id: c.id || `call_${i}`,
+      type: "function" as const,
+      function: {
+        name: c.function?.name ?? "",
+        arguments: chatToolArgs(c.function?.arguments, c.function?.name ?? ""),
+      },
+    }));
+}
+
+async function applyToolCalls(input: {
+  env: Env;
+  userId: string;
+  principal: UserSessionPrincipal;
+  calls: NormalizedCall[];
+  queryOnly: boolean;
+  draft: ChatDraftView | null;
+  userText: string;
+}): Promise<{
+  draft: ChatDraftView | null;
+  toolMessages: ToolMessage[];
+  terminalRefusal: boolean;
+}> {
+  let draft = input.draft;
+  let terminalRefusal = false;
+  const toolMessages: ToolMessage[] = [];
+  for (const c of input.calls) {
+    if (c.function.name === "propose_finance_event") {
+      if (input.queryOnly) {
+        toolMessages.push({
+          role: "tool",
+          tool_call_id: c.id,
+          content: "這是查詢，不要入帳。",
+        });
+        continue;
+      }
+      if (draft) {
+        toolMessages.push({
+          role: "tool",
+          tool_call_id: c.id,
+          content: "本回合已有一筆待確認草稿，請先處理那一筆。",
+        });
+        continue;
+      }
+      const proposed = await proposeFinanceEvent(
+        input.env.DB,
+        input.userId,
+        c.function.arguments,
+        Date.now(),
+        input.userText,
+      );
+      if (proposed.ok) {
+        draft = proposed.draft;
+        toolMessages.push({
+          role: "tool",
+          tool_call_id: c.id,
+          content: JSON.stringify({
+            draft: {
+              id: proposed.draft.id,
+              kind: proposed.draft.kind,
+              status: proposed.draft.status,
+              fields: proposed.draft.fields,
+              missing: proposed.draft.missing,
+            },
+            note: "尚未入帳，請使用者確認草稿",
+          }),
+        });
+      } else {
+        if (
+          proposed.message === MASTER_DATA_REFUSAL ||
+          proposed.message === DRAFT_CAP_REFUSAL ||
+          proposed.message === NO_PAYABLE_TANK_REFUSAL
+        ) {
+          terminalRefusal = true;
+        }
+        toolMessages.push({
+          role: "tool",
+          tool_call_id: c.id,
+          content: proposed.message,
+        });
+      }
+      continue;
+    }
+    toolMessages.push({
+      role: "tool",
+      tool_call_id: c.id,
+      content: await runChatRead(
+        input.env.DB,
+        input.userId,
+        c.function.name,
+        c.function.arguments,
+        input.principal,
+      ),
+    });
+  }
+  return { draft, toolMessages, terminalRefusal };
+}
+
+export const onRequestPost: PagesFunction<Env> = async (context) => {
+  const { env, request } = context;
+  const principalOrRes = await authenticate(request, env);
+  if (principalOrRes instanceof Response) return principalOrRes;
+  const userId = principalOrRes.userId;
+  await expireStaleDrafts(env.DB, userId);
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonError("請傳送 JSON", 400);
+  }
+  const text = chatUserText(body);
+  const parsedImage = parseChatImage(body);
+  if (!parsedImage.ok) return jsonError(parsedImage.error, 400);
+  if (!text && !parsedImage.image) {
+    return jsonError("請輸入內容或附上圖片", 400);
+  }
+  const userContent = buildChatUserContent(text, parsedImage.image);
+
+  const priorMessages = chatPrior(body);
+  const messages: Record<string, unknown>[] = [
+    { role: "system", content: chatSystemPrompt() },
+    ...priorMessages,
+    { role: "user", content: userContent },
+  ];
+  const base = {
+    tools: [...chatReadTools(), ...chatWriteTools()],
+    // Platform default is 256. There is no unlimited switch.
+    max_completion_tokens: 8192,
+    chat_template_kwargs: { enable_thinking: false },
+  };
+
+  let first: ModelMessage;
+  try {
+    first = (await env.AI.run(MODEL, {
+      ...base,
+      messages,
+    } as never)) as ModelMessage;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "模型呼叫失敗";
+    return jsonError(detail, 500);
+  }
+  const message = first.choices?.[0]?.message;
+  const calls = normalizeToolCalls(message?.tool_calls);
+  const queryOnly = text
+    ? chatLooksLikeQuery(text)
+    : parsedImage.image !== null;
+  const followupImageWrite =
+    !parsedImage.image &&
+    priorEndedWithImageSummary(priorMessages) &&
+    chatLooksLikeImageFollowupConfirm(text);
+  const writeLike = text
+    ? chatLooksLikeWrite(text) || followupImageWrite
+    : false;
+
+  if (
+    calls.length === 0 &&
+    (queryOnly || (parsedImage.image !== null && !writeLike))
+  ) {
+    const chunk = { choices: [{ delta: { content: message?.content ?? "" } }] };
+    return new Response(`data: ${JSON.stringify(chunk)}\n\ndata: [DONE]\n\n`, {
+      headers: SSE,
+    });
+  }
+
+  // At most two tool rounds: catalog/read first, then one propose if needed.
+  // Extra round only for write-looking text that still has no draft, and not after a terminal refusal.
+  // Finance tables are never written here; propose only creates a pending draft.
+  let draft: ChatDraftView | null = null;
+  let terminalRefusal = false;
+  const toolMessages: ToolMessage[] = [];
+  const conversation: Record<string, unknown>[] = [...messages];
+  if (calls.length > 0) {
+    const firstRound = await applyToolCalls({
+      env,
+      userId,
+      principal: principalOrRes,
+      calls,
+      queryOnly,
+      draft: null,
+      userText: text,
+    });
+    draft = firstRound.draft;
+    terminalRefusal = firstRound.terminalRefusal;
+    toolMessages.push(...firstRound.toolMessages);
+    conversation.push(
+      {
+        role: "assistant",
+        content: message?.content ?? "",
+        tool_calls: calls,
+      },
+      ...firstRound.toolMessages,
+    );
+  } else {
+    conversation.push({
+      role: "assistant",
+      content: message?.content ?? "",
+    });
+  }
+
+  if (writeLike && !draft && !terminalRefusal) {
+    if (calls.length === 0) {
+      conversation.push({
+        role: "system",
+        content: "使用者要記帳，請呼叫 propose_finance_event",
+      });
+    }
+    let second: ModelMessage;
+    try {
+      second = (await env.AI.run(MODEL, {
+        ...base,
+        messages: conversation,
+      } as never)) as ModelMessage;
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "模型呼叫失敗";
+      return jsonError(detail, 500);
+    }
+    const secondMessage = second.choices?.[0]?.message;
+    const secondCalls = normalizeToolCalls(secondMessage?.tool_calls);
+    conversation.push({
+      role: "assistant",
+      content: secondMessage?.content ?? "",
+      ...(secondCalls.length > 0 ? { tool_calls: secondCalls } : {}),
+    });
+    if (secondCalls.length > 0) {
+      const secondRound = await applyToolCalls({
+        env,
+        userId,
+        principal: principalOrRes,
+        calls: secondCalls,
+        queryOnly,
+        draft,
+        userText: text,
+      });
+      draft = secondRound.draft;
+      toolMessages.push(...secondRound.toolMessages);
+      conversation.push(...secondRound.toolMessages);
+    }
+  }
+
+  let stream: ReadableStream;
+  try {
+    stream = (await env.AI.run(MODEL, {
+      ...base,
+      messages: [
+        ...conversation,
+        ...(draft
+          ? [
+              {
+                role: "system",
+                content:
+                  "本回合已產生待確認草稿。只說明草稿欄位並請使用者在草稿卡確認或改正，不得聲稱已入帳，也不要叫使用者回覆「確認」來入帳。",
+              },
+            ]
+          : [
+              {
+                role: "system",
+                content:
+                  "本回合沒有待確認草稿。不要聲稱已產生草稿，也不要叫使用者回覆「確認」來入帳。",
+              },
+            ]),
+      ],
+      tool_choice: "none",
+      stream: true,
+    } as never)) as ReadableStream;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "模型呼叫失敗";
+    return jsonError(detail, 500);
+  }
+  // choices=[] so the bubble never paints this; client keeps it as prior.context.
+  // A non-JSON tool string stays a string in this array; the client stringifies the value.
+  const toolContext = toolMessages.map((m) => {
+    try {
+      return JSON.parse(m.content) as unknown;
+    } catch {
+      return m.content;
+    }
+  });
+  const contextPayload = draft ? { tools: toolContext, draft } : toolContext;
+  const preamble = new TextEncoder().encode(
+    `data: ${JSON.stringify({ choices: [], context: contextPayload })}\n\n`,
+  );
+  // Lock the model stream only after the browser reads the preamble.
+  // Reading it earlier can fill the buffer and stall this isolate before the response returns.
+  // Keeping `reader ??= stream.getReader()` inside `try` ensures any `getReader()` failure also surfaces via `controller.error`.
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  let sentPreamble = false;
+  return new Response(
+    new ReadableStream({
+      async pull(controller) {
+        if (!sentPreamble) {
+          sentPreamble = true;
+          controller.enqueue(preamble);
+          return;
+        }
+        try {
+          reader ??= stream.getReader();
+          const { done, value } = await reader.read();
+          if (done) {
+            controller.close();
+            return;
+          }
+          controller.enqueue(value);
+        } catch (error) {
+          controller.error(error);
+        }
+      },
+      cancel(reason) {
+        return reader ? reader.cancel(reason) : stream.cancel(reason);
+      },
+    }),
+    { headers: SSE },
+  );
+};

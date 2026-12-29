@@ -1,0 +1,21 @@
+---
+description: On Windows, run Python via uv — never PATH python/python3 (Store stubs)
+alwaysApply: true
+---
+
+# Python via uv
+
+Windows `python` / `python3` on PATH are often `WindowsApps` Store stubs (no interpreter). Do **not** use them.
+
+## Do
+
+- Run Python with **uv**, for example:
+  - `uv python find` / `uv python list` / `uv python install <ver>`
+  - `uv run python …` (preferred in this repo; uses `.venv` when present)
+  - or the uv-managed executable from `uv python find`
+- Bundled skill helpers (`host.py`, review collect-diff) must use that same interpreter, not `python` / `python3` / `py -3` if those resolve under `WindowsApps`.
+
+## Do not
+
+- Do not assume `python` or `python3` on PATH is real Python.
+- Do not stop a workflow only because Store stubs exist, if `uv` can provide an interpreter.

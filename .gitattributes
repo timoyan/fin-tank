@@ -1,0 +1,22 @@
+# 確保所有文字檔案在提交與簽出時統一使用 LF 換行符號，避免 Windows (CRLF) 與 CI/Linux (LF) 衝突
+* text=auto eol=lf
+
+# 強制原始碼與設定檔使用 LF
+*.ts text eol=lf
+*.tsx text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.sql text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+
+# 宣告二進位檔案，避免 Git 誤判進行換行符號轉換
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg text eol=lf

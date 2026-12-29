@@ -1,0 +1,5 @@
+schema_version: '1.0'
+hooks: {}
+installed: []
+settings:
+  auto_execute_hooks: true

@@ -1,0 +1,20 @@
+---
+description: Local dev server start order, and shutting down agent-started E2E/dev servers
+alwaysApply: true
+---
+
+# Local dev server startup order
+
+`yarn dev` (`wrangler pages dev`) depends on the `USER_PRESENCE` Durable Object worker. **Always start `yarn dev:presence` first, and only start `yarn dev` after it is up** — otherwise `env.USER_PRESENCE` stays `[not connected]` and `yarn dev` can abort or misbehave (seen during manual quickstart validation for `specs/012-edit-investment-details/`).
+
+1. `yarn dev:presence` (starts `wrangler dev` for `workers/user-presence` on port 8790) — start this first, wait for it to report ready.
+2. `yarn dev` (starts `wrangler pages dev` + vite on port 8788) — start this second, and confirm logs show `env.USER_PRESENCE ... connected` (not `[not connected]`).
+3. Before assuming a stale/orphaned dev process is the cause of a failure, check for leftover `node`/`workerd` processes from earlier attempts and kill them before restarting in the order above.
+
+# Stop leftover local servers after E2E
+
+When **you** start `yarn dev` / `yarn dev:presence` / `wrangler pages dev` (or any long-lived local server) to debug or run Playwright:
+
+1. Prefer letting Playwright `webServer` manage the lifecycle (`reuseExistingServer` only when the user already has a server).
+2. If you started background servers yourself, **stop that process tree when E2E (or the debug probe) is finished** — do not leave `:8788` / `:8790` / `:5173` running unless the user asks to keep it.
+3. Confirm ports are clear (or the agent terminal shows exited) before ending the turn.

@@ -1,0 +1,16 @@
+{
+  "name": "@fin-tank/presence",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npx wrangler dev --port 8790 --persist-to=../../.wrangler/state",
+    "deploy": "npx wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "~7.1.2",
+    "wrangler": "^4.176.0"
+  }
+}

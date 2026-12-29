@@ -1,0 +1,16 @@
+# Local-only config for Workers API Vitest.
+# Used by functions/test/harness via getPlatformProxy({ configPath }).
+name = "fin-tank-workers-test"
+compatibility_date = "2024-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fin-tank-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[r2_buckets]]
+binding = "RECEIPTS"
+bucket_name = "fin-tank-receipts-test"
+
+[vars]
+IS_TEST = "1"

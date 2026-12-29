@@ -1,0 +1,36 @@
+# Cloudflare Pages / Wrangler
+# pages_build_output_dir：deploy 套用本檔 D1／R2／DO 等 binding（wrangler 4 Pages）。
+# 這個欄位會讓 `pages dev` 改發 dist、忽略 --proxy。本地由 scripts/pages-dev-proxy.mjs 暫時拿掉它。
+name = "fin-tank"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
+
+# Pages Functions 的 `@fn`／`#fn` 解析見 apps/web/package.json `imports` 與 tsconfig.workers.json
+# （pages deploy 通常忽略本檔多數欄位；勿依賴此處 [alias]）
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fin-tank-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Workers AI（站內「聊聊」AI 財務助理、收據圖片分析與草稿提案使用）
+[ai]
+binding = "AI"
+
+# 共享帳本收據圖（非公開）；正式環境需先在 Dashboard 建立 bucket 並綁定 Pages
+[[r2_buckets]]
+binding = "RECEIPTS"
+bucket_name = "fin-tank-receipts"
+
+# Shared ledger WS hub (DO lives in Worker `fin-tank-presence`; Pages cannot define DO classes).
+# Local: run `npx yarn dev:presence` and pass --do (see package.json `dev`).
+# Deploy: `npx yarn deploy:presence` then ensure Pages production binding USER_PRESENCE → fin-tank-presence / UserPresence.
+[[durable_objects.bindings]]
+name = "USER_PRESENCE"
+class_name = "UserPresence"
+script_name = "fin-tank-presence"
+
+# 087 transactional mail: Pages cannot bind send_email. Deploy apps/mail
+# (fin-tank-mail) and set Pages MAIL_WORKER_URL + MAIL_SEND_SECRET.
+# Worker owns FROM_PASSWORD_RESET (and future FROM_*).

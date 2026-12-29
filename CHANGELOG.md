@@ -1,0 +1,24 @@
+# Changelog
+
+本專案所有對 `main` 的變更皆須記錄於此（[Keep a Changelog](https://keepachangelog.com/) 精神；新條目以 PR 編號追溯）。
+
+**維護規則：** 每次合併／推上 `main` 的變更都要記在這裡。新條目用 PR 編號連結，不新增 commit SHA。見 `.cursor/rules/changelog.mdc` 與 [`.agents/AGENTS.md`](.agents/AGENTS.md)。
+
+格式說明：
+
+- `Added`／`Changed`／`Fixed`／`Docs`／`Chore`／`Refactor` 依 commit 類型歸類
+- 新條目格式：``摘要（[#48](https://github.com/timoyan/fin-tank/pull/48)）``。PR 建立後再補編號，不要寫新的 commit SHA。
+
+---
+
+## [Unreleased]
+
+## 2026-12-29
+
+### Added
+
+- 首次公開開源發布（MIT License）：完整多租戶個人與共享財務管理系統，採用 React 19 + Vite SPA（FSD 六層架構、Panda CSS）搭配 Cloudflare Pages Functions、D1、Durable Objects、R2、Workers AI、Cron 與 Mail Workers。
+- 個人財務核心：動態水箱類型與帳戶（現金、信用卡與帳單結清）、多幣別與雙級匯率快取、科目月度統計報表、離線優先同步（Zustand + LocalStorage + D1 LWW）、排程記帳與防重補登、個人投資持倉與自動市價同步（台股／美股／ETF／境內外基金一鍵同步）、年度配息報表、個人貸款試算、淨資產時間軸走勢圖、退休目標試算與雙儲蓄率追蹤。
+- 共享協作：多人共享帳本（實付／分攤／帳本內結算、R2 多圖收據）、共享投資簿、邀請與角色權限核心，以及 Durable Objects WebSocket 即時失效通知。
+- 帳號安全與外部整合：Email + 密碼（scrypt）、Passkey / WebAuthn 生物辨識、Google OIDC 第三方登入、10 分鐘 Step-Up 驗證、裝置工作階段與安全稽核日誌；內建 MCP Server（OAuth 2.1 + PKCE + 資源限縮 + 稽核日誌）與站內「聊聊」AI 財務助理（支援口語查帳、多模態圖片分析與草稿確認入帳）。
+- 體驗與開源配套：桌機可收合側欄、手機 PWA 殼層（App Shortcuts）、`Cmd/Ctrl + K` 全域命令面板、UTF-8 BOM CSV 匯出、完整 `README.md`（含示範截圖）、`CONTRIBUTING.md`、`SECURITY.md`、GitHub Issue/PR 範本與 `scripts/wrangler-deploy.mjs` 本機覆寫部署流程。

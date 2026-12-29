@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "fin-tank 執行期架構",
+    "output": "fin-tank-runtime.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/timoyan/fin-tank",
+      "revision": "df34a47ac8482bd076285615c0b3e37e53bf38a5"
+    },
+    "views": [
+      {
+        "id": "sync-path",
+        "label": "主同步路徑",
+        "focus": ["users", "spa", "api", "d1"],
+        "note": "瀏覽器裡的 React SPA 以 session cookie 呼叫 /api/sync，LWW 寫入 D1。"
+      },
+      {
+        "id": "live-share",
+        "label": "共享即時推送",
+        "focus": ["spa", "api", "presence"],
+        "note": "/api/ws 把已驗證的 WebSocket 升級到 UserPresence Durable Object。"
+      },
+      {
+        "id": "side-stores",
+        "label": "收據與匯率",
+        "focus": ["api", "r2", "fx", "d1"],
+        "note": "收據進私有 R2；匯率 miss 才打 open.er-api.com，結果快取在 D1。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "users",
+      "type": "external",
+      "label": "使用者",
+      "sublabel": "瀏覽器",
+      "pos": [40, 300],
+      "size": [120, 60]
+    },
+    {
+      "id": "spa",
+      "type": "frontend",
+      "label": "React SPA",
+      "sublabel": "Zustand persist",
+      "pos": [250, 300],
+      "size": [150, 60],
+      "tag": "Vite / Pages",
+      "sources": [
+        {
+          "path": "src/app/App.tsx",
+          "line": 55,
+          "end_line": 59,
+          "label": "workspace routes"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Pages Functions",
+      "sublabel": "/api/*",
+      "pos": [520, 300],
+      "size": [160, 60],
+      "brand": "cloudflare",
+      "tag": "session",
+      "sources": [
+        {
+          "path": "functions/api/sync.ts",
+          "line": 32,
+          "end_line": 36,
+          "label": "/api/sync"
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "type": "security",
+      "label": "Session Cookie",
+      "sublabel": "requireUser",
+      "sources": [
+        {
+          "path": "functions/api/auth/login.ts",
+          "line": 15,
+          "end_line": 16,
+          "label": "login"
+        }
+      ],
+      "pos": [520, 110],
+      "size": [160, 60]
+    },
+    {
+      "id": "d1",
+      "type": "database",
+      "label": "D1",
+      "sublabel": "fin-tank-db",
+      "pos": [800, 300],
+      "size": [150, 60],
+      "brand": "cloudflare",
+      "sources": [
+        {
+          "path": "wrangler.toml",
+          "line": 11,
+          "end_line": 14,
+          "label": "D1 binding"
+        }
+      ]
+    },
+    {
+      "id": "presence",
+      "type": "backend",
+      "label": "UserPresence",
+      "sublabel": "Durable Object",
+      "pos": [800, 110],
+      "size": [150, 60],
+      "brand": "cloudflare",
+      "tag": "WS hub",
+      "sources": [
+        {
+          "path": "functions/api/ws.ts",
+          "line": 17,
+          "end_line": 33,
+          "label": "/api/ws"
+        },
+        {
+          "path": "workers/user-presence/src/index.ts",
+          "line": 5,
+          "end_line": 5,
+          "label": "DO class"
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "type": "cloud",
+      "label": "R2",
+      "sublabel": "fin-tank-receipts",
+      "pos": [800, 490],
+      "size": [150, 60],
+      "brand": "cloudflare",
+      "tag": "非公開",
+      "sources": [
+        {
+          "path": "wrangler.toml",
+          "line": 21,
+          "end_line": 23,
+          "label": "R2 binding"
+        }
+      ]
+    },
+    {
+      "id": "fx",
+      "type": "external",
+      "label": "open.er-api.com",
+      "sublabel": "TWD 匯率",
+      "sources": [
+        {
+          "path": "functions/api/rates.ts",
+          "line": 42,
+          "end_line": 42,
+          "label": "open.er-api.com"
+        }
+      ],
+      "pos": [520, 490],
+      "size": [160, 60]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Cloudflare Pages / Workers",
+      "wraps": ["api", "session", "d1", "presence", "r2"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "users-to-spa",
+      "from": "users",
+      "to": "spa",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "spa-to-api",
+      "from": "spa",
+      "to": "api",
+      "label": "/api/sync LWW",
+      "variant": "emphasis"
+    },
+    {
+      "id": "api-to-d1",
+      "from": "api",
+      "to": "d1",
+      "label": "SQL"
+    },
+    {
+      "id": "api-to-session",
+      "from": "api",
+      "to": "session",
+      "label": "驗證 Cookie",
+      "variant": "security",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "labelAt": [500, 205]
+    },
+    {
+      "id": "api-to-presence",
+      "from": "api",
+      "to": "presence",
+      "label": "WebSocket 升級",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "api-to-r2",
+      "from": "api",
+      "to": "r2",
+      "label": "收據圖",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "api-to-fx",
+      "from": "api",
+      "to": "fx",
+      "label": "快取 miss",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [500, 425]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "主路徑",
+      "items": ["SPA persist 後走 /api/sync LWW；後端只有 Pages Functions + D1"]
+    },
+    {
+      "dot": "emerald",
+      "title": "共享即時",
+      "items": ["/api/ws 升級到 fin-tank-presence 的 UserPresence DO"]
+    },
+    {
+      "dot": "amber",
+      "title": "附屬資料",
+      "items": ["收據進私有 R2；匯率 1 小時 TTL 快取於 D1"]
+    }
+  ]
+}

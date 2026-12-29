@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "styled-system/*": ["./styled-system/*"],
+      "#fn/sharing": ["./functions/lib/sharing/index.ts"],
+      "#fn/sharing/*": ["./functions/lib/sharing/*.ts"],
+      "#fn/*": ["./functions/lib/*.ts"]
+    }
+  },
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.workers.json" }
+  ]
+}

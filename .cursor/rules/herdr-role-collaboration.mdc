@@ -1,0 +1,23 @@
+---
+description: Herdr multi-pane delegation — implementer, checker, reviewer (all agents)
+alwaysApply: true
+---
+
+# 多角色協作（Orca／Herdr）
+
+全 Agent（Cursor／Agy／Claude Code 等）開工前必守（不可只依賴 `$env:HERDR_ENV`）：**Orca 優先 → Herdr 次之 → Local 保底**。
+
+## 必做
+
+1. **Orca 優先**：`orca terminal list --worktree active --json`＋`orca agent list --json`，對可見 `paneTitle` 用 `orca orchestration send --to <term_handle> --type handoff …` → `orca terminal wait --for tui-idle` → `orca agent read <orcaSessionId>`（`antigravity` 終端無 transcript 時改讀 `orca terminal read --screen`；**禁止**用 `orca terminal send` 對其他 agent 打字）。
+2. **Herdr 次之**：若 Orca 無對應 panels，執行 `herdr session list` → 對 `running` session（如 `speckit-fin-tank`）執行 `herdr --session <session> agent list` 與 `herdr --session <session> agent prompt … --wait`。
+3. **Coordinator 不大改碼** — `implement`、Blocking、使用者要的 Suggestion／Nit → 交給 live `project-implementer`。
+4. **implement 後**：`project-checker` → `project-reviewer` → Blocking 再 implementer → 再 checker。
+5. **勿**未經指示自動開 Herdr pane、勿在委派 checker 後 duplicate 同一套測試、勿 review 前 converge。
+6. **`/speckit-converge` 完成後**：對已閒置（idle）的 Orca `project-implementer`／`project-checker`／`project-reviewer` 送 `/clear` 重置上下文（`orca terminal send --terminal <handle> --text "/clear" --enter`，勿中斷執行中 pane），並提醒使用者在 coordinator 執行 `/compact`（或 `/compact <下一個任務>`）。
+
+## 無 live Orca／Herdr pane
+
+在本對話套用 `agent-roles/*.md`，並註明 **Orca 派發 / Herdr 派發 / local**。
+
+完整條文：[`.agents/rules/herdr-role-collaboration.md`](../../.agents/rules/herdr-role-collaboration.md)

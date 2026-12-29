@@ -1,0 +1,29 @@
+# Cloudflare Pages: always revalidate HTML so deploys are not stuck on stale shells.
+# Do NOT set long immutable Cache-Control on /assets/* here.
+# If the edge ever serves SPA HTML for a hashed asset path, immutable headers
+# poison that URL for up to a year on custom domains. Pages already caches
+# hashed assets until the next deployment.
+
+/
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+/personal
+  Cache-Control: no-cache
+
+/dashboard
+  Cache-Control: no-cache
+
+/share
+  Cache-Control: no-cache
+
+/schedule
+  Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-cache
+
+/404.html
+  Cache-Control: no-cache

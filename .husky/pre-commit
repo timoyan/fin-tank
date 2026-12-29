@@ -1,0 +1,6 @@
+npx lint-staged
+npx biome check --error-on-warnings .
+npx yarn check:colors --strict
+npx yarn fallow:boundaries
+npx yarn typecheck
+npx yarn test:related-staged

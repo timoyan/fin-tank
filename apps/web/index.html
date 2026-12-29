@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="description" content="Fin Tank - Personal finance water tank manager" />
+    <title>Fin Tank - 財務管理器</title>
+    <!--
+      過期 PWA／錯誤快取常讓 hashed JS 變成 text/html → 白屏。
+      本站 /assets/* 載入失敗時清 SW＋Cache 後重整一次；成功啟動後清掉復原旗標。
+    -->
+    <script>
+      (() => {
+        var KEY = "ft-stale-asset-recover";
+        function alreadyTried() {
+          try {
+            return sessionStorage.getItem(KEY) === "1";
+          } catch (e) {
+            return false;
+          }
+        }
+        function markTried() {
+          try {
+            sessionStorage.setItem(KEY, "1");
+          } catch (e) {}
+        }
+        function clearTried() {
+          try {
+            sessionStorage.removeItem(KEY);
+          } catch (e) {}
+        }
+        function hardReload() {
+          var u = new URL(location.href);
+          u.searchParams.set("_sw", String(Date.now()));
+          location.replace(u.toString());
+        }
+        function showHelp() {
+          var el = document.getElementById("root");
+          if (!el) return;
+          el.innerHTML =
+            "<div style=\"min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#f3ece4;color:#241910;font-family:'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;text-align:center;line-height:1.5\">" +
+            "<div>" +
+            '<p style="margin:0 0 8px;font-size:1.05rem">無法載入應用程式</p>' +
+            '<p style="margin:0 0 16px;font-size:0.85rem;color:#5a4638">多半是舊版快取。請點下方按鈕清除後重試；若仍失敗，請在瀏覽器設定清除此網站的資料。</p>' +
+            '<button type="button" id="ft-sw-retry" style="padding:10px 16px;border:none;border-radius:8px;background:#241910;color:#f6f0e8;font-size:0.9rem;font-weight:600;cursor:pointer">清除快取並重試</button>' +
+            "</div></div>";
+          var btn = document.getElementById("ft-sw-retry");
+          if (btn) {
+            btn.onclick = () => {
+              recover(true);
+            };
+          }
+        }
+        function recover(force) {
+          if (!force && alreadyTried()) {
+            showHelp();
+            return;
+          }
+          markTried();
+          var chain = Promise.resolve();
+          if ("serviceWorker" in navigator) {
+            chain = chain.then(() => navigator.serviceWorker.getRegistrations().then((regs) => Promise.all(
+                  regs.map((r) => r.unregister()),
+                )));
+          }
+          if ("caches" in window) {
+            chain = chain.then(() => caches.keys().then((keys) => Promise.all(
+                  keys.map((k) => caches.delete(k)),
+                )));
+          }
+          chain.then(hardReload, hardReload);
+        }
+        window.__ftClearStaleRecover = clearTried;
+        window.addEventListener(
+          "error",
+          (e) => {
+            var t = e?.target;
+            if (!t?.tagName) return;
+            var tag = String(t.tagName).toUpperCase();
+            if (tag !== "SCRIPT" && tag !== "LINK") return;
+            var src = String(t.src || t.href || "");
+            if (!src) return;
+            if (src.indexOf("cloudflareinsights") !== -1) return;
+            // 僅本站 /assets/ 資源（hashed 入口）失敗才復原
+            if (src.indexOf("/assets/") === -1) return;
+            recover(false);
+          },
+          true,
+        );
+        window.setTimeout(() => {
+          if (alreadyTried()) return;
+          var el = document.getElementById("root");
+          if (el && !el.hasChildNodes()) recover(false);
+        }, 12000);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>

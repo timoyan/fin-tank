@@ -1,0 +1,40 @@
+# Cloudflare Pages / Wrangler 本地變數（`wrangler pages dev` 會讀取）
+# 複製為 `.dev.vars` 後填入真實值：  copy .dev.vars.example .dev.vars
+#
+# 注意：
+# - Binding（DB、R2）在 wrangler.toml 設定，不是寫在這裡
+# - 前端 Vite 目前沒有 VITE_* 環境變數
+
+# --- 註冊模式（建議正式環境用 invite）---
+# open = 任何人可註冊（本機／測試預設）
+# invite = 需一次性邀請碼；空庫允許第一人 bootstrap
+# closed = 完全禁止註冊
+REGISTER_MODE=open
+# REGISTER_BOOTSTRAP_OPEN=false
+
+# --- 收據上傳 ---
+# RECEIPTS_ENABLED=false   # 緊急關閉上傳（DELETE 清圖仍可用）
+
+# --- 忘記密碼寄信（087 mail Worker）---
+# 先 `npx yarn deploy:mail`（或本機 `npx yarn dev:mail`）。
+# 沒設 URL／secret 時忘記密碼仍回成功文案，只是不寄信。
+# MAIL_WORKER_URL=http://127.0.0.1:8791
+# MAIL_SEND_SECRET=dev-mail-secret
+# PUBLIC_APP_ORIGIN=https://your-domain.example.com
+# From 地址設在 mail Worker：FROM_PASSWORD_RESET=fin-tank-password@your-domain.example.com
+
+# --- 月度淨資產快照排程（apps/cron）---
+# CRON_SECRET=dev-cron-secret
+
+# --- Google OIDC 登入（選填；缺則隱藏 Google 登入按鈕）---
+# OIDC_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+# OIDC_GOOGLE_CLIENT_SECRET=your-client-secret
+# OIDC_PUBLIC_ORIGIN=https://your-domain.example.com
+
+# --- 美股／美股 ETF 報價同步（選填；伺服器端呼叫 Finnhub）---
+# FINNHUB_API_KEY=your-finnhub-api-key
+
+# --- Passkey / WebAuthn 正式網域白名單（選填；本機開發可留空）---
+# 未設定時僅允許 localhost fallback（拒絕 127.0.0.1 與非 localhost 正式網域）
+# WEBAUTHN_RP_ID=fin-tank.example.com
+# WEBAUTHN_EXPECTED_ORIGINS=https://fin-tank.example.com

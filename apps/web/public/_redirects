@@ -1,0 +1,5 @@
+# Do NOT use /* -> index.html 200 (CDN can poison hashed /assets/* as HTML).
+# Do NOT use /path -> /index.html 200: Pages "pretty URL" then 308s /index.html → /
+# (query preserved), so /share?x becomes /?x and SPA deep links break.
+# Workspace shells are physical HTML files: dist/{dashboard,personal,share}.html
+# (see scripts/spa-shell-pages.mjs; Pages serves them as /dashboard etc.).

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "presets": {
+    "chained-sdd": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:e8f92cdf71858811387ad0b8537d0e38ce04e3172a099a3702085a3e406769c6",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {},
+      "registered_skills": {},
+      "installed_at": "2026-09-13T14:51:51.718811+00:00"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../node_modules/.tmp/tsconfig.workers.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "types": ["@cloudflare/workers-types", "node"],
+    "skipLibCheck": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "#fn/authn": ["./functions/lib/authn/index.ts"],
+      "#fn/authn/*": ["./functions/lib/authn/*.ts"],
+      "#fn/authz": ["./functions/lib/authz/index.ts"],
+      "#fn/authz/*": ["./functions/lib/authz/*.ts"],
+      "#fn/sharing": ["./functions/lib/sharing/index.ts"],
+      "#fn/sharing/*": ["./functions/lib/sharing/*.ts"],
+      "#fn/*": ["./functions/lib/*.ts"]
+    }
+  },
+  "include": ["functions"]
+}

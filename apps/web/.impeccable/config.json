@@ -1,0 +1,16 @@
+{
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [".impeccable/mocks/decision/*.html"],
+        "createdAt": "2026-10-25T21:39:59.687Z",
+        "reason": "Agent: direction-round sketches only. Incumbent DESIGN.md stays Night Harbor until a replacement world is built; Noto Sans TC is the zh-Hant sketch face, not an app-wide change."
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+# Shared transactional mail Worker (Cloudflare Email Sending).
+# Deploy: `npx yarn deploy:mail` then set MAIL_SEND_SECRET + FROM_* vars.
+# Pages calls POST /send with Bearer MAIL_SEND_SECRET (see specs/087-mail-worker/).
+name = "fin-tank-mail"
+main = "src/index.ts"
+compatibility_date = "2026-04-07"
+compatibility_flags = ["nodejs_compat"]
+
+[[send_email]]
+name = "EMAIL"
+
+[vars]
+FROM_PASSWORD_RESET = "fin-tank-password@your-domain.example.com"
+FROM_REGISTRATION = "noreply@your-domain.example.com"

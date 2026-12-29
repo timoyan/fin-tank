@@ -1,0 +1,35 @@
+---
+description: Reuse existing UI components and design tokens before inventing new styles
+globs: apps/web/src/**/*.{tsx,ts,css}
+alwaysApply: false
+---
+
+# UI reuse and theme consistency
+
+## Before writing UI
+
+1. Read [`docs/ui-kit.md`](../../docs/ui-kit.md) (component／class／token map).
+2. Grep for nearby equivalents: `AppSelect`, `RowOverflowMenu`, `SectionAddMenu`, `ftBtn`／`ft-btn`, `settingsToolbarBtn`／`settings-toolbar`, `arkInput`／`ark-input`, `settings-row-actions`.
+3. Prefer the **same settings surface** as reference (帳戶 ↔ 分類與科目) over a new visual language.
+4. Narrow／mobile: follow [`docs/mobile-ui.md`](../../docs/mobile-ui.md).
+5. Constitution **VI** (Design System & Visual Truth) is non-negotiable.
+
+## Do
+
+- Change colors／spacing／radii only in [`apps/web/theme/ft-token-values.ts`](../../apps/web/theme/ft-token-values.ts); run `yarn panda` after token／recipe edits.
+- Prefer `@/shared/ui/panda` recipes (`ftBtn`, `arkInput`, `glassPanel`, `settingsToolbarBtn`, `appSelect`, …) or `css`／`cx` for new markup.
+- Legacy BEM classes (`.ft-btn`, `.ark-input`, `.glass-panel`, …) still work — same style objects as recipes.
+- Inline unavoidable styles: `var(--ft-*)` or `@/shared/ui/tokens` (`ft.*`).
+- Align control height to `var(--ft-control-h)` / `arkInput` / AppSelect trigger / `ftBtn`.
+- Settings list rows: 「編輯」= secondary text via `.settings-toolbar-btn` (not `.primary`); 「⋯」= `RowOverflowMenu` + `.ft-btn--ghost.ft-btn--menu`.
+- Panel form skins: `.ft-inline-form-panel`／`.ft-btn--panel`／`.ft-btn--panel-primary`／`.ark-input--compact`／`.ark-input--plain`, or recipes／`@/shared/ui/panelControlStyles`.
+- New shared primitives → put under `src/shared/ui/` and document in `docs/ui-kit.md`.
+
+## Do not
+
+- Hard-code hex／rgba in feature TS／TSX (define values only in `theme/ft-token-values.ts`).
+- Invent a new button／input／select skin or copy-paste near-duplicate `*Styles.ts` control skins.
+- Use pink／purple／bright teal／glow as primary accent (primary accent is rail ink `--ft-accent`; brick `--ft-danger` family is reserved for outflows, negative amounts, the solid 記帳 button, and cancel/error states — see `apps/web/DESIGN.md`).
+- Use native `<select>` for product UI (use `AppSelect`).
+- Add a parallel design stack (Tailwind-as-main, runtime light/dark ThemeProvider toggle, second select皮). **Tailwind is not installed.** `hidden md:flex` in TSX is a closed hand-written set in `index.css` (`.hidden`, `.md:flex`, `.md:block`, `.md:hidden`). Do not add `flex` / `grid` / `md:grid` / `order-*` as if JIT exists. New layout: named class in `index.css`, inline grid, or Panda `css()`.
+- Treat `src/index.css` as the token SSOT — layout／feature CSS may remain there; tokens／control recipes live in `theme/` + Panda.

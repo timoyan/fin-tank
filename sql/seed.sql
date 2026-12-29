@@ -1,0 +1,3 @@
+-- Optional local demo seed (empty by default).
+-- Per-user tank_types are bootstrapped on register; ledger_categories are per-ledger.
+-- Do not INSERT global business rows without a users.id.

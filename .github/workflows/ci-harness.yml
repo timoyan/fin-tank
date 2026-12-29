@@ -1,0 +1,135 @@
+name: CI Harness
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'specs/**'
+      - '.specify/**'
+      - 'LICENSE'
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+
+jobs:
+  # Decide whether the PR can use vitest related (single job) or needs full Vitest (sharded).
+  plan-pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      workers: ${{ steps.plan.outputs.workers }}
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+
+    - name: Plan Vitest mode
+      id: plan
+      run: node scripts/test-related.mjs --base ${{ github.event.pull_request.base.sha }} --plan >> "$GITHUB_OUTPUT"
+
+  # PR fast track: static checks + vitest related (or skip Vitest when no TS).
+  verify-pr-related:
+    needs: plan-pr
+    if: github.event_name == 'pull_request' && needs.plan-pr.outputs.mode == 'related'
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+
+    - name: Set up Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        # jsdom 30 → undici 8 needs worker_threads.markAsUncloneable (Node ≥22.10)
+        node-version: 22
+        cache: 'yarn'
+
+    - name: Install dependencies
+      run: yarn install --immutable
+
+    - name: Run Test Harness (related Vitest)
+      run: yarn run test:harness --related=${{ github.event.pull_request.base.sha }}
+
+  # PR full suite when related is insufficient — same sharding as main.
+  verify-pr-full:
+    needs: plan-pr
+    if: github.event_name == 'pull_request' && needs.plan-pr.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/2', '2/2']
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Set up Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        # jsdom 30 → undici 8 needs worker_threads.markAsUncloneable (Node ≥22.10)
+        node-version: 22
+        cache: 'yarn'
+
+    - name: Install dependencies
+      run: yarn install --immutable
+
+    - name: Run Test Harness (full Vitest, sharded)
+      run: yarn run test:harness --shard=${{ matrix.shard }}
+
+  # main merge gate: full harness, sharded.
+  verify-main:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/2', '2/2']
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Set up Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        # jsdom 30 → undici 8 needs worker_threads.markAsUncloneable (Node ≥22.10)
+        node-version: 22
+        cache: 'yarn'
+
+    - name: Install dependencies
+      run: yarn install --immutable
+
+    - name: Run Test Harness (Biome & Unit Tests)
+      run: yarn run test:harness --shard=${{ matrix.shard }}
+
+  # Workers API tests: run on nightly cron, manual dispatch, or related PRs touching functions/sync/sharing.
+  verify-workers:
+    needs: plan-pr
+    if: "!cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && needs.plan-pr.outputs.mode == 'related' && needs.plan-pr.outputs.workers == 'true'))"
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Set up Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        # jsdom 30 → undici 8 needs worker_threads.markAsUncloneable (Node ≥22.10)
+        node-version: 22
+        cache: 'yarn'
+
+    - name: Install dependencies
+      run: yarn install --immutable
+
+    - name: Run Workers API tests
+      run: yarn run test:workers

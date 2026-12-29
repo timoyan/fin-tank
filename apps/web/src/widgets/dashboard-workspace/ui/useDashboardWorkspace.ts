@@ -1,0 +1,323 @@
+import { useCallback, useMemo } from "react";
+import { useShallow } from "zustand/shallow";
+import { queryKeys } from "@/shared/api/queryKeys";
+import { formatMoney } from "@/shared/lib/formatMoney";
+import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
+import { useNetWorthQuery } from "@/shared/lib/useNetWorthQuery";
+import { useMergedCategoryCatalog } from "@/shared/lib/usePersonalCatalogQuery";
+import { usePersonalGetQuery } from "@/shared/lib/usePersonalGetQuery";
+import {
+  MAX_LEDGER_EXPENSE_BATCH,
+  useMergedCapitalEventsForBooks,
+  useMergedLedgerExpensesForLedgers,
+  useMergedPortfolioMembersForBooks,
+  useMergedPortfolioParticipantsForBooks,
+  useMergedSharedLedgers,
+  useMergedSharedPortfolioBooks,
+  useSharedReadsEnabled,
+} from "@/shared/lib/useSharedReadQuery";
+import {
+  useYearStatsQuery,
+  type YearStatsResponse,
+} from "@/shared/lib/useYearStatsQuery";
+import { useApp } from "@/shared/model/appContext";
+import type { DashboardInvestTxRow } from "@/shared/model/finance/portfolio";
+import { listActiveSharedBooksForDashboard } from "@/shared/model/finance/portfolioBooks";
+import { getLedgerTotals } from "@/shared/model/finance/projections";
+import { useFinanceStore } from "@/shared/model/finance/store";
+import { isLedgerStatusClosed } from "@/shared/model/finance/types";
+import type { RecentCashDisplay } from "./RecentTxList";
+
+/** GET /api/stats/recent body. */
+export type DashboardRecentResponse = {
+  cash: Array<{
+    id: string;
+    date: string;
+    amount: number;
+    currency: string;
+    category_id: string | null;
+    category_name: string | null;
+    description: string | null;
+    kind: string;
+  }>;
+  invest: Array<{
+    id: string;
+    date: string;
+    amount: number;
+    currency: string;
+    kind: string;
+    kind_label: string;
+    instrument_label: string | null;
+    quantity: number | null;
+  }>;
+};
+
+export function recentFromApi(data: DashboardRecentResponse): {
+  recentCashTx: RecentCashDisplay[];
+  recentInvestTx: DashboardInvestTxRow[];
+} {
+  return {
+    recentCashTx: (data.cash || []).map((r) => ({
+      id: r.id,
+      date: r.date,
+      amount: r.amount,
+      currency: r.currency || "TWD",
+      category_id: r.category_id,
+      category_name: r.category_name,
+      description: r.description,
+      kind: r.kind,
+    })),
+    recentInvestTx: (data.invest || []).map((r) => ({
+      id: r.id,
+      date: r.date,
+      kindLabel: r.kind_label,
+      instrumentLabel: r.instrument_label,
+      quantity: r.quantity,
+      amount: r.amount,
+      currency: (r.currency || "TWD") as DashboardInvestTxRow["currency"],
+    })),
+  };
+}
+
+/** 共享投資摘要金額：台幣單行；非台幣原幣＋台幣等值（或缺匯率占位） */
+export function formatSharedHoldingAmount(
+  equity: number,
+  equityTwd: number | null,
+  currency: string,
+): string {
+  const ccy = (currency || "TWD").toUpperCase();
+  if (ccy === "TWD") return formatMoney(equity, "TWD");
+  const original = formatMoney(equity, ccy);
+  if (equityTwd === null) return `${original}（台幣暫無）`;
+  return `${original}（${formatMoney(equityTwd, "TWD")}）`;
+}
+
+function todayLocalMonth(): { year: number; yyyymm: string } {
+  const n = new Date();
+  const year = n.getFullYear();
+  const m = String(n.getMonth() + 1).padStart(2, "0");
+  return { year, yyyymm: `${year}-${m}` };
+}
+
+/** Map API month totals → Dashboard sign convention (expense negative; avoid -0). */
+export function kpisFromYearStats(
+  data: YearStatsResponse,
+  yyyymm: string,
+): { monthIncome: number; monthExpense: number } {
+  const row = data.months?.find((m) => m.month.slice(0, 7) === yyyymm);
+  if (!row) return { monthIncome: 0, monthExpense: 0 };
+  const income = Number(row.income_twd);
+  const expense = Number(row.expense_twd);
+  const incomeTwd = Number.isFinite(income) ? income : 0;
+  const expenseAbs = Math.abs(Number.isFinite(expense) ? expense : 0);
+  return {
+    monthIncome: incomeTwd || 0,
+    monthExpense: expenseAbs ? -expenseAbs : 0,
+  };
+}
+
+export type DashboardActiveLedgerRow = {
+  id: string;
+  name: string;
+  netTWD: number;
+  count: number;
+};
+
+/** 總覽工作區：store 衍生（淨資產／月收支／近期流水／活躍共享） */
+export function useDashboardWorkspace() {
+  const { user, syncStatus } = useApp();
+  const slice = useFinanceStore(
+    useShallow((s) => ({
+      fundingLocations: s.fundingLocations || [],
+      transactions: s.transactions,
+      rates: s.rates,
+      storeCategories: s.categories,
+      storeGroups: s.groups,
+      instruments: s.instruments || [],
+      positions: s.positions || [],
+      portfolioBooks: s.portfolioBooks || [],
+      storePortfolioMembers: s.portfolioMembers || [],
+      portfolioParticipants: s.portfolioParticipants || [],
+      portfolioCapitalEvents: s.portfolioCapitalEvents || [],
+      ledgers: s.ledgers || [],
+      ledgerExpenses: s.ledgerExpenses || [],
+    })),
+  );
+
+  const ratesMap = slice.rates.rates;
+  const { year: statsYear, yyyymm: monthKey } = todayLocalMonth();
+
+  const readsReady = usePersonalReadsEnabled();
+  const {
+    value: { categories },
+  } = useMergedCategoryCatalog(
+    slice.storeGroups,
+    slice.storeCategories,
+    readsReady,
+  );
+
+  // 活躍共享 strip: books from shared GET; capital events for the strip's
+  // top books from per-book capital-events GET (P4 no longer fills the store).
+  const sharedReadsEnabled = useSharedReadsEnabled(user != null);
+  const { value: sharedLedgers, error: sharedLedgersError } =
+    useMergedSharedLedgers(slice.ledgers, sharedReadsEnabled);
+  const { value: sharedPortfolioBooks, error: sharedBooksError } =
+    useMergedSharedPortfolioBooks(slice.portfolioBooks, sharedReadsEnabled);
+  const sharedLoadError = sharedLedgersError ?? sharedBooksError;
+
+  const stripBookIds = useMemo(() => {
+    if (!user?.id) return [] as string[];
+    return sharedPortfolioBooks
+      .filter((b) => b.is_deleted !== 1 && !isLedgerStatusClosed(b.status))
+      .sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0))
+      .slice(0, 5)
+      .map((b) => b.id);
+  }, [user?.id, sharedPortfolioBooks]);
+
+  const { value: stripPortfolioMembers, loading: stripMembersLoading } =
+    useMergedPortfolioMembersForBooks(
+      slice.storePortfolioMembers,
+      stripBookIds,
+      sharedReadsEnabled,
+    );
+  const { value: stripPortfolioParticipants } =
+    useMergedPortfolioParticipantsForBooks(
+      slice.portfolioParticipants,
+      stripBookIds,
+      sharedReadsEnabled,
+    );
+
+  const { value: stripCapitalEvents, error: stripCapitalError } =
+    useMergedCapitalEventsForBooks(
+      slice.portfolioCapitalEvents,
+      stripBookIds,
+      sharedReadsEnabled,
+    );
+
+  const stripLedgerIds = useMemo(
+    () =>
+      sharedLedgers
+        .filter((t) => t.is_deleted !== 1 && !isLedgerStatusClosed(t.status))
+        .sort((a, b) => b.start_date.localeCompare(a.start_date))
+        .slice(0, MAX_LEDGER_EXPENSE_BATCH)
+        .map((t) => t.id),
+    [sharedLedgers],
+  );
+
+  const { value: stripLedgerExpenses, error: stripExpensesError } =
+    useMergedLedgerExpensesForLedgers(
+      slice.ledgerExpenses,
+      stripLedgerIds,
+      sharedReadsEnabled,
+    );
+  const sharedStripError =
+    sharedLoadError ?? stripCapitalError ?? stripExpensesError;
+  const mapMonthKpis = useCallback(
+    (data: YearStatsResponse) => kpisFromYearStats(data, monthKey),
+    [monthKey],
+  );
+  const {
+    value: monthKpis,
+    loading: monthStatsLoading,
+    error: monthStatsError,
+  } = useYearStatsQuery(
+    statsYear,
+    slice.transactions,
+    syncStatus,
+    mapMonthKpis,
+    "無法載入本月收支",
+    { monthIncome: 0, monthExpense: 0 },
+  );
+  const { monthIncome, monthExpense } = monthKpis;
+
+  const {
+    value: recentMapped,
+    loading: recentStatsLoadingRaw,
+    error: recentStatsError,
+  } = usePersonalGetQuery(
+    queryKeys.personal.stats.recent,
+    "stats/recent",
+    recentFromApi,
+    "無法載入近期流水",
+    { recentCashTx: [], recentInvestTx: [] },
+    readsReady,
+  );
+  const recentStatsLoading = !readsReady || recentStatsLoadingRaw;
+  const { recentCashTx, recentInvestTx } = recentMapped;
+
+  const {
+    value: netWorthParts,
+    loading: netWorthLoading,
+    error: netWorthError,
+  } = useNetWorthQuery(null, syncStatus);
+  const netWorth = netWorthParts.total;
+
+  const activeLedgers = useMemo((): DashboardActiveLedgerRow[] => {
+    return stripLedgerIds.map((id) => {
+      const ledger = sharedLedgers.find((t) => t.id === id);
+      const totals = getLedgerTotals(
+        { ledgerExpenses: stripLedgerExpenses },
+        id,
+      );
+      return {
+        id,
+        name: ledger?.name ?? id,
+        netTWD: totals.netTWD,
+        count: totals.count,
+      };
+    });
+  }, [stripLedgerIds, sharedLedgers, stripLedgerExpenses]);
+
+  const activeSharedBooks = useMemo(
+    () =>
+      listActiveSharedBooksForDashboard({
+        books: sharedPortfolioBooks,
+        members: stripPortfolioMembers,
+        participants: stripPortfolioParticipants,
+        capitalEvents: stripCapitalEvents,
+        userId: user?.id,
+        rates: ratesMap,
+        membersReady:
+          sharedReadsEnabled && stripBookIds.length > 0 && !stripMembersLoading,
+      }),
+    [
+      sharedPortfolioBooks,
+      stripPortfolioMembers,
+      stripPortfolioParticipants,
+      stripCapitalEvents,
+      user?.id,
+      ratesMap,
+      sharedReadsEnabled,
+      stripBookIds.length,
+      stripMembersLoading,
+    ],
+  );
+
+  const categoryName = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of categories) {
+      if (c.is_deleted !== 1) map.set(c.id, c.name);
+    }
+    return map;
+  }, [categories]);
+
+  return {
+    netWorth,
+    netWorthParts,
+    netWorthLoading,
+    netWorthError,
+    monthKey,
+    monthIncome,
+    monthExpense,
+    monthStatsLoading,
+    monthStatsError,
+    recentCashTx,
+    recentInvestTx,
+    recentStatsLoading,
+    recentStatsError,
+    categoryName,
+    activeLedgers,
+    activeSharedBooks,
+    sharedLoadError: sharedStripError,
+  };
+}

@@ -1,0 +1,2 @@
+# Checks moved to pre-commit (format / typecheck / test).
+# CI still runs the full harness on push.

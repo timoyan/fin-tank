@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "workflows": {
+    "speckit": {
+      "name": "Full SDD Cycle",
+      "version": "1.0.0",
+      "description": "specify \u2192 clarify \u2192 plan \u2192 tasks \u2192 analyze \u2192 implement; pause after clarify/analyze only when issues remain",
+      "source": "bundled",
+      "installed_at": "2026-08-07T17:43:22.092628+00:00",
+      "updated_at": "2026-08-07T17:43:22.092639+00:00"
+    }
+  }
+}

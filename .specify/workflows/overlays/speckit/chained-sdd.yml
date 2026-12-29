@@ -1,0 +1,153 @@
+# Project overlay for the bundled `speckit` workflow (Spec Kit 1.0+).
+# Lives at .specify/workflows/overlays/speckit/chained-sdd.yml so
+# `specify workflow update speckit` can refresh the base YAML without
+# wiping the chained SDD steps.
+#
+# Official base: specify → review-spec → plan → review-plan → tasks → implement
+# After this overlay: specify → clarify → review-clarify [gate] → plan → tasks → analyze → review-analyze [gate] → implement → review-code [gate] → converge
+# Gate policy: on_reject: retry allows inspection / re-eval without workflow abort.
+#
+# ==============================================================================
+# Model & Integration Policy (模型與 Agent 配置原則):
+# 1. 預設行為（Agent 動態決定）：
+#    各步驟預設不寫死 `model`，執行當下由 AI Agent 依據 .agents/AGENTS.md
+#    所列的能力分級，動態選擇或輸入最適模型（或使用用戶當前 Session 的主力模型）。
+# 2. 用戶手動指定（User Override）：
+#    若用戶需要固定特定模型，可直接在此檔案中解除對應步驟的註解並指定 `model:` 或 `integration:`。
+# ==============================================================================
+id: "chained-sdd"
+extends: "speckit"
+priority: 10
+enabled: true
+edits:
+  # ----------------------------------------------------------------------------
+  # Step 1: specify (建立規格 baseline)
+  # 預設繼承自 base；若要固定指定模型，解除下方 replace 註解：
+  # ----------------------------------------------------------------------------
+  # - replace: specify
+  #   step:
+  #     id: specify
+  #     command: speckit.specify
+  #     integration: "{{ inputs.integration }}"
+  #     model: "claude-3-7-sonnet" # 建議：深度推理 / Thinking 模型
+  #     input:
+  #       args: "{{ inputs.spec }}"
+
+  # ----------------------------------------------------------------------------
+  # Step 2: clarify (釐清模糊處與邊界)
+  # ----------------------------------------------------------------------------
+  - insert_after: specify
+    step:
+      id: clarify
+      command: speckit.clarify
+      integration: "{{ inputs.integration }}"
+      # model: "claude-3-7-sonnet" # 建議：深度推理 / Thinking 模型（未指定時由 Agent 動態決定）
+      input:
+        args: "{{ inputs.spec }}"
+
+  # ----------------------------------------------------------------------------
+  # Step 2b: review-clarify (互動式規格確認閘門；retry 避免永久中斷)
+  # ----------------------------------------------------------------------------
+  - replace: review-spec
+    step:
+      id: review-clarify
+      type: gate
+      message: "Review clarification questions and spec.md in terminal. Confirm to proceed to architectural planning?"
+      options: [proceed, abort]
+      on_reject: retry
+
+  # ----------------------------------------------------------------------------
+  # 移除架構前贅餘 review gate（以 clarify 閘門為準）
+  # ----------------------------------------------------------------------------
+  - remove: review-plan
+
+  # ----------------------------------------------------------------------------
+  # Step 3: plan (架構設計與相依規劃)
+  # 預設繼承自 base；若要固定指定模型，解除下方 replace 註解：
+  # ----------------------------------------------------------------------------
+  # - replace: plan
+  #   step:
+  #     id: plan
+  #     command: speckit.plan
+  #     integration: "{{ inputs.integration }}"
+  #     model: "claude-3-7-sonnet" # 建議：系統架構推理模型
+  #     input:
+  #       args: "{{ inputs.spec }}"
+
+  # ----------------------------------------------------------------------------
+  # Step 4: tasks (任務拆解)
+  # 預設繼承自 base；若要固定指定模型，解除下方 replace 註解：
+  # ----------------------------------------------------------------------------
+  # - replace: tasks
+  #   step:
+  #     id: tasks
+  #     command: speckit.tasks
+  #     integration: "{{ inputs.integration }}"
+  #     model: "claude-3-7-sonnet" # 建議：結構化拆解模型
+  #     input:
+  #       args: "{{ inputs.spec }}"
+
+  # ----------------------------------------------------------------------------
+  # Step 5: analyze (全專案一致性與架構稽核)
+  # ----------------------------------------------------------------------------
+  - insert_after: tasks
+    step:
+      id: analyze
+      command: speckit.analyze
+      integration: "{{ inputs.integration }}"
+      # model: "gemini-3.1-pro" # 建議：大 Context 視窗 / 深度稽核模型（未指定時由 Agent 動態決定）
+      input:
+        args: "{{ inputs.spec }}"
+
+  # ----------------------------------------------------------------------------
+  # Step 5b: review-analyze (稽核確認閘門；可勾選自動修復項目；retry 避免永久中斷)
+  # ----------------------------------------------------------------------------
+  - insert_before: implement
+    step:
+      id: review-analyze
+      type: gate
+      message: "Review audit report in specs/<feature>/analysis.md. Keep [x] to auto-remediate or uncheck [ ] in analysis.md before confirming. Proceed to implementation?"
+      options: [proceed, abort]
+      on_reject: retry
+
+  # ----------------------------------------------------------------------------
+  # Step 6: implement (程式碼循序實作)
+  # 預設繼承自 base；若要固定指定模型，解除下方 replace 註解：
+  # ----------------------------------------------------------------------------
+  # - replace: implement
+  #   step:
+  #     id: implement
+  #     command: speckit.implement
+  #     integration: "{{ inputs.integration }}"
+  #     model: "claude-3-5-sonnet" # 建議：高吞吐 / 快速 Coding 模型
+  #     input:
+  #       args: "{{ inputs.spec }}"
+
+  # ----------------------------------------------------------------------------
+  # Step 6b: review-code (程式碼審查閘門；不要在審查前封存 ADR / 活規格)
+  # Match agent-roles/*-checker.md and *-reviewer.md by Scope, not one role for the diff.
+  # Read the versions that Scope names. Do not auto-start panes.
+  # If inside Herdr and matching named agents are live, prompt them (checker then reviewer;
+  # implementer only for Blocking). Otherwise apply the matching role files locally.
+  # ----------------------------------------------------------------------------
+  - insert_after: implement
+    step:
+      id: review-code
+      type: gate
+      message: "Implementation stopped. Review the diff before converge seals docs. Match agent-roles/*-checker.md and *-reviewer.md to changed files by Scope. If inside Herdr and those named agents are live, prompt them (checker then reviewer; implementer only for Blocking). Do not auto-start panes. Otherwise apply the matching role files locally. Proceed only when this code is final."
+      options: [proceed, abort]
+      on_reject: retry
+
+  # ----------------------------------------------------------------------------
+  # Step 7: converge (審查後才收斂；會抽 ADR 並刪掉工作目錄)
+  # ----------------------------------------------------------------------------
+  - insert_after: review-code
+    step:
+      id: converge
+      command: speckit.converge
+      integration: "{{ inputs.integration }}"
+      # model: "claude-3-5-sonnet" # 建議：高吞吐 / 快速 Coding 模型（未指定時由 Agent 動態決定）
+      input:
+        args: "{{ inputs.spec }}"
+
+
