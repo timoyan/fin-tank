@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { queryKeys } from "@/shared/api/queryKeys";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import {
@@ -54,6 +55,7 @@ const BANNER: React.CSSProperties = {
 export default function SpendCalendarGrid({
   reportYear,
 }: SpendCalendarGridProps) {
+  const { t } = useTranslation("report");
   const [calendarMonth, setCalendarMonth] = useState(() =>
     defaultCalendarMonth(reportYear),
   );
@@ -72,7 +74,7 @@ export default function SpendCalendarGrid({
     queryKeys.personal.stats.calendar(calendarMonth),
     `stats/calendar?month=${calendarMonth}`,
     calendarItemsFromApi,
-    "無法載入日曆",
+    t("calendar.loadError"),
     [],
     readsReady,
   );
@@ -104,26 +106,28 @@ export default function SpendCalendarGrid({
           aria-live="polite"
           style={{ ...BANNER, color: "var(--ft-text-faint)" }}
         >
-          載入日曆…
+          {t("calendar.loading")}
         </p>
       ) : null}
       <MonthCalendarGrid
         yearMonth={calendarMonth}
         onYearMonthChange={setCalendarMonth}
-        caption="含轉帳；不含投資買賣與系統科目 · 僅瀏覽"
+        caption={t("calendar.caption")}
         renderDayContent={(date, view) => {
           const txs = byDate.get(date) || [];
           const trunc = !view.revealFullText;
           return (
             <>
-              {txs.map((t) => {
-                const isTransfer = t.dest_funding_id != null;
-                const catName = (t.category_name || "").trim() || "未知科目";
-                const label = isTransfer ? "轉帳" : catName;
-                const desc = (t.description || "").trim();
+              {txs.map((tRow) => {
+                const isTransfer = tRow.dest_funding_id != null;
+                const catName =
+                  (tRow.category_name || "").trim() ||
+                  t("calendar.unknownCategory");
+                const label = isTransfer ? t("calendar.transfer") : catName;
+                const desc = (tRow.description || "").trim();
                 return (
                   <div
-                    key={t.id}
+                    key={tRow.id}
                     style={{
                       fontSize: "0.65rem",
                       lineHeight: 1.25,
@@ -157,14 +161,14 @@ export default function SpendCalendarGrid({
                           fontWeight: 700,
                           color: isTransfer
                             ? "var(--ft-text-secondary)"
-                            : t.amount > 0
+                            : tRow.amount > 0
                               ? "var(--ft-success)"
                               : "var(--ft-danger-rose)",
                         }}
                       >
                         {isTransfer
-                          ? formatMoney(Math.abs(t.amount), t.currency)
-                          : formatMoney(t.amount, t.currency, {
+                          ? formatMoney(Math.abs(tRow.amount), tRow.currency)
+                          : formatMoney(tRow.amount, tRow.currency, {
                               signed: true,
                             })}
                       </span>

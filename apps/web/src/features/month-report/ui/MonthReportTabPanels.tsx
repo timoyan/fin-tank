@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { BlockBusy, PartialLoadBars } from "@/shared/ui/partialLoad";
 import type { MonthReportWorkspace } from "../hooks/useMonthReportWorkspace";
 import { BillPaymentStatsSection } from "./BillPaymentStatsSection";
@@ -34,6 +35,7 @@ export function MonthReportTabPanels({
   activeTab,
   workspace,
 }: MonthReportTabPanelsProps) {
+  const { t } = useTranslation("report");
   const {
     reportYear,
     months,
@@ -113,11 +115,15 @@ export function MonthReportTabPanels({
             </p>
           ) : null}
           {ledgerCold ? (
-            <PartialLoadBars rows={8} minHeight={360} label="載入月度統計…" />
+            <PartialLoadBars
+              rows={8}
+              minHeight={360}
+              label={t("tabs.ledger")}
+            />
           ) : hasProjections || !statsError ? (
             <BlockBusy
               busy={statsLoading}
-              label="載入月度統計…"
+              label={t("tabs.ledger")}
               style={{
                 display: "flex",
                 flexDirection: "column",
@@ -215,11 +221,15 @@ export function MonthReportTabPanels({
             </p>
           ) : null}
           {investCold ? (
-            <PartialLoadBars rows={6} minHeight={280} label="載入投資統計…" />
+            <PartialLoadBars
+              rows={6}
+              minHeight={280}
+              label={t("tabs.investment")}
+            />
           ) : (
             <BlockBusy
               busy={investStatsLoading}
-              label="載入投資統計…"
+              label={t("tabs.investment")}
               style={{
                 display: "flex",
                 flexDirection: "column",

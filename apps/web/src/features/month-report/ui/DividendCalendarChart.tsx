@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { displayMoney } from "@/shared/lib/displayMoney";
 import type { MonthlyDividendBucket } from "@/shared/model/finance/dividendReport";
 import { ft } from "@/shared/ui/tokens";
@@ -17,6 +18,7 @@ export function DividendCalendarChart({
   onSelectMonth,
   amountsVisible,
 }: DividendCalendarChartProps) {
+  const { t } = useTranslation("report");
   const maxTotal = Math.max(1, ...series.map((b) => Math.max(0, b.totalTwd)));
 
   const svgWidth = 600;
@@ -29,7 +31,7 @@ export function DividendCalendarChart({
   return (
     <section
       className="glass-panel"
-      aria-label={`${year} 年股息月曆`}
+      aria-label={t("dividend.calendarAria", { year })}
       style={{
         padding: "1rem",
         display: "flex",
@@ -55,7 +57,7 @@ export function DividendCalendarChart({
               color: ft.text,
             }}
           >
-            12 個月股息月曆
+            {t("dividend.calendarTitle")}
           </h3>
           <p
             style={{
@@ -64,7 +66,7 @@ export function DividendCalendarChart({
               color: ft.textMuted,
             }}
           >
-            點擊月份可篩選下方配息明細，再點一次可取消篩選
+            {t("dividend.calendarHint")}
           </p>
         </div>
         <div
@@ -89,7 +91,7 @@ export function DividendCalendarChart({
                 display: "inline-block",
               }}
             />
-            現金配息
+            {t("dividend.legendCash")}
           </span>
           <span
             style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
@@ -104,7 +106,7 @@ export function DividendCalendarChart({
                 display: "inline-block",
               }}
             />
-            配息再投資 (DRIP)
+            {t("dividend.legendDrip")}
           </span>
         </div>
       </div>
@@ -113,7 +115,7 @@ export function DividendCalendarChart({
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
           role="img"
-          aria-label={`${year} 年各月配息長條圖`}
+          aria-label={t("dividend.chartAria", { year })}
           style={{
             width: "100%",
             minWidth: 320,
@@ -232,7 +234,9 @@ export function DividendCalendarChart({
                 }}
               >
                 <span>{b.label}</span>
-                {b.count > 0 ? <span>{b.count} 筆</span> : null}
+                {b.count > 0 ? (
+                  <span>{t("dividend.payoutCount", { count: b.count })}</span>
+                ) : null}
               </div>
               <div
                 style={{

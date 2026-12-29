@@ -1,5 +1,6 @@
 import { Plus, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { displayMoney } from "@/shared/lib/displayMoney";
 import { useAmountsVisible } from "@/shared/lib/useAmountsVisible";
 import { useNetWorthHistoryQuery } from "@/shared/lib/useNetWorthHistoryQuery";
@@ -20,18 +21,26 @@ import { NetWorthSnapshotForm } from "./NetWorthSnapshotForm";
 import { NetWorthSnapshotList } from "./NetWorthSnapshotList";
 import { NetWorthTimelineChart } from "./NetWorthTimelineChart";
 
-const RANGE_OPTIONS: ReadonlyArray<{ value: NetWorthRange; label: string }> = [
-  { value: "6m", label: "近 6 個月" },
-  { value: "12m", label: "近 12 個月" },
-  { value: "all", label: "全部" },
+const RANGE_OPTIONS: ReadonlyArray<{
+  value: NetWorthRange;
+  labelKey: string;
+}> = [
+  { value: "6m", labelKey: "netWorth.range6m" },
+  { value: "12m", labelKey: "netWorth.range12m" },
+  { value: "all", labelKey: "netWorth.rangeAll" },
 ];
 
 function formatDeltaText(
   delta: GrowthDelta | null,
   amountsVisible: boolean,
+  t: ReturnType<typeof useTranslation<"report">>["t"],
 ): { main: string; sub: string; color: string } {
   if (!delta) {
-    return { main: "—", sub: "需要至少 2 筆快照", color: ft.textMuted };
+    return {
+      main: "—",
+      sub: t("netWorth.needTwoSnapshots"),
+      color: ft.textMuted,
+    };
   }
   const color =
     delta.amount > 0 ? ft.success : delta.amount < 0 ? ft.danger : ft.text;
@@ -40,12 +49,13 @@ function formatDeltaText(
   });
   const sub =
     delta.percent === null
-      ? "基期為 0"
+      ? t("netWorth.zeroBase")
       : `${delta.percent > 0 ? "+" : ""}${delta.percent.toFixed(2)}%`;
   return { main, sub, color };
 }
 
 export function NetWorthHistoryPanel() {
+  const { t } = useTranslation("report");
   const amountsVisible = useAmountsVisible();
   const {
     snapshots,
@@ -78,8 +88,8 @@ export function NetWorthHistoryPanel() {
     [snapshots, currentMonth],
   );
   const captureButtonLabel = hasCurrentMonth
-    ? "立即更新本月快照"
-    : "立即拍攝本月快照";
+    ? t("netWorth.updateCurrent")
+    : t("netWorth.captureCurrent");
   const effectiveDeductLoans = anyLoans && deductLoans;
 
   const visibleSnapshots = useMemo(
@@ -94,11 +104,13 @@ export function NetWorthHistoryPanel() {
 
   const isCold = loading && snapshots.length === 0;
   if (isCold) {
-    return <PartialLoadBars rows={6} minHeight={280} label="載入淨資產歷史…" />;
+    return (
+      <PartialLoadBars rows={6} minHeight={280} label={t("netWorth.loading")} />
+    );
   }
 
-  const momDisplay = formatDeltaText(summary.momDelta, amountsVisible);
-  const periodDisplay = formatDeltaText(summary.periodDelta, amountsVisible);
+  const momDisplay = formatDeltaText(summary.momDelta, amountsVisible, t);
+  const periodDisplay = formatDeltaText(summary.periodDelta, amountsVisible, t);
 
   const handleRefreshCurrentMonth = async () => {
     try {
@@ -133,8 +145,8 @@ export function NetWorthHistoryPanel() {
     }
   };
 
-  const rangeLabel =
-    RANGE_OPTIONS.find((r) => r.value === range)?.label ?? "區間";
+  const rangeOpt = RANGE_OPTIONS.find((r) => r.value === range);
+  const rangeLabel = rangeOpt ? t(rangeOpt.labelKey) : "";
   const isFormOpen = formState.mode !== "closed";
   const isDeleteOpen = pendingDelete !== null;
   const isAnyDialogOpen = isFormOpen || isDeleteOpen;
@@ -160,7 +172,7 @@ export function NetWorthHistoryPanel() {
   return (
     <BlockBusy
       busy={loading || mutating}
-      label="更新淨資產快照…"
+      label={t("netWorth.updating")}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -180,7 +192,7 @@ export function NetWorthHistoryPanel() {
         }}
       >
         <fieldset
-          aria-label="時間區間"
+          aria-label={t("netWorth.rangeAria")}
           style={{
             display: "flex",
             gap: "6px",
@@ -213,7 +225,7 @@ export function NetWorthHistoryPanel() {
                   fontWeight: active ? 600 : 400,
                 }}
               >
-                {opt.label}
+                {t(opt.labelKey)}
               </button>
             );
           })}
@@ -244,7 +256,7 @@ export function NetWorthHistoryPanel() {
                 checked={deductLoans}
                 onChange={(e) => setDeductLoans(e.target.checked)}
               />
-              扣除貸款餘額（資產 − 貸款）
+              {t("netWorth.deductLoans")}
             </label>
           ) : null}
 
@@ -285,7 +297,7 @@ export function NetWorthHistoryPanel() {
             }}
           >
             <Plus size={14} aria-hidden />
-            補登歷史快照
+            {t("netWorth.addHistorical")}
           </button>
         </div>
       </div>
@@ -301,7 +313,9 @@ export function NetWorthHistoryPanel() {
           if (!mutating) setFormState({ mode: "closed" });
         }}
         ariaLabel={
-          formState.mode === "edit" ? "編輯淨資產快照" : "補登淨資產快照"
+          formState.mode === "edit"
+            ? t("netWorth.editDialogAria")
+            : t("netWorth.createDialogAria")
         }
         contentStyle={{
           maxWidth: "520px",
@@ -343,7 +357,7 @@ export function NetWorthHistoryPanel() {
         onClose={() => {
           if (!mutating) setPendingDelete(null);
         }}
-        ariaLabel="確認刪除快照"
+        ariaLabel={t("netWorth.deleteDialogAria")}
         contentStyle={{
           maxWidth: "420px",
           background: "var(--ft-glass-bg)",
@@ -370,8 +384,9 @@ export function NetWorthHistoryPanel() {
                 lineHeight: 1.5,
               }}
             >
-              確定要刪除 <strong>{pendingDelete.year_month}</strong>{" "}
-              的淨資產快照嗎？
+              {t("netWorth.confirmDeleteText", {
+                month: pendingDelete.year_month,
+              })}
             </p>
             <div
               style={{
@@ -388,7 +403,7 @@ export function NetWorthHistoryPanel() {
                 onClick={() => setPendingDelete(null)}
                 style={{ minHeight: "38px", padding: "0 14px" }}
               >
-                取消
+                {t("netWorth.cancel")}
               </button>
               <button
                 type="button"
@@ -402,7 +417,7 @@ export function NetWorthHistoryPanel() {
                   borderColor: ft.danger,
                 }}
               >
-                確認刪除
+                {t("netWorth.confirmDelete")}
               </button>
             </div>
           </div>
@@ -429,18 +444,17 @@ export function NetWorthHistoryPanel() {
               color: ft.text,
             }}
           >
-            尚無淨資產歷史快照
+            {t("netWorth.emptyTitle")}
           </p>
           <p style={{ margin: 0, fontSize: "0.85rem", color: ft.textMuted }}>
-            系統將於每月 1 號
-            00:05（台北時間）自動封存上個月淨資產快照；您也可立即點擊「立即拍攝本月快照」或「補登歷史快照」建立第一筆紀錄。
+            {t("netWorth.emptyHint")}
           </p>
         </div>
       ) : (
         <>
           {/* 3 KPI cards */}
           <section
-            aria-label="淨資產摘要指標"
+            aria-label={t("netWorth.kpiAria")}
             style={{
               display: "grid",
               gridTemplateColumns:
@@ -450,7 +464,9 @@ export function NetWorthHistoryPanel() {
           >
             <div className="glass-panel" style={{ padding: "12px 14px" }}>
               <div style={{ fontSize: "0.75rem", color: ft.textMuted }}>
-                {effectiveDeductLoans ? "最新扣債淨值" : "最新淨資產"}
+                {effectiveDeductLoans
+                  ? t("netWorth.latestAfterLoans")
+                  : t("netWorth.latestTotal")}
               </div>
               <div
                 style={{
@@ -474,14 +490,18 @@ export function NetWorthHistoryPanel() {
                 }}
               >
                 {summary.latest
-                  ? `${summary.latest.year_month}（${summary.latest.source === "manual" ? "手動" : "自動"}）`
+                  ? `${summary.latest.year_month} (${
+                      summary.latest.source === "manual"
+                        ? t("netWorth.sourceManual")
+                        : t("netWorth.sourceAuto")
+                    })`
                   : "—"}
               </div>
             </div>
 
             <div className="glass-panel" style={{ padding: "12px 14px" }}>
               <div style={{ fontSize: "0.75rem", color: ft.textMuted }}>
-                較上期變動
+                {t("netWorth.momDelta")}
               </div>
               <div
                 style={{
@@ -508,7 +528,7 @@ export function NetWorthHistoryPanel() {
 
             <div className="glass-panel" style={{ padding: "12px 14px" }}>
               <div style={{ fontSize: "0.75rem", color: ft.textMuted }}>
-                {rangeLabel}累計變動
+                {t("netWorth.periodDelta", { range: rangeLabel })}
               </div>
               <div
                 style={{

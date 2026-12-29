@@ -1,5 +1,6 @@
 import currency from "currency.js";
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type {
   NetWorthSnapshotInput,
   NetWorthSnapshotRecord,
@@ -58,17 +59,20 @@ function parseField(
   raw: string,
   label: string,
   allowNegative: boolean,
+  t: ReturnType<typeof useTranslation<"report">>["t"],
 ): { ok: true; value: number } | { ok: false; error: string } {
   const trimmed = raw.trim();
-  if (!trimmed) return { ok: false, error: `請輸入${label}` };
+  if (!trimmed)
+    return { ok: false, error: t("netWorth.errRequired", { label }) };
   const num = Number(trimmed);
-  if (!Number.isFinite(num))
-    return { ok: false, error: `${label}須為有效數字` };
+  if (!Number.isFinite(num)) {
+    return { ok: false, error: t("netWorth.errInvalidNum", { label }) };
+  }
   if (Math.abs(num) > MAX_ABS_AMOUNT) {
-    return { ok: false, error: `${label}超出允許範圍` };
+    return { ok: false, error: t("netWorth.errOutOfRange", { label }) };
   }
   if (!allowNegative && num < 0) {
-    return { ok: false, error: `${label}不可為負數` };
+    return { ok: false, error: t("netWorth.errNegative", { label }) };
   }
   return { ok: true, value: currency(num).value };
 }
@@ -82,6 +86,7 @@ export function NetWorthSnapshotForm({
   onSubmit,
   onCancel,
 }: NetWorthSnapshotFormProps) {
+  const { t } = useTranslation("report");
   const monthFieldId = useId();
   const [values, setValues] = useState<FormValues>(() =>
     initialValuesFrom(mode, currentMonth, initialSnapshot),
@@ -98,30 +103,50 @@ export function NetWorthSnapshotForm({
     e.preventDefault();
     const month = values.yearMonth.trim();
     if (!VALID_YEAR_MONTH_RE.test(month)) {
-      setValidationError("月份格式須為合法的 YYYY-MM（例如 2026-06）");
+      setValidationError(t("netWorth.errMonthFormat"));
       return;
     }
     if (currentMonth && month > currentMonth) {
-      setValidationError("不可建立或編輯未來月份快照");
+      setValidationError(t("netWorth.errFutureMonth"));
       return;
     }
 
-    const tanks = parseField(values.tanks, "資產型水箱總額", true);
+    const tanks = parseField(
+      values.tanks,
+      t("netWorth.validationTanks"),
+      true,
+      t,
+    );
     if (!tanks.ok) {
       setValidationError(tanks.error);
       return;
     }
-    const portfolio = parseField(values.portfolio, "個人投資持倉", false);
+    const portfolio = parseField(
+      values.portfolio,
+      t("netWorth.validationPortfolio"),
+      false,
+      t,
+    );
     if (!portfolio.ok) {
       setValidationError(portfolio.error);
       return;
     }
-    const sharedBooks = parseField(values.sharedBooks, "共享投資權益", false);
+    const sharedBooks = parseField(
+      values.sharedBooks,
+      t("netWorth.validationShared"),
+      false,
+      t,
+    );
     if (!sharedBooks.ok) {
       setValidationError(sharedBooks.error);
       return;
     }
-    const loans = parseField(values.loans, "進行中貸款餘額", false);
+    const loans = parseField(
+      values.loans,
+      t("netWorth.validationLoans"),
+      false,
+      t,
+    );
     if (!loans.ok) {
       setValidationError(loans.error);
       return;
@@ -141,7 +166,11 @@ export function NetWorthSnapshotForm({
       noValidate
       onSubmit={handleSubmit}
       className={embedded ? undefined : "glass-panel"}
-      aria-label={mode === "edit" ? "編輯淨資產快照" : "補登淨資產快照"}
+      aria-label={
+        mode === "edit"
+          ? t("netWorth.editDialogAria")
+          : t("netWorth.createDialogAria")
+      }
       style={{
         padding: embedded ? "1.25rem" : "1rem",
         display: "flex",
@@ -167,11 +196,11 @@ export function NetWorthSnapshotForm({
           }}
         >
           {mode === "edit"
-            ? `編輯 ${values.yearMonth} 快照`
-            : "補登歷史／本月快照"}
+            ? t("netWorth.formEditTitle", { month: values.yearMonth })
+            : t("netWorth.formCreateTitle")}
         </h3>
         <span style={{ fontSize: "0.75rem", color: ft.textMuted }}>
-          儲存後標記為手動來源
+          {t("netWorth.formSourceHint")}
         </span>
       </div>
 
@@ -188,7 +217,7 @@ export function NetWorthSnapshotForm({
           style={{ display: "flex", flexDirection: "column", gap: "4px" }}
         >
           <span style={{ fontSize: "0.78rem", color: ft.textMuted }}>
-            月份（YYYY-MM）
+            {t("netWorth.fieldMonth")}
           </span>
           <MonthField
             id={monthFieldId}
@@ -204,7 +233,7 @@ export function NetWorthSnapshotForm({
 
         <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           <span style={{ fontSize: "0.78rem", color: ft.textMuted }}>
-            資產型水箱（TWD）
+            {t("netWorth.fieldTanks")}
           </span>
           <input
             type="number"
@@ -219,7 +248,7 @@ export function NetWorthSnapshotForm({
 
         <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           <span style={{ fontSize: "0.78rem", color: ft.textMuted }}>
-            個人投資持倉（TWD）
+            {t("netWorth.fieldPortfolio")}
           </span>
           <input
             type="number"
@@ -235,7 +264,7 @@ export function NetWorthSnapshotForm({
 
         <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           <span style={{ fontSize: "0.78rem", color: ft.textMuted }}>
-            共享投資權益（TWD）
+            {t("netWorth.fieldShared")}
           </span>
           <input
             type="number"
@@ -251,7 +280,7 @@ export function NetWorthSnapshotForm({
 
         <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           <span style={{ fontSize: "0.78rem", color: ft.textMuted }}>
-            進行中貸款餘額（TWD）
+            {t("netWorth.fieldLoans")}
           </span>
           <input
             type="number"
@@ -294,7 +323,7 @@ export function NetWorthSnapshotForm({
           onClick={onCancel}
           style={{ minHeight: "40px", padding: "0 14px" }}
         >
-          取消
+          {t("netWorth.cancel")}
         </button>
         <button
           type="submit"
@@ -302,7 +331,7 @@ export function NetWorthSnapshotForm({
           disabled={submitting}
           style={{ minHeight: "40px", padding: "0 16px" }}
         >
-          {submitting ? "儲存中…" : "儲存快照"}
+          {submitting ? t("netWorth.saving") : t("netWorth.saveSnapshot")}
         </button>
       </div>
     </form>

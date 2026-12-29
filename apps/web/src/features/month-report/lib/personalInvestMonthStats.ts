@@ -1,4 +1,5 @@
 import currency from "currency.js";
+import { getActiveLocale } from "@/shared/i18n";
 import { formatInstrumentLabel } from "@/shared/model/finance/portfolio";
 import { toTWD } from "@/shared/model/finance/projections";
 import type {
@@ -107,6 +108,7 @@ export function buildPersonalInvestBuySpendByMonth(
     });
   }
 
-  rows.sort((a, b) => a.label.localeCompare(b.label, "zh-Hant"));
+  const sortLocale = getActiveLocale() === "zh-TW" ? "zh-Hant" : "en";
+  rows.sort((a, b) => a.label.localeCompare(b.label, sortLocale));
   return rows;
 }

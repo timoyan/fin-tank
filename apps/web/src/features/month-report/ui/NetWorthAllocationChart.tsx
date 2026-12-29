@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { displayMoney } from "@/shared/lib/displayMoney";
 import {
   computeAllocationShares,
@@ -15,6 +16,7 @@ export function NetWorthAllocationChart({
   snapshots,
   amountsVisible,
 }: NetWorthAllocationChartProps) {
+  const { t } = useTranslation("report");
   const rows = useMemo(
     () => snapshots.map((s) => computeAllocationShares(s)),
     [snapshots],
@@ -26,7 +28,7 @@ export function NetWorthAllocationChart({
   return (
     <section
       className="glass-panel"
-      aria-label="資產配置變化"
+      aria-label={t("netWorth.allocationAria")}
       style={{
         padding: "1rem",
         display: "flex",
@@ -52,7 +54,7 @@ export function NetWorthAllocationChart({
             color: ft.text,
           }}
         >
-          各月資產配置占比
+          {t("netWorth.allocationTitle")}
         </h3>
         <div
           style={{
@@ -75,7 +77,7 @@ export function NetWorthAllocationChart({
                 display: "inline-block",
               }}
             />
-            水箱
+            {t("netWorth.allocationTanks")}
           </span>
           <span
             style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
@@ -89,7 +91,7 @@ export function NetWorthAllocationChart({
                 display: "inline-block",
               }}
             />
-            個人持倉
+            {t("netWorth.allocationPortfolio")}
           </span>
           <span
             style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
@@ -103,7 +105,7 @@ export function NetWorthAllocationChart({
                 display: "inline-block",
               }}
             />
-            共享投資
+            {t("netWorth.allocationShared")}
           </span>
           {showLoans ? (
             <span
@@ -118,7 +120,7 @@ export function NetWorthAllocationChart({
                   display: "inline-block",
                 }}
               />
-              貸款餘額
+              {t("netWorth.allocationLoans")}
             </span>
           ) : null}
         </div>
@@ -150,10 +152,15 @@ export function NetWorthAllocationChart({
                 {row.year_month}
               </span>
               <span style={{ color: ft.textMuted }}>
-                水箱 {row.tanksPct}% · 持倉 {row.portfolioPct}% · 共享{" "}
-                {row.sharedBooksPct}%
+                {t("netWorth.allocationRowText", {
+                  tanks: row.tanksPct,
+                  portfolio: row.portfolioPct,
+                  shared: row.sharedBooksPct,
+                })}
                 {showLoans && row.loans > 0
-                  ? ` · 貸款 ${displayMoney(amountsVisible, row.loans, "TWD")}`
+                  ? t("netWorth.allocationRowLoans", {
+                      loans: displayMoney(amountsVisible, row.loans, "TWD"),
+                    })
                   : ""}
               </span>
             </div>
@@ -170,7 +177,9 @@ export function NetWorthAllocationChart({
             >
               {row.tanksPct > 0 ? (
                 <div
-                  title={`資產型水箱 ${row.tanksPct}%`}
+                  title={t("netWorth.allocationTitleTanks", {
+                    pct: row.tanksPct,
+                  })}
                   style={{
                     width: `${row.tanksPct}%`,
                     background: ft.accent,
@@ -180,7 +189,9 @@ export function NetWorthAllocationChart({
               ) : null}
               {row.portfolioPct > 0 ? (
                 <div
-                  title={`個人投資持倉 ${row.portfolioPct}%`}
+                  title={t("netWorth.allocationTitlePortfolio", {
+                    pct: row.portfolioPct,
+                  })}
                   style={{
                     width: `${row.portfolioPct}%`,
                     background: ft.success,
@@ -190,7 +201,9 @@ export function NetWorthAllocationChart({
               ) : null}
               {row.sharedBooksPct > 0 ? (
                 <div
-                  title={`共享投資權益 ${row.sharedBooksPct}%`}
+                  title={t("netWorth.allocationTitleShared", {
+                    pct: row.sharedBooksPct,
+                  })}
                   style={{
                     width: `${row.sharedBooksPct}%`,
                     background: ft.accentSky,

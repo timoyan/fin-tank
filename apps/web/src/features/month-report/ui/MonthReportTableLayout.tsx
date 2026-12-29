@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 export const MONTH_REPORT_FIRST_COL_WIDTH = 240;
 
@@ -63,6 +64,7 @@ export function MonthReportTableLayout({
   testId,
   headerAction,
 }: MonthReportTableLayoutProps) {
+  const { t } = useTranslation("report");
   return (
     <div
       className="glass-panel"
@@ -163,7 +165,7 @@ export function MonthReportTableLayout({
                       zIndex: 10,
                     }}
                   >
-                    {m.split(".")[1]}月
+                    {t("table.monthHeader", { month: m.split(".")[1] })}
                   </th>
                 ))}
                 {trailingColumns?.map((col) => (

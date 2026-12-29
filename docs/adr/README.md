@@ -56,6 +56,7 @@ Converge 後從 feature plan／research 抽出的**決策庫**（唯讀）。細
 | [162](./162-collapsible-desktop-rail.md) | 桌機左側導覽欄可收合與響應式自動縮放（`220px`／`64px` icon-only、`matchMedia("(max-width: 1023px)")` 跨門檻自動收合／展開、手動切換與 `prefers-reduced-motion`） |
 | [163](./163-chat-ui-polish.md) | 聊聊介面打磨與元件模組化（`useFinanceChat`、`memo(ChatMessageItem)`、防競態自動貼底與回到底部、複製／重新生成、思考中與已中斷提示、`.ft-chat-md-table` 暖紙排版） |
 | [164](./164-i18n-foundation-auth-shell.md) | 多國語言 Phase 1（`i18next` 雙層動態 chunk 切分、客戶端 `ft-locale` 偵測與降級、登入／側欄／設定／手機帳號語系切換與 `check:i18n` CI 守門） |
+| [165](./165-i18n-dashboard-personal-ledger.md) | 多國語言 Phase 2（`dashboard`/`ledger`/`tanks`/`report` 四組按需語言包、預設水箱／資金類型純 UI 顯示層對應零 D1 異動、即時語系 `useMemo` 響應與雙語測試預載） |
 
 現況架構總覽：[../react-query-read-model.md](../react-query-read-model.md)、[../store.md](../store.md)。結構下一刀：[../codebase-health.md](../codebase-health.md)。
 

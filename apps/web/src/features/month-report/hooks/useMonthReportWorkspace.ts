@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
 import {
@@ -186,6 +187,7 @@ export function investStatsFromApi(
 }
 
 export function useMonthReportWorkspace() {
+  const { t, i18n } = useTranslation("report");
   const { syncStatus } = useApp();
   const state = useFinanceStore(
     useShallow((s) => ({
@@ -257,9 +259,10 @@ export function useMonthReportWorkspace() {
     setExpandedGroupKeys(new Set());
   }, [reportYear]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-compute dynamic group labels on live locale switch
   const dynamicGroupsConfig = useMemo(
     () => buildDynamicGroupsConfig(categories, groups),
-    [categories, groups],
+    [categories, groups, i18n.language],
   );
 
   const expandableNames = useMemo(
@@ -271,9 +274,9 @@ export function useMonthReportWorkspace() {
     expandableNames.length > 0 &&
     expandableNames.every((n) => expandedGroupKeys.has(n));
 
-  const expandCollapseLabel: "全部展開" | "全部收合" = allExpandableOpen
-    ? "全部收合"
-    : "全部展開";
+  const expandCollapseLabel = allExpandableOpen
+    ? t("workspace.collapseAll")
+    : t("workspace.expandAll");
   const expandCollapseDisabled = expandableNames.length === 0;
 
   const toggleGroup = useCallback((groupName: string) => {
@@ -302,7 +305,7 @@ export function useMonthReportWorkspace() {
     state.transactions,
     syncStatus,
     mapYearStatsWithExpenses,
-    "無法載入月度統計",
+    t("workspace.errMonthStats"),
     EMPTY_YEAR_STATS_WITH_EXPENSES,
   );
 
@@ -319,7 +322,7 @@ export function useMonthReportWorkspace() {
     investSourceIdentity,
     syncStatus,
     identityDividendStatsMap,
-    "無法載入配息統計",
+    t("workspace.errDividendStats"),
     emptyDividend,
     "dividend-year",
   );
@@ -338,7 +341,7 @@ export function useMonthReportWorkspace() {
     investSourceIdentity,
     syncStatus,
     investStatsFromApi,
-    "無法載入投資統計",
+    t("workspace.errInvestStats"),
     {
       investRows: [],
       investmentTotalsByCurrency: {},

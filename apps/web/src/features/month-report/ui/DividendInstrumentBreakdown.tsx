@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { displayMoney } from "@/shared/lib/displayMoney";
 import type { DividendYearStatsResponse } from "@/shared/lib/useYearStatsQuery";
 import { ft } from "@/shared/ui/tokens";
@@ -25,6 +26,7 @@ export function DividendInstrumentBreakdown({
   stats,
   amountsVisible,
 }: DividendInstrumentBreakdownProps) {
+  const { t } = useTranslation("report");
   const instruments = stats.instruments ?? [];
   const month_totals_twd = stats.month_totals_twd ?? {};
   const totals_by_currency = stats.totals_by_currency ?? {};
@@ -40,7 +42,7 @@ export function DividendInstrumentBreakdown({
           return (
             <tr key={`ccy-${ccy}`} style={MONTH_REPORT_FOOTER_ROW_STYLE}>
               <td style={MONTH_REPORT_FOOTER_FIRST_COL_STYLE}>
-                合計（{ccy} 原幣）
+                {t("dividend.totalNative", { currency: ccy })}
               </td>
               {months.map((mDot) => {
                 const mIso = dotToDashMonth(mDot);
@@ -85,7 +87,7 @@ export function DividendInstrumentBreakdown({
         })}
         <tr style={MONTH_REPORT_FOOTER_ROW_STYLE}>
           <td style={MONTH_REPORT_FOOTER_FIRST_COL_STYLE}>
-            年度總計（TWD 折合）
+            {t("dividend.totalTwd")}
           </td>
           {months.map((mDot) => {
             const mIso = dotToDashMonth(mDot);
@@ -137,17 +139,25 @@ export function DividendInstrumentBreakdown({
         style={{ flexDirection: "column", flex: "0 0 auto" }}
       >
         <MonthReportTableLayout
-          description={`${year} 年各標的配息月度矩陣（TWD 折合；依年度總額由高至低排序）`}
-          firstColumnLabel="投資標的"
+          description={t("dividend.matrixDesc", { year })}
+          firstColumnLabel={t("dividend.matrixFirstCol")}
           months={months}
           trailingColumns={[
-            { key: "annual_total", label: "年度合計", minWidth: "100px" },
-            { key: "share", label: "佔比", minWidth: "76px" },
+            {
+              key: "annual_total",
+              label: t("dividend.matrixAnnualTotal"),
+              minWidth: "100px",
+            },
+            {
+              key: "share",
+              label: t("dividend.matrixShare"),
+              minWidth: "76px",
+            },
           ]}
           autoHeight
           footer={footer}
           isEmpty={instruments.length === 0}
-          emptyMessage="本年度尚無標的配息資料"
+          emptyMessage={t("dividend.matrixEmpty")}
           testId="dividend-instrument-matrix"
         >
           {instruments.map((inst) => (
@@ -160,12 +170,12 @@ export function DividendInstrumentBreakdown({
                   {inst.label}
                 </div>
                 <div style={{ fontSize: "0.7rem", color: ft.textMuted }}>
-                  {inst.payout_count} 筆 ·{" "}
+                  {t("dividend.payoutCount", { count: inst.payout_count })} ·{" "}
                   {inst.drip_twd > 0 && inst.cash_twd > 0
-                    ? "現金＋再投資"
+                    ? t("dividend.cashAndDrip")
                     : inst.drip_twd > 0
-                      ? "再投資"
-                      : "現金"}
+                      ? t("dividend.dripBadge")
+                      : t("dividend.cashBadge")}
                 </div>
               </td>
               {months.map((mDot) => {
@@ -285,14 +295,25 @@ export function DividendInstrumentBreakdown({
                 }}
               >
                 <span>
-                  佔比 {inst.share_percent.toFixed(1)}% · {inst.payout_count} 筆
+                  {t("dividend.shareLabel", {
+                    pct: inst.share_percent.toFixed(1),
+                    count: inst.payout_count,
+                  })}
                   {inst.currency !== "TWD"
-                    ? ` · 原幣 ${displayMoney(amountsVisible, inst.total_native, inst.currency)}`
+                    ? t("dividend.nativeLabel", {
+                        amount: displayMoney(
+                          amountsVisible,
+                          inst.total_native,
+                          inst.currency,
+                        ),
+                      })
                     : ""}
                 </span>
                 <span>
-                  現金 {displayMoney(amountsVisible, inst.cash_twd, "TWD")} /
-                  再投資 {displayMoney(amountsVisible, inst.drip_twd, "TWD")}
+                  {t("dividend.cashDripPair", {
+                    cash: displayMoney(amountsVisible, inst.cash_twd, "TWD"),
+                    drip: displayMoney(amountsVisible, inst.drip_twd, "TWD"),
+                  })}
                 </span>
               </div>
             </div>

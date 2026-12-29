@@ -1,3 +1,4 @@
+import { i18n } from "@/shared/i18n";
 import { SYSTEM_CATEGORY_GROUP_NAME } from "@/shared/model/finance/categoryStats";
 import type { CategoryGroup, CategoryItem } from "@/shared/model/finance/types";
 import type { GroupConfig } from "../report.types";
@@ -13,10 +14,23 @@ export function buildDynamicGroupsConfig(
     groupNameMap.set(g.id, g.name);
   }
 
+  const uncategorized = i18n.t("groups.uncategorized", {
+    ns: "report",
+    defaultValue: "未分類",
+  });
+  const subtotalLabel = i18n.t("groups.subtotal", {
+    ns: "report",
+    defaultValue: "*合計",
+  });
+  const balanceSuffix = i18n.t("groups.balanceDisplaySuffix", {
+    ns: "report",
+    defaultValue: " (水位呈現)",
+  });
+
   const catMap = new Map<string, CategoryItem[]>();
   for (const c of categories || []) {
     if (c.is_deleted === 1) continue;
-    const gName = groupNameMap.get(c.group_id) || "未分類";
+    const gName = groupNameMap.get(c.group_id) || uncategorized;
     if (gName === SYSTEM_CATEGORY_GROUP_NAME) continue;
     if (!catMap.has(gName)) catMap.set(gName, []);
     catMap.get(gName)?.push(c);
@@ -59,11 +73,11 @@ export function buildDynamicGroupsConfig(
     }
   };
 
-  addGroupIfExist("薪資明細", "*合計");
-  addGroupIfExist("固定支出", "*合計");
-  addGroupIfExist("房屋相關", "*合計");
+  addGroupIfExist("薪資明細", subtotalLabel);
+  addGroupIfExist("固定支出", subtotalLabel);
+  addGroupIfExist("房屋相關", subtotalLabel);
   addGroupIfExist("貸款相關");
-  addGroupIfExist("娛樂", "*合計");
+  addGroupIfExist("娛樂", subtotalLabel);
 
   const isLiabilityLikeGroup = (groupName: string) =>
     groupName.includes("負債") || groupName.includes("信用卡");
@@ -74,17 +88,17 @@ export function buildDynamicGroupsConfig(
       groupName !== INVESTMENT_REPORT_GROUP_NAME &&
       !isLiabilityLikeGroup(groupName)
     ) {
-      addGroupIfExist(groupName, "*合計");
+      addGroupIfExist(groupName, subtotalLabel);
     }
   }
 
-  addGroupIfExist(INVESTMENT_REPORT_GROUP_NAME, "*合計");
+  addGroupIfExist(INVESTMENT_REPORT_GROUP_NAME, subtotalLabel);
 
   for (const groupName of catMap.keys()) {
     if (processedGroups.has(groupName)) continue;
     if (!isLiabilityLikeGroup(groupName)) continue;
     config.push({
-      groupName: `${groupName} (水位呈現)`,
+      groupName: `${groupName}${balanceSuffix}`,
       subGroups: [
         ...(catMap.get(groupName) || []).map((item) => ({
           id: item.id,
@@ -92,7 +106,7 @@ export function buildDynamicGroupsConfig(
         })),
         {
           id: `summary-${groupName}`,
-          name: "*合計",
+          name: subtotalLabel,
           isSummary: true,
           formula: (d) => sumGroup(groupName, d),
         },

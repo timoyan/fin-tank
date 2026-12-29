@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { displayMoney } from "@/shared/lib/displayMoney";
 import type { DividendCoverageSummary } from "@/shared/model/finance/dividendReport";
 import { ft } from "@/shared/ui/tokens";
@@ -11,12 +12,13 @@ export function DividendCoverageCard({
   coverage,
   amountsVisible,
 }: DividendCoverageCardProps) {
+  const { t } = useTranslation("report");
   const { annualizedMonthlyTwd, actualExpense, retirementExpense } = coverage;
 
   return (
     <section
       className="glass-panel"
-      aria-label="股息支出覆蓋率"
+      aria-label={t("dividend.coverageAria")}
       style={{
         padding: "1rem",
         display: "grid",
@@ -36,7 +38,7 @@ export function DividendCoverageCard({
           <span
             style={{ fontSize: "0.85rem", fontWeight: 600, color: ft.text }}
           >
-            實際月均生活費覆蓋率
+            {t("dividend.actualCoverage")}
           </span>
           <span
             style={{
@@ -51,7 +53,7 @@ export function DividendCoverageCard({
         </div>
         <div
           role="progressbar"
-          aria-label="實際月均生活費覆蓋率"
+          aria-label={t("dividend.actualCoverage")}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={
@@ -75,8 +77,20 @@ export function DividendCoverageCard({
         </div>
         <p style={{ margin: 0, fontSize: "0.75rem", color: ft.textMuted }}>
           {actualExpense
-            ? `年化月配息 ${displayMoney(amountsVisible, annualizedMonthlyTwd, "TWD")} ÷ 實際月均支出 ${displayMoney(amountsVisible, actualExpense.monthlyExpenseTwd, "TWD")}（${actualExpense.activeMonthCount} 個有支出月份）`
-            : "本年度尚無有效支出紀錄，無法計算實際月支出覆蓋率"}
+            ? t("dividend.actualCoverageDesc", {
+                annual: displayMoney(
+                  amountsVisible,
+                  annualizedMonthlyTwd,
+                  "TWD",
+                ),
+                expense: displayMoney(
+                  amountsVisible,
+                  actualExpense.monthlyExpenseTwd,
+                  "TWD",
+                ),
+                months: actualExpense.activeMonthCount,
+              })
+            : t("dividend.actualCoverageEmpty")}
         </p>
       </div>
 
@@ -92,7 +106,7 @@ export function DividendCoverageCard({
           <span
             style={{ fontSize: "0.85rem", fontWeight: 600, color: ft.text }}
           >
-            退休目標月生活費覆蓋率
+            {t("dividend.retireCoverage")}
           </span>
           <span
             style={{
@@ -109,7 +123,7 @@ export function DividendCoverageCard({
         </div>
         <div
           role="progressbar"
-          aria-label="退休目標月生活費覆蓋率"
+          aria-label={t("dividend.retireCoverage")}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={
@@ -133,8 +147,19 @@ export function DividendCoverageCard({
         </div>
         <p style={{ margin: 0, fontSize: "0.75rem", color: ft.textMuted }}>
           {retirementExpense
-            ? `年化月配息 ${displayMoney(amountsVisible, annualizedMonthlyTwd, "TWD")} ÷ 退休目標 ${displayMoney(amountsVisible, retirementExpense.monthlyExpenseTwd, "TWD")}`
-            : "尚未設定退休目標月生活費（請至「退休規劃」設定）"}
+            ? t("dividend.retireCoverageDesc", {
+                annual: displayMoney(
+                  amountsVisible,
+                  annualizedMonthlyTwd,
+                  "TWD",
+                ),
+                expense: displayMoney(
+                  amountsVisible,
+                  retirementExpense.monthlyExpenseTwd,
+                  "TWD",
+                ),
+              })
+            : t("dividend.retireCoverageEmpty")}
         </p>
       </div>
     </section>

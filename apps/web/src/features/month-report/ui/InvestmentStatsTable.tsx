@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import type { PersonalInvestMonthRow } from "../lib/personalInvestMonthStats";
 import {
@@ -54,6 +55,7 @@ export default function InvestmentStatsTable({
   sellTotalsByCurrency,
   netTotalsByCurrency,
 }: InvestmentStatsTableProps) {
+  const { t } = useTranslation("report");
   const currencies = Array.from(
     new Set([
       ...Object.keys(totalsByCurrency || {}),
@@ -89,7 +91,7 @@ export default function InvestmentStatsTable({
       {
         key: `${currency}-buy`,
         testId: `invest-footer-buy-${currency}`,
-        label: `總買入 (${currency})`,
+        label: t("invest.totalBuy", { currency }),
         currency,
         kind: "buy",
         values: buyMap,
@@ -98,7 +100,7 @@ export default function InvestmentStatsTable({
       {
         key: `${currency}-sell`,
         testId: `invest-footer-sell-${currency}`,
-        label: `總賣出 (${currency})`,
+        label: t("invest.totalSell", { currency }),
         currency,
         kind: "sell",
         values: sellMap,
@@ -107,7 +109,7 @@ export default function InvestmentStatsTable({
       {
         key: `${currency}-net`,
         testId: `invest-footer-net-${currency}`,
-        label: `淨投入 (${currency})`,
+        label: t("invest.netInvest", { currency }),
         currency,
         kind: "net",
         values: netMap,
@@ -167,11 +169,11 @@ export default function InvestmentStatsTable({
 
   return (
     <MonthReportTableLayout
-      description="個人標的×月買賣金額變化（主數字為當月淨投入＝買入－賣出；買賣皆有或單邊賣出時附註買／賣明細）"
-      firstColumnLabel="投資標的"
+      description={t("invest.description")}
+      firstColumnLabel={t("invest.firstCol")}
       months={months}
       isEmpty={rows.length === 0}
-      emptyMessage="此年份尚無個人投資買賣紀錄"
+      emptyMessage={t("invest.empty")}
       footer={footerContent}
       testId="month-report-invest-stats"
     >
@@ -210,9 +212,14 @@ export default function InvestmentStatsTable({
 
             let detailText: string | null = null;
             if (buy > 0 && sell > 0) {
-              detailText = `買 ${formatMoney(buy, "TWD")} / 賣 ${formatMoney(sell, "TWD")}`;
+              detailText = t("invest.buySellPair", {
+                buy: formatMoney(buy, "TWD"),
+                sell: formatMoney(sell, "TWD"),
+              });
             } else if (sell > 0) {
-              detailText = `賣出 ${formatMoney(sell, "TWD")}`;
+              detailText = t("invest.sellShort", {
+                amount: formatMoney(sell, "TWD"),
+              });
             }
 
             return (
