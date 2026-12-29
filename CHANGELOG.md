@@ -13,6 +13,10 @@
 
 ## [Unreleased]
 
+### Docs
+
+- 重新擷取繁體中文 [`README.zh-TW.md`](README.zh-TW.md) 3 張高解析度示範截圖（`docs/assets/demo-*-zh.png`），同步呈現新版可收合側欄語系切換器與一致的示範帳務畫面。
+
 ## [1.1.0] - 2026-12-30
 
 ### Added
