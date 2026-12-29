@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { LedgerMember } from "@/entities/ledger";
 import {
   canManageLedger,
@@ -16,6 +17,7 @@ export function LedgerDetailStatusBanners({
   ledgerMembers,
   userId,
 }: LedgerDetailStatusBannersProps) {
+  const { t } = useTranslation("share");
   if (isLedgerStatusClosed(selectedLedger.status)) {
     return (
       <div
@@ -31,7 +33,7 @@ export function LedgerDetailStatusBanners({
           lineHeight: 1.45,
         }}
       >
-        帳本已關閉。所有人皆為唯讀；擁有者可點右上角「重新開啟」或於設定「共享帳本」重新開啟。
+        {t("banners.closed")}
       </div>
     );
   }
@@ -59,7 +61,7 @@ export function LedgerDetailStatusBanners({
           lineHeight: 1.45,
         }}
       >
-        擁有者已暫停共編。你仍可查看明細，但無法新增或修改支出。
+        {t("banners.paused")}
       </div>
     );
   }

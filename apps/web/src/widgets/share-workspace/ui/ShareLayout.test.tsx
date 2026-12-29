@@ -1,7 +1,8 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setLocale } from "@/shared/i18n";
 import ShareLayout from "@/widgets/share-workspace";
 
 const useAppMock = vi.fn();
@@ -246,6 +247,29 @@ describe("ShareLayout", () => {
     await user.click(screen.getByRole("button", { name: "返回帳本列表" }));
     expect(
       screen.getByRole("navigation", { name: "共享子區" }),
+    ).toBeInTheDocument();
+  });
+
+  it("switches mobile subnav live between zh-TW and en without manual rerender", async () => {
+    useAppMock.mockReturnValue({ isMobile: true, isTouch: true });
+    renderShare();
+
+    expect(
+      screen.getByRole("navigation", { name: "共享子區" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "帳本" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "投資" })).toBeInTheDocument();
+
+    await act(async () => {
+      await setLocale("en");
+    });
+
+    expect(
+      screen.getByRole("navigation", { name: "Shared workspace sections" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ledgers" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Portfolio" }),
     ).toBeInTheDocument();
   });
 });

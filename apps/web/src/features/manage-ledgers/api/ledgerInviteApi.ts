@@ -1,3 +1,4 @@
+import { i18n } from "@/shared/i18n";
 import type {
   LedgerMember,
   LedgerParticipant,
@@ -10,17 +11,39 @@ import {
 const apiSurface = createSharingContainerApi<LedgerMember, LedgerParticipant>(
   "ledger",
   {
-    loadMembers: "無法載入成員",
-    createInvite: "建立邀請失敗",
-    loadInvites: "無法載入邀請",
-    revoke: "撤銷失敗",
-    accept: "接受邀請失敗",
-    changeRole: "變更角色失敗",
-    removeMember: "移除成員失敗",
-    loadParticipants: "無法載入分攤對象",
-    createParticipant: "新增分攤對象失敗",
-    renameParticipant: "重新命名失敗",
-    removeParticipant: "移除分攤對象失敗",
+    get loadMembers() {
+      return i18n.t("share:api.loadMembers");
+    },
+    get createInvite() {
+      return i18n.t("share:api.createInvite");
+    },
+    get loadInvites() {
+      return i18n.t("share:api.loadInvites");
+    },
+    get revoke() {
+      return i18n.t("share:api.revoke");
+    },
+    get accept() {
+      return i18n.t("common:inviteAccept.ledgerFailed");
+    },
+    get changeRole() {
+      return i18n.t("share:api.changeRole");
+    },
+    get removeMember() {
+      return i18n.t("share:api.removeMember");
+    },
+    get loadParticipants() {
+      return i18n.t("share:api.loadParticipants");
+    },
+    get createParticipant() {
+      return i18n.t("share:api.createParticipant");
+    },
+    get renameParticipant() {
+      return i18n.t("share:api.renameParticipant");
+    },
+    get removeParticipant() {
+      return i18n.t("share:api.removeParticipant");
+    },
   },
 );
 

@@ -1,5 +1,6 @@
 import { api } from "@/shared/api/apiClient";
 import { apiErr } from "@/shared/api/apiErr";
+import { i18n } from "@/shared/i18n";
 import {
   MAX_RECEIPTS_PER_EXPENSE,
   receiptGetPath,
@@ -31,7 +32,7 @@ export async function uploadReceipt(
       .json<{ receipt: UploadedReceipt }>();
     return data.receipt;
   } catch (e) {
-    return apiErr(e, "上傳收據失敗");
+    return apiErr(e, i18n.t("share:receipts.uploadFailed"));
   }
 }
 
@@ -56,7 +57,7 @@ export async function deleteReceipt(
       )
       .json();
   } catch (e) {
-    return apiErr(e, "刪除收據失敗");
+    return apiErr(e, i18n.t("share:receipts.deleteFailed"));
   }
 }
 
@@ -72,7 +73,7 @@ export async function deleteAllReceipts(
       )
       .json<{ deleted: number; errors: number; success: boolean }>();
   } catch (e) {
-    return apiErr(e, "清除收據失敗");
+    return apiErr(e, i18n.t("share:receipts.clearFailed"));
   }
 }
 

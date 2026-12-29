@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { setLocale } from "@/shared/i18n";
 import {
   type BuildLedgerExpenseSavePayloadInput,
   buildLedgerExpenseSavePayload,
@@ -123,5 +124,21 @@ describe("buildLedgerExpenseSavePayload", () => {
     );
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.message).toBe("");
+  });
+
+  it("returns English validation error message when active locale is en", async () => {
+    await setLocale("en");
+    const result = buildLedgerExpenseSavePayload(
+      baseInput({
+        amountTwd: "100",
+        feeTwd: "0",
+        payRows: [{ ...emptySplitRow("u1"), amount: "40" }],
+        shareRows: [{ ...emptySplitRow("u1"), amount: "100" }],
+      }),
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.message).toBe("Paid total must equal cost (TWD + fee)");
+    }
   });
 });

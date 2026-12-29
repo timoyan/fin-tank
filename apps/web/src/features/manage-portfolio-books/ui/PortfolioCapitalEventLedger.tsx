@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import type { getBookCapitalEventRows } from "@/shared/model/finance/portfolioBooks";
 import { kindLabel } from "./portfolioCapitalStyles";
@@ -43,6 +44,7 @@ export function PortfolioCapitalEventLedger({
   isMobile,
   labelForEvent,
 }: PortfolioCapitalEventLedgerProps) {
+  const { t } = useTranslation("portfolioBooks");
   return (
     <div
       style={{
@@ -68,7 +70,7 @@ export function PortfolioCapitalEventLedger({
             color: "var(--ft-text-faint)",
           }}
         >
-          尚無流水。
+          {t("capital.noEntries")}
         </p>
       ) : isMobile ? (
         <div
@@ -206,11 +208,11 @@ export function PortfolioCapitalEventLedger({
             }}
           >
             <tr style={{ textAlign: "left", color: "var(--ft-text-muted)" }}>
-              <th style={{ padding: "4px 6px" }}>日期</th>
-              <th style={{ padding: "4px 6px" }}>對象</th>
-              <th style={{ padding: "4px 6px" }}>類型</th>
-              <th style={{ padding: "4px 6px" }}>金額</th>
-              <th style={{ padding: "4px 6px" }}>備註</th>
+              <th style={{ padding: "4px 6px" }}>{t("capital.colDate")}</th>
+              <th style={{ padding: "4px 6px" }}>{t("capital.colParty")}</th>
+              <th style={{ padding: "4px 6px" }}>{t("capital.colType")}</th>
+              <th style={{ padding: "4px 6px" }}>{t("capital.colAmount")}</th>
+              <th style={{ padding: "4px 6px" }}>{t("capital.colNote")}</th>
             </tr>
           </thead>
           <tbody>

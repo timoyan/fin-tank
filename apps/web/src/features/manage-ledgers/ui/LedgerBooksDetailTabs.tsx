@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 import { tabBtnStyle } from "./ledgerBooksDrawerStyles";
 
 export type LedgerDetailTabId = "expense" | "members" | "categories";
@@ -24,12 +25,13 @@ export function LedgerBooksDetailTabStrip({
   LedgerBooksDetailTabsProps,
   "showDetailTabs" | "showExpenseTab" | "activeDetailTab" | "setDetailTab"
 >) {
+  const { t } = useTranslation("share");
   if (!showDetailTabs) return null;
 
   return (
     <div
       role="tablist"
-      aria-label="帳本操作"
+      aria-label={t("tabs.ariaLabel")}
       style={{
         display: "flex",
         gap: 2,
@@ -46,7 +48,7 @@ export function LedgerBooksDetailTabStrip({
           onClick={() => setDetailTab("expense")}
           style={tabBtnStyle(activeDetailTab === "expense")}
         >
-          新增支出
+          {t("tabs.expense")}
         </button>
       ) : null}
       <button
@@ -56,7 +58,7 @@ export function LedgerBooksDetailTabStrip({
         onClick={() => setDetailTab("members")}
         style={tabBtnStyle(activeDetailTab === "members")}
       >
-        成員與邀請
+        {t("tabs.members")}
       </button>
       <button
         type="button"
@@ -65,7 +67,7 @@ export function LedgerBooksDetailTabStrip({
         onClick={() => setDetailTab("categories")}
         style={tabBtnStyle(activeDetailTab === "categories")}
       >
-        帳本科目
+        {t("tabs.categories")}
       </button>
     </div>
   );

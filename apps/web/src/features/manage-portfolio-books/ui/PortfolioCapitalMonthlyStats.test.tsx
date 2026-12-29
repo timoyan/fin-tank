@@ -1,5 +1,6 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { setLocale } from "@/shared/i18n";
 import { PortfolioCapitalMonthlyStats } from "./PortfolioCapitalMonthlyStats";
 
 afterEach(() => {
@@ -109,5 +110,28 @@ describe("PortfolioCapitalMonthlyStats — 月盈虧合計", () => {
     const header = screen.getByTestId("month-pnl-total-header-2026-08");
     expect(within(header).getByText("月盈虧合計")).toBeTruthy();
     expect(header.textContent).toMatch(/0/);
+  });
+
+  it("switches table headers live to en while preserving party names verbatim", async () => {
+    render(
+      <PortfolioCapitalMonthlyStats
+        partyMonthResult={multiPartyResult}
+        partyOptions={partyOptions}
+        bookCcy="TWD"
+        isMobile={false}
+      />,
+    );
+
+    expect(screen.getByText("月盈虧合計")).toBeTruthy();
+
+    await act(async () => {
+      await setLocale("en");
+    });
+
+    const table = screen.getByRole("table");
+    const headers = within(table).getAllByRole("columnheader");
+    expect(headers[0]?.textContent).toContain("Month");
+    expect(headers[1]?.textContent).toContain("Monthly P&L total");
+    expect(headers[2]?.textContent).toContain("Alice Monthly P&L");
   });
 });

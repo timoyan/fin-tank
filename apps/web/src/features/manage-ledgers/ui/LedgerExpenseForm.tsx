@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { AuthUser } from "@/shared/auth/authApi";
 import type { LedgerExpense } from "@/shared/model/finance/types";
 import { LedgerExpenseBasics } from "./LedgerExpenseBasics";
@@ -30,6 +31,7 @@ export default function LedgerExpenseForm({
   user = null,
   readOnly = false,
 }: LedgerExpenseFormProps) {
+  const { t } = useTranslation("share");
   const form = useLedgerExpenseFormState({
     ledgerId,
     defaultDate,
@@ -137,31 +139,35 @@ export default function LedgerExpenseForm({
       />
 
       <LedgerSplitEditor
-        title={form.isIncome ? "撥入（實付）" : "實付"}
+        title={
+          form.isIncome
+            ? t("expenseForm.paidInTitle")
+            : t("expenseForm.paidTitle")
+        }
         helper={
           form.isIncome
-            ? "誰撥入多少；合計須等於台幣金額"
-            : "誰先付錢、各付多少；合計須等於成本（台幣＋手續費）"
+            ? t("expenseForm.paidInHelper")
+            : t("expenseForm.paidHelper")
         }
         rows={form.payRows}
         onChange={form.setPayRows}
         parties={form.parties}
         currentUserId={user?.id}
         cost={form.costPreview}
-        soloLabel={form.multi ? undefined : "本人"}
+        soloLabel={form.multi ? undefined : t("expenseForm.soloLabel")}
         showQuickEvenSplit={form.multi}
       />
 
       {!form.isIncome ? (
         <LedgerSplitEditor
-          title="分攤"
-          helper="誰該負擔多少；可只選部分對象；合計須等於成本"
+          title={t("expenseForm.shareTitle")}
+          helper={t("expenseForm.shareHelper")}
           rows={form.shareRows}
           onChange={form.setShareRows}
           parties={form.parties}
           currentUserId={user?.id}
           cost={form.costPreview}
-          soloLabel={form.multi ? undefined : "本人"}
+          soloLabel={form.multi ? undefined : t("expenseForm.soloLabel")}
           showQuickEvenSplit={form.multi}
           onCopyFromPay={form.multi ? form.copyShareFromPay : undefined}
         />
@@ -174,12 +180,12 @@ export default function LedgerExpenseForm({
       ) : null}
 
       <label style={{ fontSize: "0.7rem", color: "var(--ft-text-muted)" }}>
-        備註
+        {t("expenseForm.note")}
         <input
           type="text"
           value={form.desc}
           onChange={(e) => form.setDesc(e.target.value)}
-          placeholder="選填"
+          placeholder={t("expenseForm.notePlaceholder")}
           style={{ ...inputStyle, marginTop: 4 }}
         />
       </label>
@@ -216,7 +222,9 @@ export default function LedgerExpenseForm({
           fontWeight: 600,
         }}
       >
-        {form.isEditing ? "更新" : "儲存並繼續"}
+        {form.isEditing
+          ? t("expenseForm.submitUpdate")
+          : t("expenseForm.submitSaveContinue")}
       </button>
     </form>
   );

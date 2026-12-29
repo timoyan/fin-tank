@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { isLedgerStatusClosed } from "@/entities/ledger";
 import { LedgerBooksDetailTabs } from "./LedgerBooksDetailTabs";
 import { LedgerBooksDrawerHeader } from "./LedgerBooksDrawerHeader";
@@ -25,6 +26,7 @@ export default function LedgerBooksDrawer({
   startCreating = false,
   onLedgerSelected,
 }: LedgerBooksDrawerProps) {
+  const { t } = useTranslation("share");
   const s = useLedgerBooksDrawerState({
     isOpen,
     initialLedgerId,
@@ -158,10 +160,10 @@ export default function LedgerBooksDrawer({
     ) : selectedLedger ? (
       <p style={{ fontSize: "0.8rem", color: "var(--ft-text-faint)" }}>
         {isLedgerStatusClosed(selectedLedger.status)
-          ? "帳本已關閉：點擊左側明細可查看（含收據）。"
+          ? t("drawer.readOnlyClosed")
           : selectedLedger.sharing_paused === 1
-            ? "擁有者已暫停共編：點擊左側明細可查看（含收據）。"
-            : "唯讀成員：點擊左側明細可查看（含收據），無法新增或修改。"}
+            ? t("drawer.readOnlyPaused")
+            : t("drawer.readOnlyMember")}
       </p>
     ) : null;
 
@@ -231,7 +233,7 @@ export default function LedgerBooksDrawer({
               fontSize: "0.9rem",
             }}
           >
-            <p style={{ margin: 0 }}>請從左側選擇一筆共享帳本檢視明細。</p>
+            <p style={{ margin: 0 }}>{t("drawer.selectPrompt")}</p>
           </div>
         ) : null}
 

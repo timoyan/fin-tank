@@ -58,6 +58,7 @@ Converge 後從 feature plan／research 抽出的**決策庫**（唯讀）。細
 | [164](./164-i18n-foundation-auth-shell.md) | 多國語言 Phase 1（`i18next` 雙層動態 chunk 切分、客戶端 `ft-locale` 偵測與降級、登入／側欄／設定／手機帳號語系切換與 `check:i18n` CI 守門） |
 | [165](./165-i18n-dashboard-personal-ledger.md) | 多國語言 Phase 2（`dashboard`/`ledger`/`tanks`/`report` 四組按需語言包、預設水箱／資金類型純 UI 顯示層對應零 D1 異動、即時語系 `useMemo` 響應與雙語測試預載） |
 | [166](./166-i18n-portfolio-loans-schedules-retirement.md) | 多國語言 Phase 3（`portfolio`/`loans`/`schedules`/`retirement`/`tools` 五組按需語言包、`t` 注入純函式即時響應、命令面板雙向搜尋與個人貸款時間軸／CSV 前端邊界） |
+| [167](./167-i18n-shared-ledgers-portfolio-books.md) | 多國語言 Phase 4（`share`/`portfolioBooks` 按需語言包、`common:inviteAccept.*` 冷啟動邀請提示、共享殼層與收據 helper 雙語化及動態 getter API fallback） |
 
 現況架構總覽：[../react-query-read-model.md](../react-query-read-model.md)、[../store.md](../store.md)。結構下一刀：[../codebase-health.md](../codebase-health.md)。
 

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { isMultiMemberLedger } from "@/shared/ledger/ledgerMembership";
 import { formatMoney } from "@/shared/lib/formatMoney";
@@ -33,6 +34,7 @@ export default function LedgerBooksPanel({
   onSelectLedger,
   onCreateNew,
 }: LedgerBooksPanelProps) {
+  const { t } = useTranslation("share");
   const { user } = useApp();
   const {
     ledgers,
@@ -146,19 +148,19 @@ export default function LedgerBooksPanel({
 
   return (
     <ShareBooksPanelShell
-      title="共享帳本"
-      subtitle="獨立共享帳本流水；點選後檢視與記帳，可切換檢視已關閉帳本。"
+      title={t("books.title")}
+      subtitle={t("books.subtitle")}
       loadError={loadError}
       onCreateNew={onCreateNew}
       statusFilter={statusFilter}
       onStatusFilterChange={setStatusFilter}
       openCount={activeLedgers.length}
       closedCount={closedLedgers.length}
-      filterGroupLabel="帳本狀態篩選"
-      closedFilterLabel="已關閉帳本"
+      filterGroupLabel={t("books.filterGroupLabel")}
+      closedFilterLabel={t("books.closedFilterLabel")}
       isEmpty={displayedLedgers.length === 0}
-      emptyOpenMessage="尚無共享帳本。點「新增」建立。"
-      emptyClosedMessage="目前沒有已關閉的共享帳本。"
+      emptyOpenMessage={t("books.emptyOpen")}
+      emptyClosedMessage={t("books.emptyClosed")}
     >
       {displayedLedgers.map((ledger) => {
         const totals = listTotalsById.get(ledger.id);
@@ -211,7 +213,7 @@ export default function LedgerBooksPanel({
                       color: "var(--ft-accent-text)",
                     }}
                   >
-                    共享
+                    {t("books.badgeShared")}
                   </span>
                 ) : null}
                 {ledger.sharing_paused === 1 ? (
@@ -222,7 +224,7 @@ export default function LedgerBooksPanel({
                       color: "var(--ft-warning)",
                     }}
                   >
-                    已暫停
+                    {t("books.badgePaused")}
                   </span>
                 ) : null}
               </div>
@@ -235,7 +237,7 @@ export default function LedgerBooksPanel({
                       : "var(--ft-text-faint)",
                   }}
                 >
-                  支出{" "}
+                  {t("books.expenseLabel")}{" "}
                   {isPreviewed ? formatMoney(totals.expenseTWD, "TWD") : "—"}
                 </div>
                 <div
@@ -246,7 +248,7 @@ export default function LedgerBooksPanel({
                       : "var(--ft-text-faint)",
                   }}
                 >
-                  收入{" "}
+                  {t("books.incomeLabel")}{" "}
                   {isPreviewed ? formatMoney(totals.incomeTWD, "TWD") : "—"}
                 </div>
                 <div
@@ -258,7 +260,8 @@ export default function LedgerBooksPanel({
                     fontSize: "0.85rem",
                   }}
                 >
-                  淨額 {isPreviewed ? formatMoney(totals.netTWD, "TWD") : "—"}
+                  {t("books.netLabel")}{" "}
+                  {isPreviewed ? formatMoney(totals.netTWD, "TWD") : "—"}
                 </div>
                 <div
                   style={{
@@ -266,7 +269,9 @@ export default function LedgerBooksPanel({
                     color: "var(--ft-text-faint)",
                   }}
                 >
-                  {isPreviewed ? totals.count : "—"} 筆
+                  {isPreviewed
+                    ? t("books.entryCount", { count: totals.count })
+                    : t("books.entryCountUnknown")}
                 </div>
               </div>
             </div>
@@ -284,8 +289,12 @@ export default function LedgerBooksPanel({
                   color: "var(--ft-text-faint)",
                 }}
               >
-                {ledger.start_date}
-                {ledger.end_date ? ` ～ ${ledger.end_date}` : " ～"}
+                {ledger.end_date
+                  ? t("shell.dateRange", {
+                      start: ledger.start_date,
+                      end: ledger.end_date,
+                    })
+                  : t("shell.dateRangeOpen", { start: ledger.start_date })}
               </div>
               <span
                 style={
@@ -294,7 +303,9 @@ export default function LedgerBooksPanel({
                     : shareCardStatusOpenStyle
                 }
               >
-                {isLedgerStatusClosed(ledger.status) ? "已關閉" : "進行中"}
+                {isLedgerStatusClosed(ledger.status)
+                  ? t("books.statusClosed")
+                  : t("books.statusOpen")}
               </span>
             </div>
           </button>

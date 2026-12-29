@@ -1,5 +1,6 @@
 import type React from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import type { LedgerMember } from "@/entities/ledger";
 import {
   canEditLedger,
@@ -63,6 +64,7 @@ export function LedgerBooksMobileDialogs({
   membersPanel,
   categoriesPanel,
 }: LedgerBooksMobileDialogsProps) {
+  const { t } = useTranslation("share");
   const addExpenseRef = useOverlayFocus(
     Boolean(isMobile && addExpenseOpen && selectedLedger),
     () => setAddExpenseOpen(false),
@@ -109,7 +111,7 @@ export function LedgerBooksMobileDialogs({
               ref={addExpenseRef}
               role="dialog"
               aria-modal="true"
-              aria-label="新增支出"
+              aria-label={t("mobileDialogs.addExpense")}
               tabIndex={-1}
               style={{
                 position: "fixed",
@@ -147,11 +149,11 @@ export function LedgerBooksMobileDialogs({
                     color: "var(--ft-accent-text)",
                   }}
                 >
-                  新增支出
+                  {t("mobileDialogs.addExpense")}
                 </span>
                 <button
                   type="button"
-                  aria-label="關閉"
+                  aria-label={t("mobileDialogs.close")}
                   onClick={() => setAddExpenseOpen(false)}
                   style={{
                     background: "transparent",
@@ -205,7 +207,7 @@ export function LedgerBooksMobileDialogs({
               ref={editExpenseRef}
               role="dialog"
               aria-modal="true"
-              aria-label="修正明細"
+              aria-label={t("mobileDialogs.editEntry")}
               tabIndex={-1}
               style={{
                 position: "fixed",
@@ -244,12 +246,12 @@ export function LedgerBooksMobileDialogs({
                   }}
                 >
                   {editingExpense.entry_type === "income"
-                    ? "修正收入"
-                    : "修正支出"}
+                    ? t("mobileDialogs.editIncome")
+                    : t("mobileDialogs.editExpense")}
                 </span>
                 <button
                   type="button"
-                  aria-label="關閉"
+                  aria-label={t("mobileDialogs.close")}
                   onClick={() => setEditingExpenseId(null)}
                   style={{
                     background: "transparent",
@@ -315,7 +317,7 @@ export function LedgerBooksMobileDialogs({
               ref={manageRef}
               role="dialog"
               aria-modal="true"
-              aria-label="帳本管理"
+              aria-label={t("mobileDialogs.manage")}
               tabIndex={-1}
               style={{
                 position: "fixed",
@@ -353,11 +355,11 @@ export function LedgerBooksMobileDialogs({
                     color: "var(--ft-accent-pale)",
                   }}
                 >
-                  帳本管理
+                  {t("mobileDialogs.manage")}
                 </span>
                 <button
                   type="button"
-                  aria-label="關閉"
+                  aria-label={t("mobileDialogs.close")}
                   onClick={() => setManageOpen(false)}
                   style={{
                     background: "transparent",
@@ -374,7 +376,7 @@ export function LedgerBooksMobileDialogs({
               </div>
               <div
                 role="tablist"
-                aria-label="帳本管理"
+                aria-label={t("mobileDialogs.manage")}
                 style={{
                   display: "flex",
                   gap: 2,
@@ -390,7 +392,7 @@ export function LedgerBooksMobileDialogs({
                   onClick={() => setManageTab("members")}
                   style={tabBtnStyle(manageTab === "members")}
                 >
-                  成員與邀請
+                  {t("tabs.members")}
                 </button>
                 <button
                   type="button"
@@ -399,7 +401,7 @@ export function LedgerBooksMobileDialogs({
                   onClick={() => setManageTab("categories")}
                   style={tabBtnStyle(manageTab === "categories")}
                 >
-                  帳本科目
+                  {t("tabs.categories")}
                 </button>
               </div>
               <div
@@ -437,7 +439,7 @@ export function LedgerBooksMobileDialogs({
                 ref={statsSheetRef}
                 role="dialog"
                 aria-modal="true"
-                aria-label="帳本統計"
+                aria-label={t("mobileDialogs.stats")}
                 tabIndex={-1}
                 style={{
                   position: "fixed",
@@ -475,11 +477,11 @@ export function LedgerBooksMobileDialogs({
                       color: "var(--ft-accent-text)",
                     }}
                   >
-                    統計
+                    {t("mobileDialogs.statsShort")}
                   </span>
                   <button
                     type="button"
-                    aria-label="關閉"
+                    aria-label={t("mobileDialogs.close")}
                     onClick={() => setStatsOpen(false)}
                     style={{
                       background: "transparent",
@@ -522,7 +524,7 @@ export function LedgerBooksMobileDialogs({
                 className="drawer-panel open"
                 role="dialog"
                 aria-modal="true"
-                aria-label="統計明細"
+                aria-label={t("mobileDialogs.statsDetail")}
                 tabIndex={-1}
                 style={{
                   maxWidth: "min(96vw, 440px)",
@@ -548,11 +550,11 @@ export function LedgerBooksMobileDialogs({
                       color: "var(--ft-accent-text)",
                     }}
                   >
-                    統計明細
+                    {t("mobileDialogs.statsDetail")}
                   </span>
                   <button
                     type="button"
-                    aria-label="關閉"
+                    aria-label={t("mobileDialogs.close")}
                     onClick={() => setStatsOpen(false)}
                     style={{
                       background: "transparent",

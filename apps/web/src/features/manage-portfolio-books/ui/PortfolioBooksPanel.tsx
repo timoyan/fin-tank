@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import {
   MAX_MEMBER_ROSTER_BATCH,
@@ -27,6 +28,7 @@ export default function PortfolioBooksPanel({
   onSelectBook,
   onCreateNew,
 }: PortfolioBooksPanelProps) {
+  const { t } = useTranslation("portfolioBooks");
   const { user } = useApp();
   const { portfolioBooks, portfolioMembers: storePortfolioMembers } =
     useFinanceStore(
@@ -83,19 +85,19 @@ export default function PortfolioBooksPanel({
 
   return (
     <ShareBooksPanelShell
-      title="共享投資簿"
-      subtitle="簿內資本與成員協作不影響個人水箱。點選後檢視資本帳戶，可切換檢視已關閉投資簿。"
+      title={t("books.title")}
+      subtitle={t("books.subtitle")}
       loadError={loadError}
       onCreateNew={onCreateNew}
       statusFilter={statusFilter}
       onStatusFilterChange={setStatusFilter}
       openCount={activeBooks.length}
       closedCount={closedBooks.length}
-      filterGroupLabel="投資簿狀態篩選"
-      closedFilterLabel="已關閉投資簿"
+      filterGroupLabel={t("books.filterGroupLabel")}
+      closedFilterLabel={t("books.closedFilterLabel")}
       isEmpty={displayedBooks.length === 0}
-      emptyOpenMessage="尚無投資簿。點「新增」建立。"
-      emptyClosedMessage="目前沒有已關閉的共享投資簿。"
+      emptyOpenMessage={t("books.emptyOpen")}
+      emptyClosedMessage={t("books.emptyClosed")}
     >
       {displayedBooks.map((book) => {
         const members = portfolioMembers.filter((m) => m.book_id === book.id);
@@ -156,7 +158,7 @@ export default function PortfolioBooksPanel({
                       color: "var(--ft-accent-text)",
                     }}
                   >
-                    共享
+                    {t("books.badgeShared")}
                   </span>
                 ) : null}
                 {book.sharing_paused === 1 ? (
@@ -167,7 +169,7 @@ export default function PortfolioBooksPanel({
                       color: "var(--ft-warning)",
                     }}
                   >
-                    已暫停
+                    {t("books.badgePaused")}
                   </span>
                 ) : null}
               </div>
@@ -176,11 +178,11 @@ export default function PortfolioBooksPanel({
                   closed ? shareCardStatusClosedStyle : shareCardStatusOpenStyle
                 }
               >
-                {closed ? "已關閉" : "進行中"}
+                {closed ? t("books.statusClosed") : t("books.statusOpen")}
               </span>
             </div>
             <div style={{ fontSize: "0.7rem", color: "var(--ft-text-faint)" }}>
-              簿內操作不扣個人水箱
+              {t("books.separateHint")}
             </div>
           </button>
         );

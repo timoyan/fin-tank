@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import {
   canEditLedger,
@@ -44,6 +45,7 @@ export function useLedgerBooksDrawerState({
   startCreating = false,
   onLedgerSelected,
 }: UseLedgerBooksDrawerStateParams) {
+  const { t } = useTranslation("share");
   const { user, triggerSync, isMobile } = useApp();
   const catalogEnabled = useCatalogSessionEnabled();
   const state = useFinanceStore(
@@ -409,7 +411,7 @@ export function useLedgerBooksDrawerState({
     e.preventDefault();
     if (!name.trim()) return;
     if (endDate && endDate < startDate) {
-      setCreateDateError("結束日不得早於開始日");
+      setCreateDateError(t("createForm.endBeforeStart"));
       return;
     }
     setCreateDateError(null);
@@ -461,13 +463,11 @@ export function useLedgerBooksDrawerState({
         selectedLedger.owner_user_id,
       )
     ) {
-      window.alert("僅帳本擁有者可關閉帳本");
+      window.alert(t("drawer.onlyOwnerCanClose"));
       return;
     }
     if (
-      !window.confirm(
-        `確定關閉共享帳本「${selectedLedger.name}」？關閉後所有人皆無法再編輯，並移至「已關閉帳本」列表；擁有者可於明細右上角或設定「共享帳本」重新開啟。`,
-      )
+      !window.confirm(t("drawer.confirmClose", { name: selectedLedger.name }))
     ) {
       return;
     }
@@ -492,13 +492,11 @@ export function useLedgerBooksDrawerState({
         selectedLedger.owner_user_id,
       )
     ) {
-      window.alert("僅帳本擁有者可重新開啟帳本");
+      window.alert(t("drawer.onlyOwnerCanReopen"));
       return;
     }
     if (
-      !window.confirm(
-        `重新開啟共享帳本「${selectedLedger.name}」？開啟後將回到進行中列表並可編輯。`,
-      )
+      !window.confirm(t("drawer.confirmReopen", { name: selectedLedger.name }))
     ) {
       return;
     }

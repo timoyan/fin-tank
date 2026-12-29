@@ -11,7 +11,9 @@ export type I18nNamespace =
   | "loans"
   | "schedules"
   | "retirement"
-  | "tools";
+  | "tools"
+  | "share"
+  | "portfolioBooks";
 
 export const SUPPORTED_LOCALES: readonly SupportedLocale[] = [
   "en",
@@ -31,6 +33,8 @@ export const I18N_NAMESPACES: readonly I18nNamespace[] = [
   "schedules",
   "retirement",
   "tools",
+  "share",
+  "portfolioBooks",
 ] as const;
 
 export const DEFAULT_LOCALE: SupportedLocale = "en";

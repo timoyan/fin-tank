@@ -1,3 +1,4 @@
+import { i18n } from "@/shared/i18n";
 import {
   ledgerExpenseCostTwd,
   primaryPayerUserId,
@@ -57,12 +58,12 @@ function resolveSource(
   return "manual";
 }
 
-const SPLIT_ERR_MSG: Record<string, string> = {
-  pay_splits_required: "請至少指定一位實付／撥入人",
-  pay_splits_sum: "實付合計須等於成本（台幣＋手續費）",
-  cost_shares_required: "請至少指定一位分攤人",
-  cost_shares_sum: "分攤合計須等於成本",
-  split_user_not_member: "實付／分攤對象必須是帳本成員或分攤對象",
+const SPLIT_ERR_KEY: Record<string, string> = {
+  pay_splits_required: "share:validation.paySplitsRequired",
+  pay_splits_sum: "share:validation.paySplitsSum",
+  cost_shares_required: "share:validation.costSharesRequired",
+  cost_shares_sum: "share:validation.costSharesSum",
+  split_user_not_member: "share:validation.splitUserNotMember",
 };
 
 /** 純驗證＋組裝；不呼叫 store／不設 flash */
@@ -138,7 +139,7 @@ export function buildLedgerExpenseSavePayload(
   const payStruct = safeParseSchema(
     MoneySplitsArraySchema,
     paySplits,
-    "實付／撥入分攤格式不正確",
+    i18n.t("share:validation.paySplitsInvalid"),
   );
   if (!payStruct.ok) {
     return { ok: false, message: payStruct.message };
@@ -146,7 +147,7 @@ export function buildLedgerExpenseSavePayload(
   const shareStruct = safeParseSchema(
     MoneySplitsArraySchema,
     costShares,
-    "分攤格式不正確",
+    i18n.t("share:validation.costSharesInvalid"),
   );
   if (!shareStruct.ok) {
     return { ok: false, message: shareStruct.message };
@@ -160,14 +161,17 @@ export function buildLedgerExpenseSavePayload(
     memberIds: memberIds && memberIds.size > 0 ? memberIds : null,
   });
   if (err) {
+    const key = SPLIT_ERR_KEY[err];
     return {
       ok: false,
-      message: SPLIT_ERR_MSG[err] || "實付／分攤金額不正確",
+      message: key ? i18n.t(key) : i18n.t("share:validation.splitsInvalid"),
     };
   }
 
   const primaryId = primaryPayerUserId(paySplits);
-  const payerLabel = multi ? partyLabelFor(primaryId) : "本人";
+  const payerLabel = multi
+    ? partyLabelFor(primaryId)
+    : i18n.t("share:expenseForm.soloLabel");
   const nextReceipts = isEditing ? receipts : [];
   const source = resolveSource(nextReceipts, entrySource);
 

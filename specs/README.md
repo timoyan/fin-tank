@@ -58,6 +58,7 @@ Spec Kit 執行期產出在 `specs/<feature>/`（`spec.md`／`plan.md`／`tasks.
 | [164-i18n-foundation-auth-shell.md](./164-i18n-foundation-auth-shell.md) | 多國語言支援 Phase 1（Foundation + Auth + Shell：`i18next` 雙層按需載入、日期／數字格式 helper、CI `check:i18n`、語系切換器與認證／殼層／設定外框雙語化） |
 | [165-i18n-dashboard-personal-ledger.md](./165-i18n-dashboard-personal-ledger.md) | 多國語言支援 Phase 2（Dashboard & Personal Ledger：`dashboard`/`ledger`/`tanks`/`report` 按需語言包、預設水箱類型純 UI 雙語顯示映射、個人總覽／流水／記帳表單／帳戶科目管理與月報雙語化） |
 | [166-i18n-portfolio-loans-schedules-retirement.md](./166-i18n-portfolio-loans-schedules-retirement.md) | 多國語言支援 Phase 3（Portfolio, Loans, Schedules, Retirement & Tools：`portfolio`/`loans`/`schedules`/`retirement`/`tools` 五組按需語言包、個人持倉／貸款／排程／退休試算／命令面板雙向搜尋與 CSV 匯出雙語化） |
+| [167-i18n-shared-ledgers-portfolio-books.md](./167-i18n-shared-ledgers-portfolio-books.md) | 多國語言支援 Phase 4（Shared Ledgers & Portfolio Books：`share`/`portfolioBooks` 按需語言包、`common:inviteAccept.*` 冷啟動邀請提示、`/share` 共享帳本／收據／邀請／共享投資簿與共享殼層雙語化） |
 | [080-native-login.md](./080-native-login.md)–[084-native-transfer-payoff.md](./084-native-transfer-payoff.md) | Expo 登入／記帳／調撥繳卡 |
 
 ## 審查稿／總覽稿（尚未進 Spec Kit 或總覽索引）

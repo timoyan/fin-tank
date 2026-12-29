@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { errorMessage } from "@/shared/lib/errorMessage";
 import type {
   LedgerEntryType,
@@ -66,6 +67,7 @@ export function useLedgerExpenseReceipts({
   isIncome,
   saveLedgerExpense,
 }: UseLedgerExpenseReceiptsParams) {
+  const { t } = useTranslation("share");
   const [receiptBusy, setReceiptBusy] = useState(false);
   const [receiptError, setReceiptError] = useState<string | null>(null);
   const [receiptErrorExpenseId, setReceiptErrorExpenseId] = useState(expenseId);
@@ -96,19 +98,21 @@ export function useLedgerExpenseReceipts({
   const handleReceiptFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     if (!navigator.onLine) {
-      setReceiptError("需連線才能上傳收據（離線不排隊）");
+      setReceiptError(t("receipts.offlineUpload"));
       return;
     }
     setReceiptError(null);
 
     if (!isEditing || !editing) {
-      setReceiptError("請先儲存流水，再開啟「修正」後上傳收據");
+      setReceiptError(t("receipts.saveFirstError"));
       return;
     }
 
     const remaining = MAX_RECEIPTS_PER_EXPENSE - receipts.length;
     if (remaining <= 0) {
-      setReceiptError(`最多 ${MAX_RECEIPTS_PER_EXPENSE} 張`);
+      setReceiptError(
+        t("receipts.maxCountError", { max: MAX_RECEIPTS_PER_EXPENSE }),
+      );
       return;
     }
 
@@ -134,7 +138,7 @@ export function useLedgerExpenseReceipts({
           const usage = await fetchReceiptUsage();
           setReceiptUsage(usage);
         } catch (err) {
-          setReceiptError(errorMessage(err, "有一張上傳失敗"));
+          setReceiptError(errorMessage(err, t("receipts.oneUploadFailed")));
         }
       }
       setReceipts(next);
@@ -171,7 +175,7 @@ export function useLedgerExpenseReceipts({
 
   const handleDeleteReceipt = async (receiptId: string) => {
     if (!navigator.onLine) {
-      setReceiptError("需連線才能刪除收據");
+      setReceiptError(t("receipts.offlineDelete"));
       return;
     }
     setReceiptBusy(true);
@@ -191,7 +195,7 @@ export function useLedgerExpenseReceipts({
         });
       }
     } catch (err) {
-      setReceiptError(errorMessage(err, "刪除失敗"));
+      setReceiptError(errorMessage(err, t("receipts.deleteFailed")));
     } finally {
       setReceiptBusy(false);
     }

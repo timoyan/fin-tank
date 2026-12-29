@@ -2,6 +2,7 @@ import { cleanup, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useInviteAcceptOnLoad } from "@/app/useInviteAcceptOnLoad";
+import { setLocale } from "@/shared/i18n";
 
 const acceptLedgerInvite = vi.fn();
 const acceptPortfolioInvite = vi.fn();
@@ -110,5 +111,44 @@ describe("useInviteAcceptOnLoad", () => {
     });
     expect(logoutRequest).not.toHaveBeenCalled();
     expect(triggerSync).not.toHaveBeenCalled();
+  });
+
+  it("alerts localized messages in en for ledger and portfolio book invites", async () => {
+    await setLocale("en");
+    acceptLedgerInvite.mockResolvedValue({
+      ledger_id: "l1",
+      role: "editor",
+      already_member: true,
+    });
+    const triggerSync = vi.fn();
+    render(
+      <MemoryRouter initialEntries={["/?invite=tok-en"]}>
+        <Harness triggerSync={triggerSync} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(window.alert).toHaveBeenCalledWith(
+        "You are already a member of this shared ledger",
+      );
+    });
+
+    cleanup();
+    acceptPortfolioInvite.mockResolvedValue({
+      book_id: "b1",
+      role: "editor",
+      already_member: false,
+    });
+    render(
+      <MemoryRouter initialEntries={["/?bookInvite=tok-en-book"]}>
+        <Harness triggerSync={triggerSync} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(window.alert).toHaveBeenCalledWith(
+        "Joined portfolio book. Syncing…",
+      );
+    });
   });
 });

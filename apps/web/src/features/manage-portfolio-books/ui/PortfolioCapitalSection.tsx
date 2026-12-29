@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type {
   getBookCapitalEventRows,
   PortfolioCapitalMonthByPartyResult,
@@ -29,6 +30,7 @@ export function PortfolioCapitalSection({
   isMobile,
   labelForEvent,
 }: Props) {
+  const { t } = useTranslation("portfolioBooks");
   const [activeTab, setActiveTab] = useState<"details" | "monthly">("details");
 
   return (
@@ -52,7 +54,7 @@ export function PortfolioCapitalSection({
       >
         <div
           role="tablist"
-          aria-label="資本流水檢視切換"
+          aria-label={t("capital.sectionSwitchAria")}
           style={{ display: "flex", gap: 2 }}
         >
           <button
@@ -62,7 +64,7 @@ export function PortfolioCapitalSection({
             onClick={() => setActiveTab("details")}
             style={tabBtnStyle(activeTab === "details")}
           >
-            明細
+            {t("capital.tabDetails")}
           </button>
           <button
             type="button"
@@ -71,7 +73,7 @@ export function PortfolioCapitalSection({
             onClick={() => setActiveTab("monthly")}
             style={tabBtnStyle(activeTab === "monthly")}
           >
-            月統計
+            {t("capital.tabMonthly")}
           </button>
         </div>
       </div>

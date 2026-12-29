@@ -1,9 +1,10 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PortfolioBooksPanel from "@/features/manage-portfolio-books/ui/PortfolioBooksPanel";
+import { setLocale } from "@/shared/i18n";
 import { setPersonalReadsReady } from "@/shared/lib/personalReadsGate";
 import { setShareLedgerReadsReady } from "@/shared/lib/shareLedgerReadsGate";
 import { DEFAULT_STATE } from "@/shared/model/finance/persistMerge";
@@ -106,5 +107,31 @@ describe("PortfolioBooksPanel", () => {
 
     await user.click(screen.getByText("封存投資簿"));
     expect(onSelectBook).toHaveBeenCalledWith("B-closed");
+  });
+
+  it("switches UI chrome live to en while preserving user-authored book names verbatim", async () => {
+    render(<PortfolioBooksPanel onSelectBook={vi.fn()} />, {
+      wrapper: wrapperFor(),
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText("進行中投資簿")).toBeInTheDocument();
+      expect(screen.getByText("共享投資簿")).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      await setLocale("en");
+    });
+
+    expect(screen.getByText("Shared Portfolio Books")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "New" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Active (1)" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Closed books (1)" }),
+    ).toBeInTheDocument();
+    // User-authored book name stays verbatim
+    expect(screen.getByText("進行中投資簿")).toBeInTheDocument();
   });
 });

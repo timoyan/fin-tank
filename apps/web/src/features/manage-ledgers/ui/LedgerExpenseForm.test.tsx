@@ -1,5 +1,6 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setLocale } from "@/shared/i18n";
 import { DEFAULT_STATE } from "@/shared/model/finance/persistMerge";
 import { useFinanceStore } from "@/shared/model/finance/store";
 import type { LedgerExpense } from "@/shared/model/finance/types";
@@ -134,5 +135,30 @@ describe("LedgerExpenseForm", () => {
     }) as HTMLElement;
     expect(currencySelect.textContent).toContain("CAD");
     expect(screen.getByDisplayValue("50")).toBeTruthy();
+  });
+
+  it("switches form chrome live to en while keeping user-authored description verbatim", async () => {
+    render(
+      withQueryClient(
+        <LedgerExpenseForm
+          ledgerId="led-1"
+          editing={editing}
+          user={{ id: "u1", nickname: "甲", email: "a@b.c" }}
+        />,
+      ),
+    );
+
+    expect(screen.getByRole("button", { name: "更新" })).toBeTruthy();
+    expect(screen.getByDisplayValue("便當")).toBeTruthy();
+
+    await act(async () => {
+      await setLocale("en");
+    });
+
+    expect(screen.getByRole("button", { name: "Update" })).toBeTruthy();
+    expect(screen.getByText("Edit expense")).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Currency" })).toBeTruthy();
+    // User-authored expense memo stays verbatim
+    expect(screen.getByDisplayValue("便當")).toBeTruthy();
   });
 });

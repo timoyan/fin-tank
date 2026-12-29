@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import AppSelect from "@/shared/ui/AppSelect";
 import { DateField } from "@/shared/ui/DateField";
 
@@ -27,6 +28,7 @@ export function LedgerExpenseBasics({
   onDateChange: (v: string) => void;
   onCategoryChange: (v: string) => void;
 }) {
+  const { t } = useTranslation("share");
   const dateId = useId();
   return (
     <>
@@ -47,20 +49,20 @@ export function LedgerExpenseBasics({
         >
           {isEditing
             ? isIncome
-              ? "修正收入"
-              : "修正支出"
+              ? t("expenseForm.titleEditIncome")
+              : t("expenseForm.titleEditExpense")
             : isIncome
-              ? "新增收入（連續記帳）"
-              : "新增支出（連續記帳）"}
+              ? t("expenseForm.titleAddIncome")
+              : t("expenseForm.titleAddExpense")}
         </div>
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
           {flash ? (
             <span style={{ fontSize: "0.7rem", color: "var(--ft-success)" }}>
-              已儲存
+              {t("expenseForm.saved")}
             </span>
           ) : (
             <span style={{ fontSize: "0.7rem", color: "var(--ft-text-faint)" }}>
-              外幣可自動換算台幣
+              {t("expenseForm.autoConvertHint")}
             </span>
           )}
           {isEditing && onCancelEdit && (
@@ -76,7 +78,7 @@ export function LedgerExpenseBasics({
                 fontSize: "0.7rem",
               }}
             >
-              取消修正
+              {t("expenseForm.cancelEdit")}
             </button>
           )}
         </div>
@@ -84,7 +86,7 @@ export function LedgerExpenseBasics({
 
       <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
         <span style={{ fontSize: "0.7rem", color: "var(--ft-text-muted)" }}>
-          類型
+          {t("expenseForm.type")}
         </span>
         <button
           type="button"
@@ -101,7 +103,7 @@ export function LedgerExpenseBasics({
             cursor: "pointer",
           }}
         >
-          支出
+          {t("expenseForm.expense")}
         </button>
         <button
           type="button"
@@ -118,7 +120,7 @@ export function LedgerExpenseBasics({
             cursor: "pointer",
           }}
         >
-          收入
+          {t("expenseForm.income")}
         </button>
       </div>
 
@@ -127,7 +129,7 @@ export function LedgerExpenseBasics({
           htmlFor={dateId}
           style={{ flex: 1, fontSize: "0.7rem", color: "var(--ft-text-muted)" }}
         >
-          日期
+          {t("expenseForm.date")}
           <div style={{ marginTop: 4 }}>
             <DateField
               id={dateId}
@@ -140,15 +142,15 @@ export function LedgerExpenseBasics({
         <div
           style={{ flex: 1, fontSize: "0.7rem", color: "var(--ft-text-muted)" }}
         >
-          <span>科目</span>
+          <span>{t("expenseForm.category")}</span>
           <div style={{ marginTop: 4 }}>
             <AppSelect
               value={categoryId}
               onChange={onCategoryChange}
               options={categoryOptions}
-              placeholder="帳本科目"
+              placeholder={t("expenseForm.categoryPlaceholder")}
               required
-              aria-label="帳本科目"
+              aria-label={t("expenseForm.categoryPlaceholder")}
             />
           </div>
         </div>

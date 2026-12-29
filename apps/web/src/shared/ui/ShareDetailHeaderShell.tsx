@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 
 export type ShareDetailHeaderShellProps = {
   isMobile: boolean;
@@ -50,7 +51,7 @@ export function ShareDetailHeaderShell({
   onBackToList,
   onMobileBack,
   onClose,
-  closeAriaLabel = "關閉",
+  closeAriaLabel,
   showAboveTitleBack = false,
   showRightBackButton = false,
   showDesktopCloseButton = false,
@@ -59,12 +60,17 @@ export function ShareDetailHeaderShell({
   subtitle,
   mobileSubtitle,
   showCloseContainer = false,
-  closeContainerLabel = "關閉",
+  closeContainerLabel,
   onCloseContainer,
   showReopenContainer = false,
-  reopenContainerLabel = "重新開啟",
+  reopenContainerLabel,
   onReopenContainer,
 }: ShareDetailHeaderShellProps) {
+  const { t } = useTranslation(["common", "share"]);
+  const resolvedCloseAriaLabel = closeAriaLabel ?? t("common:close");
+  const resolvedCloseContainerLabel = closeContainerLabel ?? t("common:close");
+  const resolvedReopenContainerLabel =
+    reopenContainerLabel ?? t("share:shell.reopen");
   const compact = isMobile && isInline;
 
   const ownerStatusAction =
@@ -85,7 +91,7 @@ export function ShareDetailHeaderShell({
           flexShrink: 0,
         }}
       >
-        {closeContainerLabel}
+        {resolvedCloseContainerLabel}
       </button>
     ) : showReopenContainer && onReopenContainer ? (
       <button
@@ -104,7 +110,7 @@ export function ShareDetailHeaderShell({
           flexShrink: 0,
         }}
       >
-        {reopenContainerLabel}
+        {resolvedReopenContainerLabel}
       </button>
     ) : null;
 
@@ -204,14 +210,14 @@ export function ShareDetailHeaderShell({
                   fontSize: "0.75rem",
                 }}
               >
-                ← 列表
+                {t("share:shell.backShort")}
               </button>
             ) : null}
             {showDesktopCloseButton ? (
               <button
                 type="button"
                 onClick={onClose}
-                aria-label={closeAriaLabel}
+                aria-label={resolvedCloseAriaLabel}
                 style={{
                   background: "transparent",
                   border: "none",

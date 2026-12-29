@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import type { AuthUser } from "@/shared/auth/authApi";
 import type {
   PortfolioCapitalEvent,
@@ -33,6 +34,7 @@ export default function PortfolioCapitalEntryDialog({
   participants,
   capitalEvents,
 }: Props) {
+  const { t } = useTranslation("portfolioBooks");
   if (!open) return null;
 
   return createPortal(
@@ -47,7 +49,7 @@ export default function PortfolioCapitalEntryDialog({
       />
       <OverlayDialogSurface
         onClose={onClose}
-        label="記一筆資本"
+        label={t("capital.entryDialogTitle")}
         style={{
           position: "fixed",
           left: 0,
@@ -84,11 +86,11 @@ export default function PortfolioCapitalEntryDialog({
               color: "var(--ft-accent-pale)",
             }}
           >
-            記一筆資本
+            {t("capital.entryDialogTitle")}
           </span>
           <button
             type="button"
-            aria-label="關閉"
+            aria-label={t("capital.close")}
             onClick={onClose}
             style={{
               background: "transparent",

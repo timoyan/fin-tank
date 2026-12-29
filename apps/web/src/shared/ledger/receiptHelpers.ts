@@ -1,3 +1,4 @@
+import { i18n } from "@/shared/i18n";
 import type { LedgerReceiptMeta } from "@/shared/model/finance/types";
 
 export const MAX_RECEIPTS_PER_EXPENSE = 8;
@@ -9,9 +10,14 @@ export function receiptImageAlt(
   total: number,
   detail?: string,
 ): string {
-  const base = total > 1 ? `第 ${index + 1} 張收據` : "收據";
+  const base =
+    total > 1
+      ? i18n.t("share:receipts.altNumbered", { n: index + 1 })
+      : i18n.t("share:receipts.altSingle");
   const extra = detail?.replace(/\s+/g, " ").trim();
-  return extra ? `${base}，${extra}` : base;
+  return extra
+    ? i18n.t("share:receipts.altWithDetail", { base, detail: extra })
+    : base;
 }
 
 export function receiptGetPath(

@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 import { tabBtnStyle } from "./portfolioBooksDrawerStyles";
 
 export type PortfolioBookDetailTab = "capital" | "members";
@@ -14,14 +15,15 @@ type Props = {
 export default function PortfolioBookDetailTabs({
   detailTab,
   onDetailTabChange,
-  ariaLabel = "投資簿操作",
+  ariaLabel,
   tablistStyle,
   includeCapitalTab = false,
 }: Props) {
+  const { t } = useTranslation("portfolioBooks");
   return (
     <div
       role="tablist"
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? t("tabs.ariaLabel")}
       style={{
         display: "flex",
         gap: 2,
@@ -39,7 +41,7 @@ export default function PortfolioBookDetailTabs({
           onClick={() => onDetailTabChange("capital")}
           style={tabBtnStyle(detailTab === "capital")}
         >
-          資本帳戶
+          {t("tabs.capital")}
         </button>
       ) : null}
       <button
@@ -49,7 +51,7 @@ export default function PortfolioBookDetailTabs({
         onClick={() => onDetailTabChange("members")}
         style={tabBtnStyle(detailTab === "members")}
       >
-        成員與邀請
+        {t("tabs.members")}
       </button>
     </div>
   );

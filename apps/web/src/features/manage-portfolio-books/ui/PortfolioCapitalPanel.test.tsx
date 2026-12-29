@@ -1,7 +1,8 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthUser } from "@/shared/auth/authApi";
+import { setLocale } from "@/shared/i18n";
 import { useFinanceStore } from "@/shared/model/finance/financeStore";
 import { DEFAULT_STATE } from "@/shared/model/finance/persistMerge";
 import {
@@ -156,6 +157,28 @@ describe("PortfolioCapitalPanel (Mobile Tab Switching)", () => {
     // Sub-section tabs should be present
     expect(screen.getByRole("tab", { name: "明細" })).toBeDefined();
     expect(screen.getByRole("tab", { name: "月統計" })).toBeDefined();
+  });
+
+  it("switches mobile tabs live to en while preserving party names verbatim", async () => {
+    useAppMock.mockReturnValue({ isMobile: true, user: { id: "user-1" } });
+
+    render(
+      withQueryClient(
+        <PortfolioCapitalPanel bookId="book-1" user={TEST_USER} />,
+      ),
+    );
+
+    expect(screen.getByRole("tab", { name: "總覽" })).toBeDefined();
+    expect(screen.getByText("Tester")).toBeDefined();
+
+    await act(async () => {
+      await setLocale("en");
+    });
+
+    expect(screen.getByRole("tab", { name: "Overview" })).toBeDefined();
+    expect(screen.getByRole("tab", { name: "Entries" })).toBeDefined();
+    expect(screen.getByRole("tab", { name: "Monthly stats" })).toBeDefined();
+    expect(screen.getByText("Tester")).toBeDefined();
   });
 });
 

@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 import type { LedgerParty } from "@/shared/ledger/ledgerMembership";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import {
@@ -75,13 +76,14 @@ export default function LedgerSplitEditor({
   showQuickEvenSplit = false,
   onCopyFromPay,
 }: Props) {
+  const { t } = useTranslation("share");
   const sum = sumSplitAmounts(draftsToSplits(rows));
   const ok =
     Math.abs(sum - cost) <= 0.01 && cost > 0 && draftsToSplits(rows).length > 0;
   const options = parties.map((p) => ({
     value: p.id,
-    label: `${p.label}${p.id === currentUserId ? "（你）" : ""}${
-      p.kind === "participant" ? "（訪客）" : ""
+    label: `${p.label}${p.id === currentUserId ? t("splitEditor.youSuffix") : ""}${
+      p.kind === "participant" ? t("splitEditor.guestSuffix") : ""
     }`,
   }));
 
@@ -171,7 +173,10 @@ export default function LedgerSplitEditor({
             color: ok ? "var(--ft-success)" : "var(--ft-warning)",
           }}
         >
-          合計 {formatMoney(sum, "TWD")} / 成本 {formatMoney(cost, "TWD")}
+          {t("splitEditor.summary", {
+            sum: formatMoney(sum, "TWD"),
+            cost: formatMoney(cost, "TWD"),
+          })}
         </span>
       </div>
       <span style={{ fontSize: "0.65rem", color: "var(--ft-text-faint)" }}>
@@ -200,7 +205,9 @@ export default function LedgerSplitEditor({
                 },
               ])
             }
-            placeholder={cost > 0 ? String(cost) : "金額"}
+            placeholder={
+              cost > 0 ? String(cost) : t("splitEditor.amountPlaceholder")
+            }
             style={amountInputStyle}
           />
         </div>
@@ -215,8 +222,8 @@ export default function LedgerSplitEditor({
                 value={row.user_id}
                 onChange={(v) => setRow(row.rowKey, { user_id: v })}
                 options={options}
-                placeholder="對象"
-                aria-label={`${title}對象`}
+                placeholder={t("splitEditor.partyPlaceholder")}
+                aria-label={t("splitEditor.partyAria", { title })}
               />
             </div>
             <input
@@ -225,7 +232,7 @@ export default function LedgerSplitEditor({
               inputMode="decimal"
               value={row.amount}
               onChange={(e) => setRow(row.rowKey, { amount: e.target.value })}
-              placeholder="金額"
+              placeholder={t("splitEditor.amountPlaceholder")}
               style={amountInputStyle}
             />
             <button
@@ -239,9 +246,9 @@ export default function LedgerSplitEditor({
                 fontSize: "0.75rem",
                 flexShrink: 0,
               }}
-              aria-label="移除"
+              aria-label={t("splitEditor.removeAria")}
             >
-              刪
+              {t("splitEditor.delete")}
             </button>
           </div>
         ))
@@ -250,10 +257,10 @@ export default function LedgerSplitEditor({
       {!soloLabel ? (
         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
           <button type="button" onClick={addRow} style={chipBtn}>
-            加對象
+            {t("splitEditor.addRow")}
           </button>
           <button type="button" onClick={applyEven} style={chipBtn}>
-            均分給已選
+            {t("splitEditor.evenSelected")}
           </button>
           {showQuickEvenSplit ? (
             <button
@@ -265,14 +272,14 @@ export default function LedgerSplitEditor({
                 opacity: quickDisabled ? 0.45 : 1,
                 cursor: quickDisabled ? "not-allowed" : "pointer",
               }}
-              title="全員入列並平分成本（會覆寫目前列）"
+              title={t("splitEditor.quickEvenTitle")}
             >
-              快速平分
+              {t("splitEditor.quickEvenAll")}
             </button>
           ) : null}
           {onCopyFromPay ? (
             <button type="button" onClick={onCopyFromPay} style={chipBtn}>
-              分攤複製自實付
+              {t("splitEditor.copyFromPay")}
             </button>
           ) : null}
           {currentUserId ? (
@@ -281,7 +288,7 @@ export default function LedgerSplitEditor({
               onClick={() => applyOneFull(currentUserId)}
               style={chipBtn}
             >
-              本人全額
+              {t("splitEditor.selfFull")}
             </button>
           ) : null}
         </div>
@@ -291,7 +298,7 @@ export default function LedgerSplitEditor({
           onClick={() => applyOneFull(currentUserId || "")}
           style={chipBtn}
         >
-          填入成本全額
+          {t("splitEditor.fillFullCost")}
         </button>
       )}
     </div>

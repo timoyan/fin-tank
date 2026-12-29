@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { LedgerMember } from "@/entities/ledger";
 import {
   canManageLedger,
@@ -33,6 +34,7 @@ export function LedgerBooksDrawerHeader({
   onBackToList,
   onMobileBack,
 }: LedgerBooksDrawerHeaderProps) {
+  const { t } = useTranslation("share");
   const isOwner =
     !!selectedLedger &&
     canManageLedger(
@@ -51,23 +53,28 @@ export function LedgerBooksDrawerHeader({
   const title = selectedLedger
     ? selectedLedger.name
     : isCreating
-      ? "新增共享帳本"
-      : "共享帳本";
+      ? t("drawer.titleCreating")
+      : t("drawer.titleDefault");
   const dateSubtitle = selectedLedger
-    ? `${selectedLedger.start_date}${selectedLedger.end_date ? ` ～ ${selectedLedger.end_date}` : " ～"}${isLedgerStatusClosed(selectedLedger.status) ? " · 已關閉" : ""}`
+    ? `${
+        selectedLedger.end_date
+          ? t("shell.dateRange", {
+              start: selectedLedger.start_date,
+              end: selectedLedger.end_date,
+            })
+          : t("shell.dateRangeOpen", { start: selectedLedger.start_date })
+      }${isLedgerStatusClosed(selectedLedger.status) ? t("drawer.closedSuffix") : ""}`
     : null;
   const desktopSubtitle =
     dateSubtitle ??
-    (isInline
-      ? "從列表選擇帳本，或點「新增」"
-      : "獨立共享帳本流水；可切換檢視已關閉帳本");
+    (isInline ? t("drawer.subtitleInline") : t("drawer.subtitleDrawer"));
 
   return (
     <ShareDetailHeaderShell
       isMobile={isMobile}
       isInline={isInline}
-      backLabel="← 帳本列表"
-      backAriaLabel="返回帳本列表"
+      backLabel={t("drawer.backLabel")}
+      backAriaLabel={t("drawer.backAriaLabel")}
       onBackToList={onBackToList}
       onMobileBack={onMobileBack}
       onClose={onClose}
@@ -77,10 +84,10 @@ export function LedgerBooksDrawerHeader({
       subtitle={desktopSubtitle}
       mobileSubtitle={dateSubtitle}
       showCloseContainer={showCloseLedger}
-      closeContainerLabel="關閉帳本"
+      closeContainerLabel={t("drawer.closeLedger")}
       onCloseContainer={onCloseLedger}
       showReopenContainer={showReopenLedger}
-      reopenContainerLabel="重新開啟"
+      reopenContainerLabel={t("drawer.reopenLedger")}
       onReopenContainer={onReopenLedger}
     />
   );

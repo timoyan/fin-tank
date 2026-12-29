@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { AuthUser } from "@/shared/auth/authApi";
 import { useFinanceStore } from "@/shared/model/finance/store";
 import type { PortfolioBook } from "@/shared/model/finance/types";
@@ -23,6 +24,7 @@ export default function PortfolioBookSelectedHeader({
   onBackToList,
   onActionMsg,
 }: Props) {
+  const { t } = useTranslation("portfolioBooks");
   const closePortfolioBook = useFinanceStore((s) => s.closePortfolioBook);
   const reopenPortfolioBook = useFinanceStore((s) => s.reopenPortfolioBook);
 
@@ -31,20 +33,20 @@ export default function PortfolioBookSelectedHeader({
   const currencyLabel = selectedBook.currency === "USD" ? "USD" : "TWD";
 
   const statusTag = isClosed
-    ? " · 已關閉"
+    ? t("header.statusClosedShort")
     : selectedBook.sharing_paused === 1
-      ? " · 已暫停共編"
+      ? t("header.statusPausedShort")
       : "";
 
   return (
     <ShareDetailHeaderShell
       isMobile={isMobile}
       isInline={variant === "inline"}
-      backLabel="← 投資簿列表"
-      backAriaLabel="返回投資簿列表"
+      backLabel={t("header.backLabel")}
+      backAriaLabel={t("header.backAriaLabel")}
       onBackToList={onBackToList}
       onClose={onClose}
-      closeAriaLabel="關閉"
+      closeAriaLabel={t("header.closeAriaLabel")}
       showAboveTitleBack={isMobile || variant === "drawer"}
       showDesktopCloseButton={variant === "drawer"}
       title={
@@ -64,28 +66,28 @@ export default function PortfolioBookSelectedHeader({
       mobileTitle={selectedBook.name}
       subtitle={
         <>
-          簿內買入／賣出／改市價不影響個人水箱與個人持倉。
+          {t("header.subtitle")}
           {isClosed
-            ? "（已關閉）"
+            ? t("header.statusClosedParen")
             : selectedBook.sharing_paused === 1
-              ? "（已暫停共編）"
+              ? t("header.statusPausedParen")
               : null}
         </>
       }
       mobileSubtitle={`${currencyLabel}${statusTag}`}
       showCloseContainer={isOwner && !isClosed}
-      closeContainerLabel="關閉投資簿"
+      closeContainerLabel={t("header.closeBook")}
       onCloseContainer={() => {
         if (!user?.id) return;
         const err = closePortfolioBook(selectedBook.id, user.id, selectedBook);
-        onActionMsg(err || "已關閉投資簿");
+        onActionMsg(err || t("header.closedMsg"));
       }}
       showReopenContainer={isOwner && isClosed}
-      reopenContainerLabel="重新開啟"
+      reopenContainerLabel={t("header.reopenBook")}
       onReopenContainer={() => {
         if (!user?.id) return;
         const err = reopenPortfolioBook(selectedBook.id, user.id, selectedBook);
-        onActionMsg(err || "已重新開啟");
+        onActionMsg(err || t("header.reopenedMsg"));
       }}
     />
   );

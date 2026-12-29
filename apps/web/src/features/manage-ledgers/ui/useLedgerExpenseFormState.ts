@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import type { AuthUser } from "@/shared/auth/authApi";
 import {
@@ -52,6 +53,7 @@ export function useLedgerExpenseFormState({
   user = null,
   readOnly = false,
 }: UseLedgerExpenseFormStateParams) {
+  const { t } = useTranslation("share");
   const storeLedgerCategories = useFinanceStore(
     useShallow((s) => s.ledgerCategories || []),
   );
@@ -321,7 +323,7 @@ export function useLedgerExpenseFormState({
     if (twd == null) {
       setFields((p) => ({
         ...p,
-        rateHint: `尚無 ${foreignCurrency} 匯率，請手動填台幣`,
+        rateHint: t("expenseForm.rateMissing", { currency: foreignCurrency }),
       }));
       return;
     }
@@ -331,10 +333,10 @@ export function useLedgerExpenseFormState({
       amountTwd: formatTwd(twd),
       twdFromRate: true,
       rateHint: rate
-        ? `已用匯率換算（1 TWD ≈ ${rate} ${foreignCurrency}）`
-        : "已用匯率換算",
+        ? t("expenseForm.rateConverted", { rate, currency: foreignCurrency })
+        : t("expenseForm.rateConvertedShort"),
     }));
-  }, [amountForeign, amountTwd, foreignCurrency, ratesMap, twdFromRate]);
+  }, [amountForeign, amountTwd, foreignCurrency, ratesMap, twdFromRate, t]);
 
   const clearAmounts = () => {
     setAmountTwd("");

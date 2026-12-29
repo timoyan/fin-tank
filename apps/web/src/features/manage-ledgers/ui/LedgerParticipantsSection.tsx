@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import type { AuthUser } from "@/shared/auth/authApi";
 import { memberLabel } from "@/shared/ledger/ledgerMembership";
 import type {
@@ -46,21 +47,22 @@ export function LedgerParticipantsSection({
   onRenameGuest: (id: string, current: string) => void;
   onRemoveGuest: (id: string) => void;
 }) {
+  const { t } = useTranslation("share");
   return (
     <>
-      <div style={sectionLabel}>分攤對象</div>
-      <p style={hintStyle}>
-        已接受邀請的會員自動納入實付／分攤；此處可再新增未註冊對象（僅顯示名稱，不能登入改帳）。
-      </p>
+      <div style={sectionLabel}>{t("members.sectionParticipants")}</div>
+      <p style={hintStyle}>{t("members.participantsHint")}</p>
       <ul style={listStyle}>
         {members.map((m) => (
           <li key={`m-${m.user_id}`} style={memberRow}>
             <div style={memberMeta}>
               <span style={memberName}>
                 {memberLabel(m)}
-                {m.user_id === user?.id ? <span style={youTag}>你</span> : null}
+                {m.user_id === user?.id ? (
+                  <span style={youTag}>{t("members.youTag")}</span>
+                ) : null}
               </span>
-              <span style={rolePill("member")}>會員</span>
+              <span style={rolePill("member")}>{t("members.memberTag")}</span>
             </div>
           </li>
         ))}
@@ -68,7 +70,7 @@ export function LedgerParticipantsSection({
           <li key={g.id} style={memberRow}>
             <div style={memberMeta}>
               <span style={memberName}>{g.display_name}</span>
-              <span style={rolePill("guest")}>未註冊</span>
+              <span style={rolePill("guest")}>{t("members.guestTag")}</span>
             </div>
             {isOwner ? (
               <div style={memberActions}>
@@ -78,7 +80,7 @@ export function LedgerParticipantsSection({
                   onClick={() => onRenameGuest(g.id, g.display_name)}
                   style={ghostBtn}
                 >
-                  改名
+                  {t("members.rename")}
                 </button>
                 <button
                   type="button"
@@ -86,25 +88,25 @@ export function LedgerParticipantsSection({
                   onClick={() => onRemoveGuest(g.id)}
                   style={ghostBtn}
                 >
-                  移除
+                  {t("members.remove")}
                 </button>
               </div>
             ) : null}
           </li>
         ))}
         {members.length === 0 && guests.length === 0 ? (
-          <li style={emptyStyle}>尚無分攤對象（同步後會顯示會員）</li>
+          <li style={emptyStyle}>{t("members.noParticipants")}</li>
         ) : null}
       </ul>
       {isOwner ? (
         <form onSubmit={onAddGuest} style={formStyle}>
           <label style={fieldLabel}>
-            新增未註冊對象
+            {t("members.addGuestLabel")}
             <input
               type="text"
               value={guestName}
               onChange={(e) => onGuestNameChange(e.target.value)}
-              placeholder="顯示名稱"
+              placeholder={t("members.addGuestPlaceholder")}
               maxLength={80}
               style={inputStyle}
             />
@@ -114,7 +116,7 @@ export function LedgerParticipantsSection({
             disabled={busy || !guestName.trim()}
             style={primaryBtn}
           >
-            新增分攤對象
+            {t("members.addGuestBtn")}
           </button>
         </form>
       ) : null}

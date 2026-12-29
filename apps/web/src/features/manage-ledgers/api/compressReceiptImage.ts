@@ -3,6 +3,7 @@
  * Longest edge ≤ 1600px; target ≤ ~1MB; prefer webp else jpeg.
  * Uses createImageBitmap with EXIF orientation when available.
  */
+import { i18n } from "@/shared/i18n";
 
 export const RECEIPT_MAX_EDGE = 1600;
 export const RECEIPT_TARGET_BYTES = 1024 * 1024;
@@ -85,11 +86,11 @@ export async function compressReceiptImage(
   input: Blob,
 ): Promise<CompressReceiptResult> {
   if (!(input instanceof Blob) || input.size <= 0) {
-    throw new Error("無效的圖片檔");
+    throw new Error(i18n.t("share:receipts.invalidImage"));
   }
   if (input.size > RECEIPT_HARD_MAX_BYTES * 4) {
     // absurd raw size — refuse before decode
-    throw new Error("圖片過大，請換較小的檔案");
+    throw new Error(i18n.t("share:receipts.imageTooLarge"));
   }
 
   let bitmap: ImageBitmap;
@@ -99,7 +100,7 @@ export async function compressReceiptImage(
       imageOrientation: "from-image",
     } as ImageBitmapOptions);
   } catch {
-    throw new Error("無法讀取圖片");
+    throw new Error(i18n.t("share:receipts.unreadableImage"));
   }
 
   try {
@@ -120,13 +121,13 @@ export async function compressReceiptImage(
       canvas = el;
       ctx = el.getContext("2d");
     }
-    if (!ctx) throw new Error("無法壓縮圖片");
+    if (!ctx) throw new Error(i18n.t("share:receipts.cannotCompress"));
 
     ctx.drawImage(bitmap, 0, 0, width, height);
     const encoded = await encodePreferWebp(canvas);
-    if (!encoded) throw new Error("壓縮失敗，請換另一張圖");
+    if (!encoded) throw new Error(i18n.t("share:receipts.compressFailed"));
     if (encoded.blob.size > RECEIPT_HARD_MAX_BYTES) {
-      throw new Error("壓縮後仍超過上限");
+      throw new Error(i18n.t("share:receipts.stillOverLimit"));
     }
 
     return {

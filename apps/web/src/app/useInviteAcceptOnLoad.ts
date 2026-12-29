@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { acceptLedgerInvite } from "@/features/manage-ledgers";
 import { acceptPortfolioInvite } from "@/features/manage-portfolio-books";
+import { i18n } from "@/shared/i18n";
 import type { SyncScope } from "@/shared/sync/syncScope";
 
 export function useInviteAcceptOnLoad(
@@ -28,14 +29,16 @@ export function useInviteAcceptOnLoad(
         );
         window.alert(
           res.already_member
-            ? "你已是此共享帳本成員"
-            : "已加入共享帳本，正在同步…",
+            ? i18n.t("common:inviteAccept.ledgerAlreadyMember")
+            : i18n.t("common:inviteAccept.ledgerJoined"),
         );
         triggerSync("all");
       } catch (e) {
         console.warn("Accept invite failed:", e);
         window.alert(
-          e instanceof Error ? e.message : "接受邀請失敗，請確認連結是否有效",
+          e instanceof Error
+            ? e.message
+            : i18n.t("common:inviteAccept.ledgerFailed"),
         );
       }
     })();
@@ -60,7 +63,9 @@ export function useInviteAcceptOnLoad(
           { replace: true },
         );
         window.alert(
-          res.already_member ? "你已是此投資簿成員" : "已加入投資簿，正在同步…",
+          res.already_member
+            ? i18n.t("common:inviteAccept.bookAlreadyMember")
+            : i18n.t("common:inviteAccept.bookJoined"),
         );
         triggerSync("all");
       } catch (e) {
@@ -68,7 +73,7 @@ export function useInviteAcceptOnLoad(
         window.alert(
           e instanceof Error
             ? e.message
-            : "接受投資簿邀請失敗，請確認連結是否有效",
+            : i18n.t("common:inviteAccept.bookFailed"),
         );
       }
     })();

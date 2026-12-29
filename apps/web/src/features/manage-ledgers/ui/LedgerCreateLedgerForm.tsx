@@ -1,5 +1,6 @@
 import type React from "react";
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import AppSelect from "@/shared/ui/AppSelect";
 import { DateField } from "@/shared/ui/DateField";
 import { inputStyle } from "./ledgerBooksDrawerStyles";
@@ -42,6 +43,7 @@ export function LedgerCreateLedgerForm({
   onSubmit,
   onCancel,
 }: LedgerCreateLedgerFormProps) {
+  const { t } = useTranslation("share");
   const startId = useId();
   const endId = useId();
   return (
@@ -50,23 +52,26 @@ export function LedgerCreateLedgerForm({
       style={{ display: "flex", flexDirection: "column", gap: "10px" }}
     >
       <label style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}>
-        名稱
+        {t("createForm.name")}
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="例：2026 東京"
+          placeholder={t("createForm.namePlaceholder")}
           style={{ ...inputStyle, marginTop: 4 }}
           required
         />
       </label>
       <div style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}>
-        科目範本
+        {t("createForm.categoryTemplate")}
         <div style={{ marginTop: 4 }}>
           <AppSelect
             value={categoryTemplateId}
             onChange={setCategoryTemplateId}
-            options={[{ value: "", label: "系統預設" }, ...templateOptions]}
-            aria-label="科目範本"
+            options={[
+              { value: "", label: t("createForm.systemDefault") },
+              ...templateOptions,
+            ]}
+            aria-label={t("createForm.categoryTemplate")}
           />
         </div>
       </div>
@@ -79,7 +84,7 @@ export function LedgerCreateLedgerForm({
             color: "var(--ft-text-muted)",
           }}
         >
-          開始
+          {t("createForm.start")}
           <div style={{ marginTop: 4 }}>
             <DateField
               id={startId}
@@ -87,7 +92,7 @@ export function LedgerCreateLedgerForm({
               onChange={(next) => {
                 setStartDate(next);
                 if (endDate && endDate < next) {
-                  setCreateDateError("結束日不得早於開始日");
+                  setCreateDateError(t("createForm.endBeforeStart"));
                 } else {
                   setCreateDateError(null);
                 }
@@ -104,7 +109,7 @@ export function LedgerCreateLedgerForm({
             color: "var(--ft-text-muted)",
           }}
         >
-          結束（可空）
+          {t("createForm.endOptional")}
           <div style={{ marginTop: 4 }}>
             <DateField
               id={endId}
@@ -112,7 +117,7 @@ export function LedgerCreateLedgerForm({
               onChange={(next) => {
                 setEndDate(next);
                 if (next && next < startDate) {
-                  setCreateDateError("結束日不得早於開始日");
+                  setCreateDateError(t("createForm.endBeforeStart"));
                 } else {
                   setCreateDateError(null);
                 }
@@ -135,7 +140,7 @@ export function LedgerCreateLedgerForm({
         </div>
       ) : null}
       <label style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}>
-        備註
+        {t("createForm.note")}
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
@@ -156,7 +161,7 @@ export function LedgerCreateLedgerForm({
             cursor: "pointer",
           }}
         >
-          取消
+          {t("createForm.cancel")}
         </button>
         <button
           type="submit"
@@ -171,7 +176,7 @@ export function LedgerCreateLedgerForm({
             fontWeight: 500,
           }}
         >
-          建立
+          {t("createForm.submit")}
         </button>
       </div>
     </form>
