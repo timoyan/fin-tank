@@ -16,7 +16,7 @@
 ### Docs
 
 - 新增 AI Agent 可讀的 Cloudflare 自架部署手冊 [`docs/cloudflare-setup.md`](docs/cloudflare-setup.md)，並於 `README.md` 與 `docs/README.md` 加入入口連結與提示詞範例（[#1](https://github.com/timoyan/fin-tank/pull/1)）。
-- 於 [`docs/cloudflare-setup.md`](docs/cloudflare-setup.md) 補充多電腦部署的 `wrangler.local.toml` Bitwarden 備份與還原指南（含 PowerShell／macOS／Linux 剪貼簿一鍵腳本與 `bw` CLI 用法）。
+- 於 [`docs/cloudflare-setup.md`](docs/cloudflare-setup.md) 補充多電腦部署的 `wrangler.local.toml` Bitwarden 備份與還原指南（含 PowerShell／macOS／Linux 剪貼簿一鍵腳本與 `bw` CLI 用法）（[#2](https://github.com/timoyan/fin-tank/pull/2)）。
 
 ## 2026-12-29
 
