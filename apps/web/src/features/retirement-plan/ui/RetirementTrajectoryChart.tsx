@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { formatNumber } from "@/shared/i18n";
 import type {
   RetirementDisplayMode,
   RetirementTargetMode,
@@ -21,27 +23,21 @@ export interface RetirementTrajectoryChartProps {
   targetMode?: RetirementTargetMode;
 }
 
-const MARKER_META: Record<SimulationMarker, { label: string; color: string }> =
-  {
-    retire: { label: "預定退休", color: ft.accentSky },
-    loan_paid_off: { label: "貸款還清", color: ft.successPale },
-    pension_start: { label: "年金啟動", color: ft.warningText },
-    depleted: { label: "資金用罄", color: ft.dangerPale },
-  };
-
-function formatCompactTwd(value: number): string {
-  const abs = Math.abs(value);
-  if (abs >= 100_000_000) {
-    return `${(value / 100_000_000).toFixed(1)}億`;
-  }
-  if (abs >= 10_000) {
-    return `${Math.round(value / 10_000).toLocaleString("zh-TW")}萬`;
-  }
-  return Math.round(value).toLocaleString("zh-TW");
-}
+const MARKER_META: Record<
+  SimulationMarker,
+  { labelKey: string; color: string }
+> = {
+  retire: { labelKey: "chart.markerRetire", color: ft.accentSky },
+  loan_paid_off: { labelKey: "chart.markerLoanPaidOff", color: ft.successPale },
+  pension_start: {
+    labelKey: "chart.markerPensionStart",
+    color: ft.warningText,
+  },
+  depleted: { labelKey: "chart.markerDepleted", color: ft.dangerPale },
+};
 
 function formatFullTwd(value: number): string {
-  return `NT$ ${Math.round(value).toLocaleString("zh-TW")}`;
+  return `NT$ ${formatNumber(Math.round(value))}`;
 }
 
 /**
@@ -54,7 +50,28 @@ export function RetirementTrajectoryChart({
   displayMode,
   targetMode = "living_expense",
 }: RetirementTrajectoryChartProps) {
+  const { t, i18n } = useTranslation("retirement");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  const formatCompactTwd = (value: number): string => {
+    const abs = Math.abs(value);
+    if (i18n.language === "zh-TW") {
+      if (abs >= 100_000_000) {
+        return `${(value / 100_000_000).toFixed(1)}億`;
+      }
+      if (abs >= 10_000) {
+        return `${Math.round(value / 10_000).toLocaleString("zh-TW")}萬`;
+      }
+      return Math.round(value).toLocaleString("zh-TW");
+    }
+    if (abs >= 1_000_000) {
+      return `${(value / 1_000_000).toFixed(1)}M`;
+    }
+    if (abs >= 1_000) {
+      return `${Math.round(value / 1_000).toLocaleString("en-US")}k`;
+    }
+    return Math.round(value).toLocaleString("en-US");
+  };
 
   const series = useMemo(
     () =>
@@ -113,7 +130,7 @@ export function RetirementTrajectoryChart({
   return (
     <section
       className="glass-panel"
-      aria-label="逐年退休資產推估走勢圖"
+      aria-label={t("chart.sectionAria")}
       style={retirementSectionStyle}
     >
       <div
@@ -127,8 +144,12 @@ export function RetirementTrajectoryChart({
       >
         <div>
           <h3 style={retirementCardTitleStyle}>
-            年度資產推估曲線（
-            {displayMode === "real" ? "今日購買力" : "名目金額"}）
+            {t("chart.title", {
+              mode:
+                displayMode === "real"
+                  ? t("chart.modeReal")
+                  : t("chart.modeNominal"),
+            })}
           </h3>
           {activePoint && (
             <div
@@ -140,9 +161,12 @@ export function RetirementTrajectoryChart({
               }}
             >
               <strong>
-                {activePoint.row.age} 歲（{activePoint.row.year} 年）
+                {t("chart.ageYear", {
+                  age: activePoint.row.age,
+                  year: activePoint.row.year,
+                })}
               </strong>
-              {" ｜ 期末資產："}
+              {t("chart.endingAsset")}
               <strong
                 style={{
                   color: activePoint.value <= 0 ? ft.dangerPale : ft.accentText,
@@ -152,10 +176,10 @@ export function RetirementTrajectoryChart({
               </strong>
               {activePoint.row.markers.length > 0 && (
                 <span>
-                  {" ｜ "}
+                  {" | "}
                   {activePoint.row.markers
-                    .map((m) => MARKER_META[m].label)
-                    .join("・")}
+                    .map((m) => t(MARKER_META[m].labelKey))
+                    .join(" · ")}
                 </span>
               )}
             </div>
@@ -185,7 +209,7 @@ export function RetirementTrajectoryChart({
                   display: "inline-block",
                 }}
               />
-              {MARKER_META[key].label}
+              {t(MARKER_META[key].labelKey)}
             </span>
           ))}
         </div>
@@ -194,7 +218,7 @@ export function RetirementTrajectoryChart({
       <div style={{ width: "100%", overflowX: "auto" }}>
         <svg
           role="img"
-          aria-label="退休資產隨年齡變化折線圖"
+          aria-label={t("chart.svgAria")}
           viewBox={`0 0 ${width} ${height}`}
           style={{
             width: "100%",
@@ -255,10 +279,10 @@ export function RetirementTrajectoryChart({
                 fill={ft.accentText}
               >
                 {targetMode === "final_asset"
-                  ? "目標資產 "
+                  ? t("chart.targetFinalLabel")
                   : targetMode === "passive_income"
-                    ? "被動收入目標 "
-                    : "FIRE 目標 "}
+                    ? t("chart.targetPassiveLabel")
+                    : t("chart.targetFireLabel")}
                 {formatCompactTwd(fireTargetTwd)}
               </text>
             </g>
@@ -287,7 +311,11 @@ export function RetirementTrajectoryChart({
                 key={s.row.age}
                 role="button"
                 tabIndex={0}
-                aria-label={`${s.row.age} 歲（${s.row.year} 年）資產 ${formatCompactTwd(s.value)}`}
+                aria-label={t("chart.nodeAria", {
+                  age: s.row.age,
+                  year: s.row.year,
+                  value: formatCompactTwd(s.value),
+                })}
                 onMouseEnter={() => setSelectedIndex(idx)}
                 onFocus={() => setSelectedIndex(idx)}
                 onClick={() => setSelectedIndex(idx)}
@@ -349,7 +377,7 @@ export function RetirementTrajectoryChart({
                     fontSize="11"
                     fill={ft.textMuted}
                   >
-                    {s.row.age}歲
+                    {t("chart.ageAxis", { age: s.row.age })}
                   </text>
                 )}
               </g>

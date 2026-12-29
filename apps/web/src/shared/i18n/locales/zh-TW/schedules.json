@@ -1,0 +1,136 @@
+{
+  "title": "排程",
+  "subtitle": "個人自動記帳規則；點選後於右側編輯。與貸款扣款分開。",
+  "actions": {
+    "add": "＋ 新增排程",
+    "addPlain": "新增排程",
+    "save": "儲存排程",
+    "cancel": "取消",
+    "edit": "編輯",
+    "pause": "暫停",
+    "resume": "恢復",
+    "delete": "刪除",
+    "deleteTitle": "刪除排程",
+    "rebuild": "重建為新規則",
+    "dismiss": "忽略",
+    "backToList": "返回列表",
+    "clearSelection": "清除選取"
+  },
+  "status": {
+    "paused": "已暫停",
+    "legacy": "舊規則",
+    "creating": "正在新增…",
+    "nextOccurrence": "下期 {{date}}",
+    "noNext": "無後續期次"
+  },
+  "kinds": {
+    "cash": "收支",
+    "transfer": "轉帳",
+    "invest_buy": "投資",
+    "invest_buy_full": "投資買入"
+  },
+  "frequencies": {
+    "daily": "每日",
+    "weekly": "每週",
+    "monthly": "每月",
+    "yearly": "每年",
+    "custom": "自訂年月日"
+  },
+  "weekdays": {
+    "0": "週日",
+    "1": "週一",
+    "2": "週二",
+    "3": "週三",
+    "4": "週四",
+    "5": "週五",
+    "6": "週六"
+  },
+  "meta": {
+    "everyNDays": "每 {{count}} 天",
+    "everyNWeeks": "每 {{count}} 週・{{weekday}}",
+    "weeklyOn": "每{{weekday}}",
+    "everyNMonths": "每 {{count}} 月・{{day}} 號",
+    "monthlyOn": "每月 {{day}} 號",
+    "yearlyOn": "每年 {{month}} 月 {{day}} 日",
+    "everyCustom": "每 {{parts}}",
+    "unitYear": "{{count}} 年",
+    "unitMonth": "{{count}} 月",
+    "unitWeek": "{{count}} 週",
+    "unitDay": "{{count}} 天",
+    "monthOption": "{{month}}月",
+    "dayOption": "{{day}}日"
+  },
+  "empty": {
+    "noV2": "尚無 v2 排程。點右上「新增排程」建立。",
+    "defaultList": "目前尚無排程。",
+    "unknownCategory": "未知科目",
+    "instrumentFallback": "標的"
+  },
+  "legacy": {
+    "sectionTitle": "舊規則對照",
+    "hint": "不會自動入帳 · 點選以重建"
+  },
+  "workspace": {
+    "rebuildTitle": "重建為新規則",
+    "editTitle": "編輯排程",
+    "createTitle": "新增排程",
+    "confirmDelete": "確定刪除排程「{{name}}」？此操作無法復原。",
+    "calendarCaption": "顯示進行中的排程日期 · 點選項目可編輯"
+  },
+  "form": {
+    "sections": {
+      "kind": "種類",
+      "amount": "金額與帳戶",
+      "frequency": "週期",
+      "preview": "起迄與預覽"
+    },
+    "kindLabel": "類型",
+    "nameLabel": "排程名稱",
+    "namePlaceholder": "例如：房貸、薪水轉帳、0050 定期定額",
+    "categoryLabel": "關聯科目",
+    "categoryPlaceholder": "-- 選擇科目 --",
+    "instrumentLabel": "投資標的",
+    "instrumentPlaceholder": "-- 選擇標的 --",
+    "instrumentPrice": "市價 {{price}}",
+    "amountLabel": "金額 (TWD)",
+    "investAmountLabel": "投入金額 (TWD)",
+    "amountPlaceholder": "例如: 20000",
+    "sourceAccount": "轉出帳戶",
+    "destAccount": "轉入帳戶",
+    "accountLabel": "出入金帳戶",
+    "selectShort": "-- 選擇 --",
+    "selectAccount": "-- 選擇帳戶 --",
+    "frequencyLabel": "週期",
+    "intervalDays": "每隔幾天",
+    "intervalWeeks": "每隔幾週",
+    "intervalMonths": "每隔幾月",
+    "unitYears": "年",
+    "unitMonths": "月",
+    "unitWeeks": "週",
+    "unitDays": "日",
+    "dayOfMonthLabel": "每月執行日（29–31 遇短月改月底）",
+    "weekdayLabel": "星期",
+    "monthLabel": "月份",
+    "dayLabel": "日期",
+    "previewPrefix": "日期依時區",
+    "previewNextLabel": "下期預覽：",
+    "startDateLabel": "開始日（{{tz}}）",
+    "endDateLabel": "結束日（選填）",
+    "previewNameFallback": "預覽"
+  },
+  "validation": {
+    "nameRequired": "請填寫名稱",
+    "invalidAmount": "請填寫有效金額",
+    "accountRequired": "請選擇帳戶",
+    "categoryRequired": "收支排程需選擇科目",
+    "destDifferentRequired": "請選擇不同的轉入帳戶",
+    "instrumentRequired": "請選擇投資標的",
+    "investAccountRequired": "請選擇可投資的出入金帳戶",
+    "positiveInterval": "間隔須為正整數",
+    "customIntervalRequired": "自訂週期請填年／月／週／日（至少一項大於 0）",
+    "weekdayRequired": "請選擇星期",
+    "monthRequired": "請選擇月份",
+    "dayRange": "執行日須為 1–31",
+    "startDateRequired": "請設定開始日"
+  }
+}

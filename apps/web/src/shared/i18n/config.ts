@@ -1,6 +1,17 @@
 export type SupportedLocale = "en" | "zh-TW";
 export type I18nNamespace =
-  "common" | "auth" | "shell" | "dashboard" | "ledger" | "tanks" | "report";
+  | "common"
+  | "auth"
+  | "shell"
+  | "dashboard"
+  | "ledger"
+  | "tanks"
+  | "report"
+  | "portfolio"
+  | "loans"
+  | "schedules"
+  | "retirement"
+  | "tools";
 
 export const SUPPORTED_LOCALES: readonly SupportedLocale[] = [
   "en",
@@ -15,6 +26,11 @@ export const I18N_NAMESPACES: readonly I18nNamespace[] = [
   "ledger",
   "tanks",
   "report",
+  "portfolio",
+  "loans",
+  "schedules",
+  "retirement",
+  "tools",
 ] as const;
 
 export const DEFAULT_LOCALE: SupportedLocale = "en";

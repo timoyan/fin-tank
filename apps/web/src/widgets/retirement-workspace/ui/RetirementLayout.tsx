@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   AssetPoolSection,
   DividendCoverageSummaryCard,
@@ -18,11 +19,7 @@ export interface RetirementLayoutProps {
 
 type ManagementTab = "pool" | "pensions" | "params";
 
-const SUB_TABS: Array<{ id: ManagementTab; label: string }> = [
-  { id: "pool", label: "資產池與外部保單" },
-  { id: "pensions", label: "台灣三層年金" },
-  { id: "params", label: "核心參數與事件" },
-];
+const SUB_TAB_IDS: ManagementTab[] = ["pool", "pensions", "params"];
 
 /**
  * Responsive Retirement Planning Workspace (/retirement on desktop,
@@ -31,6 +28,7 @@ const SUB_TABS: Array<{ id: ManagementTab; label: string }> = [
 export default function RetirementLayout({
   embedInMore = false,
 }: RetirementLayoutProps) {
+  const { t } = useTranslation("retirement");
   const user = useOptionalAppUser();
   const [activeTab, setActiveTab] = useState<ManagementTab>("pool");
 
@@ -69,7 +67,7 @@ export default function RetirementLayout({
             color: ft.textMuted,
           }}
         >
-          同步最新資料中…
+          {t("page.syncing")}
         </span>
       )}
 
@@ -109,15 +107,15 @@ export default function RetirementLayout({
         targetMode={projection.targetMode}
       />
 
-      <nav className="ft-subnav" aria-label="退休規劃設定分頁">
-        {SUB_TABS.map((tab) => (
+      <nav className="ft-subnav" aria-label={t("page.subNavAria")}>
+        {SUB_TAB_IDS.map((id) => (
           <button
-            key={tab.id}
+            key={id}
             type="button"
-            aria-pressed={activeTab === tab.id}
-            onClick={() => setActiveTab(tab.id)}
+            aria-pressed={activeTab === id}
+            onClick={() => setActiveTab(id)}
           >
-            {tab.label}
+            {t(`tabs.${id}`)}
           </button>
         ))}
       </nav>
@@ -182,10 +180,10 @@ export default function RetirementLayout({
               gap: "8px 16px",
             }}
           >
-            <h1>個人退休規劃</h1>
+            <h1>{t("page.title")}</h1>
             {loading && (
               <span style={{ fontSize: "0.8125rem", color: ft.textMuted }}>
-                同步最新資料中…
+                {t("page.syncing")}
               </span>
             )}
           </div>
@@ -197,7 +195,7 @@ export default function RetirementLayout({
               lineHeight: 1.5,
             }}
           >
-            結合個人水箱、投資部位與共享簿個人持分、外部保單及台灣三層年金，逐年模擬退休資產變化。
+            {t("page.subtitle")}
           </p>
         </div>
       </header>

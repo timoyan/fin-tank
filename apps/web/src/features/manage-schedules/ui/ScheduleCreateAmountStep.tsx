@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import { PersonalCategorySelect } from "@/entities/category";
 import { formatInstrumentLabel, type Instrument } from "@/entities/portfolio";
 import type { ScheduleKind } from "@/entities/schedule";
@@ -42,44 +43,47 @@ export function ScheduleCreateAmountStep({
   onSourceChange: (id: string) => void;
   onDestChange: (id: string) => void;
 }) {
+  const { t } = useTranslation("schedules");
   const baseId = useId();
   return (
     <>
       {kind === "cash" && (
         <div style={fieldLabel}>
-          <span>關聯科目</span>
+          <span>{t("form.categoryLabel")}</span>
           <PersonalCategorySelect
             mode="payment"
             value={categoryId}
             onChange={onCategoryChange}
-            placeholder="-- 選擇科目 --"
+            placeholder={t("form.categoryPlaceholder")}
             required
-            aria-label="關聯科目"
+            aria-label={t("form.categoryLabel")}
           />
         </div>
       )}
       {kind === "invest_buy" && (
         <div style={fieldLabel}>
-          <span id={`${baseId}-inst`}>投資標的</span>
+          <span id={`${baseId}-inst`}>{t("form.instrumentLabel")}</span>
           <AppSelect
             value={instrumentId}
             onChange={onInstrumentChange}
-            placeholder="-- 選擇標的 --"
+            placeholder={t("form.instrumentPlaceholder")}
             required
             aria-labelledby={`${baseId}-inst`}
             options={instruments.map((inst) => ({
               value: inst.id,
-              label: `${formatInstrumentLabel(inst, " · ")}（市價 ${formatMoney(inst.last_price, inst.currency, { decimals: true })}）`,
+              label: `${formatInstrumentLabel(inst, " · ")}（${t("form.instrumentPrice", { price: formatMoney(inst.last_price, inst.currency, { decimals: true }) })}）`,
             }))}
           />
         </div>
       )}
       <label style={fieldLabel}>
-        {kind === "invest_buy" ? "投入金額 (TWD)" : "金額 (TWD)"}
+        {kind === "invest_buy"
+          ? t("form.investAmountLabel")
+          : t("form.amountLabel")}
         <input
           type="number"
           className="ark-input"
-          placeholder="例如: 20000"
+          placeholder={t("form.amountPlaceholder")}
           value={amount}
           onChange={(e) => onAmountChange(e.target.value)}
           required
@@ -88,22 +92,22 @@ export function ScheduleCreateAmountStep({
       {kind === "transfer" ? (
         <div className="settings-form-row">
           <div style={fieldLabel}>
-            <span id={`${baseId}-src`}>轉出帳戶</span>
+            <span id={`${baseId}-src`}>{t("form.sourceAccount")}</span>
             <AppSelect
               value={sourceTankId}
               onChange={onSourceChange}
-              placeholder="-- 選擇 --"
+              placeholder={t("form.selectShort")}
               required
               aria-labelledby={`${baseId}-src`}
               groups={sourceGroups}
             />
           </div>
           <div style={fieldLabel}>
-            <span id={`${baseId}-dest`}>轉入帳戶</span>
+            <span id={`${baseId}-dest`}>{t("form.destAccount")}</span>
             <AppSelect
               value={destTankId}
               onChange={onDestChange}
-              placeholder="-- 選擇 --"
+              placeholder={t("form.selectShort")}
               required
               aria-labelledby={`${baseId}-dest`}
               groups={destGroups}
@@ -112,11 +116,11 @@ export function ScheduleCreateAmountStep({
         </div>
       ) : (
         <div style={fieldLabel}>
-          <span id={`${baseId}-acct`}>出入金帳戶</span>
+          <span id={`${baseId}-acct`}>{t("form.accountLabel")}</span>
           <AppSelect
             value={sourceTankId}
             onChange={onSourceChange}
-            placeholder="-- 選擇帳戶 --"
+            placeholder={t("form.selectAccount")}
             required
             aria-labelledby={`${baseId}-acct`}
             groups={sourceGroups}

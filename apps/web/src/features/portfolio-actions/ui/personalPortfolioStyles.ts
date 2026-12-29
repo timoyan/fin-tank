@@ -18,19 +18,6 @@ export type DialogMode =
   | "deleteInstrument";
 export type AssetFilter = "all" | PortfolioAssetClass;
 
-export const ASSET_FILTERS: { value: AssetFilter; label: string }[] = [
-  { value: "all", label: "全部" },
-  { value: "stock", label: "股票" },
-  { value: "etf", label: "ETF" },
-  { value: "fund", label: "基金" },
-];
-
-export const ASSET_CLASS_OPTIONS = [
-  { value: "stock", label: "股票" },
-  { value: "etf", label: "ETF" },
-  { value: "fund", label: "基金" },
-];
-
 export const inputStyle = panelInputStyle;
 export const btnGhost = panelBtnGhost;
 export const btnPrimary = panelBtnPrimary;

@@ -6,16 +6,26 @@ import enAuth from "@/shared/i18n/locales/en/auth.json";
 import enCommon from "@/shared/i18n/locales/en/common.json";
 import enDashboard from "@/shared/i18n/locales/en/dashboard.json";
 import enLedger from "@/shared/i18n/locales/en/ledger.json";
+import enLoans from "@/shared/i18n/locales/en/loans.json";
+import enPortfolio from "@/shared/i18n/locales/en/portfolio.json";
 import enReport from "@/shared/i18n/locales/en/report.json";
+import enRetirement from "@/shared/i18n/locales/en/retirement.json";
+import enSchedules from "@/shared/i18n/locales/en/schedules.json";
 import enShell from "@/shared/i18n/locales/en/shell.json";
 import enTanks from "@/shared/i18n/locales/en/tanks.json";
+import enTools from "@/shared/i18n/locales/en/tools.json";
 import zhTwAuth from "@/shared/i18n/locales/zh-TW/auth.json";
 import zhTwCommon from "@/shared/i18n/locales/zh-TW/common.json";
 import zhTwDashboard from "@/shared/i18n/locales/zh-TW/dashboard.json";
 import zhTwLedger from "@/shared/i18n/locales/zh-TW/ledger.json";
+import zhTwLoans from "@/shared/i18n/locales/zh-TW/loans.json";
+import zhTwPortfolio from "@/shared/i18n/locales/zh-TW/portfolio.json";
 import zhTwReport from "@/shared/i18n/locales/zh-TW/report.json";
+import zhTwRetirement from "@/shared/i18n/locales/zh-TW/retirement.json";
+import zhTwSchedules from "@/shared/i18n/locales/zh-TW/schedules.json";
 import zhTwShell from "@/shared/i18n/locales/zh-TW/shell.json";
 import zhTwTanks from "@/shared/i18n/locales/zh-TW/tanks.json";
+import zhTwTools from "@/shared/i18n/locales/zh-TW/tools.json";
 import {
   clearPersonalBootSyncArm,
   setPersonalReadsReady,
@@ -26,7 +36,20 @@ if (!i18n.isInitialized) {
     lng: "zh-TW",
     fallbackLng: "en",
     defaultNS: "common",
-    ns: ["common", "auth", "shell", "dashboard", "ledger", "tanks", "report"],
+    ns: [
+      "common",
+      "auth",
+      "shell",
+      "dashboard",
+      "ledger",
+      "tanks",
+      "report",
+      "portfolio",
+      "loans",
+      "schedules",
+      "retirement",
+      "tools",
+    ],
     initAsync: false,
     resources: {
       en: {
@@ -37,6 +60,11 @@ if (!i18n.isInitialized) {
         ledger: enLedger,
         tanks: enTanks,
         report: enReport,
+        portfolio: enPortfolio,
+        loans: enLoans,
+        schedules: enSchedules,
+        retirement: enRetirement,
+        tools: enTools,
       },
       "zh-TW": {
         common: zhTwCommon,
@@ -46,6 +74,11 @@ if (!i18n.isInitialized) {
         ledger: zhTwLedger,
         tanks: zhTwTanks,
         report: zhTwReport,
+        portfolio: zhTwPortfolio,
+        loans: zhTwLoans,
+        schedules: zhTwSchedules,
+        retirement: zhTwRetirement,
+        tools: zhTwTools,
       },
     },
     interpolation: { escapeValue: false },

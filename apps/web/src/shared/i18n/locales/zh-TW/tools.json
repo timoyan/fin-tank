@@ -1,0 +1,100 @@
+{
+  "commandPalette": {
+    "dialogAria": "全域命令面板",
+    "searchAria": "搜尋頁面、動作或個人流水",
+    "searchPlaceholder": "搜尋頁面、動作或個人流水…",
+    "listboxAria": "命令與搜尋結果",
+    "empty": "找不到符合的項目",
+    "groups": {
+      "navigation": "導覽",
+      "action": "動作",
+      "transactions": "流水紀錄"
+    },
+    "unnamedTx": "未命名流水",
+    "commands": {
+      "nav-dashboard": {
+        "title": "總覽"
+      },
+      "nav-personal": {
+        "title": "個人"
+      },
+      "nav-share-ledgers": {
+        "title": "共享帳本"
+      },
+      "nav-share-portfolio": {
+        "title": "共享投資簿"
+      },
+      "nav-schedule": {
+        "title": "排程"
+      },
+      "nav-retirement": {
+        "title": "退休"
+      },
+      "nav-settings": {
+        "title": "設定"
+      },
+      "nav-settings-tanks": {
+        "title": "帳戶設定"
+      },
+      "nav-settings-categories": {
+        "title": "科目設定"
+      },
+      "nav-settings-data": {
+        "title": "資料設定"
+      },
+      "act-record": {
+        "title": "記一筆",
+        "subtitle": "開啟記帳抽屜"
+      },
+      "act-chat": {
+        "title": "開啟聊聊",
+        "subtitle": "喚出聊聊助理對話面板"
+      },
+      "act-rates": {
+        "title": "開啟匯率表",
+        "subtitle": "檢視或管理外幣匯率"
+      },
+      "act-sync": {
+        "title": "立即同步",
+        "subtitle": "重新與雲端同步全部資料"
+      }
+    }
+  },
+  "csvExport": {
+    "title": "CSV 明細匯出",
+    "description": "自雲端匯出個人 UTF-8 BOM CSV 明細檔，可直接於 Excel 或 Google Sheets 開啟與加總（不包含共享帳本與共享投資簿）。",
+    "datasets": {
+      "transactions": "日常流水",
+      "investments": "投資交易明細",
+      "dividends": "配息明細"
+    },
+    "periods": {
+      "year": "全年度",
+      "month": "單月"
+    },
+    "fields": {
+      "dataset": "資料集",
+      "period": "期間",
+      "year": "年份",
+      "month": "月份",
+      "yearOption": "{{year}} 年",
+      "monthOption": "{{month}} 月"
+    },
+    "actions": {
+      "export": "匯出 CSV",
+      "exporting": "匯出中…"
+    },
+    "status": {
+      "emptyFile": "此期間無資料，已下載空表頭檔案（{{filename}}）",
+      "downloaded": "已下載 {{filename}}（共 {{count}} 筆）"
+    },
+    "errors": {
+      "loginRequired": "請先登入後再匯出 CSV",
+      "onlineRequired": "需連線才能自遠端匯出 CSV",
+      "stepUpRequired": "請先重新驗證身份後再匯出 CSV。",
+      "failedStatus": "匯出失敗（{{status}}）",
+      "genericFailed": "匯出失敗，請稍後再試"
+    },
+    "stepUpDescription": "匯出個人財務 CSV 屬於敏感操作，請先重新驗證身份（驗證後 10 分鐘內有效）。"
+  }
+}

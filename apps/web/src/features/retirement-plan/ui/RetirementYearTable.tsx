@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { RetirementDisplayMode } from "@/shared/model/finance/types";
 import { ft } from "@/shared/ui/tokens";
 import type { RetirementYearProjectionRow } from "../lib/projectionEngine";
@@ -26,12 +27,13 @@ export function RetirementYearTable({
   rows,
   displayMode,
 }: RetirementYearTableProps) {
+  const { t } = useTranslation("retirement");
   const [expanded, setExpanded] = useState(false);
 
   return (
     <section
       className="glass-panel"
-      aria-label="逐年資產模擬明細表"
+      aria-label={t("table.sectionAria")}
       style={retirementSectionStyle}
     >
       <div
@@ -44,11 +46,15 @@ export function RetirementYearTable({
       >
         <div>
           <h3 style={retirementCardTitleStyle}>
-            逐年現金流與資產明細（{rows.length} 年）
+            {t("table.title", { count: rows.length })}
           </h3>
           <p style={retirementHintStyle}>
-            單位：TWD（
-            {displayMode === "real" ? "今日購買力實質折現" : "名目金額"}）
+            {t("table.unit", {
+              mode:
+                displayMode === "real"
+                  ? t("table.modeReal")
+                  : t("table.modeNominal"),
+            })}
           </p>
         </div>
 
@@ -59,7 +65,7 @@ export function RetirementYearTable({
           aria-expanded={expanded}
           onClick={() => setExpanded((prev) => !prev)}
         >
-          {expanded ? "收合明細表" : "展開明細表"}
+          {expanded ? t("table.collapse") : t("table.expand")}
         </button>
       </div>
 
@@ -75,15 +81,17 @@ export function RetirementYearTable({
           >
             <thead>
               <tr>
-                <th style={{ textAlign: "left" }}>年齡 / 年份</th>
-                <th style={{ textAlign: "right" }}>期初資產</th>
-                <th style={{ textAlign: "right" }}>定期投入</th>
-                <th style={{ textAlign: "right" }}>政府年金/一次領</th>
-                <th style={{ textAlign: "right" }}>里程碑淨流</th>
-                <th style={{ textAlign: "right" }}>生活支出</th>
-                <th style={{ textAlign: "right" }}>貸款支出</th>
-                <th style={{ textAlign: "right" }}>投資收益</th>
-                <th style={{ textAlign: "right" }}>期末資產</th>
+                <th style={{ textAlign: "left" }}>{t("table.colAgeYear")}</th>
+                <th style={{ textAlign: "right" }}>{t("table.colStart")}</th>
+                <th style={{ textAlign: "right" }}>{t("table.colContrib")}</th>
+                <th style={{ textAlign: "right" }}>{t("table.colPension")}</th>
+                <th style={{ textAlign: "right" }}>
+                  {t("table.colMilestone")}
+                </th>
+                <th style={{ textAlign: "right" }}>{t("table.colLiving")}</th>
+                <th style={{ textAlign: "right" }}>{t("table.colLoan")}</th>
+                <th style={{ textAlign: "right" }}>{t("table.colReturn")}</th>
+                <th style={{ textAlign: "right" }}>{t("table.colEnd")}</th>
               </tr>
             </thead>
             <tbody>
@@ -128,8 +136,9 @@ export function RetirementYearTable({
                     }}
                   >
                     <td style={{ textAlign: "left" }}>
-                      <strong>{r.age}歲</strong> ({r.year})
-                      {r.phase === "retirement" ? " · 退" : ""}
+                      <strong>{t("kpi.ageYears", { age: r.age })}</strong> (
+                      {r.year})
+                      {r.phase === "retirement" ? t("table.retiredBadge") : ""}
                     </td>
                     <td>{fmt(startVal)}</td>
                     <td style={{ color: ft.accentText }}>

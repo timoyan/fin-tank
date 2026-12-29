@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { newId } from "@/shared/lib/newId";
 import type {
   RetirementExternalAsset,
@@ -17,20 +18,22 @@ export interface ExternalAssetFormProps {
   onCancel: () => void;
 }
 
-const CATEGORY_OPTIONS: Array<{
-  value: RetirementExternalAssetCategory;
-  label: string;
-}> = [
-  { value: "insurance", label: "儲蓄險／年金險保單" },
-  { value: "pension_account", label: "外部退休專戶" },
-  { value: "other", label: "其他退休準備資產" },
-];
-
 export function ExternalAssetForm({
   initial,
   onSubmit,
   onCancel,
 }: ExternalAssetFormProps) {
+  const { t } = useTranslation("retirement");
+  const categoryOptions = useMemo<
+    Array<{ value: RetirementExternalAssetCategory; label: string }>
+  >(
+    () => [
+      { value: "insurance", label: t("externalForm.catInsurance") },
+      { value: "pension_account", label: t("externalForm.catPension") },
+      { value: "other", label: t("externalForm.catOther") },
+    ],
+    [t],
+  );
   const [form, setForm] = useState(() => ({
     name: initial?.name ?? "",
     category: (initial?.category ??
@@ -45,17 +48,17 @@ export function ExternalAssetForm({
     e.preventDefault();
     const name = form.name.trim();
     if (!name) {
-      setForm((s) => ({ ...s, error: "請輸入資產名稱" }));
+      setForm((s) => ({ ...s, error: t("externalForm.errName") }));
       return;
     }
     const val = Number(form.currentValueTwd);
     if (!Number.isFinite(val) || val < 0) {
-      setForm((s) => ({ ...s, error: "目前價值須為大於或等於 0 的數字" }));
+      setForm((s) => ({ ...s, error: t("externalForm.errValue") }));
       return;
     }
     const ret = Number(form.expectedReturnPct);
     if (!Number.isFinite(ret)) {
-      setForm((s) => ({ ...s, error: "預期年化報酬率格式不正確" }));
+      setForm((s) => ({ ...s, error: t("externalForm.errReturn") }));
       return;
     }
 
@@ -77,7 +80,7 @@ export function ExternalAssetForm({
       style={{ marginBottom: 0, gap: "14px" }}
     >
       <div style={{ fontWeight: 700, fontSize: "0.95rem", color: ft.text }}>
-        {initial ? "編輯外部退休資產" : "新增外部退休資產"}
+        {initial ? t("externalForm.editTitle") : t("externalForm.addTitle")}
       </div>
 
       <div
@@ -88,11 +91,11 @@ export function ExternalAssetForm({
         }}
       >
         <label style={retirementFieldLabelStyle}>
-          <span>資產名稱</span>
+          <span>{t("externalForm.nameLabel")}</span>
           <input
             type="text"
             className="ark-input"
-            placeholder="例如：美元利變型儲蓄險"
+            placeholder={t("externalForm.namePlaceholder")}
             value={form.name}
             onChange={(e) =>
               setForm((s) => ({ ...s, name: e.target.value, error: null }))
@@ -101,11 +104,11 @@ export function ExternalAssetForm({
         </label>
 
         <div style={retirementFieldLabelStyle}>
-          <span>資產類別</span>
+          <span>{t("externalForm.categoryLabel")}</span>
           <AppSelect
-            aria-label="外部資產類別"
+            aria-label={t("externalForm.categoryAria")}
             value={form.category}
-            options={CATEGORY_OPTIONS}
+            options={categoryOptions}
             onChange={(v) =>
               setForm((s) => ({
                 ...s,
@@ -116,7 +119,7 @@ export function ExternalAssetForm({
         </div>
 
         <label style={retirementFieldLabelStyle}>
-          <span>目前保單／帳戶價值（約當 TWD）</span>
+          <span>{t("externalForm.valueLabel")}</span>
           <input
             type="number"
             min="0"
@@ -135,7 +138,7 @@ export function ExternalAssetForm({
         </label>
 
         <label style={retirementFieldLabelStyle}>
-          <span>預估年化報酬率（%）</span>
+          <span>{t("externalForm.returnLabel")}</span>
           <input
             type="number"
             step="0.1"
@@ -153,11 +156,11 @@ export function ExternalAssetForm({
       </div>
 
       <label style={retirementFieldLabelStyle}>
-        <span>備註（選填）</span>
+        <span>{t("externalForm.noteLabel")}</span>
         <input
           type="text"
           className="ark-input"
-          placeholder="例如：2032 年滿期"
+          placeholder={t("externalForm.notePlaceholder")}
           value={form.note}
           onChange={(e) => setForm((s) => ({ ...s, note: e.target.value }))}
         />
@@ -175,14 +178,14 @@ export function ExternalAssetForm({
           className="ft-btn ft-btn--ghost"
           onClick={onCancel}
         >
-          取消
+          {t("externalForm.cancel")}
         </button>
         <button
           type="submit"
           className="ft-btn"
           style={retirementPrimaryBtnStyle}
         >
-          儲存外部資產
+          {t("externalForm.save")}
         </button>
       </div>
     </form>

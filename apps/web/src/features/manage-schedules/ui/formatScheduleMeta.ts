@@ -1,5 +1,5 @@
 import type { ScheduleFrequency } from "@/entities/schedule";
-import { FREQ_LABEL, WEEKDAY_LABEL } from "./schedulerLabels";
+import { i18n } from "@/shared/i18n";
 
 export function formatScheduleMeta(schedule: {
   frequency: ScheduleFrequency;
@@ -12,6 +12,8 @@ export function formatScheduleMeta(schedule: {
   intervalWeeks?: number;
   intervalDays?: number;
 }): string {
+  const t = (key: string, opts?: Record<string, unknown>) =>
+    i18n.t(key, { ns: "schedules", ...opts });
   const {
     frequency,
     dayOfMonth,
@@ -25,30 +27,44 @@ export function formatScheduleMeta(schedule: {
   } = schedule;
   switch (frequency) {
     case "daily":
-      return interval > 1 ? `每 ${interval} 天` : "每日";
+      return interval > 1
+        ? t("meta.everyNDays", { count: interval })
+        : t("frequencies.daily");
     case "weekly": {
       const w =
         weekday != null && weekday >= 0 && weekday <= 6
-          ? WEEKDAY_LABEL[weekday]
+          ? t(`weekdays.${weekday}`)
           : "?";
-      return interval > 1 ? `每 ${interval} 週・週${w}` : `每週${w}`;
+      return interval > 1
+        ? t("meta.everyNWeeks", { count: interval, weekday: w })
+        : t("meta.weeklyOn", { weekday: w });
     }
     case "monthly":
       return interval > 1
-        ? `每 ${interval} 月・${dayOfMonth ?? "?"} 號`
-        : `每月 ${dayOfMonth ?? "?"} 號`;
+        ? t("meta.everyNMonths", { count: interval, day: dayOfMonth ?? "?" })
+        : t("meta.monthlyOn", { day: dayOfMonth ?? "?" });
     case "yearly":
-      return `每年 ${monthOfYear ?? "?"} 月 ${dayOfMonth ?? "?"} 日`;
+      return t("meta.yearlyOn", {
+        month: monthOfYear ?? "?",
+        day: dayOfMonth ?? "?",
+      });
     case "custom": {
       const parts: string[] = [];
-      if (intervalYears > 0) parts.push(`${intervalYears} 年`);
-      if (intervalMonths > 0) parts.push(`${intervalMonths} 月`);
-      if (intervalWeeks > 0) parts.push(`${intervalWeeks} 週`);
-      if (intervalDays > 0) parts.push(`${intervalDays} 天`);
-      if (parts.length === 0 && interval > 0) parts.push(`${interval} 天`);
-      return parts.length ? `每 ${parts.join(" ")}` : "自訂";
+      if (intervalYears > 0)
+        parts.push(t("meta.unitYear", { count: intervalYears }));
+      if (intervalMonths > 0)
+        parts.push(t("meta.unitMonth", { count: intervalMonths }));
+      if (intervalWeeks > 0)
+        parts.push(t("meta.unitWeek", { count: intervalWeeks }));
+      if (intervalDays > 0)
+        parts.push(t("meta.unitDay", { count: intervalDays }));
+      if (parts.length === 0 && interval > 0)
+        parts.push(t("meta.unitDay", { count: interval }));
+      return parts.length
+        ? t("meta.everyCustom", { parts: parts.join(" ") })
+        : t("frequencies.custom");
     }
     default:
-      return FREQ_LABEL[frequency] || frequency;
+      return t(`frequencies.${frequency}`, { defaultValue: frequency });
   }
 }

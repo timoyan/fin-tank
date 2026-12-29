@@ -1,8 +1,8 @@
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import type { ScheduleFrequency } from "@/entities/schedule";
 import AppSelect from "@/shared/ui/AppSelect";
 import { fieldLabel } from "./schedulePanelStyles";
-import { WEEKDAY_LABEL } from "./schedulerLabels";
 
 export function ScheduleCreateFrequencyStep({
   frequency,
@@ -43,21 +43,22 @@ export function ScheduleCreateFrequencyStep({
   onWeekdayChange: (v: string) => void;
   onMonthOfYearChange: (v: string) => void;
 }) {
+  const { t } = useTranslation("schedules");
   const baseId = useId();
   return (
     <>
       <div style={fieldLabel}>
-        <span id={`${baseId}-freq`}>週期</span>
+        <span id={`${baseId}-freq`}>{t("form.frequencyLabel")}</span>
         <AppSelect
           value={frequency}
           onChange={(v) => onFrequencyChange(v as ScheduleFrequency)}
           aria-labelledby={`${baseId}-freq`}
           options={[
-            { value: "daily", label: "每日" },
-            { value: "weekly", label: "每週" },
-            { value: "monthly", label: "每月" },
-            { value: "yearly", label: "每年" },
-            { value: "custom", label: "自訂年月日" },
+            { value: "daily", label: t("frequencies.daily") },
+            { value: "weekly", label: t("frequencies.weekly") },
+            { value: "monthly", label: t("frequencies.monthly") },
+            { value: "yearly", label: t("frequencies.yearly") },
+            { value: "custom", label: t("frequencies.custom") },
           ]}
         />
       </div>
@@ -67,10 +68,10 @@ export function ScheduleCreateFrequencyStep({
           frequency === "monthly") && (
           <label style={fieldLabel}>
             {frequency === "daily"
-              ? "每隔幾天"
+              ? t("form.intervalDays")
               : frequency === "weekly"
-                ? "每隔幾週"
-                : "每隔幾月"}
+                ? t("form.intervalWeeks")
+                : t("form.intervalMonths")}
             <input
               type="number"
               className="ark-input"
@@ -85,10 +86,10 @@ export function ScheduleCreateFrequencyStep({
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           {(
             [
-              ["年", intervalYears, onIntervalYearsChange],
-              ["月", intervalMonths, onIntervalMonthsChange],
-              ["週", intervalWeeks, onIntervalWeeksChange],
-              ["日", intervalDays, onIntervalDaysChange],
+              [t("form.unitYears"), intervalYears, onIntervalYearsChange],
+              [t("form.unitMonths"), intervalMonths, onIntervalMonthsChange],
+              [t("form.unitWeeks"), intervalWeeks, onIntervalWeeksChange],
+              [t("form.unitDays"), intervalDays, onIntervalDaysChange],
             ] as const
           ).map(([label, val, setVal]) => (
             <label key={label} style={{ ...fieldLabel, flex: 1, minWidth: 64 }}>
@@ -106,7 +107,7 @@ export function ScheduleCreateFrequencyStep({
       )}
       {frequency === "monthly" && (
         <label style={fieldLabel}>
-          每月執行日（29–31 遇短月改月底）
+          {t("form.dayOfMonthLabel")}
           <input
             type="number"
             className="ark-input"
@@ -120,14 +121,14 @@ export function ScheduleCreateFrequencyStep({
       )}
       {frequency === "weekly" && (
         <div style={fieldLabel}>
-          <span id={`${baseId}-weekday`}>星期</span>
+          <span id={`${baseId}-weekday`}>{t("form.weekdayLabel")}</span>
           <AppSelect
             value={weekday}
             onChange={onWeekdayChange}
             aria-labelledby={`${baseId}-weekday`}
-            options={WEEKDAY_LABEL.map((label, i) => ({
+            options={[0, 1, 2, 3, 4, 5, 6].map((i) => ({
               value: String(i),
-              label: `週${label}`,
+              label: t(`weekdays.${i}`),
             }))}
           />
         </div>
@@ -135,26 +136,26 @@ export function ScheduleCreateFrequencyStep({
       {frequency === "yearly" && (
         <div className="settings-form-row">
           <div style={fieldLabel}>
-            <span id={`${baseId}-month`}>月份</span>
+            <span id={`${baseId}-month`}>{t("form.monthLabel")}</span>
             <AppSelect
               value={monthOfYear}
               onChange={onMonthOfYearChange}
               aria-labelledby={`${baseId}-month`}
               options={Array.from({ length: 12 }, (_, i) => ({
                 value: String(i + 1),
-                label: `${i + 1}月`,
+                label: t("meta.monthOption", { month: i + 1 }),
               }))}
             />
           </div>
           <div style={fieldLabel}>
-            <span id={`${baseId}-day`}>日期</span>
+            <span id={`${baseId}-day`}>{t("form.dayLabel")}</span>
             <AppSelect
               value={dayOfMonth}
               onChange={onDayOfMonthChange}
               aria-labelledby={`${baseId}-day`}
               options={Array.from({ length: 31 }, (_, i) => ({
                 value: String(i + 1),
-                label: `${i + 1}日`,
+                label: t("meta.dayOption", { day: i + 1 }),
               }))}
             />
           </div>

@@ -1,5 +1,6 @@
 import type React from "react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ScheduleRulesPanel,
   ScheduleWorkspace,
@@ -13,6 +14,7 @@ export default function ScheduleLayout({
   /** 手機「更多 → 排程」：外層已有標題列，列表不再重複標題／說明 */
   embedInMore?: boolean;
 }) {
+  const { t } = useTranslation("schedules");
   const { isMobile } = useApp();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -44,7 +46,7 @@ export default function ScheduleLayout({
         boxShadow: creating ? "var(--ft-glow-cyan)" : undefined,
       }}
     >
-      ＋ 新增排程
+      {t("actions.add")}
     </button>
   );
 

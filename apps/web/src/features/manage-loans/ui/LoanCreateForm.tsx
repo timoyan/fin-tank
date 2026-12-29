@@ -1,5 +1,6 @@
 import type React from "react";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { PersonalCategorySelect } from "@/entities/category";
 import {
   inferAnnualRatePct,
@@ -19,7 +20,6 @@ import {
   btnGhost,
   btnPrimary,
   inputStyle,
-  KIND_OPTS,
   newId,
   sectionTitle,
 } from "./loansPanelStyles";
@@ -37,6 +37,18 @@ export function LoanCreateForm({
   onCancel,
   setMsg,
 }: LoanCreateFormProps) {
+  const { t } = useTranslation("loans");
+  const kindOpts = useMemo(
+    () => [
+      { value: "mortgage" as LoanKind, label: t("kinds.mortgage") },
+      {
+        value: "personal_credit" as LoanKind,
+        label: t("kinds.personal_credit"),
+      },
+      { value: "other" as LoanKind, label: t("kinds.other") },
+    ],
+    [t],
+  );
   const [form, setForm] = useState({
     name: "",
     kind: "mortgage" as LoanKind,
@@ -72,37 +84,37 @@ export function LoanCreateForm({
     }
     const inferred = inferAnnualRatePct(P, A, n);
     if (inferred == null) {
-      setMsg("無法反推利率（請檢查初貸、期付、期數）");
+      setMsg(t("validation.cannotInferRate"));
       return;
     }
     update({ ratePct: String(inferred) });
-    setMsg(`已反推年利率約 ${inferred}%（可再手動修改）`);
+    setMsg(t("messages.rateInferred", { rate: inferred }));
   };
 
   const submitCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) {
-      setMsg("請輸入名稱");
+      setMsg(t("validation.nameRequired"));
       return;
     }
     if (!form.startDate || !form.endDate || form.startDate > form.endDate) {
-      setMsg("請填正確起訖日");
+      setMsg(t("validation.invalidDateRange"));
       return;
     }
     if (
       form.graceEnd &&
       (form.graceEnd < form.startDate || form.graceEnd > form.endDate)
     ) {
-      setMsg("寬限期迄日須在起訖日之間");
+      setMsg(t("validation.invalidGraceDate"));
       return;
     }
     if (!form.debitTankId || !form.interestCatId || !form.principalCatId) {
-      setMsg("請選擇扣款水箱、利息與還本科目（科目請先在設定建立）");
+      setMsg(t("validation.accountsRequired"));
       return;
     }
     const rate = Number(form.ratePct);
     if (!Number.isFinite(rate) || rate < 0) {
-      setMsg("請輸入有效年利率（可手輸或反推）");
+      setMsg(t("validation.invalidRate"));
       return;
     }
     const loanId = newId("loan");
@@ -161,10 +173,10 @@ export function LoanCreateForm({
         background: "var(--ft-glass-bg)",
       }}
     >
-      <h3 style={sectionTitle}>新增貸款</h3>
+      <h3 style={sectionTitle}>{t("actions.add")}</h3>
       <input
         style={inputStyle}
-        placeholder="名稱"
+        placeholder={t("fields.name")}
         value={form.name}
         onChange={(e) => update({ name: e.target.value })}
         required
@@ -173,8 +185,8 @@ export function LoanCreateForm({
         <AppSelect
           value={form.kind}
           onChange={(v) => update({ kind: v as LoanKind })}
-          options={KIND_OPTS}
-          aria-label="種類"
+          options={kindOpts}
+          aria-label={t("fields.kind")}
           style={{ flex: "1 1 100px", minWidth: 100 }}
         />
         <AppSelect
@@ -184,7 +196,7 @@ export function LoanCreateForm({
             { value: "TWD", label: "TWD" },
             { value: "USD", label: "USD" },
           ]}
-          aria-label="幣別"
+          aria-label={t("fields.currency")}
           style={{ width: "5.5rem" }}
         />
       </div>
@@ -192,7 +204,7 @@ export function LoanCreateForm({
         style={inputStyle}
         type="number"
         step="any"
-        placeholder="初貸金額"
+        placeholder={t("fields.original")}
         value={form.original}
         onChange={(e) => update({ original: e.target.value })}
       />
@@ -200,7 +212,7 @@ export function LoanCreateForm({
         style={inputStyle}
         type="number"
         step="any"
-        placeholder="目前餘額"
+        placeholder={t("fields.balance")}
         value={form.balance}
         onChange={(e) => update({ balance: e.target.value })}
       />
@@ -208,7 +220,7 @@ export function LoanCreateForm({
         style={inputStyle}
         type="number"
         step="any"
-        placeholder="每期應繳本息"
+        placeholder={t("fields.payment")}
         value={form.payment}
         onChange={(e) => update({ payment: e.target.value })}
       />
@@ -221,7 +233,7 @@ export function LoanCreateForm({
             color: "var(--ft-text-muted)",
           }}
         >
-          起始日
+          {t("fields.startDate")}
           <div style={{ marginTop: 4 }}>
             <DateField
               id={startDateId}
@@ -239,7 +251,7 @@ export function LoanCreateForm({
             color: "var(--ft-text-muted)",
           }}
         >
-          迄日
+          {t("fields.endDate")}
           <div style={{ marginTop: 4 }}>
             <DateField
               id={endDateId}
@@ -254,7 +266,7 @@ export function LoanCreateForm({
         htmlFor={graceEndId}
         style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}
       >
-        寬限期迄日（可空）
+        {t("fields.graceEnd")}
         <div style={{ marginTop: 4 }}>
           <DateField
             id={graceEndId}
@@ -267,7 +279,7 @@ export function LoanCreateForm({
         <input
           style={{ ...inputStyle, flex: "1 1 80px" }}
           type="number"
-          placeholder="總期數"
+          placeholder={t("fields.termMonths")}
           value={form.termMonths}
           onChange={(e) => update({ termMonths: e.target.value })}
         />
@@ -275,12 +287,12 @@ export function LoanCreateForm({
           style={{ ...inputStyle, flex: "1 1 80px" }}
           type="number"
           step="any"
-          placeholder="年利率 %"
+          placeholder={t("fields.ratePct")}
           value={form.ratePct}
           onChange={(e) => update({ ratePct: e.target.value })}
         />
         <button type="button" style={btnGhost} onClick={tryInferRate}>
-          反推利率
+          {t("actions.inferRate")}
         </button>
       </div>
       <input
@@ -288,7 +300,7 @@ export function LoanCreateForm({
         type="number"
         min={1}
         max={31}
-        placeholder="每月扣款日"
+        placeholder={t("fields.paymentDay")}
         value={form.paymentDay}
         onChange={(e) => update({ paymentDay: e.target.value })}
       />
@@ -296,39 +308,39 @@ export function LoanCreateForm({
         value={form.debitTankId}
         onChange={(v) => update({ debitTankId: v })}
         options={tankOpts}
-        placeholder="扣款帳戶"
+        placeholder={t("fields.debitAccount")}
         required
-        aria-label="扣款帳戶"
+        aria-label={t("fields.debitAccount")}
       />
       <PersonalCategorySelect
         mode="payment"
         value={form.interestCatId}
         onChange={(v) => update({ interestCatId: v })}
-        placeholder="利息科目"
+        placeholder={t("fields.interestCategory")}
         required
-        aria-label="利息科目"
+        aria-label={t("fields.interestCategory")}
       />
       <PersonalCategorySelect
         mode="payment"
         value={form.principalCatId}
         onChange={(v) => update({ principalCatId: v })}
-        placeholder="還本科目"
+        placeholder={t("fields.principalCategory")}
         required
-        aria-label="還本科目"
+        aria-label={t("fields.principalCategory")}
       />
       <PersonalCategorySelect
         mode="payment"
         value={form.feeCatId}
         onChange={(v) => update({ feeCatId: v })}
-        placeholder="手續費科目（可空＝用利息科目）"
-        aria-label="手續費科目"
+        placeholder={t("fields.feeCategoryPlaceholder")}
+        aria-label={t("fields.feeCategory")}
       />
       <div style={{ display: "flex", gap: 8 }}>
         <button type="submit" style={btnPrimary}>
-          儲存
+          {t("actions.save")}
         </button>
         <button type="button" style={btnGhost} onClick={onCancel}>
-          取消
+          {t("actions.cancel")}
         </button>
       </div>
     </form>

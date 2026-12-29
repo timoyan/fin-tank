@@ -1,3 +1,4 @@
+import { formatNumber, i18n } from "@/shared/i18n";
 import type {
   CategoryItem,
   FundingLocation,
@@ -214,20 +215,56 @@ export const PALETTE_COMMANDS: readonly PaletteCommand[] = [
 export function filterCommands(
   commands: readonly PaletteCommand[],
   rawQuery: string,
+  translate?: (key: string, opts?: Record<string, unknown>) => string,
 ): PaletteCommand[] {
   const query = rawQuery.trim().toLowerCase();
   if (!query) return [...commands];
+  const tr = (key: string, opts?: Record<string, unknown>) =>
+    translate ? translate(key, opts) : i18n.t(key, { ns: "tools", ...opts });
   return commands.filter((cmd) => {
-    const groupLabel = PALETTE_GROUP_LABELS[cmd.group].toLowerCase();
+    const groupLabelZh = PALETTE_GROUP_LABELS[cmd.group].toLowerCase();
+    const groupLabelEn = i18n
+      .t(`commandPalette.groups.${cmd.group}`, { ns: "tools", lng: "en" })
+      .toLowerCase();
+    const localTitle = tr(`commandPalette.commands.${cmd.id}.title`, {
+      defaultValue: cmd.title,
+    }).toLowerCase();
+    const enTitle = i18n
+      .t(`commandPalette.commands.${cmd.id}.title`, {
+        ns: "tools",
+        lng: "en",
+        defaultValue: cmd.title,
+      })
+      .toLowerCase();
+    const localSubtitle = cmd.subtitle
+      ? tr(`commandPalette.commands.${cmd.id}.subtitle`, {
+          defaultValue: cmd.subtitle,
+        }).toLowerCase()
+      : "";
+    const enSubtitle = cmd.subtitle
+      ? i18n
+          .t(`commandPalette.commands.${cmd.id}.subtitle`, {
+            ns: "tools",
+            lng: "en",
+            defaultValue: cmd.subtitle,
+          })
+          .toLowerCase()
+      : "";
     if (cmd.title.toLowerCase().includes(query)) return true;
+    if (localTitle.includes(query) || enTitle.includes(query)) return true;
     if (cmd.subtitle?.toLowerCase().includes(query)) return true;
-    if (groupLabel.includes(query)) return true;
+    if (localSubtitle.includes(query) || enSubtitle.includes(query)) {
+      return true;
+    }
+    if (groupLabelZh.includes(query) || groupLabelEn.includes(query)) {
+      return true;
+    }
     return cmd.keywords.some((kw) => kw.toLowerCase().includes(query));
   });
 }
 
 function formatTxAmount(amount: number, currency: string): string {
-  const absFormatted = Math.abs(amount).toLocaleString("zh-TW");
+  const absFormatted = formatNumber(Math.abs(amount));
   const sign = amount < 0 ? "-" : "";
   const ccy = currency ? ` ${currency}` : "";
   return `${sign}${absFormatted}${ccy}`;
@@ -239,6 +276,7 @@ export function searchTransactions(
   fundingLocations: readonly FundingLocation[],
   rawQuery: string,
   limit = 8,
+  unnamedTxLabel?: string,
 ): PaletteTxResult[] {
   const query = rawQuery.trim().toLowerCase();
   if (!query || limit <= 0) return [];
@@ -285,7 +323,11 @@ export function searchTransactions(
       result: {
         id: tx.id,
         date,
-        title: description || categoryName || "未命名流水",
+        title:
+          description ||
+          categoryName ||
+          unnamedTxLabel ||
+          i18n.t("commandPalette.unnamedTx", { ns: "tools" }),
         meta: metaParts.join(" · "),
         amountText,
         isOutflow: amount < 0,

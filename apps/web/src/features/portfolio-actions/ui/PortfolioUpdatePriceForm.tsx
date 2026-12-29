@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Field } from "./PersonalPortfolioField";
 import { btnGhost, btnPrimary, inputStyle } from "./personalPortfolioStyles";
 
@@ -13,6 +14,7 @@ export function PortfolioUpdatePriceForm({
   onSubmit,
   onCancel,
 }: PortfolioUpdatePriceFormProps) {
+  const { t } = useTranslation("portfolio");
   const [price, setPrice] = useState(initialPrice);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -36,10 +38,10 @@ export function PortfolioUpdatePriceForm({
       <h3
         style={{ margin: 0, color: "var(--ft-accent-pale)", fontSize: "1rem" }}
       >
-        更新市價
+        {t("dialogs.priceTitle")}
       </h3>
 
-      <Field label="市價">
+      <Field label={t("forms.price")}>
         <input
           type="number"
           step="any"
@@ -59,10 +61,10 @@ export function PortfolioUpdatePriceForm({
         }}
       >
         <button type="button" style={btnGhost} onClick={onCancel}>
-          取消
+          {t("actions.cancel")}
         </button>
         <button type="submit" style={btnPrimary}>
-          確定
+          {t("actions.confirm")}
         </button>
       </div>
     </form>

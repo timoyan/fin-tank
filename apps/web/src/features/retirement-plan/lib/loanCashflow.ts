@@ -1,3 +1,4 @@
+import { i18n } from "@/shared/i18n";
 import { toTWD } from "@/shared/model/finance/projections";
 import type { Loan } from "@/shared/model/finance/types";
 
@@ -60,6 +61,7 @@ export function buildLoanCashflowSchedule(opts: {
   currentYear: number;
   currentMonth?: number;
   maxYear: number;
+  translate?: (key: string, values?: Record<string, unknown>) => string;
 }): LoanCashflowSchedule {
   const {
     loans,
@@ -68,7 +70,12 @@ export function buildLoanCashflowSchedule(opts: {
     currentYear,
     currentMonth = 1,
     maxYear,
+    translate,
   } = opts;
+  const tr = (key: string, values?: Record<string, unknown>) =>
+    translate
+      ? translate(key, values)
+      : i18n.t(key, { ns: "retirement", ...values });
   const startMonth = Math.min(12, Math.max(1, Math.round(currentMonth)));
   const yearlyPaymentsByYear: Record<number, number> = {};
   const includedLoans: IncludedLoanSummary[] = [];
@@ -92,7 +99,7 @@ export function buildLoanCashflowSchedule(opts: {
       skippedLoans.push({
         id: loan.id,
         name: loan.name,
-        reason: "缺少有效每期還款金額，已略過現金流計算",
+        reason: tr("loanSkip.missingPayment"),
       });
       continue;
     }
@@ -111,7 +118,7 @@ export function buildLoanCashflowSchedule(opts: {
       skippedLoans.push({
         id: loan.id,
         name: loan.name,
-        reason: "缺少到期年月，已略過以避免產生無止境負債支出",
+        reason: tr("loanSkip.missingEndDate"),
       });
       continue;
     }
@@ -123,7 +130,9 @@ export function buildLoanCashflowSchedule(opts: {
       skippedLoans.push({
         id: loan.id,
         name: loan.name,
-        reason: `預定還清日（${loan.end_date}）早於目前年月，不再計入未來月付`,
+        reason: tr("loanSkip.endedBeforeNow", {
+          date: loan.end_date,
+        }),
       });
       continue;
     }

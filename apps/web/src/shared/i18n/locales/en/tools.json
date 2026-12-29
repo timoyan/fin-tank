@@ -1,0 +1,100 @@
+{
+  "commandPalette": {
+    "dialogAria": "Global command palette",
+    "searchAria": "Search pages, actions, or personal transactions",
+    "searchPlaceholder": "Search pages, actions, or personal transactions…",
+    "listboxAria": "Commands and search results",
+    "empty": "No matching items found",
+    "groups": {
+      "navigation": "Navigation",
+      "action": "Actions",
+      "transactions": "Transactions"
+    },
+    "unnamedTx": "Untitled transaction",
+    "commands": {
+      "nav-dashboard": {
+        "title": "Dashboard"
+      },
+      "nav-personal": {
+        "title": "Personal"
+      },
+      "nav-share-ledgers": {
+        "title": "Shared Ledgers"
+      },
+      "nav-share-portfolio": {
+        "title": "Shared Portfolio Books"
+      },
+      "nav-schedule": {
+        "title": "Schedules"
+      },
+      "nav-retirement": {
+        "title": "Retirement"
+      },
+      "nav-settings": {
+        "title": "Settings"
+      },
+      "nav-settings-tanks": {
+        "title": "Account Settings"
+      },
+      "nav-settings-categories": {
+        "title": "Category Settings"
+      },
+      "nav-settings-data": {
+        "title": "Data Settings"
+      },
+      "act-record": {
+        "title": "Record Transaction",
+        "subtitle": "Open transaction entry drawer"
+      },
+      "act-chat": {
+        "title": "Open Chat",
+        "subtitle": "Launch AI chat assistant panel"
+      },
+      "act-rates": {
+        "title": "Open Exchange Rates",
+        "subtitle": "View or manage foreign exchange rates"
+      },
+      "act-sync": {
+        "title": "Sync Now",
+        "subtitle": "Re-sync all data with the cloud"
+      }
+    }
+  },
+  "csvExport": {
+    "title": "CSV Export",
+    "description": "Export personal UTF-8 BOM CSV files from the cloud for Excel or Google Sheets (excludes shared ledgers and shared portfolio books).",
+    "datasets": {
+      "transactions": "Transactions",
+      "investments": "Investment Trades",
+      "dividends": "Dividends"
+    },
+    "periods": {
+      "year": "Full Year",
+      "month": "Single Month"
+    },
+    "fields": {
+      "dataset": "Dataset",
+      "period": "Period",
+      "year": "Year",
+      "month": "Month",
+      "yearOption": "{{year}}",
+      "monthOption": "Month {{month}}"
+    },
+    "actions": {
+      "export": "Export CSV",
+      "exporting": "Exporting…"
+    },
+    "status": {
+      "emptyFile": "No records for this period; downloaded header-only file ({{filename}})",
+      "downloaded": "Downloaded {{filename}} ({{count}} rows)"
+    },
+    "errors": {
+      "loginRequired": "Sign in to export CSV files",
+      "onlineRequired": "An internet connection is required to export CSV from the cloud",
+      "stepUpRequired": "Please verify your identity again before exporting CSV.",
+      "failedStatus": "Export failed ({{status}})",
+      "genericFailed": "Export failed, please try again later"
+    },
+    "stepUpDescription": "Exporting personal financial CSV files is a sensitive action. Please verify your identity again (valid for 10 minutes)."
+  }
+}

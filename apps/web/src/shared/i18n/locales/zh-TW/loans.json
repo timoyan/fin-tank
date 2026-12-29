@@ -1,0 +1,92 @@
+{
+  "title": "貸款",
+  "loading": "載入貸款…",
+  "kinds": {
+    "mortgage": "房貸",
+    "personal_credit": "信貸",
+    "other": "其他"
+  },
+  "timelineKinds": {
+    "rate": "利率",
+    "interest": "利息",
+    "principal": "還本",
+    "prepay_principal": "提前清償（本金）",
+    "prepay_fee": "提前清償（手續費）",
+    "other_loan_tx": "貸款相關"
+  },
+  "actions": {
+    "add": "新增貸款",
+    "save": "儲存",
+    "cancel": "取消",
+    "close": "關閉",
+    "inferRate": "反推利率",
+    "addRatePeriod": "新增利率段",
+    "confirmPrepay": "確認清償",
+    "deleteLoan": "刪除貸款"
+  },
+  "empty": {
+    "noOpenLoans": "尚無進行中貸款",
+    "noCategories": "尚無科目。請先到設定 → 分類與科目建立「貸款利息」「貸款還本」等科目。",
+    "noTimeline": "尚無明細"
+  },
+  "summary": {
+    "balance": "餘額",
+    "rate": "利率",
+    "graceUntil": "寬限至 {{date}}",
+    "paidOffCount": "已還清（{{count}}）"
+  },
+  "dialogs": {
+    "manageTitle": "貸款管理",
+    "listAria": "貸款列表",
+    "detailTitle": "貸款詳情",
+    "detailAria": "貸款詳情：{{name}}",
+    "timelineTitle": "明細",
+    "timelineAria": "貸款明細",
+    "manageHeading": "{{name}} · 管理",
+    "adjustRateTitle": "調整利率",
+    "prepayTitle": "提前清償"
+  },
+  "fields": {
+    "name": "名稱",
+    "kind": "種類",
+    "currency": "幣別",
+    "original": "初貸金額",
+    "balance": "目前餘額",
+    "payment": "每期應繳本息",
+    "termMonths": "總期數",
+    "termValue": "{{count}} 月",
+    "ratePct": "年利率 %",
+    "period": "起迄",
+    "startDate": "起始日",
+    "endDate": "迄日",
+    "graceEnd": "寬限期迄日（可空）",
+    "grace": "寬限",
+    "paymentDay": "每月扣款日",
+    "debitAccount": "扣款帳戶",
+    "interestCategory": "利息科目",
+    "principalCategory": "還本科目",
+    "feeCategory": "手續費科目",
+    "feeCategoryPlaceholder": "手續費科目（可空＝用利息科目）",
+    "rateEffectiveDate": "調息生效日",
+    "newRatePct": "新利率 %",
+    "prepayDate": "提前清償日期",
+    "prepayAmount": "還本金額",
+    "prepayFee": "手續費"
+  },
+  "messages": {
+    "loanCreated": "已新增貸款（自動扣款自今日起，不補過往流水）",
+    "rateAdded": "已新增利率段（不影響過去扣款）",
+    "prepayRecorded": "已記錄提前清償",
+    "loanDeleted": "已刪除貸款",
+    "confirmDelete": "軟刪除此貸款？",
+    "rateInferred": "已反推年利率約 {{rate}}%（可再手動修改）"
+  },
+  "validation": {
+    "cannotInferRate": "無法反推利率（請檢查初貸、期付、期數）",
+    "nameRequired": "請輸入名稱",
+    "invalidDateRange": "請填正確起訖日",
+    "invalidGraceDate": "寬限期迄日須在起訖日之間",
+    "accountsRequired": "請選擇扣款水箱、利息與還本科目（科目請先在設定建立）",
+    "invalidRate": "請輸入有效年利率（可手輸或反推）"
+  }
+}

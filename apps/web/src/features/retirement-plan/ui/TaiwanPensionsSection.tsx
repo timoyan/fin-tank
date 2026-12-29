@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { formatNumber } from "@/shared/i18n";
 import type { RetirementPlan } from "@/shared/model/finance/types";
 import AppSelect from "@/shared/ui/AppSelect";
 import { ft } from "@/shared/ui/tokens";
@@ -23,7 +25,7 @@ export interface TaiwanPensionsSectionProps {
 }
 
 function fmtTwd(n: number): string {
-  return `NT$ ${Math.round(n).toLocaleString("zh-TW")}`;
+  return `NT$ ${formatNumber(Math.round(n))}`;
 }
 
 /**
@@ -39,6 +41,7 @@ export function TaiwanPensionsSection({
   nationalPensionResult,
   onUpdatePlan,
 }: TaiwanPensionsSectionProps) {
+  const { t } = useTranslation("retirement");
   const li = plan.labor_insurance;
   const lp = plan.labor_pension;
   const np = plan.national_pension;
@@ -48,7 +51,7 @@ export function TaiwanPensionsSection({
       {/* 1. Labor Insurance */}
       <section
         className="glass-panel"
-        aria-label="勞保老年年金"
+        aria-label={t("pensions.liAria")}
         style={retirementSectionStyle}
       >
         <div
@@ -81,7 +84,7 @@ export function TaiwanPensionsSection({
                 })
               }
             />
-            <span>勞保老年年金（B 式：薪資 × 年資 × 1.55%）</span>
+            <span>{t("pensions.liTitle")}</span>
           </label>
           <strong
             style={{
@@ -90,7 +93,9 @@ export function TaiwanPensionsSection({
               color: ft.accentText,
             }}
           >
-            預估月領：{fmtTwd(laborInsuranceResult.monthlyAmount)}
+            {t("pensions.estMonthly", {
+              amount: fmtTwd(laborInsuranceResult.monthlyAmount),
+            })}
           </strong>
         </div>
 
@@ -103,7 +108,7 @@ export function TaiwanPensionsSection({
             }}
           >
             <InlineNumericInput
-              label="已累積年資（年）"
+              label={t("pensions.accumulatedYears")}
               value={li.accumulatedYears}
               min={0}
               step="0.5"
@@ -116,7 +121,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="預計再投保年資（年）"
+              label={t("pensions.futureYears")}
               value={li.futureContributeYears}
               min={0}
               step="0.5"
@@ -129,7 +134,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="平均月投保薪資（TWD）"
+              label={t("pensions.avgMonthlySalary")}
               value={li.avgMonthlySalary}
               min={0}
               step="100"
@@ -142,7 +147,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="預定起領年齡（60–70）"
+              label={t("pensions.liClaimAge")}
               value={li.claimAge}
               min={60}
               max={70}
@@ -154,7 +159,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="保守折數（100 = 無折減）"
+              label={t("pensions.haircutPct")}
               value={li.haircutPct}
               min={0}
               max={100}
@@ -165,7 +170,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="手動覆寫月領金額（空白用公式）"
+              label={t("pensions.manualMonthlyOverride")}
               value={li.manualMonthlyOverride}
               min={0}
               nullable
@@ -183,7 +188,7 @@ export function TaiwanPensionsSection({
       {/* 2. Labor Pension New System */}
       <section
         className="glass-panel"
-        aria-label="勞退新制個人專戶"
+        aria-label={t("pensions.lpAria")}
         style={retirementSectionStyle}
       >
         <div
@@ -216,7 +221,7 @@ export function TaiwanPensionsSection({
                 })
               }
             />
-            <span>勞退新制個人專戶</span>
+            <span>{t("pensions.lpTitle")}</span>
           </label>
           <strong
             style={{
@@ -226,8 +231,13 @@ export function TaiwanPensionsSection({
             }}
           >
             {lp.payoutMode === "lump_sum"
-              ? `${lp.claimAge} 歲一次領併入池：${fmtTwd(laborPensionResult.lumpSumAmount)}`
-              : `預估月領：${fmtTwd(laborPensionResult.monthlyAmount)}`}
+              ? t("pensions.lpLumpSum", {
+                  age: lp.claimAge,
+                  amount: fmtTwd(laborPensionResult.lumpSumAmount),
+                })
+              : t("pensions.estMonthly", {
+                  amount: fmtTwd(laborPensionResult.monthlyAmount),
+                })}
           </strong>
         </div>
 
@@ -240,7 +250,7 @@ export function TaiwanPensionsSection({
             }}
           >
             <InlineNumericInput
-              label="專戶目前餘額（TWD）"
+              label={t("pensions.lpBalance")}
               value={lp.currentBalance}
               min={0}
               onCommit={(v) => {
@@ -252,7 +262,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="月提繳工資（TWD）"
+              label={t("pensions.lpMonthlySalary")}
               value={lp.monthlySalary}
               min={0}
               step="100"
@@ -265,7 +275,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="雇主提撥（%）"
+              label={t("pensions.employerRate")}
               value={lp.employerRatePct}
               min={0}
               max={100}
@@ -279,7 +289,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="個人自提（0–6%）"
+              label={t("pensions.voluntaryRate")}
               value={lp.voluntaryRatePct}
               min={0}
               max={6}
@@ -293,7 +303,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="專戶年化報酬率（%）"
+              label={t("pensions.lpReturn")}
               value={lp.expectedReturnPct}
               step="0.1"
               onCommit={(v) => {
@@ -305,7 +315,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="預計再提繳年數"
+              label={t("pensions.lpFutureYears")}
               value={lp.futureContributeYears}
               min={0}
               onCommit={(v) => {
@@ -317,7 +327,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="請領年齡（≥60）"
+              label={t("pensions.lpClaimAge")}
               value={lp.claimAge}
               min={60}
               max={80}
@@ -329,13 +339,13 @@ export function TaiwanPensionsSection({
               }}
             />
             <div style={retirementFieldLabelStyle}>
-              <span>請領方式</span>
+              <span>{t("pensions.payoutModeLabel")}</span>
               <AppSelect
-                aria-label="勞退請領方式"
+                aria-label={t("pensions.payoutModeAria")}
                 value={lp.payoutMode}
                 options={[
-                  { value: "monthly", label: "月領（年金現金流）" },
-                  { value: "lump_sum", label: "一次領（併入資產池）" },
+                  { value: "monthly", label: t("pensions.payoutMonthly") },
+                  { value: "lump_sum", label: t("pensions.payoutLumpSum") },
                 ]}
                 onChange={(v) =>
                   onUpdatePlan({
@@ -349,7 +359,7 @@ export function TaiwanPensionsSection({
             </div>
             {lp.payoutMode === "monthly" && (
               <InlineNumericInput
-                label="月領攤提年數（平均餘命）"
+                label={t("pensions.annuityYears")}
                 value={lp.annuityYears}
                 min={1}
                 max={40}
@@ -363,7 +373,7 @@ export function TaiwanPensionsSection({
               />
             )}
             <InlineNumericInput
-              label="手動覆寫金額（空白依專戶推算）"
+              label={t("pensions.manualOverrideLp")}
               value={lp.manualMonthlyOverride}
               min={0}
               nullable
@@ -380,7 +390,7 @@ export function TaiwanPensionsSection({
       {/* 3. National Pension */}
       <section
         className="glass-panel"
-        aria-label="國民年金老年年金"
+        aria-label={t("pensions.npAria")}
         style={retirementSectionStyle}
       >
         <div
@@ -413,7 +423,7 @@ export function TaiwanPensionsSection({
                 })
               }
             />
-            <span>國民年金老年年金（國保）</span>
+            <span>{t("pensions.npTitle")}</span>
           </label>
           <strong
             style={{
@@ -422,9 +432,13 @@ export function TaiwanPensionsSection({
               color: ft.accentText,
             }}
           >
-            預估月領：{fmtTwd(nationalPensionResult.monthlyAmount)}
+            {t("pensions.estMonthly", {
+              amount: fmtTwd(nationalPensionResult.monthlyAmount),
+            })}
             {nationalPensionResult.effectiveFormula
-              ? `（採 ${nationalPensionResult.effectiveFormula} 式）`
+              ? t("pensions.npFormulaSuffix", {
+                  formula: nationalPensionResult.effectiveFormula,
+                })
               : ""}
           </strong>
         </div>
@@ -443,8 +457,7 @@ export function TaiwanPensionsSection({
                 lineHeight: 1.5,
               }}
             >
-              已同時啟用「勞保老年年金」，依法領取勞保年金者國保僅能採 B
-              式（月投保金額 × 年資 × 1.3%），已自動切換並鎖定為 B 式。
+              {t("pensions.npLockedB")}
             </div>
           )}
 
@@ -461,9 +474,9 @@ export function TaiwanPensionsSection({
               lineHeight: 1.5,
             }}
           >
-            併計年資提示：勞保單獨年資未滿 15 年，但「勞保＋國保」合計達{" "}
-            {nationalPensionResult.combinedYears} 年（≥15
-            年），依法可併計達成勞保老年年金月領門檻。
+            {t("pensions.npCombined15", {
+              years: nationalPensionResult.combinedYears,
+            })}
           </div>
         )}
 
@@ -476,7 +489,7 @@ export function TaiwanPensionsSection({
             }}
           >
             <InlineNumericInput
-              label="已累積國保年資（年）"
+              label={t("pensions.npAccumulatedYears")}
               value={np.accumulatedYears}
               min={0}
               step="0.5"
@@ -489,7 +502,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="未來預計加保年資（年）"
+              label={t("pensions.npFutureYears")}
               value={np.futureContributeYears}
               min={0}
               step="0.5"
@@ -502,7 +515,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="國保月投保金額（2026 基準 21,103）"
+              label={t("pensions.npBase")}
               value={np.monthlyInsuredBase}
               min={0}
               onCommit={(v) => {
@@ -514,7 +527,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="A 式基本保證加計（2026 基準 4,049）"
+              label={t("pensions.npSupplement")}
               value={np.formulaASupplement}
               min={0}
               onCommit={(v) => {
@@ -526,9 +539,9 @@ export function TaiwanPensionsSection({
               }}
             />
             <div style={retirementFieldLabelStyle}>
-              <span>計算公式</span>
+              <span>{t("pensions.formulaModeLabel")}</span>
               <AppSelect
-                aria-label="國民年金計算公式"
+                aria-label={t("pensions.formulaModeAria")}
                 value={
                   nationalPensionResult.formulaLockedToBByLaborInsurance
                     ? "B"
@@ -538,9 +551,9 @@ export function TaiwanPensionsSection({
                   nationalPensionResult.formulaLockedToBByLaborInsurance
                 }
                 options={[
-                  { value: "auto", label: "自動擇優（A / B 較高者）" },
-                  { value: "A", label: "A 式（×0.65% + 加計）" },
-                  { value: "B", label: "B 式（×1.3%）" },
+                  { value: "auto", label: t("pensions.formulaAuto") },
+                  { value: "A", label: t("pensions.formulaA") },
+                  { value: "B", label: t("pensions.formulaB") },
                 ]}
                 onChange={(v) =>
                   onUpdatePlan({
@@ -553,7 +566,7 @@ export function TaiwanPensionsSection({
               />
             </div>
             <InlineNumericInput
-              label="起領年齡（≥65）"
+              label={t("pensions.npClaimAge")}
               value={np.claimAge}
               min={65}
               max={80}
@@ -565,7 +578,7 @@ export function TaiwanPensionsSection({
               }}
             />
             <InlineNumericInput
-              label="手動覆寫月領金額（空白依公式）"
+              label={t("pensions.manualMonthlyOverride")}
               value={np.manualMonthlyOverride}
               min={0}
               nullable

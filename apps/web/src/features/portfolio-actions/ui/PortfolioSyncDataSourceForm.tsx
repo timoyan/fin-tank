@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type FundSearchItem, searchOfficialFunds } from "@/shared/api/fundNav";
 import {
   isValidTwStockCode,
@@ -8,7 +9,6 @@ import {
 } from "@/shared/model/finance/fundNavSource";
 import {
   defaultDataSourceProviderForInstrument,
-  formatFundDataSourceProviderLabel,
   isFundPriceProvider,
   type PriceDataSourceProvider,
 } from "@/shared/model/finance/fundNavSync";
@@ -60,6 +60,7 @@ export function PortfolioSyncDataSourceForm({
   onSyncNow,
   onCancel,
 }: PortfolioSyncDataSourceFormProps) {
+  const { t } = useTranslation("portfolio");
   const isLinked = !!activeInstrument.data_source_provider;
   const initialProvider: PriceDataSourceProvider =
     (activeInstrument.data_source_provider as PriceDataSourceProvider | null) ||
@@ -113,7 +114,7 @@ export function PortfolioSyncDataSourceForm({
     if (!q) {
       setSearchState((prev) => ({
         ...prev,
-        error: "請輸入搜尋關鍵字",
+        error: t("validation.searchKeywordRequired"),
         results: [],
         searched: false,
       }));
@@ -168,17 +169,17 @@ export function PortfolioSyncDataSourceForm({
   } as const;
 
   const providerOptions = isUsStock
-    ? [{ value: "us_stock", label: "Finnhub（美股）" }]
+    ? [{ value: "us_stock", label: t("providers.us_stock") }]
     : isTwStock
-      ? [{ value: "tw_stock", label: "台灣證交所／櫃買" }]
+      ? [{ value: "tw_stock", label: t("providers.tw_stock") }]
       : [
           {
             value: "sitca_fund",
-            label: formatFundDataSourceProviderLabel("sitca_fund"),
+            label: t("providers.sitca_fund"),
           },
           {
             value: "tdcc_fund",
-            label: formatFundDataSourceProviderLabel("tdcc_fund"),
+            label: t("providers.tdcc_fund"),
           },
         ];
 
@@ -198,7 +199,7 @@ export function PortfolioSyncDataSourceForm({
       <h3
         style={{ margin: 0, color: "var(--ft-accent-pale)", fontSize: "1rem" }}
       >
-        資料來源
+        {t("dialogs.dataSourceTitle")}
       </h3>
 
       <p
@@ -210,7 +211,7 @@ export function PortfolioSyncDataSourceForm({
       >
         {formatInstrumentLabel(activeInstrument)}
       </p>
-      <Field label="資料來源">
+      <Field label={t("dialogs.dataSourceTitle")}>
         <AppSelect
           value={provider}
           disabled={isLinked || isStock}
@@ -220,7 +221,7 @@ export function PortfolioSyncDataSourceForm({
       </Field>
 
       {!isLinked && isFund ? (
-        <Field label="搜尋基金名稱或代碼">
+        <Field label={t("forms.searchFundLabel")}>
           <div style={{ display: "flex", gap: 6 }}>
             <input
               value={searchState.query}
@@ -239,8 +240,8 @@ export function PortfolioSyncDataSourceForm({
               }}
               placeholder={
                 provider === "tdcc_fund"
-                  ? "例如 安聯收益成長 或 LU0096"
-                  : "例如 瀚亞高科技 或 92003102"
+                  ? t("forms.searchFundPlaceholderTdcc")
+                  : t("forms.searchFundPlaceholderSitca")
               }
               style={{ ...inputStyle, flex: 1, minWidth: 0 }}
             />
@@ -250,7 +251,9 @@ export function PortfolioSyncDataSourceForm({
               disabled={searchState.loading}
               onClick={() => void handleSearch()}
             >
-              {searchState.loading ? "搜尋中…" : "搜尋"}
+              {searchState.loading
+                ? t("actions.searching")
+                : t("actions.search")}
             </button>
           </div>
           {searchState.error ? (
@@ -267,7 +270,7 @@ export function PortfolioSyncDataSourceForm({
           ) : null}
           {searchState.results.length > 0 ? (
             <ul
-              aria-label="基金搜尋結果"
+              aria-label={t("forms.searchResultsAria")}
               style={{
                 margin: "6px 0 0",
                 padding: 0,
@@ -328,7 +331,7 @@ export function PortfolioSyncDataSourceForm({
                 color: "var(--ft-text-muted)",
               }}
             >
-              查無符合的 {activeInstrument.currency} 基金
+              {t("forms.searchEmpty", { currency: activeInstrument.currency })}
             </p>
           ) : null}
         </Field>
@@ -337,12 +340,12 @@ export function PortfolioSyncDataSourceForm({
       <Field
         label={
           isUsStock
-            ? "美股／ETF 代號"
+            ? t("forms.codeLabelUs")
             : isTwStock
-              ? "台股／ETF 代號"
+              ? t("forms.codeLabelTw")
               : provider === "tdcc_fund"
-                ? "境外基金 ISIN／代碼"
-                : "投信公會基金統編／代碼"
+                ? t("forms.codeLabelTdcc")
+                : t("forms.codeLabelSitca")
         }
       >
         {isLinked ? (
@@ -357,12 +360,12 @@ export function PortfolioSyncDataSourceForm({
             onChange={(e) => setDataSourceCode(e.target.value)}
             placeholder={
               isUsStock
-                ? "例如 AAPL、VOO、BRK.B"
+                ? t("forms.codePlaceholderUs")
                 : isTwStock
-                  ? "例如 0050、2330、00679B"
+                  ? t("forms.codePlaceholderTw")
                   : provider === "tdcc_fund"
-                    ? "例如 LU0096353940"
-                    : "例如 92003102"
+                    ? t("forms.codePlaceholderTdcc")
+                    : t("forms.codePlaceholderSitca")
             }
             required
             style={inputStyle}
@@ -376,7 +379,7 @@ export function PortfolioSyncDataSourceForm({
           color: "var(--ft-text-muted)",
         }}
       >
-        連結後，成功同步（手動、排程、或開啟投資頁面時自動嘗試）都會覆蓋此處手動輸入的市價。
+        {t("forms.dataSourceHint")}
       </p>
       {activeInstrument.data_source_provider ? (
         <p
@@ -389,8 +392,13 @@ export function PortfolioSyncDataSourceForm({
           }}
         >
           {activeInstrument.last_synced_nav_date
-            ? `已同步：${activeInstrument.last_synced_nav_date} · ${formatFundDataSourceProviderLabel(activeInstrument.data_source_provider)}`
-            : "已連結，尚未同步"}
+            ? t("metrics.syncedLine", {
+                date: activeInstrument.last_synced_nav_date,
+                provider: t(
+                  `providers.${activeInstrument.data_source_provider}`,
+                ),
+              })
+            : t("metrics.linkedNotSynced")}
         </p>
       ) : null}
       {syncMessage ? (
@@ -412,7 +420,7 @@ export function PortfolioSyncDataSourceForm({
             color: "var(--ft-text-dim)",
           }}
         >
-          {isStock ? "已隱藏的標的不會同步" : "已隱藏的基金不會同步"}
+          {isStock ? t("sync.hiddenNoSyncStock") : t("sync.hiddenNoSyncFund")}
         </p>
       ) : null}
       {dataSourceError ? (
@@ -437,12 +445,12 @@ export function PortfolioSyncDataSourceForm({
         }}
       >
         <button type="button" style={btnGhost} onClick={onCancel}>
-          取消
+          {t("actions.cancel")}
         </button>
         {activeInstrument.data_source_provider ? (
           <>
             <button type="button" style={btnGhost} onClick={onUnlink}>
-              解除連結
+              {t("actions.unlink")}
             </button>
             <button
               type="button"
@@ -450,13 +458,13 @@ export function PortfolioSyncDataSourceForm({
               disabled={syncCooldown || instrumentHidden}
               onClick={onSyncNow}
             >
-              {syncCooldown ? "請稍後再試" : "立即同步"}
+              {syncCooldown ? t("actions.tryLater") : t("actions.syncNow")}
             </button>
           </>
         ) : null}
         {!isLinked && (
           <button type="submit" style={btnPrimary}>
-            儲存
+            {t("actions.save")}
           </button>
         )}
       </div>
