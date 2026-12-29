@@ -11,6 +11,7 @@ fin-tank 的文件分層如下。憲法與目錄慣例見 [`.specify/memory/cons
 | 檔案 | 職責 |
 |------|------|
 | [onboarding.md](./onboarding.md) | 新人 day-1 路徑（心智模型＋必讀順序） |
+| [cloudflare-setup.md](./cloudflare-setup.md) | Cloudflare 自架部署 Runbook（AI Agent 可直接讀並執行建置） |
 | [roadmap.md](./roadmap.md) | 產品完成／不做／下一步（短表） |
 | [codebase-health.md](./codebase-health.md) | 結構債下一刀（不是 Spec Kit、不是 checklist） |
 | [requirements.md](./requirements.md) | 產品行為真相 |
