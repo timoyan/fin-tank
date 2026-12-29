@@ -1,4 +1,5 @@
 import { api } from "@/shared/api/apiClient";
+import { i18n } from "@/shared/i18n";
 import { useFinanceStore } from "@/shared/model/finance/store";
 import { canManagePortfolioBook } from "@/shared/portfolio/portfolioMembership";
 
@@ -27,7 +28,7 @@ export async function ensurePortfolioBookSynced(
     const remote = (data.portfolioBooks || []).find(
       (b) => b.id === bookId && b.is_deleted !== 1,
     );
-    if (!remote) throw new Error("找不到此投資簿");
+    if (!remote) throw new Error(i18n.t("portfolioBooks:api.bookNotFound"));
     // Already on D1 — members/invite APIs do not need a local push.
     return;
   }
@@ -56,9 +57,11 @@ export async function ensurePortfolioBookSynced(
     (r) => r.entity === "portfolioBooks" && r.id === bookId,
   );
   if (rejected) {
-    throw new Error(`投資簿同步失敗：${rejected.reason}`);
+    throw new Error(
+      i18n.t("portfolioBooks:api.syncRejected", { reason: rejected.reason }),
+    );
   }
   if (pushRes.success === false) {
-    throw new Error("投資簿同步失敗，請稍候再試");
+    throw new Error(i18n.t("portfolioBooks:api.syncFailed"));
   }
 }

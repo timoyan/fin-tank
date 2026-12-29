@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { AuthUser } from "@/shared/auth/authApi";
 import { memberLabel } from "@/shared/ledger/ledgerMembership";
 import type { LedgerMember } from "@/shared/model/finance/types";
@@ -32,14 +33,13 @@ export function LedgerMembersTable({
   onRoleChange: (userId: string, role: "editor" | "viewer") => void;
   onRemove: (userId: string) => void;
 }) {
+  const { t } = useTranslation("share");
   return (
     <>
-      <div style={sectionLabel}>成員</div>
+      <div style={sectionLabel}>{t("members.sectionMembers")}</div>
       <ul style={listStyle}>
         {members.length === 0 ? (
-          <li style={emptyStyle}>
-            尚無成員資料（同步後會顯示；建立者為 owner）
-          </li>
+          <li style={emptyStyle}>{t("members.noMembers")}</li>
         ) : (
           members.map((m) => {
             const canChangeRole = isOwner && m.role !== "owner";
@@ -49,7 +49,7 @@ export function LedgerMembersTable({
                   <span style={memberName}>
                     {memberLabel(m)}
                     {m.user_id === user?.id ? (
-                      <span style={youTag}>你</span>
+                      <span style={youTag}>{t("members.youTag")}</span>
                     ) : null}
                   </span>
                   {!canChangeRole ? (
@@ -64,10 +64,12 @@ export function LedgerMembersTable({
                         onRoleChange(m.user_id, v as "editor" | "viewer")
                       }
                       options={[
-                        { value: "editor", label: "編輯" },
-                        { value: "viewer", label: "唯讀" },
+                        { value: "editor", label: t("members.roleEditor") },
+                        { value: "viewer", label: t("members.roleViewer") },
                       ]}
-                      aria-label={`角色 ${memberLabel(m)}`}
+                      aria-label={t("members.roleAria", {
+                        name: memberLabel(m),
+                      })}
                       disabled={busy}
                       style={roleSelectStyle}
                     />
@@ -77,7 +79,7 @@ export function LedgerMembersTable({
                       onClick={() => onRemove(m.user_id)}
                       style={ghostBtn}
                     >
-                      移除
+                      {t("members.remove")}
                     </button>
                   </div>
                 ) : null}

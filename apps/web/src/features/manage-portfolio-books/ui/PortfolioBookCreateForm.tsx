@@ -1,5 +1,6 @@
 import type React from "react";
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { AuthUser } from "@/shared/auth/authApi";
 import { useFinanceStore } from "@/shared/model/finance/store";
 import AppSelect from "@/shared/ui/AppSelect";
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export default function PortfolioBookCreateForm({ user, onCreated }: Props) {
+  const { t } = useTranslation("portfolioBooks");
   const currencyLabelId = useId();
   const savePortfolioBook = useFinanceStore((s) => s.savePortfolioBook);
   const [bookCurrency, setBookCurrency] = useState<"TWD" | "USD">("TWD");
@@ -21,7 +23,7 @@ export default function PortfolioBookCreateForm({ user, onCreated }: Props) {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setCreateError("請輸入投資簿名稱");
+      setCreateError(t("createForm.nameRequired"));
       return;
     }
     const id = `pbook_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -57,7 +59,7 @@ export default function PortfolioBookCreateForm({ user, onCreated }: Props) {
           fontSize: "1.15rem",
         }}
       >
-        新增投資簿
+        {t("createForm.title")}
       </h2>
       <p
         style={{
@@ -66,27 +68,27 @@ export default function PortfolioBookCreateForm({ user, onCreated }: Props) {
           color: "var(--ft-text-muted)",
         }}
       >
-        投資簿與個人水箱／持倉分開；簿內買入、賣出、改市價都不會動到個人水箱餘額。
+        {t("createForm.subtitle")}
       </p>
       <label style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}>
-        名稱
+        {t("createForm.name")}
         <input
           style={{ ...inputStyle, marginTop: 4 }}
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
-          placeholder="例如：家庭 ETF"
+          placeholder={t("createForm.namePlaceholder")}
         />
       </label>
       <div style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}>
-        <span id={currencyLabelId}>幣別</span>
+        <span id={currencyLabelId}>{t("createForm.currency")}</span>
         <div style={{ marginTop: 4 }}>
           <AppSelect
             value={bookCurrency}
             onChange={(v) => setBookCurrency(v === "USD" ? "USD" : "TWD")}
             options={[
-              { value: "TWD", label: "TWD（台幣）" },
-              { value: "USD", label: "USD（美金）" },
+              { value: "TWD", label: t("createForm.currencyTwd") },
+              { value: "USD", label: t("createForm.currencyUsd") },
             ]}
             aria-labelledby={currencyLabelId}
           />
@@ -95,7 +97,7 @@ export default function PortfolioBookCreateForm({ user, onCreated }: Props) {
       <p
         style={{ margin: 0, fontSize: "0.7rem", color: "var(--ft-text-faint)" }}
       >
-        資本帳戶（本金／增資／減資／獲利）以此幣別記帳；建立後不建議更改。
+        {t("createForm.currencyHint")}
       </p>
       {createError ? (
         <p
@@ -109,7 +111,7 @@ export default function PortfolioBookCreateForm({ user, onCreated }: Props) {
         </p>
       ) : null}
       <button type="submit" style={btnPrimary}>
-        建立
+        {t("createForm.submit")}
       </button>
     </form>
   );

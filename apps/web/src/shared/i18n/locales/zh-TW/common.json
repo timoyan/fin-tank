@@ -58,5 +58,13 @@
       "sat": "六",
       "sun": "日"
     }
+  },
+  "inviteAccept": {
+    "ledgerAlreadyMember": "你已是此共享帳本成員",
+    "ledgerJoined": "已加入共享帳本，正在同步…",
+    "ledgerFailed": "接受邀請失敗，請確認連結是否有效",
+    "bookAlreadyMember": "你已是此投資簿成員",
+    "bookJoined": "已加入投資簿，正在同步…",
+    "bookFailed": "接受投資簿邀請失敗，請確認連結是否有效"
   }
 }

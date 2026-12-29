@@ -1,5 +1,6 @@
 import type React from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { OverlayDialogSurface } from "@/shared/ui/OverlayDialogSurface";
 
 type Props = {
@@ -13,6 +14,7 @@ export default function PortfolioBookManageDialog({
   onClose,
   membersPanel,
 }: Props) {
+  const { t } = useTranslation("portfolioBooks");
   if (!open) return null;
 
   return createPortal(
@@ -27,7 +29,7 @@ export default function PortfolioBookManageDialog({
       />
       <OverlayDialogSurface
         onClose={onClose}
-        label="投資簿管理"
+        label={t("manageDialog.ariaLabel")}
         style={{
           position: "fixed",
           left: 0,
@@ -64,11 +66,11 @@ export default function PortfolioBookManageDialog({
               color: "var(--ft-accent-pale)",
             }}
           >
-            成員與邀請
+            {t("manageDialog.title")}
           </span>
           <button
             type="button"
-            aria-label="關閉"
+            aria-label={t("manageDialog.close")}
             onClick={onClose}
             style={{
               background: "transparent",

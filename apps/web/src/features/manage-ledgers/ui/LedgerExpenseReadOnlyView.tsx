@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { receiptImageAlt } from "@/shared/ledger/receiptHelpers";
 import type { LedgerReceiptMeta } from "@/shared/model/finance/types";
 import { receiptImageUrl } from "../api/receiptApi";
@@ -34,6 +35,7 @@ export function LedgerExpenseReadOnlyView({
   ledgerId,
   expenseId,
 }: LedgerExpenseReadOnlyViewProps) {
+  const { t } = useTranslation("share");
   return (
     <div
       style={{
@@ -61,7 +63,9 @@ export function LedgerExpenseReadOnlyView({
             color: "var(--ft-text-dim)",
           }}
         >
-          {isIncome ? "查看收入" : "查看支出"}（唯讀）
+          {isIncome
+            ? t("readOnlyView.viewIncome")
+            : t("readOnlyView.viewExpense")}
         </div>
         {onCancelEdit ? (
           <button
@@ -77,7 +81,7 @@ export function LedgerExpenseReadOnlyView({
               cursor: "pointer",
             }}
           >
-            關閉
+            {t("readOnlyView.close")}
           </button>
         ) : null}
       </div>
@@ -92,8 +96,8 @@ export function LedgerExpenseReadOnlyView({
           {date} · {catName}
         </div>
         <div>
-          台幣 {amountTwd || "0"}
-          {feeTwd ? ` · 手續費 ${feeTwd}` : ""}
+          {t("readOnlyView.twd", { amount: amountTwd || "0" })}
+          {feeTwd ? t("readOnlyView.fee", { amount: feeTwd }) : ""}
           {amountForeign ? ` · ${foreignCurrency} ${amountForeign}` : ""}
         </div>
         {desc ? (
@@ -117,11 +121,11 @@ export function LedgerExpenseReadOnlyView({
             fontWeight: 600,
           }}
         >
-          收據（{receipts.length}）
+          {t("readOnlyView.receipts", { count: receipts.length })}
         </span>
         {receipts.length === 0 ? (
           <span style={{ fontSize: "0.75rem", color: "var(--ft-text-faint)" }}>
-            沒有收據圖片
+            {t("readOnlyView.noReceipts")}
           </span>
         ) : (
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
@@ -147,7 +151,7 @@ export function LedgerExpenseReadOnlyView({
                     href={src}
                     target="_blank"
                     rel="noreferrer"
-                    title="開新分頁預覽"
+                    title={t("readOnlyView.openPreview")}
                   >
                     <img
                       src={src}

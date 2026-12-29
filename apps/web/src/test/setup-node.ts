@@ -7,9 +7,11 @@ import enDashboard from "@/shared/i18n/locales/en/dashboard.json";
 import enLedger from "@/shared/i18n/locales/en/ledger.json";
 import enLoans from "@/shared/i18n/locales/en/loans.json";
 import enPortfolio from "@/shared/i18n/locales/en/portfolio.json";
+import enPortfolioBooks from "@/shared/i18n/locales/en/portfolioBooks.json";
 import enReport from "@/shared/i18n/locales/en/report.json";
 import enRetirement from "@/shared/i18n/locales/en/retirement.json";
 import enSchedules from "@/shared/i18n/locales/en/schedules.json";
+import enShare from "@/shared/i18n/locales/en/share.json";
 import enShell from "@/shared/i18n/locales/en/shell.json";
 import enTanks from "@/shared/i18n/locales/en/tanks.json";
 import enTools from "@/shared/i18n/locales/en/tools.json";
@@ -19,9 +21,11 @@ import zhTwDashboard from "@/shared/i18n/locales/zh-TW/dashboard.json";
 import zhTwLedger from "@/shared/i18n/locales/zh-TW/ledger.json";
 import zhTwLoans from "@/shared/i18n/locales/zh-TW/loans.json";
 import zhTwPortfolio from "@/shared/i18n/locales/zh-TW/portfolio.json";
+import zhTwPortfolioBooks from "@/shared/i18n/locales/zh-TW/portfolioBooks.json";
 import zhTwReport from "@/shared/i18n/locales/zh-TW/report.json";
 import zhTwRetirement from "@/shared/i18n/locales/zh-TW/retirement.json";
 import zhTwSchedules from "@/shared/i18n/locales/zh-TW/schedules.json";
+import zhTwShare from "@/shared/i18n/locales/zh-TW/share.json";
 import zhTwShell from "@/shared/i18n/locales/zh-TW/shell.json";
 import zhTwTanks from "@/shared/i18n/locales/zh-TW/tanks.json";
 import zhTwTools from "@/shared/i18n/locales/zh-TW/tools.json";
@@ -48,6 +52,8 @@ if (!i18n.isInitialized) {
       "schedules",
       "retirement",
       "tools",
+      "share",
+      "portfolioBooks",
     ],
     initAsync: false,
     resources: {
@@ -64,6 +70,8 @@ if (!i18n.isInitialized) {
         schedules: enSchedules,
         retirement: enRetirement,
         tools: enTools,
+        share: enShare,
+        portfolioBooks: enPortfolioBooks,
       },
       "zh-TW": {
         common: zhTwCommon,
@@ -78,6 +86,8 @@ if (!i18n.isInitialized) {
         schedules: zhTwSchedules,
         retirement: zhTwRetirement,
         tools: zhTwTools,
+        share: zhTwShare,
+        portfolioBooks: zhTwPortfolioBooks,
       },
     },
     interpolation: { escapeValue: false },

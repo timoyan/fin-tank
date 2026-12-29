@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import type { getBookPartyCapitalYearViews } from "@/shared/model/finance/portfolioBooks";
 
@@ -14,12 +15,13 @@ export function PortfolioCapitalYearTables({
   bookCcy,
   isMobile,
 }: PortfolioCapitalYearTablesProps) {
+  const { t } = useTranslation("portfolioBooks");
   if (yearViews.length === 0) {
     return (
       <p
         style={{ margin: 0, fontSize: "0.8rem", color: "var(--ft-text-faint)" }}
       >
-        尚無成員／訪客，請先於「成員與邀請」新增。
+        {t("capital.noParties")}
       </p>
     );
   }
@@ -57,7 +59,7 @@ export function PortfolioCapitalYearTables({
           </div>
           {v.years.length === 0 ? (
             <p style={{ margin: 0, color: "var(--ft-text-faint)" }}>
-              尚無資本流水
+              {t("capital.noPartyEvents")}
             </p>
           ) : isMobile ? (
             <div
@@ -97,7 +99,7 @@ export function PortfolioCapitalYearTables({
                         color: "var(--ft-text)",
                       }}
                     >
-                      {y.year} 年
+                      {t("capital.yearSuffix", { year: y.year })}
                     </span>
                     <div
                       style={{
@@ -109,7 +111,7 @@ export function PortfolioCapitalYearTables({
                     >
                       <span>
                         <span style={{ color: "var(--ft-text-muted)" }}>
-                          持有:{" "}
+                          {t("capital.colEquity")}:{" "}
                         </span>
                         <strong
                           style={{
@@ -162,7 +164,7 @@ export function PortfolioCapitalYearTables({
                       }}
                     >
                       <span style={{ color: "var(--ft-text-muted)" }}>
-                        年初本金
+                        {t("capital.colOpening")}
                       </span>
                       <span>{formatMoney(y.opening, bookCcy)}</span>
                     </div>
@@ -175,7 +177,7 @@ export function PortfolioCapitalYearTables({
                       }}
                     >
                       <span style={{ color: "var(--ft-text-muted)" }}>
-                        增資/減資
+                        {t("capital.colContributeWithdraw")}
                       </span>
                       <span>
                         {formatMoney(y.contribute, bookCcy)}
@@ -194,7 +196,7 @@ export function PortfolioCapitalYearTables({
                       }}
                     >
                       <span style={{ color: "var(--ft-text-muted)" }}>
-                        年獲利
+                        {t("capital.colYearPnl")}
                       </span>
                       <span
                         style={{
@@ -241,22 +243,22 @@ export function PortfolioCapitalYearTables({
                         padding: "2px 6px 6px 0",
                       }}
                     >
-                      年
+                      {t("capital.colYear")}
                     </th>
                     <th style={{ fontWeight: 500, padding: "2px 6px" }}>
-                      年初本金
+                      {t("capital.colOpening")}
                     </th>
                     <th style={{ fontWeight: 500, padding: "2px 6px" }}>
-                      增資
+                      {t("capital.colContribute")}
                     </th>
                     <th style={{ fontWeight: 500, padding: "2px 6px" }}>
-                      減資
+                      {t("capital.colWithdraw")}
                     </th>
                     <th style={{ fontWeight: 500, padding: "2px 6px" }}>
-                      獲利
+                      {t("capital.colPnl")}
                     </th>
                     <th style={{ fontWeight: 500, padding: "2px 6px" }}>
-                      持有
+                      {t("capital.colEquity")}
                     </th>
                     <th
                       style={{
@@ -264,7 +266,7 @@ export function PortfolioCapitalYearTables({
                         padding: "2px 0 6px 6px",
                       }}
                     >
-                      報酬
+                      {t("capital.colReturn")}
                     </th>
                   </tr>
                 </thead>

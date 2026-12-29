@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { queryKeys } from "@/shared/api/queryKeys";
 import type { AuthUser } from "@/shared/auth/authApi";
@@ -68,31 +69,34 @@ type Props = {
   embedded?: boolean;
 };
 
-const CONTROLLER_LABELS = {
-  refreshFailed: "無法載入成員（請先同步）",
-  inviteCreated: "邀請已建立（完整連結僅顯示一次）",
-  createInviteFailed: "建立邀請失敗",
-  revoked: "已撤銷",
-  revokeFailed: "撤銷失敗",
-  roleChangeFailed: "變更角色失敗",
-  removeFailed: "移除失敗",
-  guestAdded: "已新增訪客（無需帳號）",
-  addGuestFailed: "新增訪客失敗",
-  renameGuestFailed: "重新命名失敗",
-  removeGuestFailed: "移除失敗",
-  copied: "已複製邀請連結",
-  copyManual: "請手動複製連結",
-  confirmRevoke: "撤銷此邀請？連結將立刻失效。",
-  confirmRemoveMember: "移除此成員？",
-  confirmRemoveGuest: "移除此訪客？",
-  renamePrompt: "顯示名稱",
-} as const;
-
 export default function PortfolioMembersPanel({
   bookId,
   user,
   embedded = false,
 }: Props) {
+  const { t } = useTranslation("portfolioBooks");
+  const controllerLabels = useMemo(
+    () => ({
+      refreshFailed: t("members.controller.refreshFailed"),
+      inviteCreated: t("members.controller.inviteCreated"),
+      createInviteFailed: t("members.controller.createInviteFailed"),
+      revoked: t("members.controller.revoked"),
+      revokeFailed: t("members.controller.revokeFailed"),
+      roleChangeFailed: t("members.controller.roleChangeFailed"),
+      removeFailed: t("members.controller.removeFailed"),
+      guestAdded: t("members.controller.guestAdded"),
+      addGuestFailed: t("members.controller.addGuestFailed"),
+      renameGuestFailed: t("members.controller.renameGuestFailed"),
+      removeGuestFailed: t("members.controller.removeGuestFailed"),
+      copied: t("members.controller.copied"),
+      copyManual: t("members.controller.copyManual"),
+      confirmRevoke: t("members.controller.confirmRevoke"),
+      confirmRemoveMember: t("members.controller.confirmRemoveMember"),
+      confirmRemoveGuest: t("members.controller.confirmRemoveGuest"),
+      renamePrompt: t("members.controller.renamePrompt"),
+    }),
+    [t],
+  );
   const { portfolioMembers, portfolioParticipants, portfolioBooks } =
     useFinanceStore(
       useShallow((s) => ({
@@ -173,7 +177,7 @@ export default function PortfolioMembersPanel({
     embedded,
     userId: user?.id,
     mergedMembers,
-    labels: CONTROLLER_LABELS,
+    labels: controllerLabels,
     ensureSynced: ensurePortfolioBookSynced,
     fetchMembers: fetchPortfolioMembers,
     fetchParticipants: fetchPortfolioParticipants,
@@ -199,8 +203,8 @@ export default function PortfolioMembersPanel({
     if (
       !window.confirm(
         nextPaused === 1
-          ? "暫停共編後，成員仍可查看，但僅你可新增／修改。確定？"
-          : "恢復共編後，編輯成員可再次修改。確定？",
+          ? t("members.confirmPause")
+          : t("members.confirmResume"),
       )
     ) {
       return;
@@ -210,7 +214,7 @@ export default function PortfolioMembersPanel({
       sharing_paused: nextPaused,
       sharing_paused_at: Date.now(),
     });
-    setMsg(nextPaused === 1 ? "已暫停共編" : "已恢復共編");
+    setMsg(nextPaused === 1 ? t("members.msgPaused") : t("members.msgResumed"));
   };
 
   const mcpAllowed = book?.allow_mcp_access !== 0;
@@ -228,26 +232,30 @@ export default function PortfolioMembersPanel({
       });
       setMsg(
         res.allow_mcp_access === 1
-          ? "已開放外部 AI 代理存取（MCP）"
-          : "已停用外部 AI 代理存取（MCP）",
+          ? t("members.mcpMsgEnabled")
+          : t("members.mcpMsgDisabled"),
       );
     } catch (err) {
-      setMsg(errorMessage(err, "更新外部 AI 代理設定失敗"));
+      setMsg(errorMessage(err, t("members.mcpUpdateFailed")));
     } finally {
       setMcpBusy(false);
     }
   };
 
   const summaryParts = [
-    members.length > 0 ? `${members.length} 人` : null,
-    guests.length > 0 ? `${guests.length} 訪客` : null,
-    members.length >= 2 ? "共享" : null,
-    book?.sharing_paused === 1 ? "已暫停" : null,
+    members.length > 0
+      ? t("members.summaryMembers", { count: members.length })
+      : null,
+    guests.length > 0
+      ? t("members.summaryGuests", { count: guests.length })
+      : null,
+    members.length >= 2 ? t("members.summaryShared") : null,
+    book?.sharing_paused === 1 ? t("members.summaryPaused") : null,
   ].filter(Boolean);
 
   return (
     <ShareMembersInvitesSkeleton
-      containerNoun="投資簿"
+      containerNoun={t("members.containerNoun")}
       embedded={embedded}
       open={open}
       onToggle={() => setOpen((v) => !v)}
@@ -265,11 +273,11 @@ export default function PortfolioMembersPanel({
                   color: "var(--ft-text-secondary)",
                 }}
               >
-                {book?.sharing_paused === 1 ? "共編已暫停" : "共編進行中"}
+                {book?.sharing_paused === 1
+                  ? t("members.pausedTitle")
+                  : t("members.activeTitle")}
               </div>
-              <div style={hintStyle}>
-                暫停後成員仍可讀；僅擁有者可改簿內資料。邀請建立／接受不受影響。
-              </div>
+              <div style={hintStyle}>{t("members.pauseHint")}</div>
             </div>
             <button
               type="button"
@@ -277,7 +285,9 @@ export default function PortfolioMembersPanel({
               onClick={handleToggleSharingPaused}
               style={pauseBtnStyle(book?.sharing_paused === 1)}
             >
-              {book?.sharing_paused === 1 ? "恢復共編" : "暫停共編"}
+              {book?.sharing_paused === 1
+                ? t("members.resumeBtn")
+                : t("members.pauseBtn")}
             </button>
           </div>
           <div style={pauseRowStyle} data-testid="portfolio-mcp-access-row">
@@ -289,13 +299,10 @@ export default function PortfolioMembersPanel({
                 }}
               >
                 {mcpAllowed
-                  ? "外部 AI 代理存取（MCP）：已開放"
-                  : "外部 AI 代理存取（MCP）：已停用"}
+                  ? t("members.mcpAllowed")
+                  : t("members.mcpDisabled")}
               </div>
-              <div style={hintStyle}>
-                停用後將封鎖所有成員透過外部 AI
-                代理存取此投資簿；網頁／手機不受影響。
-              </div>
+              <div style={hintStyle}>{t("members.mcpHint")}</div>
             </div>
             <button
               type="button"
@@ -304,18 +311,20 @@ export default function PortfolioMembersPanel({
               onClick={() => void handleToggleMcpAccess()}
               style={pauseBtnStyle(!mcpAllowed)}
             >
-              {mcpBusy ? "更新中…" : mcpAllowed ? "停用 MCP" : "開放 MCP"}
+              {mcpBusy
+                ? t("members.mcpBusy")
+                : mcpAllowed
+                  ? t("members.mcpDisableBtn")
+                  : t("members.mcpEnableBtn")}
             </button>
           </div>
         </>
       ) : null}
 
-      <div style={sectionLabel}>成員</div>
+      <div style={sectionLabel}>{t("members.sectionMembers")}</div>
       <ul style={listStyle}>
         {members.length === 0 ? (
-          <li style={emptyStyle}>
-            尚無成員資料（同步後會顯示；建立者為 owner）
-          </li>
+          <li style={emptyStyle}>{t("members.noMembers")}</li>
         ) : (
           members.map((m) => {
             const canChangeRole = isOwner && m.role !== "owner";
@@ -325,7 +334,7 @@ export default function PortfolioMembersPanel({
                   <span style={memberName}>
                     {portfolioMemberLabel(m)}
                     {m.user_id === user?.id ? (
-                      <span style={youTag}>你</span>
+                      <span style={youTag}>{t("members.youTag")}</span>
                     ) : null}
                   </span>
                   {!canChangeRole ? (
@@ -343,10 +352,12 @@ export default function PortfolioMembersPanel({
                         )
                       }
                       options={[
-                        { value: "editor", label: "編輯" },
-                        { value: "viewer", label: "唯讀" },
+                        { value: "editor", label: t("members.roleEditor") },
+                        { value: "viewer", label: t("members.roleViewer") },
                       ]}
-                      aria-label={`角色 ${portfolioMemberLabel(m)}`}
+                      aria-label={t("members.roleAria", {
+                        name: portfolioMemberLabel(m),
+                      })}
                       disabled={busy}
                       style={roleSelectStyle}
                     />
@@ -356,7 +367,7 @@ export default function PortfolioMembersPanel({
                       onClick={() => void handleRemove(m.user_id)}
                       style={ghostBtn}
                     >
-                      移除
+                      {t("members.remove")}
                     </button>
                   </div>
                 ) : null}
@@ -367,19 +378,17 @@ export default function PortfolioMembersPanel({
       </ul>
 
       <div style={divider} />
-      <div style={sectionLabel}>訪客（無需帳號）</div>
-      <p style={hintStyle}>
-        僅顯示名稱，無登入與編輯權。適合列上未註冊的共同關注對象；要共編請改用邀請成員。
-      </p>
+      <div style={sectionLabel}>{t("members.sectionGuests")}</div>
+      <p style={hintStyle}>{t("members.guestsHint")}</p>
       <ul style={listStyle}>
         {guests.length === 0 ? (
-          <li style={emptyStyle}>尚無訪客</li>
+          <li style={emptyStyle}>{t("members.noGuests")}</li>
         ) : (
           guests.map((g) => (
             <li key={g.id} style={memberRow}>
               <div style={memberMeta}>
                 <span style={memberName}>{g.display_name}</span>
-                <span style={rolePill("guest")}>訪客</span>
+                <span style={rolePill("guest")}>{t("members.guestTag")}</span>
               </div>
               {isOwner ? (
                 <div style={memberActions}>
@@ -389,7 +398,7 @@ export default function PortfolioMembersPanel({
                     onClick={() => void handleRenameGuest(g.id, g.display_name)}
                     style={ghostBtn}
                   >
-                    改名
+                    {t("members.rename")}
                   </button>
                   <button
                     type="button"
@@ -397,7 +406,7 @@ export default function PortfolioMembersPanel({
                     onClick={() => void handleRemoveGuest(g.id)}
                     style={ghostBtn}
                   >
-                    移除
+                    {t("members.remove")}
                   </button>
                 </div>
               ) : null}
@@ -408,13 +417,13 @@ export default function PortfolioMembersPanel({
       {isOwner ? (
         <form onSubmit={handleAddGuest} style={formRow}>
           <input
-            placeholder="訪客顯示名稱"
+            placeholder={t("members.guestNamePlaceholder")}
             value={guestName}
             onChange={(e) => setGuestName(e.target.value)}
             style={{ ...inputStyle, flex: "1 1 140px" }}
           />
           <button type="submit" disabled={busy} style={primaryBtn}>
-            新增訪客
+            {t("members.addGuestBtn")}
           </button>
         </form>
       ) : null}
@@ -422,12 +431,12 @@ export default function PortfolioMembersPanel({
       {isOwner ? (
         <>
           <div style={divider} />
-          <div style={sectionLabel}>建立邀請</div>
-          <p style={hintStyle}>預設 7 天、單次使用；僅擁有者可建立</p>
+          <div style={sectionLabel}>{t("members.sectionCreateInvite")}</div>
+          <p style={hintStyle}>{t("members.inviteHint")}</p>
           <form onSubmit={handleCreateInvite} style={formRow}>
             <EmailInput
-              aria-label="邀請對象 Email（可留空）"
-              placeholder="Email（可留空）"
+              aria-label={t("members.emailAria")}
+              placeholder={t("members.emailPlaceholder")}
               autoComplete="off"
               value={email}
               onValueChange={setEmail}
@@ -439,20 +448,20 @@ export default function PortfolioMembersPanel({
               value={role}
               onChange={(v) => setRole(v === "viewer" ? "viewer" : "editor")}
               options={[
-                { value: "editor", label: "編輯" },
-                { value: "viewer", label: "唯讀" },
+                { value: "editor", label: t("members.roleEditor") },
+                { value: "viewer", label: t("members.roleViewer") },
               ]}
               disabled={busy}
               style={roleSelectStyle}
             />
             <button type="submit" disabled={busy} style={primaryBtn}>
-              建立邀請
+              {t("members.createInviteBtn")}
             </button>
           </form>
 
           {inviteUrl ? (
             <div style={tokenBox}>
-              <div style={tokenWarn}>邀請連結（僅顯示一次）</div>
+              <div style={tokenWarn}>{t("members.inviteLinkOnce")}</div>
               <code style={tokenUrl}>{inviteUrl}</code>
               {createdToken ? (
                 <button
@@ -460,7 +469,7 @@ export default function PortfolioMembersPanel({
                   style={ghostBtn}
                   onClick={() => void copyToken()}
                 >
-                  複製連結
+                  {t("members.copyLink")}
                 </button>
               ) : null}
             </div>
@@ -468,13 +477,15 @@ export default function PortfolioMembersPanel({
 
           {invites.length > 0 ? (
             <>
-              <div style={sectionLabel}>待接受／紀錄</div>
+              <div style={sectionLabel}>
+                {t("members.sectionPendingInvites")}
+              </div>
               <ul style={listStyle}>
                 {invites.map((inv) => (
                   <li key={inv.id} style={inviteRow}>
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      {inv.email || "開放連結"} · {roleLabel(inv.role)} ·{" "}
-                      {inv.status}
+                      {inv.email || t("members.openLink")} ·{" "}
+                      {roleLabel(inv.role)} · {inv.status}
                     </span>
                     {inv.status === "pending" ? (
                       <button
@@ -483,7 +494,7 @@ export default function PortfolioMembersPanel({
                         onClick={() => void handleRevoke(inv.id)}
                         style={ghostBtn}
                       >
-                        撤銷
+                        {t("members.revoke")}
                       </button>
                     ) : null}
                   </li>
@@ -493,7 +504,7 @@ export default function PortfolioMembersPanel({
           ) : null}
         </>
       ) : (
-        <p style={hintStyle}>僅擁有者可邀請或調整成員。</p>
+        <p style={hintStyle}>{t("members.ownerOnlyInviteHint")}</p>
       )}
     </ShareMembersInvitesSkeleton>
   );

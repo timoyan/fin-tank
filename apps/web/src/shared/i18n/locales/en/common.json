@@ -58,5 +58,13 @@
       "sat": "Sat",
       "sun": "Sun"
     }
+  },
+  "inviteAccept": {
+    "ledgerAlreadyMember": "You are already a member of this shared ledger",
+    "ledgerJoined": "Joined shared ledger. Syncing…",
+    "ledgerFailed": "Failed to accept invite. Please verify the link is valid.",
+    "bookAlreadyMember": "You are already a member of this portfolio book",
+    "bookJoined": "Joined portfolio book. Syncing…",
+    "bookFailed": "Failed to accept portfolio book invite. Please verify the link is valid."
   }
 }

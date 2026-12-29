@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { LedgerBooksDrawer, LedgerBooksPanel } from "@/features/manage-ledgers";
 import {
   PortfolioBooksDrawer,
@@ -9,6 +10,7 @@ import { ShareListDetailShell } from "@/shared/ui/ShareListDetailShell";
 
 /** 共享工作區：帳本｜投資；桌機由 rail 切換、手機頁內 subnav；list→detail */
 export default function ShareLayout() {
+  const { t } = useTranslation("share");
   const { isMobile } = useApp();
   const {
     shareTab,
@@ -88,20 +90,20 @@ export default function ShareLayout() {
         }}
       >
         {!showDetail ? (
-          <nav className="ft-subnav" aria-label="共享子區">
+          <nav className="ft-subnav" aria-label={t("subnav.ariaLabel")}>
             <button
               type="button"
               aria-pressed={!isPortfolio}
               onClick={() => setShareTab("ledgers")}
             >
-              帳本
+              {t("subnav.ledgers")}
             </button>
             <button
               type="button"
               aria-pressed={isPortfolio}
               onClick={() => setShareTab("portfolio")}
             >
-              投資
+              {t("subnav.portfolio")}
             </button>
           </nav>
         ) : null}

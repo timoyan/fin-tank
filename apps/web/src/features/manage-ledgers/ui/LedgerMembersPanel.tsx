@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { queryKeys } from "@/shared/api/queryKeys";
 import type { AuthUser } from "@/shared/auth/authApi";
@@ -51,31 +52,34 @@ type Props = {
   embedded?: boolean;
 };
 
-const CONTROLLER_LABELS = {
-  refreshFailed: "無法載入成員（請先同步）",
-  inviteCreated: "邀請已建立（完整連結僅顯示一次）",
-  createInviteFailed: "建立邀請失敗",
-  revoked: "已撤銷",
-  revokeFailed: "撤銷失敗",
-  roleChangeFailed: "變更角色失敗",
-  removeFailed: "移除失敗",
-  guestAdded: "已新增分攤對象",
-  addGuestFailed: "新增分攤對象失敗",
-  renameGuestFailed: "重新命名失敗",
-  removeGuestFailed: "移除失敗",
-  copied: "已複製邀請連結",
-  copyManual: "請手動複製連結",
-  confirmRevoke: "撤銷此邀請？連結將立刻失效。",
-  confirmRemoveMember: "移除此成員？",
-  confirmRemoveGuest: "移除此分攤對象？歷史流水仍保留其名稱。",
-  renamePrompt: "顯示名稱",
-} as const;
-
 export default function LedgerMembersPanel({
   ledgerId,
   user,
   embedded = false,
 }: Props) {
+  const { t } = useTranslation("share");
+  const controllerLabels = useMemo(
+    () => ({
+      refreshFailed: t("members.controller.refreshFailed"),
+      inviteCreated: t("members.controller.inviteCreated"),
+      createInviteFailed: t("members.controller.createInviteFailed"),
+      revoked: t("members.controller.revoked"),
+      revokeFailed: t("members.controller.revokeFailed"),
+      roleChangeFailed: t("members.controller.roleChangeFailed"),
+      removeFailed: t("members.controller.removeFailed"),
+      guestAdded: t("members.controller.guestAdded"),
+      addGuestFailed: t("members.controller.addGuestFailed"),
+      renameGuestFailed: t("members.controller.renameGuestFailed"),
+      removeGuestFailed: t("members.controller.removeGuestFailed"),
+      copied: t("members.controller.copied"),
+      copyManual: t("members.controller.copyManual"),
+      confirmRevoke: t("members.controller.confirmRevoke"),
+      confirmRemoveMember: t("members.controller.confirmRemoveMember"),
+      confirmRemoveGuest: t("members.controller.confirmRemoveGuest"),
+      renamePrompt: t("members.controller.renamePrompt"),
+    }),
+    [t],
+  );
   const { ledgerMembers, ledgerParticipants, ledgers } = useFinanceStore(
     useShallow((s) => ({
       ledgerMembers: s.ledgerMembers || [],
@@ -152,7 +156,7 @@ export default function LedgerMembersPanel({
     embedded,
     userId: user?.id,
     mergedMembers,
-    labels: CONTROLLER_LABELS,
+    labels: controllerLabels,
     ensureSynced: ensureLedgerSynced,
     fetchMembers: fetchLedgerMembers,
     fetchParticipants: fetchLedgerParticipants,
@@ -178,8 +182,8 @@ export default function LedgerMembersPanel({
     if (
       !window.confirm(
         nextPaused === 1
-          ? "暫停共編後，成員仍可查看，但僅你可新增／修改／刪除支出。確定？"
-          : "恢復共編後，編輯成員可再次修改支出。確定？",
+          ? t("members.confirmPause")
+          : t("members.confirmResume"),
       )
     ) {
       return;
@@ -189,7 +193,7 @@ export default function LedgerMembersPanel({
       sharing_paused: nextPaused,
       sharing_paused_at: Date.now(),
     });
-    setMsg(nextPaused === 1 ? "已暫停共編" : "已恢復共編");
+    setMsg(nextPaused === 1 ? t("members.msgPaused") : t("members.msgResumed"));
   };
 
   const mcpAllowed = ledger?.allow_mcp_access !== 0;
@@ -207,11 +211,11 @@ export default function LedgerMembersPanel({
       });
       setMsg(
         res.allow_mcp_access === 1
-          ? "已開放外部 AI 代理存取（MCP）"
-          : "已停用外部 AI 代理存取（MCP）",
+          ? t("members.mcpMsgEnabled")
+          : t("members.mcpMsgDisabled"),
       );
     } catch (err) {
-      setMsg(errorMessage(err, "更新外部 AI 代理設定失敗"));
+      setMsg(errorMessage(err, t("members.mcpUpdateFailed")));
     } finally {
       setMcpBusy(false);
     }
@@ -221,22 +225,28 @@ export default function LedgerMembersPanel({
   const memberCount = members.length;
   const guestCount = guests.length;
   const summaryParts = [
-    memberCount > 0 ? `${memberCount} 人` : null,
-    guestCount > 0 ? `${guestCount} 分攤` : null,
-    memberCount >= 2 ? "共享" : null,
-    ledger?.sharing_paused === 1 ? "已暫停" : null,
-    pendingInvites.length > 0 ? `${pendingInvites.length} 待接受` : null,
+    memberCount > 0
+      ? t("members.summaryMembers", { count: memberCount })
+      : null,
+    guestCount > 0 ? t("members.summaryGuests", { count: guestCount }) : null,
+    memberCount >= 2 ? t("members.summaryShared") : null,
+    ledger?.sharing_paused === 1 ? t("members.summaryPaused") : null,
+    pendingInvites.length > 0
+      ? t("members.summaryPending", { count: pendingInvites.length })
+      : null,
   ].filter(Boolean);
 
   return (
     <ShareMembersInvitesSkeleton
-      containerNoun="帳本"
+      containerNoun={t("members.containerNoun")}
       embedded={embedded}
       open={open}
       onToggle={() => setOpen((v) => !v)}
       summary={summaryParts.join(" · ") || null}
     >
-      {members.length >= 2 ? <p style={hintStyle}>離線衝突以較新為準</p> : null}
+      {members.length >= 2 ? (
+        <p style={hintStyle}>{t("members.offlineHint")}</p>
+      ) : null}
 
       {isOwner ? (
         <>
@@ -248,11 +258,11 @@ export default function LedgerMembersPanel({
                   color: "var(--ft-text-secondary)",
                 }}
               >
-                {ledger?.sharing_paused === 1 ? "共編已暫停" : "共編進行中"}
+                {ledger?.sharing_paused === 1
+                  ? t("members.pausedTitle")
+                  : t("members.activeTitle")}
               </div>
-              <div style={hintStyle}>
-                暫停後成員仍可讀；僅擁有者可改支出。邀請建立／接受不受影響。
-              </div>
+              <div style={hintStyle}>{t("members.pauseHint")}</div>
             </div>
             <button
               type="button"
@@ -260,7 +270,9 @@ export default function LedgerMembersPanel({
               onClick={handleToggleSharingPaused}
               style={pauseBtnStyle(ledger?.sharing_paused === 1)}
             >
-              {ledger?.sharing_paused === 1 ? "恢復共編" : "暫停共編"}
+              {ledger?.sharing_paused === 1
+                ? t("members.resumeBtn")
+                : t("members.pauseBtn")}
             </button>
           </div>
           <div style={pauseRowStyle} data-testid="ledger-mcp-access-row">
@@ -272,13 +284,10 @@ export default function LedgerMembersPanel({
                 }}
               >
                 {mcpAllowed
-                  ? "外部 AI 代理存取（MCP）：已開放"
-                  : "外部 AI 代理存取（MCP）：已停用"}
+                  ? t("members.mcpAllowed")
+                  : t("members.mcpDisabled")}
               </div>
-              <div style={hintStyle}>
-                停用後將封鎖所有成員透過外部 AI
-                代理讀寫此帳本；網頁／手機與「聊聊」不受影響。
-              </div>
+              <div style={hintStyle}>{t("members.mcpHint")}</div>
             </div>
             <button
               type="button"
@@ -287,7 +296,11 @@ export default function LedgerMembersPanel({
               onClick={() => void handleToggleMcpAccess()}
               style={pauseBtnStyle(!mcpAllowed)}
             >
-              {mcpBusy ? "更新中…" : mcpAllowed ? "停用 MCP" : "開放 MCP"}
+              {mcpBusy
+                ? t("members.mcpBusy")
+                : mcpAllowed
+                  ? t("members.mcpDisableBtn")
+                  : t("members.mcpEnableBtn")}
             </button>
           </div>
         </>

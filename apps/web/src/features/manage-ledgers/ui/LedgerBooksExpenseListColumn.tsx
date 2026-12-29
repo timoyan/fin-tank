@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { LedgerMember } from "@/entities/ledger";
 import {
   canEditLedger,
@@ -48,6 +49,7 @@ export function LedgerBooksExpenseListColumn({
   setManageTab,
   deleteLedgerExpense,
 }: LedgerBooksExpenseListColumnProps) {
+  const { t } = useTranslation("share");
   const openExpenseItem = (expenseId: string, isActive: boolean) => {
     setAddExpenseOpen(false);
     setManageOpen(false);
@@ -91,7 +93,7 @@ export function LedgerBooksExpenseListColumn({
             cursor: "pointer",
           }}
         >
-          統計明細
+          {t("expenseList.statsDetail")}
         </button>
       ) : (
         <div
@@ -133,7 +135,7 @@ export function LedgerBooksExpenseListColumn({
                 boxSizing: "border-box",
               }}
             >
-              新增支出
+              {t("expenseList.addExpense")}
             </button>
           ) : null}
           {canManageLedger(
@@ -166,7 +168,7 @@ export function LedgerBooksExpenseListColumn({
                 boxSizing: "border-box",
               }}
             >
-              管理
+              {t("expenseList.manage")}
             </button>
           ) : null}
           <button
@@ -192,7 +194,7 @@ export function LedgerBooksExpenseListColumn({
               boxSizing: "border-box",
             }}
           >
-            統計
+            {t("expenseList.stats")}
           </button>
         </div>
       )}
@@ -203,7 +205,7 @@ export function LedgerBooksExpenseListColumn({
           flexShrink: 0,
         }}
       >
-        帳本明細
+        {t("expenseList.heading")}
         <span style={{ marginLeft: 6, color: "var(--ft-text-faint)" }}>
           {canEditLedger(
             ledgerMembers,
@@ -214,9 +216,9 @@ export function LedgerBooksExpenseListColumn({
             selectedLedger.status,
           )
             ? isMobile
-              ? "（點擊項目開啟表單）"
-              : "（點擊項目可修正）"
-            : "（點擊項目可查看收據）"}
+              ? t("expenseList.hintEditableMobile")
+              : t("expenseList.hintEditableDesktop")
+            : t("expenseList.hintReadOnly")}
         </span>
       </div>
       <div
@@ -230,7 +232,7 @@ export function LedgerBooksExpenseListColumn({
       >
         {ledgerExps.length === 0 ? (
           <p style={{ color: "var(--ft-text-faint)", fontSize: "0.85rem" }}>
-            尚無明細。
+            {t("expenseList.empty")}
             {canEditLedger(
               ledgerMembers,
               selectedLedger.id,
@@ -240,8 +242,8 @@ export function LedgerBooksExpenseListColumn({
               selectedLedger.status,
             )
               ? isMobile
-                ? "請點「新增支出」新增。"
-                : "請在右側表單新增。"
+                ? t("expenseList.emptyEditableMobile")
+                : t("expenseList.emptyEditableDesktop")
               : null}
           </p>
         ) : (
@@ -319,7 +321,9 @@ export function LedgerBooksExpenseListColumn({
                             fontWeight: 600,
                           }}
                         >
-                          {isIncome ? "收入" : "支出"}
+                          {isIncome
+                            ? t("expenseList.income")
+                            : t("expenseList.expense")}
                         </span>
                         {e.settled_tx_id ? (
                           <span
@@ -329,7 +333,7 @@ export function LedgerBooksExpenseListColumn({
                               fontSize: "0.65rem",
                             }}
                           >
-                            已結算（歷史）
+                            {t("expenseList.settledHistory")}
                           </span>
                         ) : isActive ? (
                           <span
@@ -339,7 +343,7 @@ export function LedgerBooksExpenseListColumn({
                               fontSize: "0.65rem",
                             }}
                           >
-                            修正中
+                            {t("expenseList.editing")}
                           </span>
                         ) : null}
                       </span>
@@ -375,24 +379,38 @@ export function LedgerBooksExpenseListColumn({
                       }}
                     >
                       {(e.pay_splits || []).length
-                        ? `${isIncome ? "撥入" : "付"} ${(e.pay_splits || [])
-                            .map(
-                              (p) =>
-                                `${memberNameById.get(p.user_id) || "?"} ${formatMoney(p.amount_twd, "TWD")}`,
-                            )
-                            .join(" / ")}`
+                        ? t(
+                            isIncome
+                              ? "expenseList.paidIntoBy"
+                              : "expenseList.paidBy",
+                            {
+                              list: (e.pay_splits || [])
+                                .map(
+                                  (p) =>
+                                    `${memberNameById.get(p.user_id) || "?"} ${formatMoney(p.amount_twd, "TWD")}`,
+                                )
+                                .join(" / "),
+                            },
+                          )
                         : e.payer
-                          ? `${isIncome ? "撥入" : "付"} ${e.payer}`
+                          ? t(
+                              isIncome
+                                ? "expenseList.paidIntoBy"
+                                : "expenseList.paidBy",
+                              { list: e.payer },
+                            )
                           : ""}
                       {!isIncome && (e.cost_shares || []).length
-                        ? ` · 分攤 ${(e.cost_shares || [])
-                            .map(
-                              (s) =>
-                                `${memberNameById.get(s.user_id) || "?"} ${formatMoney(s.amount_twd, "TWD")}`,
-                            )
-                            .join(" / ")}`
+                        ? t("expenseList.split", {
+                            list: (e.cost_shares || [])
+                              .map(
+                                (s) =>
+                                  `${memberNameById.get(s.user_id) || "?"} ${formatMoney(s.amount_twd, "TWD")}`,
+                              )
+                              .join(" / "),
+                          })
                         : !isIncome
-                          ? " · 未記分攤"
+                          ? t("expenseList.noSplit")
                           : ""}
                     </span>
                   </button>
@@ -407,13 +425,19 @@ export function LedgerBooksExpenseListColumn({
                     }}
                   >
                     <span>
-                      台幣 {formatMoney(e.amount_twd, "TWD")}
-                      {e.fee_twd ? ` · 手續費 ${e.fee_twd}` : ""}
+                      {t("expenseList.twd", {
+                        amount: formatMoney(e.amount_twd, "TWD"),
+                      })}
+                      {e.fee_twd
+                        ? t("expenseList.fee", { amount: e.fee_twd })
+                        : ""}
                       {e.foreign_currency && e.amount_foreign
                         ? ` · ${formatMoney(e.amount_foreign, e.foreign_currency)}`
                         : ""}
                       {(e.receipts?.length || 0) > 0
-                        ? ` · 收據 ${e.receipts.length}`
+                        ? t("expenseList.receiptCount", {
+                            count: e.receipts.length,
+                          })
                         : ""}
                     </span>
                     {canEdit ? (
@@ -435,7 +459,10 @@ export function LedgerBooksExpenseListColumn({
                                   expenseIdForDel,
                                 );
                               } catch (err) {
-                                console.warn("收據檔可能未清", err);
+                                console.warn(
+                                  t("expenseList.receiptWarnConsole"),
+                                  err,
+                                );
                                 receiptWarn = true;
                               }
                             }
@@ -445,7 +472,7 @@ export function LedgerBooksExpenseListColumn({
                               selectedLedger,
                             );
                             if (receiptWarn) {
-                              window.alert("流水已刪除，但收據檔可能未清");
+                              window.alert(t("expenseList.receiptWarnAlert"));
                             }
                           })();
                         }}
@@ -458,7 +485,7 @@ export function LedgerBooksExpenseListColumn({
                           padding: 0,
                         }}
                       >
-                        刪除
+                        {t("expenseList.delete")}
                       </button>
                     ) : null}
                   </div>

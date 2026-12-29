@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import type { AuthUser } from "@/shared/auth/authApi";
 import {
@@ -40,6 +41,7 @@ export default function PortfolioCapitalPanel({
   capitalEntryOpen,
   onCapitalEntryOpenChange,
 }: Props) {
+  const { t } = useTranslation("portfolioBooks");
   const { isMobile } = useApp();
   const [localCapitalEntryOpen, setLocalCapitalEntryOpen] = useState(false);
   const isCapitalEntryOpen =
@@ -197,7 +199,7 @@ export default function PortfolioCapitalPanel({
         >
           <div
             role="tablist"
-            aria-label="資本帳戶檢視切換"
+            aria-label={t("capital.mobileSwitchAria")}
             style={{ display: "flex", gap: 2 }}
           >
             <button
@@ -207,7 +209,7 @@ export default function PortfolioCapitalPanel({
               onClick={() => setMobileTab("overview")}
               style={tabBtnStyle(mobileTab === "overview")}
             >
-              總覽
+              {t("capital.tabOverview")}
             </button>
             <button
               type="button"
@@ -216,7 +218,7 @@ export default function PortfolioCapitalPanel({
               onClick={() => setMobileTab("details")}
               style={tabBtnStyle(mobileTab === "details")}
             >
-              明細
+              {t("capital.tabDetails")}
             </button>
             <button
               type="button"
@@ -225,7 +227,7 @@ export default function PortfolioCapitalPanel({
               onClick={() => setMobileTab("monthly")}
               style={tabBtnStyle(mobileTab === "monthly")}
             >
-              月統計
+              {t("capital.tabMonthly")}
             </button>
           </div>
         </div>
@@ -255,7 +257,7 @@ export default function PortfolioCapitalPanel({
                 flexShrink: 0,
               }}
             >
-              按年：年初本金＝前年持有；持有本金＝年初＋增資−減資；持有＝本金＋年獲利；報酬＝年獲利÷（年初本金＋年增資）。不影響個人水箱。
+              {t("capital.formulaHint")}
             </p>
 
             <PortfolioCapitalYearTables
@@ -329,7 +331,7 @@ export default function PortfolioCapitalPanel({
             color: "var(--ft-text-muted)",
           }}
         >
-          按年：年初本金＝前年持有；持有本金＝年初＋增資−減資；持有＝本金＋年獲利；報酬＝年獲利÷（年初本金＋年增資）。不影響個人水箱。
+          {t("capital.formulaHint")}
         </p>
 
         <PortfolioCapitalYearTables

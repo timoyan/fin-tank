@@ -1,4 +1,5 @@
 import { api } from "@/shared/api/apiClient";
+import { i18n } from "@/shared/i18n";
 import { canManageLedger } from "@/shared/ledger/ledgerMembership";
 import { useFinanceStore } from "@/shared/model/finance/store";
 
@@ -29,7 +30,7 @@ export async function ensureLedgerSynced(
       (t) => t.id === ledgerId && t.is_deleted !== 1,
     );
     if (!remote) {
-      throw new Error("找不到此共享帳本");
+      throw new Error(i18n.t("share:api.ledgerNotFound"));
     }
     return;
   }
@@ -59,9 +60,11 @@ export async function ensureLedgerSynced(
     (r) => r.entity === "ledgers" && r.id === ledgerId,
   );
   if (rejected) {
-    throw new Error(`共享帳本同步失敗：${rejected.reason}`);
+    throw new Error(
+      i18n.t("share:api.syncRejected", { reason: rejected.reason }),
+    );
   }
   if (pushRes.success === false) {
-    throw new Error("共享帳本同步失敗，請稍候再試");
+    throw new Error(i18n.t("share:api.syncFailed"));
   }
 }

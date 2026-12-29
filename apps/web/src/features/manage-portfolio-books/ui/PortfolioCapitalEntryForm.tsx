@@ -1,5 +1,6 @@
 import type React from "react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { AuthUser } from "@/shared/auth/authApi";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import { computePeriodPnlFromMark } from "@/shared/model/finance/portfolioBooks";
@@ -43,6 +44,7 @@ export function PortfolioCapitalEntryForm({
   onSuccess,
   onCancel,
 }: PortfolioCapitalEntryFormProps) {
+  const { t } = useTranslation("portfolioBooks");
   const portfolioCapitalContribute = useFinanceStore(
     (s) => s.portfolioCapitalContribute,
   );
@@ -90,11 +92,11 @@ export function PortfolioCapitalEntryForm({
         partyEquitySum,
       });
       if (n == null) {
-        setMsg("請填入有效的總成本與可用金額");
+        setMsg(t("capital.invalidCostCash"));
         return;
       }
       if (n === 0) {
-        setMsg("區段獲利為 0，無需記帳");
+        setMsg(t("capital.zeroPeriodPnl"));
         return;
       }
       const err = portfolioCapitalPeriodPnl({
@@ -102,7 +104,7 @@ export function PortfolioCapitalEntryForm({
         totalAmount: n,
         currency: bookCcy,
         date,
-        note: note.trim() || "區段獲利",
+        note: note.trim() || t("capital.periodPnlNoteDefault"),
         createdBy: user?.id ?? null,
         members,
         participants,
@@ -110,7 +112,9 @@ export function PortfolioCapitalEntryForm({
       });
       setMsg(
         err ||
-          `已記錄區段獲利 ${formatMoney(n, bookCcy, { signed: true })}（依持有權重分攤）`,
+          t("capital.periodPnlRecorded", {
+            amount: formatMoney(n, bookCcy, { signed: true }),
+          }),
       );
       if (!err) {
         setTotalCost("");
@@ -122,11 +126,11 @@ export function PortfolioCapitalEntryForm({
     }
     const n = Number(amount);
     if (!Number.isFinite(n)) {
-      setMsg("金額無效");
+      setMsg(t("capital.invalidAmount"));
       return;
     }
     if (!partyKey) {
-      setMsg("請選擇對象");
+      setMsg(t("capital.selectPartyError"));
       return;
     }
     const memberUserId = partyKey.startsWith("m:") ? partyKey.slice(2) : null;
@@ -145,7 +149,7 @@ export function PortfolioCapitalEntryForm({
     if (mode === "contribute") err = portfolioCapitalContribute(base);
     else if (mode === "withdraw") err = portfolioCapitalWithdraw(base);
     else err = portfolioCapitalPnl(base);
-    setMsg(err || "已儲存");
+    setMsg(err || t("capital.saved"));
     if (!err) {
       setAmount("");
       setNote("");
@@ -172,7 +176,7 @@ export function PortfolioCapitalEntryForm({
             background: "var(--ft-accent-soft)",
           }}
         >
-          記一筆資本
+          {t("capital.entryDialogTitle")}
         </button>
         {msg ? (
           <p
@@ -211,7 +215,7 @@ export function PortfolioCapitalEntryForm({
                 fontWeight: 600,
               }}
             >
-              記一筆資本
+              {t("capital.entryDialogTitle")}
             </span>
             <button
               type="button"
@@ -220,19 +224,19 @@ export function PortfolioCapitalEntryForm({
                 setFormOpen(false);
                 onCancel?.();
               }}
-              aria-label="收合記帳表單"
+              aria-label={t("capital.collapseAria")}
             >
-              收合
+              {t("capital.collapse")}
             </button>
           </div>
         ) : null}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
           {(
             [
-              ["contribute", "增資"],
-              ["withdraw", "減資"],
-              ["pnl", "指定獲利"],
-              ["period", "區段獲利"],
+              ["contribute", t("capital.modeContribute")],
+              ["withdraw", t("capital.modeWithdraw")],
+              ["pnl", t("capital.modePnl")],
+              ["period", t("capital.modePeriod")],
             ] as const
           ).map(([k, lab]) => (
             <button
@@ -261,9 +265,9 @@ export function PortfolioCapitalEntryForm({
               value: o.key,
               label: o.label,
             }))}
-            placeholder="選擇對象"
+            placeholder={t("capital.selectPartyPlaceholder")}
             required
-            aria-label="資本對象"
+            aria-label={t("capital.partyAria")}
           />
         ) : (
           <div
@@ -275,30 +279,27 @@ export function PortfolioCapitalEntryForm({
               color: "var(--ft-text-muted)",
             }}
           >
-            <p style={{ margin: 0 }}>
-              區段獲利＝當前總成本＋可用金額−全體持有；再依持有權重分攤（全 0
-              則均分）。
-            </p>
+            <p style={{ margin: 0 }}>{t("capital.periodFormula")}</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <input
                 style={{ ...inputStyle, flex: "1 1 120px" }}
                 type="number"
                 step="any"
-                placeholder="當前總成本"
+                placeholder={t("capital.totalCostPlaceholder")}
                 value={totalCost}
                 onChange={(e) => setTotalCost(e.target.value)}
                 required
-                aria-label="當前總成本"
+                aria-label={t("capital.totalCostPlaceholder")}
               />
               <input
                 style={{ ...inputStyle, flex: "1 1 120px" }}
                 type="number"
                 step="any"
-                placeholder="可用金額"
+                placeholder={t("capital.availableCashPlaceholder")}
                 value={availableCash}
                 onChange={(e) => setAvailableCash(e.target.value)}
                 required
-                aria-label="可用金額"
+                aria-label={t("capital.availableCashPlaceholder")}
               />
             </div>
             <div
@@ -310,13 +311,13 @@ export function PortfolioCapitalEntryForm({
               }}
             >
               <span>
-                全體持有{" "}
+                {t("capital.totalEquity")}{" "}
                 <strong style={{ color: "var(--ft-text-secondary)" }}>
                   {formatMoney(partyEquitySum, bookCcy)}
                 </strong>
               </span>
               <span>
-                區段獲利{" "}
+                {t("capital.periodProfit")}{" "}
                 <strong
                   style={{
                     color:
@@ -343,7 +344,7 @@ export function PortfolioCapitalEntryForm({
               style={{ ...inputStyle, flex: "1 1 100px" }}
               type="number"
               step="any"
-              placeholder="金額"
+              placeholder={t("capital.amountPlaceholder")}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               required
@@ -353,16 +354,16 @@ export function PortfolioCapitalEntryForm({
             value={date}
             onChange={setDate}
             required
-            aria-label="記帳日期"
+            aria-label={t("capital.dateAria")}
           />
           <input
             style={{ ...inputStyle, flex: "2 1 140px" }}
-            placeholder="備註"
+            placeholder={t("capital.notePlaceholder")}
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
           <button type="submit" style={btnGhost}>
-            記一筆
+            {t("capital.submit")}
           </button>
         </div>
       </form>

@@ -1,9 +1,10 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LedgerBooksPanel from "@/features/manage-ledgers/ui/LedgerBooksPanel";
+import { setLocale } from "@/shared/i18n";
 import { setPersonalReadsReady } from "@/shared/lib/personalReadsGate";
 import { setShareLedgerReadsReady } from "@/shared/lib/shareLedgerReadsGate";
 import { DEFAULT_STATE } from "@/shared/model/finance/persistMerge";
@@ -159,5 +160,32 @@ describe("LedgerBooksPanel", () => {
 
     await user.click(closedMatches[0]);
     expect(onSelectLedger).toHaveBeenCalledWith("L-closed");
+  });
+
+  it("switches UI chrome live to en while preserving user-authored ledger names verbatim", async () => {
+    render(<LedgerBooksPanel onSelectLedger={vi.fn()} />, {
+      wrapper: wrapperFor("/share"),
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText("伺服器帳本")).toBeInTheDocument();
+      expect(screen.getByText("共享帳本")).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      await setLocale("en");
+    });
+
+    expect(screen.getByText("Shared Ledgers")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "New" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Active (2)" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Closed ledgers (1)" }),
+    ).toBeInTheDocument();
+    // User-authored ledger names stay verbatim
+    expect(screen.getByText("伺服器帳本")).toBeInTheDocument();
+    expect(screen.getByText("本地新建")).toBeInTheDocument();
   });
 });

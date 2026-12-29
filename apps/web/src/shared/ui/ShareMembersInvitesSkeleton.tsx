@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 
 const panelStyle: React.CSSProperties = {
   marginTop: 0,
@@ -80,14 +81,19 @@ export type ShareMembersInvitesSkeletonProps = {
 export function ShareMembersInvitesSkeleton({
   containerNoun,
   embedded = false,
-  title = "成員與邀請",
+  title,
   summary = null,
   open,
   onToggle,
   children,
 }: ShareMembersInvitesSkeletonProps) {
+  const { t } = useTranslation("share");
   const expanded = embedded || open;
-  const heading = `${title}（${containerNoun}）`;
+  const resolvedTitle = title ?? t("shell.membersInvitesTitle");
+  const heading = t("shell.headingWithNoun", {
+    title: resolvedTitle,
+    noun: containerNoun,
+  });
 
   return (
     <div style={panelStyle}>

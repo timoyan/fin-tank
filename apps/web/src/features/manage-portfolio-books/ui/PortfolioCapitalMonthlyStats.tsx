@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import type { PortfolioCapitalMonthByPartyResult } from "@/shared/model/finance/portfolioBooks";
 import { sumPartyMonthPnl } from "../lib/sumPartyMonthPnl";
@@ -23,6 +24,7 @@ export function PortfolioCapitalMonthlyStats({
   bookCcy,
   isMobile,
 }: Props) {
+  const { t } = useTranslation("portfolioBooks");
   const { partyKeys, rows } = partyMonthResult;
 
   const resolveLabel = (key: string) => {
@@ -56,7 +58,7 @@ export function PortfolioCapitalMonthlyStats({
             color: "var(--ft-text-faint)",
           }}
         >
-          尚無流水。
+          {t("capital.noEntries")}
         </p>
       ) : isMobile ? (
         <div
@@ -112,7 +114,7 @@ export function PortfolioCapitalMonthlyStats({
                     }}
                   >
                     <span style={{ color: "var(--ft-text-muted)" }}>
-                      月盈虧合計
+                      {t("capital.monthPnlTotal")}
                     </span>
                     <span
                       style={{
@@ -174,7 +176,7 @@ export function PortfolioCapitalMonthlyStats({
                                 marginRight: 4,
                               }}
                             >
-                              期末淨值:
+                              {t("capital.partyEquityShort")}
                             </span>
                             <strong style={{ color: "var(--ft-accent-text)" }}>
                               {eq === undefined
@@ -199,7 +201,7 @@ export function PortfolioCapitalMonthlyStats({
                                 marginRight: 4,
                               }}
                             >
-                              月盈虧:
+                              {t("capital.partyPnlShort")}
                             </span>
                             <span
                               style={{
@@ -220,7 +222,7 @@ export function PortfolioCapitalMonthlyStats({
                                 marginRight: 4,
                               }}
                             >
-                              增減資:
+                              {t("capital.partyNetCwShort")}
                             </span>
                             <span
                               style={{
@@ -275,7 +277,7 @@ export function PortfolioCapitalMonthlyStats({
                   fontWeight: 500,
                 }}
               >
-                月份
+                {t("capital.colMonth")}
               </th>
               <th
                 style={{
@@ -285,12 +287,12 @@ export function PortfolioCapitalMonthlyStats({
                   whiteSpace: "nowrap",
                 }}
               >
-                月盈虧合計
+                {t("capital.monthPnlTotal")}
               </th>
               {partyKeys.map((k) => (
                 <th
                   key={`pnl-${k}`}
-                  title={`${resolveLabel(k)} 月盈虧`}
+                  title={t("capital.partyPnl", { label: resolveLabel(k) })}
                   style={{
                     textAlign: "right",
                     padding: "4px 6px",
@@ -306,14 +308,14 @@ export function PortfolioCapitalMonthlyStats({
                       marginLeft: "auto",
                     }}
                   >
-                    {resolveLabel(k)} 月盈虧
+                    {t("capital.partyPnl", { label: resolveLabel(k) })}
                   </div>
                 </th>
               ))}
               {partyKeys.map((k) => (
                 <th
                   key={`netcw-${k}`}
-                  title={`${resolveLabel(k)} 增減資`}
+                  title={t("capital.partyNetCw", { label: resolveLabel(k) })}
                   style={{
                     textAlign: "right",
                     padding: "4px 6px",
@@ -329,14 +331,14 @@ export function PortfolioCapitalMonthlyStats({
                       marginLeft: "auto",
                     }}
                   >
-                    {resolveLabel(k)} 增減資
+                    {t("capital.partyNetCw", { label: resolveLabel(k) })}
                   </div>
                 </th>
               ))}
               {partyKeys.map((k, i) => (
                 <th
                   key={`eq-${k}`}
-                  title={`${resolveLabel(k)} 期末淨值`}
+                  title={t("capital.partyEquity", { label: resolveLabel(k) })}
                   style={{
                     textAlign: "right",
                     padding:
@@ -353,7 +355,7 @@ export function PortfolioCapitalMonthlyStats({
                       marginLeft: "auto",
                     }}
                   >
-                    {resolveLabel(k)} 期末淨值
+                    {t("capital.partyEquity", { label: resolveLabel(k) })}
                   </div>
                 </th>
               ))}

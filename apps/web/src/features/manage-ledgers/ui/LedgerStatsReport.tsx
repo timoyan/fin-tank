@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import type { LedgerExpense } from "@/entities/ledger";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import type { LedgerSettlementRow } from "@/shared/model/finance/projections";
@@ -38,6 +39,7 @@ export default function LedgerStatsReport({
   expenses,
   recentPerCategory = 5,
 }: LedgerStatsReportProps) {
+  const { t } = useTranslation("share");
   const categoryRows = useMemo(
     () => Object.entries(totals.byCategoryId).sort((a, b) => b[1] - a[1]),
     [totals.byCategoryId],
@@ -79,7 +81,7 @@ export default function LedgerStatsReport({
           }}
         >
           <div style={{ fontSize: "0.7rem", color: "var(--ft-danger-text)" }}>
-            支出
+            {t("stats.expense")}
           </div>
           <div style={{ fontSize: "1.05rem", fontWeight: 700 }}>
             {formatMoney(totals.expenseTWD, "TWD")}
@@ -94,7 +96,7 @@ export default function LedgerStatsReport({
           }}
         >
           <div style={{ fontSize: "0.7rem", color: "var(--ft-success)" }}>
-            收入
+            {t("stats.income")}
           </div>
           <div style={{ fontSize: "1.05rem", fontWeight: 700 }}>
             {formatMoney(totals.incomeTWD, "TWD")}
@@ -109,7 +111,7 @@ export default function LedgerStatsReport({
           }}
         >
           <div style={{ fontSize: "0.7rem", color: "var(--ft-accent-text)" }}>
-            淨額
+            {t("stats.net")}
           </div>
           <div style={{ fontSize: "1.05rem", fontWeight: 700 }}>
             {formatMoney(totals.netTWD, "TWD")}
@@ -124,7 +126,7 @@ export default function LedgerStatsReport({
           }}
         >
           <div style={{ fontSize: "0.7rem", color: "var(--ft-text-muted)" }}>
-            筆數
+            {t("stats.count")}
           </div>
           <div style={{ fontSize: "1.05rem", fontWeight: 700 }}>
             {totals.count}
@@ -149,7 +151,7 @@ export default function LedgerStatsReport({
               marginBottom: 4,
             }}
           >
-            結算（實付 − 分攤）
+            {t("stats.settlementTitle")}
           </div>
           <div
             style={{
@@ -158,7 +160,7 @@ export default function LedgerStatsReport({
               marginBottom: 8,
             }}
           >
-            帳本內對帳用；正＝多付／別人欠他；負＝他欠。不進個人總帳。
+            {t("stats.settlementHint")}
           </div>
           <ul
             style={{
@@ -181,11 +183,13 @@ export default function LedgerStatsReport({
                 }}
               >
                 <span style={{ color: "var(--ft-text-secondary)" }}>
-                  {memberNameById.get(row.user_id) || "成員"}
+                  {memberNameById.get(row.user_id) || t("stats.memberFallback")}
                 </span>
                 <span style={{ color: "var(--ft-text-muted)" }}>
-                  付 {formatMoney(row.paid, "TWD")} · 攤{" "}
-                  {formatMoney(row.share, "TWD")} ·{" "}
+                  {t("stats.settlementRow", {
+                    paid: formatMoney(row.paid, "TWD"),
+                    share: formatMoney(row.share, "TWD"),
+                  })}
                   <span
                     style={{
                       color:
@@ -210,7 +214,7 @@ export default function LedgerStatsReport({
             color: "var(--ft-text-faint)",
           }}
         >
-          尚無結算資料（多人分攤後會顯示）。
+          {t("stats.noSettlement")}
         </p>
       )}
 
@@ -224,7 +228,7 @@ export default function LedgerStatsReport({
               marginBottom: 8,
             }}
           >
-            依科目（TWD）
+            {t("stats.byCategoryTitle")}
           </div>
           <ul
             style={{
@@ -299,8 +303,8 @@ export default function LedgerStatsReport({
                               {e.description
                                 ? ` · ${e.description}`
                                 : isIncome
-                                  ? " · 收入"
-                                  : " · 支出"}
+                                  ? t("stats.incomeSuffix")
+                                  : t("stats.expenseSuffix")}
                             </span>
                             <span
                               style={{
@@ -332,7 +336,7 @@ export default function LedgerStatsReport({
             color: "var(--ft-text-faint)",
           }}
         >
-          尚無依科目統計。
+          {t("stats.noByCategory")}
         </p>
       )}
     </div>

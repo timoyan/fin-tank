@@ -1,5 +1,6 @@
 import type React from "react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { LedgerCategory } from "@/shared/model/finance/types";
 import { btnGhost, inputStyle } from "./ledgerBooksDrawerStyles";
 
@@ -39,18 +40,22 @@ export function LedgerCategoriesPanel({
   isOwner = false,
   onSaveAsTemplate,
 }: LedgerCategoriesPanelProps) {
+  const { t } = useTranslation("share");
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [saveAsName, setSaveAsName] = useState("");
+  const [catMsgKind, setCatMsgKind] = useState<"success" | "error">("error");
 
   const handleSaveAs = (e: React.FormEvent) => {
     e.preventDefault();
     if (!onSaveAsTemplate) return;
     const err = onSaveAsTemplate(saveAsName);
     if (err) {
+      setCatMsgKind("error");
       setCatMsg(err);
       return;
     }
-    setCatMsg("已另存為科目範本");
+    setCatMsgKind("success");
+    setCatMsg(t("categories.savedAsTemplate"));
     setSaveAsOpen(false);
     setSaveAsName("");
   };
@@ -74,9 +79,9 @@ export function LedgerCategoriesPanel({
           color: "var(--ft-text-muted)",
         }}
       >
-        僅擁有者可管理；費用表單僅能選取本帳本科目。
+        {t("categories.ownerOnlyHint")}
         <span style={{ marginLeft: 6, color: "var(--ft-text-faint)" }}>
-          {categories.length} 項
+          {t("categories.count", { count: categories.length })}
         </span>
       </p>
       <ul
@@ -91,7 +96,7 @@ export function LedgerCategoriesPanel({
       >
         {categories.length === 0 ? (
           <li style={{ fontSize: "0.75rem", color: "var(--ft-text-faint)" }}>
-            尚無科目
+            {t("categories.empty")}
           </li>
         ) : (
           categories.map((c) => (
@@ -109,7 +114,7 @@ export function LedgerCategoriesPanel({
                     value={editingCatName}
                     onChange={(e) => setEditingCatName(e.target.value)}
                     style={{ ...inputStyle, flex: 1 }}
-                    aria-label="科目名稱"
+                    aria-label={t("categories.categoryNameAria")}
                   />
                   <button
                     type="button"
@@ -120,7 +125,7 @@ export function LedgerCategoriesPanel({
                       borderColor: "var(--ft-accent-soft)",
                     }}
                   >
-                    存
+                    {t("categories.save")}
                   </button>
                   <button
                     type="button"
@@ -130,7 +135,7 @@ export function LedgerCategoriesPanel({
                     }}
                     style={btnGhost}
                   >
-                    取消
+                    {t("categories.cancel")}
                   </button>
                 </>
               ) : (
@@ -153,18 +158,21 @@ export function LedgerCategoriesPanel({
                     }}
                     style={btnGhost}
                   >
-                    改名
+                    {t("categories.rename")}
                   </button>
                   <button
                     type="button"
-                    onClick={() => onDelete(c.id)}
+                    onClick={() => {
+                      setCatMsgKind("error");
+                      onDelete(c.id);
+                    }}
                     style={{
                       ...btnGhost,
                       color: "var(--ft-danger-pale)",
                       borderColor: "var(--ft-danger-soft)",
                     }}
                   >
-                    刪
+                    {t("categories.delete")}
                   </button>
                 </>
               )}
@@ -183,9 +191,9 @@ export function LedgerCategoriesPanel({
         <input
           value={newCatName}
           onChange={(e) => setNewCatName(e.target.value)}
-          placeholder="新增科目名稱"
+          placeholder={t("categories.newPlaceholder")}
           style={{ ...inputStyle, flex: 1 }}
-          aria-label="新增科目名稱"
+          aria-label={t("categories.newPlaceholder")}
         />
         <button
           type="submit"
@@ -204,7 +212,7 @@ export function LedgerCategoriesPanel({
             whiteSpace: "nowrap",
           }}
         >
-          新增
+          {t("categories.add")}
         </button>
       </form>
       {isOwner && onSaveAsTemplate ? (
@@ -216,9 +224,9 @@ export function LedgerCategoriesPanel({
             <input
               value={saveAsName}
               onChange={(e) => setSaveAsName(e.target.value)}
-              placeholder="範本名稱"
+              placeholder={t("categories.templateNamePlaceholder")}
               style={inputStyle}
-              aria-label="另存範本名稱"
+              aria-label={t("categories.saveAsTemplateNameAria")}
               required
             />
             <div style={{ display: "flex", gap: 6 }}>
@@ -230,7 +238,7 @@ export function LedgerCategoriesPanel({
                   setSaveAsName("");
                 }}
               >
-                取消
+                {t("categories.cancel")}
               </button>
               <button
                 type="submit"
@@ -241,7 +249,7 @@ export function LedgerCategoriesPanel({
                 }}
                 disabled={!saveAsName.trim() || categories.length === 0}
               >
-                儲存範本
+                {t("categories.saveTemplate")}
               </button>
             </div>
           </form>
@@ -260,7 +268,7 @@ export function LedgerCategoriesPanel({
             }}
             disabled={categories.length === 0}
           >
-            另存為科目範本
+            {t("categories.saveAsTemplate")}
           </button>
         )
       ) : null}
@@ -268,9 +276,10 @@ export function LedgerCategoriesPanel({
         <span
           style={{
             fontSize: "0.7rem",
-            color: catMsg.startsWith("已")
-              ? "var(--ft-success-pale)"
-              : "var(--ft-danger-pale)",
+            color:
+              catMsgKind === "success"
+                ? "var(--ft-success-pale)"
+                : "var(--ft-danger-pale)",
           }}
           role="status"
         >

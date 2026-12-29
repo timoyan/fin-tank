@@ -1,4 +1,6 @@
 import { type FormEvent, useId } from "react";
+import { useTranslation } from "react-i18next";
+import { getActiveLocale } from "@/shared/i18n";
 import type { SharingInviteRow } from "@/shared/sharing";
 import AppSelect from "@/shared/ui/AppSelect";
 import { EmailInput } from "@/shared/ui/EmailInput";
@@ -42,61 +44,62 @@ export function LedgerInvitesSection({
   onCopyToken: () => void;
   onRevoke: (id: string) => void;
 }) {
+  const { t } = useTranslation("share");
   const emailId = useId();
   const roleLabelId = useId();
   return (
     <>
       <form onSubmit={onCreate} style={formStyle}>
-        <div style={sectionLabel}>建立邀請</div>
-        <p style={hintStyle}>預設 7 天、單次使用；僅擁有者可建立</p>
+        <div style={sectionLabel}>{t("members.sectionCreateInvite")}</div>
+        <p style={hintStyle}>{t("members.inviteHint")}</p>
         <div style={fieldLabel}>
-          <label htmlFor={emailId}>Email（可選）</label>
+          <label htmlFor={emailId}>{t("members.emailLabel")}</label>
           <EmailInput
             id={emailId}
             autoComplete="off"
             value={email}
             onValueChange={onEmailChange}
-            placeholder="綁定後僅該信箱可接受"
+            placeholder={t("members.emailPlaceholder")}
             suggestMode="always"
             style={inputStyle}
           />
         </div>
         <div style={fieldLabel}>
-          <span id={roleLabelId}>加入後角色</span>
+          <span id={roleLabelId}>{t("members.roleAfterJoin")}</span>
           <AppSelect
             value={role}
             onChange={(v) => onRoleChange(v as "editor" | "viewer")}
             options={[
-              { value: "editor", label: "編輯" },
-              { value: "viewer", label: "唯讀" },
+              { value: "editor", label: t("members.roleEditor") },
+              { value: "viewer", label: t("members.roleViewer") },
             ]}
             aria-labelledby={roleLabelId}
             disabled={busy}
           />
         </div>
         <button type="submit" disabled={busy} style={primaryBtn}>
-          建立邀請連結
+          {t("members.createInviteBtn")}
         </button>
       </form>
 
       {createdToken && inviteUrl ? (
         <div style={tokenBox}>
-          <div style={tokenWarn}>請立刻複製（之後無法再看完整連結）</div>
+          <div style={tokenWarn}>{t("members.copyNowWarn")}</div>
           <div style={tokenUrl}>{inviteUrl}</div>
           <button type="button" onClick={onCopyToken} style={ghostBtn}>
-            複製連結
+            {t("members.copyLink")}
           </button>
         </div>
       ) : null}
 
       {pendingInvites.length > 0 ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <div style={sectionLabel}>待接受</div>
+          <div style={sectionLabel}>{t("members.sectionPending")}</div>
           {pendingInvites.map((i) => (
             <div key={i.id} style={inviteRow}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ color: "var(--ft-text-secondary)" }}>
-                  {i.email || "開放連結"}
+                  {i.email || t("members.openLink")}
                   <span
                     style={{ color: "var(--ft-text-faint)", marginLeft: 6 }}
                   >
@@ -104,7 +107,11 @@ export function LedgerInvitesSection({
                   </span>
                 </div>
                 <div style={{ color: "var(--ft-text-faint)", marginTop: 2 }}>
-                  到期 {new Date(i.expires_at).toLocaleDateString()}
+                  {t("members.expiresAt", {
+                    date: new Date(i.expires_at).toLocaleDateString(
+                      getActiveLocale(),
+                    ),
+                  })}
                 </div>
               </div>
               <button
@@ -113,7 +120,7 @@ export function LedgerInvitesSection({
                 onClick={() => onRevoke(i.id)}
                 style={ghostBtn}
               >
-                撤銷
+                {t("members.revoke")}
               </button>
             </div>
           ))}

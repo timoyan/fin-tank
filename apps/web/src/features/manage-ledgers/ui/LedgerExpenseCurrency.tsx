@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import AppSelect from "@/shared/ui/AppSelect";
 import { inputStyle } from "./ledgerExpenseFormHelpers";
 
@@ -24,13 +25,14 @@ export function LedgerExpenseCurrency({
   onTwdChange: (v: string) => void;
   onFeeChange: (v: string) => void;
 }) {
+  const { t } = useTranslation("share");
   return (
     <>
       <div style={{ display: "flex", gap: "8px" }}>
         <label
           style={{ flex: 1, fontSize: "0.7rem", color: "var(--ft-text-muted)" }}
         >
-          外幣金額（可空）
+          {t("expenseForm.foreignAmount")}
           <input
             type="number"
             step="0.01"
@@ -48,7 +50,7 @@ export function LedgerExpenseCurrency({
             color: "var(--ft-text-muted)",
           }}
         >
-          <span>外幣</span>
+          <span>{t("expenseForm.foreignCurrency")}</span>
           <div style={{ marginTop: 4 }}>
             <AppSelect
               value={foreignCurrency}
@@ -61,21 +63,21 @@ export function LedgerExpenseCurrency({
                 { value: "CNY", label: "CNY" },
                 { value: "CAD", label: "CAD" },
               ]}
-              aria-label="外幣"
+              aria-label={t("expenseForm.foreignCurrency")}
             />
           </div>
         </div>
       </div>
 
       <label style={{ fontSize: "0.7rem", color: "var(--ft-text-muted)" }}>
-        台幣金額
+        {t("expenseForm.twdAmount")}
         <input
           type="number"
           step="0.01"
           inputMode="decimal"
           value={amountTwd}
           onChange={(e) => onTwdChange(e.target.value)}
-          placeholder="空白且有外幣時自動換算"
+          placeholder={t("expenseForm.twdPlaceholder")}
           style={{ ...inputStyle, marginTop: 4 }}
         />
         {rateHint ? (
@@ -94,7 +96,7 @@ export function LedgerExpenseCurrency({
 
       {!isIncome ? (
         <label style={{ fontSize: "0.7rem", color: "var(--ft-text-muted)" }}>
-          手續費（TWD）
+          {t("expenseForm.feeTwd")}
           <input
             type="number"
             step="0.01"

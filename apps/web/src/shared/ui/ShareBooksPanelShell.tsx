@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 
 export type ShareBooksPanelShellProps = {
   title: string;
@@ -34,6 +35,7 @@ export function ShareBooksPanelShell({
   emptyClosedMessage,
   children,
 }: ShareBooksPanelShellProps) {
+  const { t } = useTranslation("share");
   return (
     <div
       className="glass-panel"
@@ -70,7 +72,7 @@ export function ShareBooksPanelShell({
           className="settings-toolbar-btn primary"
           onClick={() => onCreateNew?.()}
         >
-          新增
+          {t("shell.new")}
         </button>
       </div>
       {loadError ? (
@@ -114,7 +116,7 @@ export function ShareBooksPanelShell({
           onClick={() => onStatusFilterChange("open")}
           style={filterBtnStyle(statusFilter === "open")}
         >
-          {`進行中（${openCount}）`}
+          {t("shell.activeWithCount", { count: openCount })}
         </button>
         <button
           type="button"
@@ -122,7 +124,10 @@ export function ShareBooksPanelShell({
           onClick={() => onStatusFilterChange("closed")}
           style={filterBtnStyle(statusFilter === "closed")}
         >
-          {`${closedFilterLabel}（${closedCount}）`}
+          {t("shell.closedWithCount", {
+            label: closedFilterLabel,
+            count: closedCount,
+          })}
         </button>
       </fieldset>
 

@@ -1,3 +1,4 @@
+import { i18n } from "@/shared/i18n";
 import type {
   PortfolioMember,
   PortfolioParticipant,
@@ -11,17 +12,39 @@ const apiSurface = createSharingContainerApi<
   PortfolioMember,
   PortfolioParticipant
 >("portfolio", {
-  loadMembers: "無法載入投資簿成員",
-  createInvite: "建立邀請失敗",
-  loadInvites: "無法載入邀請",
-  revoke: "撤銷失敗",
-  accept: "接受邀請失敗",
-  changeRole: "變更角色失敗",
-  removeMember: "移除成員失敗",
-  loadParticipants: "無法載入訪客",
-  createParticipant: "新增訪客失敗",
-  renameParticipant: "重新命名失敗",
-  removeParticipant: "移除訪客失敗",
+  get loadMembers() {
+    return i18n.t("portfolioBooks:api.loadMembers");
+  },
+  get createInvite() {
+    return i18n.t("portfolioBooks:api.createInvite");
+  },
+  get loadInvites() {
+    return i18n.t("portfolioBooks:api.loadInvites");
+  },
+  get revoke() {
+    return i18n.t("portfolioBooks:api.revoke");
+  },
+  get accept() {
+    return i18n.t("common:inviteAccept.bookFailed");
+  },
+  get changeRole() {
+    return i18n.t("portfolioBooks:api.changeRole");
+  },
+  get removeMember() {
+    return i18n.t("portfolioBooks:api.removeMember");
+  },
+  get loadParticipants() {
+    return i18n.t("portfolioBooks:api.loadParticipants");
+  },
+  get createParticipant() {
+    return i18n.t("portfolioBooks:api.createParticipant");
+  },
+  get renameParticipant() {
+    return i18n.t("portfolioBooks:api.renameParticipant");
+  },
+  get removeParticipant() {
+    return i18n.t("portfolioBooks:api.removeParticipant");
+  },
 });
 
 export type PortfolioInviteRow = SharingInviteRow & { book_id: string };

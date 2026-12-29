@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { setLocale } from "@/shared/i18n";
 import { receiptImageAlt } from "./receiptHelpers";
 
 describe("receiptImageAlt", () => {
@@ -16,5 +17,16 @@ describe("receiptImageAlt", () => {
 
   it("drops blank detail", () => {
     expect(receiptImageAlt(0, 1, "   ")).toBe("收據");
+  });
+
+  it("localizes receipt alt text in en", async () => {
+    await setLocale("en");
+    expect(receiptImageAlt(0, 1, "2026-03-01 餐費 午餐")).toBe(
+      "Receipt, 2026-03-01 餐費 午餐",
+    );
+    expect(receiptImageAlt(1, 2, "2026-03-01 餐費")).toBe(
+      "Receipt 2, 2026-03-01 餐費",
+    );
+    expect(receiptImageAlt(0, 1, "   ")).toBe("Receipt");
   });
 });

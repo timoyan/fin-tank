@@ -1,5 +1,6 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setLocale } from "@/shared/i18n";
 import { setPersonalReadsReady } from "@/shared/lib/personalReadsGate";
 import { DEFAULT_STATE } from "@/shared/model/finance/persistMerge";
 import { useFinanceStore } from "@/shared/model/finance/store";
@@ -149,5 +150,38 @@ describe("LedgerMembersPanel", () => {
       expect(screen.getAllByText("乙編").length).toBeGreaterThan(0);
       expect(screen.getAllByText("訪客丙").length).toBeGreaterThan(0);
     });
+  });
+
+  it("switches panel labels live to en while preserving member and guest names verbatim", async () => {
+    render(
+      withQueryClient(
+        <LedgerMembersPanel
+          ledgerId="led-1"
+          user={{
+            id: "u1",
+            email: "a@b.c",
+            nickname: "甲主",
+          }}
+          embedded
+        />,
+      ),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("分攤對象")).toBeInTheDocument();
+      expect(screen.getAllByText("訪客丙").length).toBeGreaterThan(0);
+    });
+
+    await act(async () => {
+      await setLocale("en");
+    });
+
+    expect(screen.getByText("Split parties")).toBeInTheDocument();
+    expect(screen.getByText("Members")).toBeInTheDocument();
+    expect(screen.getByText("Create invite")).toBeInTheDocument();
+    // User-authored names stay verbatim
+    expect(screen.getAllByText("甲主").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("乙編").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("訪客丙").length).toBeGreaterThan(0);
   });
 });

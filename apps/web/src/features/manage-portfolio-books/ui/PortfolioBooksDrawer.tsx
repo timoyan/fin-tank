@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import {
   useMergedPortfolioMembers,
@@ -37,6 +38,7 @@ export default function PortfolioBooksDrawer({
   startCreating = false,
   onBookSelected,
 }: PortfolioBooksDrawerProps) {
+  const { t } = useTranslation("portfolioBooks");
   const { user, isMobile } = useApp();
   const { portfolioBooks, portfolioMembers: storePortfolioMembers } =
     useFinanceStore(
@@ -175,11 +177,11 @@ export default function PortfolioBooksDrawer({
         >
           <button
             type="button"
-            aria-label="返回投資簿列表"
+            aria-label={t("drawer.backAriaLabel")}
             onClick={backToList}
             style={backBtnStyle}
           >
-            ← 投資簿列表
+            {t("drawer.backLabel")}
           </button>
         </div>
       ) : null}
@@ -197,7 +199,7 @@ export default function PortfolioBooksDrawer({
           {(isMobile || variant === "drawer") && (
             <button
               type="button"
-              aria-label="返回投資簿列表"
+              aria-label={t("drawer.backAriaLabel")}
               onClick={() => {
                 setIsCreating(false);
                 onBookSelected?.(null);
@@ -205,7 +207,7 @@ export default function PortfolioBooksDrawer({
               }}
               style={{ ...backBtnStyle, marginBottom: 12 }}
             >
-              ← 投資簿列表
+              {t("drawer.backLabel")}
             </button>
           )}
           <PortfolioBookCreateForm
@@ -227,9 +229,9 @@ export default function PortfolioBooksDrawer({
             fontSize: "0.9rem",
           }}
         >
-          請從左側選擇投資簿，或點「新增」建立。
+          {t("drawer.selectPrompt")}
           <p style={{ marginTop: 8, fontSize: "0.75rem" }}>
-            提醒：簿內操作不影響個人水箱。
+            {t("drawer.separateReminder")}
           </p>
         </div>
       ) : (
@@ -325,7 +327,7 @@ export default function PortfolioBooksDrawer({
                           boxSizing: "border-box",
                         }}
                       >
-                        記一筆資本
+                        {t("drawer.recordCapital")}
                       </button>
                     ) : null}
                     <button
@@ -342,7 +344,7 @@ export default function PortfolioBooksDrawer({
                         minWidth: 0,
                       }}
                     >
-                      管理
+                      {t("drawer.manage")}
                     </button>
                   </div>
 
@@ -457,7 +459,7 @@ export default function PortfolioBooksDrawer({
           />
           <OverlayDialogSurface
             onClose={onClose}
-            label="投資簿"
+            label={t("drawer.dialogLabel")}
             style={{
               position: "relative",
               zIndex: 1,

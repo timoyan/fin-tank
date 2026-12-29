@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 import { receiptImageAlt } from "@/shared/ledger/receiptHelpers";
 import type { LedgerReceiptMeta } from "@/shared/model/finance/types";
 import {
@@ -39,6 +40,7 @@ export function LedgerExpenseReceiptsSection({
   onPickFiles,
   onDelete,
 }: LedgerExpenseReceiptsSectionProps) {
+  const { t } = useTranslation("share");
   return (
     <div
       style={{
@@ -65,7 +67,10 @@ export function LedgerExpenseReceiptsSection({
             fontWeight: 600,
           }}
         >
-          收據（{receipts.length}/{MAX_RECEIPTS_PER_EXPENSE}）
+          {t("receipts.heading", {
+            count: receipts.length,
+            max: MAX_RECEIPTS_PER_EXPENSE,
+          })}
         </span>
         {isEditing ? (
           <button
@@ -86,19 +91,23 @@ export function LedgerExpenseReceiptsSection({
               cursor: receiptBusy || !canAddReceipt ? "not-allowed" : "pointer",
             }}
           >
-            {receiptBusy ? "處理中…" : "新增圖片"}
+            {receiptBusy ? t("receipts.busy") : t("receipts.addImage")}
           </button>
         ) : (
           <span style={{ fontSize: "0.65rem", color: "var(--ft-text-faint)" }}>
-            先儲存後，於「修正」上傳
+            {t("receipts.saveFirstHint")}
           </span>
         )}
       </div>
       {receiptUsage ? (
         <div style={{ fontSize: "0.65rem", color: "var(--ft-text-faint)" }}>
           {receiptUsage.receipts_enabled === false
-            ? "收據上傳暫時關閉"
-            : `本月用量 ${formatReceiptQuota(receiptUsage.used_bytes)} / ${formatReceiptQuota(receiptUsage.limit_bytes)}（UTC ${receiptUsage.year_month}）`}
+            ? t("receipts.uploadsDisabled")
+            : t("receipts.monthlyUsage", {
+                used: formatReceiptQuota(receiptUsage.used_bytes),
+                limit: formatReceiptQuota(receiptUsage.limit_bytes),
+                yearMonth: receiptUsage.year_month,
+              })}
         </div>
       ) : null}
       <input
@@ -132,7 +141,12 @@ export function LedgerExpenseReceiptsSection({
                   border: "1px solid var(--ft-border)",
                 }}
               >
-                <a href={src} target="_blank" rel="noreferrer" title="預覽">
+                <a
+                  href={src}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={t("receipts.previewTitle")}
+                >
                   <img
                     src={src}
                     alt={receiptImageAlt(index, receipts.length, detail)}
@@ -149,7 +163,7 @@ export function LedgerExpenseReceiptsSection({
                     type="button"
                     disabled={receiptBusy}
                     onClick={() => onDelete(r.id)}
-                    aria-label="刪除收據"
+                    aria-label={t("receipts.deleteAria")}
                     style={{
                       position: "absolute",
                       top: 2,
@@ -175,7 +189,7 @@ export function LedgerExpenseReceiptsSection({
       ) : null}
       {!canAddReceipt ? (
         <div style={{ fontSize: "0.65rem", color: "var(--ft-warning)" }}>
-          已達上限 {MAX_RECEIPTS_PER_EXPENSE} 張
+          {t("receipts.limitReached", { max: MAX_RECEIPTS_PER_EXPENSE })}
         </div>
       ) : null}
       {receiptError ? (

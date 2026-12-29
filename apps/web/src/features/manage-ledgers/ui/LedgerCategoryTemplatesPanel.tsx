@@ -1,5 +1,6 @@
 import type React from "react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { useMergedLedgerCategoryTemplates } from "@/shared/lib/usePersonalCatalogQuery";
 import { useCatalogSessionEnabled } from "@/shared/model/appContext";
@@ -56,6 +57,7 @@ function emptyDraft(): {
 
 /** 管理設定 → 共享帳本：帳本科目範本 CRUD */
 export function LedgerCategoryTemplatesPanel() {
+  const { t } = useTranslation("share");
   const storeTemplates = useFinanceStore(
     useShallow((s) => s.ledgerCategoryTemplates || []),
   );
@@ -84,7 +86,10 @@ export function LedgerCategoryTemplatesPanel() {
   const [draftRows, setDraftRows] = useState<
     Array<{ id: string; name: string }>
   >(() => [{ id: newDraftRowId(), name: "" }]);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{
+    text: string;
+    kind: "success" | "error";
+  } | null>(null);
   const [creating, setCreating] = useState(false);
 
   const startCreate = () => {
@@ -126,26 +131,27 @@ export function LedgerCategoryTemplatesPanel() {
       is_deleted: 0,
     });
     if (err) {
-      setMsg(err);
+      setMsg({ text: err, kind: "error" });
       return;
     }
-    const ok = editingId ? "已更新範本" : "已新增範本";
+    const ok = editingId ? t("templates.updated") : t("templates.created");
     setCreating(false);
     setEditingId(null);
     setDraftName("");
     setDraftRows([{ id: newDraftRowId(), name: "" }]);
-    setMsg(ok);
+    setMsg({ text: ok, kind: "success" });
   };
 
-  const handleDelete = (t: LedgerCategoryTemplate) => {
-    if (
-      !window.confirm(`刪除科目範本「${t.name}」？已套用到帳本的科目不會改變。`)
-    ) {
+  const handleDelete = (tpl: LedgerCategoryTemplate) => {
+    if (!window.confirm(t("templates.confirmDelete", { name: tpl.name }))) {
       return;
     }
-    deleteLedgerCategoryTemplate(t.id);
-    if (editingId === t.id) cancelForm();
-    setMsg(`已刪除「${t.name}」`);
+    deleteLedgerCategoryTemplate(tpl.id);
+    if (editingId === tpl.id) cancelForm();
+    setMsg({
+      text: t("templates.deleted", { name: tpl.name }),
+      kind: "success",
+    });
   };
 
   const showForm = creating || editingId != null;
@@ -169,11 +175,11 @@ export function LedgerCategoryTemplatesPanel() {
             fontWeight: 600,
           }}
         >
-          帳本科目範本
+          {t("templates.title")}
         </h3>
         {!showForm ? (
           <button type="button" onClick={startCreate} style={btnPrimary}>
-            新增範本
+            {t("templates.addTemplate")}
           </button>
         ) : null}
       </div>
@@ -185,20 +191,21 @@ export function LedgerCategoryTemplatesPanel() {
           lineHeight: 1.45,
         }}
       >
-        建立共享帳本時可套用此處的科目清單，免每次重填。
+        {t("templates.subtitle")}
       </p>
       {msg ? (
         <p
           style={{
             margin: "0 0 12px",
             fontSize: "0.75rem",
-            color: msg.startsWith("已")
-              ? "var(--ft-success)"
-              : "var(--ft-danger-text)",
+            color:
+              msg.kind === "success"
+                ? "var(--ft-success)"
+                : "var(--ft-danger-text)",
           }}
           role="status"
         >
-          {msg}
+          {msg.text}
         </p>
       ) : null}
 
@@ -217,12 +224,12 @@ export function LedgerCategoryTemplatesPanel() {
           }}
         >
           <label style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}>
-            範本名稱
+            {t("templates.nameLabel")}
             <input
               value={draftName}
               onChange={(e) => setDraftName(e.target.value)}
               style={{ ...inputStyle, marginTop: 4 }}
-              aria-label="範本名稱"
+              aria-label={t("templates.nameLabel")}
               required
             />
           </label>
@@ -238,7 +245,7 @@ export function LedgerCategoryTemplatesPanel() {
               <span
                 style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}
               >
-                科目（由上到下＝套用順序）
+                {t("templates.itemsLabel")}
               </span>
               <button
                 type="button"
@@ -250,7 +257,7 @@ export function LedgerCategoryTemplatesPanel() {
                   ])
                 }
               >
-                加科目
+                {t("templates.addRow")}
               </button>
             </div>
             <ul
@@ -277,12 +284,12 @@ export function LedgerCategoryTemplatesPanel() {
                       setDraftRows(next);
                     }}
                     style={{ ...inputStyle, flex: 1 }}
-                    aria-label={`科目 ${i + 1}`}
+                    aria-label={t("templates.itemAria", { index: i + 1 })}
                   />
                   <button
                     type="button"
                     style={btnGhost}
-                    aria-label={`移除科目 ${i + 1}`}
+                    aria-label={t("templates.removeItemAria", { index: i + 1 })}
                     disabled={draftRows.length <= 1}
                     onClick={() =>
                       setDraftRows((rows) =>
@@ -290,7 +297,7 @@ export function LedgerCategoryTemplatesPanel() {
                       )
                     }
                   >
-                    移除
+                    {t("templates.remove")}
                   </button>
                 </li>
               ))}
@@ -302,10 +309,10 @@ export function LedgerCategoryTemplatesPanel() {
               onClick={cancelForm}
               style={{ ...btnGhost, flex: 1 }}
             >
-              取消
+              {t("templates.cancel")}
             </button>
             <button type="submit" style={{ ...btnPrimary, flex: 1 }}>
-              儲存
+              {t("templates.save")}
             </button>
           </div>
         </form>
@@ -319,7 +326,7 @@ export function LedgerCategoryTemplatesPanel() {
             color: "var(--ft-text-faint)",
           }}
         >
-          尚未建立科目範本。
+          {t("templates.empty")}
         </p>
       ) : (
         <ul
@@ -332,9 +339,9 @@ export function LedgerCategoryTemplatesPanel() {
             gap: 8,
           }}
         >
-          {active.map((t) => (
+          {active.map((tpl) => (
             <li
-              key={t.id}
+              key={tpl.id}
               style={{
                 display: "flex",
                 gap: 8,
@@ -353,7 +360,7 @@ export function LedgerCategoryTemplatesPanel() {
                     fontWeight: 500,
                   }}
                 >
-                  {t.name}
+                  {tpl.name}
                 </div>
                 <div
                   style={{
@@ -363,7 +370,7 @@ export function LedgerCategoryTemplatesPanel() {
                     lineHeight: 1.4,
                   }}
                 >
-                  {t.names.join("、")}
+                  {tpl.names.join(t("templates.listSeparator"))}
                 </div>
               </div>
               <div
@@ -373,18 +380,18 @@ export function LedgerCategoryTemplatesPanel() {
                 <button
                   type="button"
                   className="ft-btn ft-btn--ghost"
-                  onClick={() => startEdit(t)}
+                  onClick={() => startEdit(tpl)}
                   style={{ ...btnGhost, color: "var(--ft-text-dim)" }}
                 >
-                  編輯
+                  {t("templates.edit")}
                 </button>
                 <button
                   type="button"
                   className="ft-btn ft-btn--ghost"
-                  onClick={() => handleDelete(t)}
+                  onClick={() => handleDelete(tpl)}
                   style={{ ...btnGhost, color: "var(--ft-danger-text)" }}
                 >
-                  刪除
+                  {t("templates.delete")}
                 </button>
               </div>
             </li>
