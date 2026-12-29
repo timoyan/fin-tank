@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import {
   CHAT_IMAGE_ALLOWED_MIMES,
   type ChatImageMime,
@@ -24,14 +25,24 @@ export type PendingChatImage = {
   name: string;
 };
 
+type AttachmentNotice = "multiFileNotice";
+
+type AttachmentError =
+  | { kind: "key"; key: "composer.unsupportedMime" | "composer.readError" }
+  | { kind: "raw"; message: string };
+
 type AttachmentState =
-  | { status: "idle"; notice?: string }
-  | { status: "compressing"; notice?: string }
-  | { status: "ready"; image: PendingChatImage; notice?: string }
-  | { status: "error"; message: string };
+  | { status: "idle"; notice?: AttachmentNotice }
+  | { status: "compressing"; notice?: AttachmentNotice }
+  | {
+      status: "ready";
+      image: PendingChatImage;
+      isPastedDefault?: boolean;
+      notice?: AttachmentNotice;
+    }
+  | { status: "error"; error: AttachmentError };
 
 const ACCEPT_ATTR = CHAT_IMAGE_ALLOWED_MIMES.join(",");
-const MULTI_FILE_NOTICE = "單次限附一張圖片，已選取第一張";
 
 export function ChatComposer({
   text,
@@ -50,6 +61,7 @@ export function ChatComposer({
   onSend: (payload: { text: string; image: PendingChatImage | null }) => void;
   onStop: () => void;
 }) {
+  const { t } = useTranslation("chat");
   const [attachment, setAttachment] = useState<AttachmentState>({
     status: "idle",
   });
@@ -74,7 +86,8 @@ export function ChatComposer({
 
   async function attachFiles(files: File[]) {
     if (busy || files.length === 0) return;
-    const notice = files.length > 1 ? MULTI_FILE_NOTICE : undefined;
+    const notice: AttachmentNotice | undefined =
+      files.length > 1 ? "multiFileNotice" : undefined;
     const firstImage = files.find((f) =>
       f.type.toLowerCase().startsWith("image/"),
     );
@@ -84,7 +97,7 @@ export function ChatComposer({
     if (!isSupportedChatImageMime(target.type)) {
       setAttachment({
         status: "error",
-        message: "僅支援 JPEG、PNG 或 WebP 圖片",
+        error: { kind: "key", key: "composer.unsupportedMime" },
       });
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
@@ -94,21 +107,23 @@ export function ChatComposer({
     try {
       const compressed = await compressChatImage(target);
       if (requestIdRef.current !== seq) return;
+      const isPastedDefault = !target.name;
       setAttachment({
         status: "ready",
         image: {
           ...compressed,
-          name: target.name || "貼上的圖片",
+          name: target.name || t("composer.pastedImageName"),
         },
+        isPastedDefault,
         notice,
       });
     } catch (error) {
       if (requestIdRef.current !== seq) return;
-      const message =
+      const attachmentError: AttachmentError =
         error instanceof Error && error.message
-          ? error.message
-          : "無法讀取此圖片，請確認檔案未損壞";
-      setAttachment({ status: "error", message });
+          ? { kind: "raw", message: error.message }
+          : { kind: "key", key: "composer.readError" };
+      setAttachment({ status: "error", error: attachmentError });
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
@@ -217,7 +232,7 @@ export function ChatComposer({
         ref={fileInputRef}
         type="file"
         accept={ACCEPT_ATTR}
-        aria-label="選擇圖片檔案"
+        aria-label={t("composer.fileInputAria")}
         tabIndex={-1}
         disabled={busy}
         onChange={handleFileChange}
@@ -231,7 +246,7 @@ export function ChatComposer({
             color: "var(--ft-text-muted)",
           }}
         >
-          圖片處理中…
+          {t("composer.compressing")}
         </div>
       ) : null}
       {attachment.status === "ready" ? (
@@ -249,7 +264,7 @@ export function ChatComposer({
         >
           <img
             src={attachment.image.dataUrl}
-            alt="待送出圖片預覽"
+            alt={t("composer.previewAlt")}
             style={{
               width: 48,
               height: 48,
@@ -275,7 +290,9 @@ export function ChatComposer({
                 textOverflow: "ellipsis",
               }}
             >
-              {attachment.image.name}
+              {attachment.isPastedDefault
+                ? t("composer.pastedImageName")
+                : attachment.image.name}
             </div>
             {attachment.notice ? (
               <div
@@ -285,14 +302,14 @@ export function ChatComposer({
                   color: "var(--ft-text-muted)",
                 }}
               >
-                {attachment.notice}
+                {t(`composer.${attachment.notice}`)}
               </div>
             ) : null}
           </div>
           <button
             type="button"
             className="ft-btn ft-btn--icon ft-btn--ghost"
-            aria-label="移除圖片"
+            aria-label={t("composer.removeImageAria")}
             disabled={busy}
             onClick={handleRemove}
             style={touchIconStyle}
@@ -310,7 +327,9 @@ export function ChatComposer({
             overflowWrap: "anywhere",
           }}
         >
-          {attachment.message}
+          {attachment.error.kind === "key"
+            ? t(attachment.error.key)
+            : attachment.error.message}
         </div>
       ) : null}
       <div
@@ -324,7 +343,7 @@ export function ChatComposer({
         <button
           type="button"
           className="ft-btn ft-btn--icon ft-btn--ghost"
-          aria-label="附加圖片"
+          aria-label={t("composer.attachImageAria")}
           disabled={busy}
           onClick={() => fileInputRef.current?.click()}
           style={{ ...touchIconStyle, flexShrink: 0 }}
@@ -334,7 +353,7 @@ export function ChatComposer({
         <input
           className="ark-input"
           value={text}
-          aria-label="要送給模型的句子"
+          aria-label={t("composer.inputAria")}
           onChange={(event) => {
             onTextChange(event.target.value);
             if (attachment.status === "error") {
@@ -349,7 +368,7 @@ export function ChatComposer({
           disabled={!canSend}
           style={{ ...touchBtnStyle, flexShrink: 0 }}
         >
-          送出
+          {t("composer.send")}
         </button>
         <button
           type="button"
@@ -358,7 +377,7 @@ export function ChatComposer({
           onClick={onStop}
           style={{ ...touchBtnStyle, flexShrink: 0 }}
         >
-          停止
+          {t("composer.stop")}
         </button>
       </div>
     </form>

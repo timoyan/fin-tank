@@ -7,6 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 
 function createLazyAiStreamPractice() {
   return lazy(() =>
@@ -19,6 +20,7 @@ function createLazyAiStreamPractice() {
 class ChatDockErrorBoundary extends Component<
   {
     wrapperStyle: React.CSSProperties;
+    retryLabel: string;
     onRetry: () => void;
     children: ReactNode;
   },
@@ -50,7 +52,7 @@ class ChatDockErrorBoundary extends Component<
               fontSize: "var(--ft-font-sm)",
             }}
           >
-            重試載入聊聊
+            {this.props.retryLabel}
           </button>
         </div>
       );
@@ -66,6 +68,7 @@ export function AiChatDock({
   dock?: "desk" | "phone";
   openRequestNonce?: number;
 }) {
+  const { t } = useTranslation("common");
   const [activated, setActivated] = useState(
     () => openRequestNonce !== undefined && openRequestNonce > 0,
   );
@@ -100,6 +103,7 @@ export function AiChatDock({
       <ChatDockErrorBoundary
         key={retryKey}
         wrapperStyle={wrapperStyle}
+        retryLabel={t("chatDock.retry")}
         onRetry={() => setRetryKey((k) => k + 1)}
       >
         <Suspense
@@ -111,7 +115,7 @@ export function AiChatDock({
                 disabled
                 style={{ minHeight: 44, minWidth: 44 }}
               >
-                載入中…
+                {t("chatDock.loading")}
               </button>
             </div>
           }
@@ -134,7 +138,7 @@ export function AiChatDock({
         onClick={() => setActivated(true)}
         style={{ minHeight: 44, minWidth: 44 }}
       >
-        聊聊
+        {t("chatDock.open")}
       </button>
     </div>
   );

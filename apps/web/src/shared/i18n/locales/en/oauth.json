@@ -1,0 +1,152 @@
+{
+  "consent": {
+    "pageTitle": "Authorize agent access - Fin Tank",
+    "heading": "Authorize agent access",
+    "subtitle": "Account {{email}} is about to authorize the application below to access Fin Tank.",
+    "signInPrompt": "Please sign in to authorize this agent…",
+    "goToSignIn": "Go to sign in",
+    "cannotAuthorize": "Unable to authorize",
+    "missingParams": "Missing client_id, redirect_uri, or code_challenge.",
+    "invalidRedirect": "(invalid redirect)",
+    "appLabel": "Application",
+    "callbackHostLabel": "Callback host",
+    "reconsentBanner": "This application already has an active grant. Approving preserves existing permissions and merges newly selected ones; resource restrictions will follow the settings below. Denying keeps the existing grant unchanged.",
+    "permissionsTitle": "Requested permissions",
+    "permissionsHint": "Read-only access is enabled by default. All write and shared ledger permissions must be checked manually.",
+    "badges": {
+      "required": "Required",
+      "granted": "Granted",
+      "new": "New"
+    },
+    "scopes": {
+      "financeRead": "Read financial data (finance:read) — enabled by default",
+      "txCreate": "Create personal transactions / transfers (finance:transactions:create)",
+      "categoriesCreate": "Create personal categories and groups (finance:categories:create)",
+      "ledgersRead": "Read shared ledgers I participate in",
+      "ledgerExpenses": "Add an entry to shared ledgers I can edit"
+    },
+    "summary": {
+      "selectedScopes": "{{count}} permission(s) selected",
+      "restrictedFundings": "Restricted to {{count}} tank(s)",
+      "unrestrictedFundings": "All tanks",
+      "restrictedLedgers": "Restricted to {{count}} ledger(s)"
+    },
+    "actions": {
+      "deny": "Deny",
+      "approve": "Approve",
+      "processing": "Processing…"
+    },
+    "errors": {
+      "missingRedirect": "No redirect URL returned",
+      "failed": "Authorization failed"
+    }
+  },
+  "resources": {
+    "title": "Resource access scope (optional)",
+    "hint": "Unrestricted by default. If you restrict access, this agent can only access the selected tanks or shared ledgers.",
+    "tanksLegend": "Personal tanks",
+    "restrictTanks": "Restrict to selected tanks ({{detail}})",
+    "selectedCountTanks": "{{count}} selected",
+    "all": "All",
+    "counterTanks": "{{selected}} / {{total}} selected",
+    "selectAll": "Select all",
+    "clear": "Clear",
+    "filterTanksPlaceholder": "Filter tanks or banks…",
+    "filterTanksAria": "Filter tanks or banks",
+    "noMatchingTanks": "No tanks match \"{{query}}\"",
+    "emptyTanksWarn": "No tanks selected (this agent will not be able to access any tank)",
+    "ledgersLegend": "Shared ledgers",
+    "restrictLedgers": "Restrict to selected ledgers ({{detail}})",
+    "selectedCountLedgers": "{{count}} selected",
+    "counterLedgers": "{{selected}} / {{total}} selected",
+    "filterLedgersPlaceholder": "Filter shared ledgers…",
+    "filterLedgersAria": "Filter shared ledgers",
+    "noMatchingLedgers": "No shared ledgers match \"{{query}}\"",
+    "emptyLedgersWarn": "No ledgers selected (this agent will not be able to access any shared ledger)"
+  },
+  "grants": {
+    "intro": "Authorized AI agents / MCP clients. Revoking immediately invalidates their access and refresh tokens.",
+    "revokeAll": "Revoke all agents",
+    "revoking": "Revoking…",
+    "empty": "No active agent grants.",
+    "noScope": "(no scope)",
+    "tanksLabel": "Tanks: ",
+    "ledgersLabel": "Shared ledgers: ",
+    "noneBlockedAll": "None (all blocked)",
+    "unrestricted": "Resource scope: all available resources (unrestricted)",
+    "revoke": "Revoke",
+    "processing": "Processing…",
+    "revoked": "Revoked",
+    "revokedAllCount": "Revoked all {{count}} agent grant(s).",
+    "confirmRevoke": "Revoke access for \"{{name}}\"? This agent will lose access immediately.",
+    "confirmRevokeAll": "Revoke all AI agent / MCP grants? All external agents will lose access immediately.",
+    "stepUpRequired": "Please re-verify your identity before revoking all agents.",
+    "stepUpDescription": "Revoking all AI/MCP agent grants is a high-risk action. Please re-verify your identity (valid for 10 minutes).",
+    "listSeparator": ", ",
+    "errors": {
+      "loadFailed": "Unable to load grants list",
+      "revokeFailed": "Failed to revoke grant",
+      "revokeAllFailed": "Failed to revoke all grants"
+    }
+  },
+  "audit": {
+    "title": "Authorization & agent activity log",
+    "intro": "Shows the latest 50 external agent write and authorization denial events from the past 90 days (routine read-only queries are omitted).",
+    "refresh": "Refresh",
+    "loading": "Loading…",
+    "error": "Unable to load authorization activity log.",
+    "empty": "No authorization or agent activity yet.",
+    "emptyFiltered": "No records match the current filters.",
+    "decisionFilterAria": "Filter by decision",
+    "grantFilterAria": "Filter by agent",
+    "allAgents": "All agents",
+    "revokedSuffix": " (revoked)",
+    "denyReasonPrefix": "Reason: ",
+    "resourceWithLabel": "{{type}}: {{label}}",
+    "decisions": {
+      "all": "All",
+      "deny": "Denied only",
+      "allow": "Allowed only",
+      "allowBadge": "Allowed",
+      "denyBadge": "Denied"
+    },
+    "capabilities": {
+      "personal.read": "Read personal finances",
+      "personal.tx.write": "Create personal transaction",
+      "personal.tx.update": "Update personal transaction",
+      "personal.categories.write": "Create personal category / group",
+      "ledger.read": "Read shared ledger",
+      "ledger.expense.write": "Create shared ledger expense",
+      "portfolio.read": "Read portfolio",
+      "shared.write": "Modify shared data",
+      "shared.invite.manage": "Manage shared invites",
+      "account.session": "Manage account session",
+      "account.export": "Export account data",
+      "agent.grant.manage": "Manage external agent grants"
+    },
+    "denyReasons": {
+      "principal_not_allowed": "This principal is not allowed to perform this action",
+      "missing_capability": "Grant scope does not include this permission",
+      "not_owner": "Only the owner can perform this action",
+      "not_member": "Not a member of this shared resource",
+      "container_closed": "Shared ledger or portfolio book is closed",
+      "sharing_paused": "Sharing is paused",
+      "forbidden_role": "Insufficient role permissions",
+      "external_agent_disabled": "External agent access is disabled",
+      "resource_constrained": "Outside the resource scope granted to this agent"
+    },
+    "principalKinds": {
+      "user_session": "User session",
+      "oauth_grant": "External agent grant",
+      "invite_token": "Invite link",
+      "internal": "System schedule"
+    },
+    "resourceTypes": {
+      "personal": "Personal tank",
+      "ledger": "Shared ledger",
+      "portfolio_book": "Shared portfolio book",
+      "account": "Account settings",
+      "capability_only": "Action"
+    }
+  }
+}

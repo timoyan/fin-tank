@@ -48,9 +48,10 @@ beforeEach(() => {
   });
 });
 
-function post(body: unknown) {
+function post(body: unknown, headers?: HeadersInit) {
   const request = new Request("http://x/api/chat", {
     method: "POST",
+    headers,
     body: JSON.stringify(body),
   });
   return onRequestPost({
@@ -676,7 +677,8 @@ describe("POST /api/chat drafts and intent", () => {
       extra.messages.some(
         (row) =>
           row.role === "system" &&
-          row.content === "使用者要記帳，請呼叫 propose_finance_event",
+          row.content ===
+            "The user wants to record a financial entry. Please call propose_finance_event.",
       ),
     ).toBe(true);
   });
@@ -712,7 +714,7 @@ describe("POST /api/chat drafts and intent", () => {
         index > 0 &&
         streamCall.messages[index - 1]?.role === "system" &&
         streamCall.messages[index - 1]?.content ===
-          "使用者要記帳，請呼叫 propose_finance_event",
+          "The user wants to record a financial entry. Please call propose_finance_event.",
     );
     expect(extraAssistant).toBeTruthy();
     expect(extraAssistant && "tool_calls" in extraAssistant).toBe(false);
@@ -889,7 +891,10 @@ describe("POST /api/chat image analysis (157-chat-image-analysis)", () => {
   it("rejects both empty text and missing image with 400 before calling AI", async () => {
     const res = await post({ text: "   " });
     expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: "請輸入內容或附上圖片" });
+    expect(await res.json()).toEqual({
+      error: "請輸入內容或附上圖片",
+      code: "chat_input_required",
+    });
     expect(run).not.toHaveBeenCalled();
   });
 
@@ -1120,7 +1125,9 @@ describe("POST /api/chat image analysis (157-chat-image-analysis)", () => {
       messages: { role: string; content?: string }[];
     };
     const toolMsg = streamCall.messages.find((row) => row.role === "tool");
-    expect(toolMsg?.content).toBe("這是查詢，不要入帳。");
+    expect(toolMsg?.content).toBe(
+      "This is a read-only query; do not record or propose an entry.",
+    );
   });
 
   it("preserves image summary and triggers writeLike round 2 when user replies 要", async () => {
@@ -1176,20 +1183,23 @@ describe("POST /api/chat image analysis (157-chat-image-analysis)", () => {
       }),
     );
 
-    const res = await post({
-      text: "要",
-      prior: [
-        {
-          role: "user",
-          text: "[使用者附上一張圖片]",
-          hasImage: true,
-        },
-        {
-          role: "assistant",
-          text: "商家：星巴克，日期：2026-12-26，金額：TWD 250。需要幫您建立草稿嗎？",
-        },
-      ],
-    });
+    const res = await post(
+      {
+        text: "要",
+        prior: [
+          {
+            role: "user",
+            text: "[使用者附上一張圖片]",
+            hasImage: true,
+          },
+          {
+            role: "assistant",
+            text: "商家：星巴克，日期：2026-12-26，金額：TWD 250。需要幫您建立草稿嗎？",
+          },
+        ],
+      },
+      { "Accept-Language": "zh-TW" },
+    );
     expect(res.status).toBe(200);
     const text = await res.text();
     expect(run).toHaveBeenCalledTimes(3);

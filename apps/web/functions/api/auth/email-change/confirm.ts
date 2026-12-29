@@ -23,7 +23,7 @@ export const onRequestPost: PagesFunction<AuthEnv> = async (context) => {
   try {
     raw = await request.json();
   } catch {
-    return jsonError("Invalid JSON", 400);
+    return jsonError("Invalid JSON", 400, "invalid_json");
   }
 
   const parsed = safeParseSchema(
@@ -31,7 +31,7 @@ export const onRequestPost: PagesFunction<AuthEnv> = async (context) => {
     raw,
     "token is required",
   );
-  if (!parsed.ok) return jsonError(parsed.message, 400);
+  if (!parsed.ok) return jsonError(parsed.message, 400, "invalid_body");
 
   const token = parsed.data.token.trim();
   const tokenHash = await hashToken(token);
@@ -63,7 +63,11 @@ export const onRequestPost: PagesFunction<AuthEnv> = async (context) => {
     row.status !== "active" ||
     row.email_verified !== 1
   ) {
-    return jsonError("Email change token is invalid or expired", 400);
+    return jsonError(
+      "Email change token is invalid or expired",
+      400,
+      "email_change_token_invalid",
+    );
   }
 
   const newEmail = normalizeEmail(row.new_email);
@@ -76,7 +80,7 @@ export const onRequestPost: PagesFunction<AuthEnv> = async (context) => {
     .first<{ id: string }>();
 
   if (collision) {
-    return jsonError("Email is already in use", 409);
+    return jsonError("Email is already in use", 409, "email_in_use");
   }
 
   const cookieToken = sessionTokenFromCookie(request);
@@ -106,12 +110,16 @@ export const onRequestPost: PagesFunction<AuthEnv> = async (context) => {
       (results[0]?.meta?.changes ?? 0) !== 1 ||
       (results[1]?.meta?.changes ?? 0) !== 1
     ) {
-      return jsonError("Email change token is invalid or expired", 400);
+      return jsonError(
+        "Email change token is invalid or expired",
+        400,
+        "email_change_token_invalid",
+      );
     }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (msg.includes("UNIQUE")) {
-      return jsonError("Email is already in use", 409);
+      return jsonError("Email is already in use", 409, "email_in_use");
     }
     throw err;
   }

@@ -6,6 +6,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import {
   fetchIdentities,
   type IdentitiesResponse,
@@ -15,6 +16,7 @@ import {
   isStepUpRequiredError,
   revokeAllOAuthGrants,
 } from "@/shared/auth/sessionOpsApi";
+import { getActiveLocale, i18n } from "@/shared/i18n";
 import { errorMessage } from "@/shared/lib/errorMessage";
 import {
   listOAuthGrants,
@@ -25,7 +27,7 @@ import { AgentAuditLog } from "./AgentAuditLog";
 
 function formatTime(ms: number): string {
   try {
-    return new Date(ms).toLocaleString("zh-TW", { hour12: false });
+    return new Date(ms).toLocaleString(getActiveLocale(), { hour12: false });
   } catch {
     return String(ms);
   }
@@ -34,6 +36,7 @@ function formatTime(ms: number): string {
 type Feedback = { kind: "error" | "success"; text: string };
 
 export default function OAuthGrantsPanel() {
+  const { t } = useTranslation("oauth");
   const [grants, setGrants] = useState<OAuthGrantListItem[]>([]);
   const [listError, setListError] = useState<string | null>(null);
   const [revokingAll, setRevokingAll] = useState(false);
@@ -51,7 +54,10 @@ export default function OAuthGrantsPanel() {
       setListError(null);
       return null;
     } catch (err) {
-      const message = errorMessage(err, "無法載入授權列表");
+      const message = errorMessage(
+        err,
+        i18n.t("oauth:grants.errors.loadFailed"),
+      );
       setListError(message);
       return message;
     }
@@ -66,9 +72,12 @@ export default function OAuthGrantsPanel() {
         await revokeOAuthGrant(grant.id);
         const refreshErr = await refresh();
         if (refreshErr) return { kind: "error", text: refreshErr };
-        return { kind: "success", text: "已撤銷" };
+        return { kind: "success", text: t("grants.revoked") };
       } catch (err) {
-        return { kind: "error", text: errorMessage(err, "撤銷失敗") };
+        return {
+          kind: "error",
+          text: errorMessage(err, t("grants.errors.revokeFailed")),
+        };
       }
     },
     null,
@@ -86,9 +95,7 @@ export default function OAuthGrantsPanel() {
 
   const handleRevoke = (grant: OAuthGrantListItem) => {
     if (
-      !window.confirm(
-        `撤銷「${grant.client_name}」的授權？該代理將立刻無法存取。`,
-      )
+      !window.confirm(t("grants.confirmRevoke", { name: grant.client_name }))
     ) {
       return;
     }
@@ -108,7 +115,7 @@ export default function OAuthGrantsPanel() {
       } else {
         setRevokeAllFeedback({
           kind: "success",
-          text: `已撤銷全部 ${res.revoked_count} 個代理授權。`,
+          text: t("grants.revokedAllCount", { count: res.revoked_count }),
         });
       }
     } catch (err) {
@@ -119,14 +126,14 @@ export default function OAuthGrantsPanel() {
         } catch {
           setRevokeAllFeedback({
             kind: "error",
-            text: "請先重新驗證身份後再撤銷全部代理。",
+            text: t("grants.stepUpRequired"),
           });
         }
         return;
       }
       setRevokeAllFeedback({
         kind: "error",
-        text: errorMessage(err, "撤銷全部失敗"),
+        text: errorMessage(err, t("grants.errors.revokeAllFailed")),
       });
     } finally {
       setRevokingAll(false);
@@ -135,11 +142,7 @@ export default function OAuthGrantsPanel() {
 
   const handleRevokeAll = () => {
     if (revokingAll || isRevoking || grants.length === 0) return;
-    if (
-      !window.confirm(
-        "撤銷全部 AI 代理／MCP 授權？所有外部代理將立刻無法存取。",
-      )
-    ) {
+    if (!window.confirm(t("grants.confirmRevokeAll"))) {
       return;
     }
     void runRevokeAll();
@@ -165,8 +168,7 @@ export default function OAuthGrantsPanel() {
             lineHeight: 1.45,
           }}
         >
-          已授權的 AI 代理／MCP 客戶端。撤銷後其 access／refresh token
-          立刻失效。
+          {t("grants.intro")}
         </p>
         {grants.length > 0 ? (
           <button
@@ -176,7 +178,7 @@ export default function OAuthGrantsPanel() {
             onClick={handleRevokeAll}
             style={revokeBtn}
           >
-            {revokingAll ? "撤銷中…" : "撤銷全部 Agent"}
+            {revokingAll ? t("grants.revoking") : t("grants.revokeAll")}
           </button>
         ) : null}
       </div>
@@ -206,7 +208,7 @@ export default function OAuthGrantsPanel() {
               color: "var(--ft-text-faint)",
             }}
           >
-            目前沒有有效的代理授權。
+            {t("grants.empty")}
           </p>
         )
       ) : (
@@ -220,7 +222,7 @@ export default function OAuthGrantsPanel() {
                 <div
                   style={{ fontSize: "0.75rem", color: "var(--ft-text-muted)" }}
                 >
-                  {g.scopes.join(" · ") || "（無 scope）"}
+                  {g.scopes.join(" · ") || t("grants.noScope")}
                 </div>
                 {g.resource_constraints ? (
                   <div
@@ -233,24 +235,28 @@ export default function OAuthGrantsPanel() {
                   >
                     {g.resource_constraints.fundingIds !== undefined ? (
                       <span style={{ marginRight: 8 }}>
-                        水箱：
+                        {t("grants.tanksLabel")}
                         {g.resource_constraints.fundingIds.length === 0
-                          ? "無（禁止全部）"
+                          ? t("grants.noneBlockedAll")
                           : (g.constraint_labels?.fundings
                               .map((f) => f.name)
-                              .join("、") ??
-                            g.resource_constraints.fundingIds.join("、"))}
+                              .join(t("grants.listSeparator")) ??
+                            g.resource_constraints.fundingIds.join(
+                              t("grants.listSeparator"),
+                            ))}
                       </span>
                     ) : null}
                     {g.resource_constraints.ledgerIds !== undefined ? (
                       <span>
-                        共享帳本：
+                        {t("grants.ledgersLabel")}
                         {g.resource_constraints.ledgerIds.length === 0
-                          ? "無（禁止全部）"
+                          ? t("grants.noneBlockedAll")
                           : (g.constraint_labels?.ledgers
                               .map((l) => l.name)
-                              .join("、") ??
-                            g.resource_constraints.ledgerIds.join("、"))}
+                              .join(t("grants.listSeparator")) ??
+                            g.resource_constraints.ledgerIds.join(
+                              t("grants.listSeparator"),
+                            ))}
                       </span>
                     ) : null}
                   </div>
@@ -262,7 +268,7 @@ export default function OAuthGrantsPanel() {
                       marginTop: 2,
                     }}
                   >
-                    資源範圍：全部可用資源（不限縮）
+                    {t("grants.unrestricted")}
                   </div>
                 )}
                 <div
@@ -277,7 +283,7 @@ export default function OAuthGrantsPanel() {
                 onClick={() => handleRevoke(g)}
                 style={revokeBtn}
               >
-                {isRevoking ? "處理中…" : "撤銷"}
+                {isRevoking ? t("grants.processing") : t("grants.revoke")}
               </button>
             </li>
           ))}
@@ -297,7 +303,7 @@ export default function OAuthGrantsPanel() {
           hasPassword={stepUpState.data.hasPassword}
           passkeyCount={stepUpState.data.passkeyCount}
           linkedIdentities={stepUpState.data.identities}
-          description="撤銷全部 AI/MCP Agent 授權屬於高風險操作，請先重新驗證身份（驗證後 10 分鐘內有效）。"
+          description={t("grants.stepUpDescription")}
           oidcRedirect="/settings?settingsTab=agents"
         />
       ) : null}

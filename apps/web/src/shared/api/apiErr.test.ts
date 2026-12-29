@@ -1,6 +1,7 @@
 import ky, { HTTPError } from "ky";
 import { describe, expect, it, vi } from "vitest";
 import { apiErr, readHttpErrorJson } from "@/shared/api/apiErr";
+import { i18n } from "@/shared/i18n";
 
 async function consumedHttpError(
   status: number,
@@ -139,6 +140,26 @@ describe("apiErr", () => {
   it("rethrows Error instances", async () => {
     await expect(apiErr(new Error("network"), "fallback")).rejects.toThrow(
       "network",
+    );
+  });
+
+  it("translates recognized error code via common:apiErrors in active locale", async () => {
+    await i18n.changeLanguage("en");
+    const enErr = await consumedHttpError(401, "{}", {
+      code: "invalid_credentials",
+      error: "Raw server error",
+    });
+    await expect(apiErr(enErr, "fallback")).rejects.toThrow(
+      "Invalid email or password.",
+    );
+
+    await i18n.changeLanguage("zh-TW");
+    const zhErr = await consumedHttpError(401, "{}", {
+      code: "invalid_credentials",
+      error: "Raw server error",
+    });
+    await expect(apiErr(zhErr, "fallback")).rejects.toThrow(
+      "信箱或密碼不正確。",
     );
   });
 

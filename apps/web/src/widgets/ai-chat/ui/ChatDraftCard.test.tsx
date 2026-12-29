@@ -1173,4 +1173,48 @@ describe("ChatDraftCard", () => {
       expect(onSettled).toHaveBeenCalledWith({ status: "cancelled" });
     });
   });
+
+  it("renders draft card and settled link in English and switches live to zh-TW", async () => {
+    const { i18n } = await import("@/shared/i18n");
+    const { ChatDraftResultLink } = await import("./ChatDraftCard");
+    await act(async () => {
+      await i18n.changeLanguage("en");
+    });
+    render(
+      <MemoryRouter>
+        <ChatDraftCard
+          draft={draft({ missing: [] })}
+          dock="desk"
+          onUpdated={() => undefined}
+          onSettled={() => undefined}
+        />
+        <ChatDraftResultLink
+          viewPath="/personal?tx=tx-1"
+          onNavigate={() => undefined}
+        />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole("button", { name: "Confirm & post" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) =>
+          el?.tagName === "P" && el.textContent === "Posted. View entry",
+      ),
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      await i18n.changeLanguage("zh-TW");
+    });
+    expect(
+      screen.getByRole("button", { name: "確認入帳" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) =>
+          el?.tagName === "P" && el.textContent === "已入帳。查看這筆紀錄",
+      ),
+    ).toBeInTheDocument();
+  });
 });

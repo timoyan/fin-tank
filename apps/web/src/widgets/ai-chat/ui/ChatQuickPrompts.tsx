@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { QUICK_CHAT_PROMPTS } from "./chatHelpers";
 
 export interface ChatQuickPromptsProps {
@@ -10,6 +11,7 @@ export function ChatQuickPrompts({
   disabled,
   onSelect,
 }: ChatQuickPromptsProps) {
+  const { t } = useTranslation("chat");
   return (
     <div
       style={{
@@ -28,8 +30,7 @@ export function ChatQuickPrompts({
           lineHeight: 1.5,
         }}
       >
-        嗨！可以用口語問收支、水箱、投資、配息、貸款或退休，也可以說「午餐
-        120」先出草稿再確認入帳：
+        {t("quickPrompts.intro")}
       </p>
       <div
         style={{
@@ -39,29 +40,37 @@ export function ChatQuickPrompts({
           minWidth: 0,
         }}
       >
-        {QUICK_CHAT_PROMPTS.map((chip) => (
-          <button
-            key={chip.id}
-            type="button"
-            className="ft-btn ft-btn--ghost"
-            disabled={disabled}
-            onClick={() => onSelect(chip.prompt)}
-            style={{
-              minHeight: 36,
-              padding: "6px 12px",
-              fontSize: "0.8125rem",
-              borderRadius: 999,
-              border: "1px solid var(--ft-border)",
-              background: "var(--ft-wash-subtle)",
-              color: "var(--ft-text)",
-              maxWidth: "100%",
-              whiteSpace: "normal",
-              textAlign: "left",
-            }}
-          >
-            {chip.label}
-          </button>
-        ))}
+        {QUICK_CHAT_PROMPTS.map((chip) => {
+          const label = t(`quickPrompts.items.${chip.id}.label`, {
+            defaultValue: chip.label,
+          });
+          const prompt = t(`quickPrompts.items.${chip.id}.prompt`, {
+            defaultValue: chip.prompt,
+          });
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              className="ft-btn ft-btn--ghost"
+              disabled={disabled}
+              onClick={() => onSelect(prompt)}
+              style={{
+                minHeight: 36,
+                padding: "6px 12px",
+                fontSize: "0.8125rem",
+                borderRadius: 999,
+                border: "1px solid var(--ft-border)",
+                background: "var(--ft-wash-subtle)",
+                color: "var(--ft-text)",
+                maxWidth: "100%",
+                whiteSpace: "normal",
+                textAlign: "left",
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

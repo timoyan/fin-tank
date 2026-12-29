@@ -13,7 +13,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   if (principalOrRes instanceof Response) return principalOrRes;
   const id =
     typeof context.params.id === "string" ? context.params.id.trim() : "";
-  if (!id) return jsonError("找不到草稿", 404);
+  if (!id) return jsonError("找不到草稿", 404, "chat_draft_not_found");
   return confirmOwnedDraft(
     context.env,
     principalOrRes.userId,

@@ -1,0 +1,179 @@
+{
+  "title": "聊聊",
+  "resizeAria": "拖拉調整大小",
+  "newChat": "新對話",
+  "restoreSize": "恢復預設大小",
+  "maximize": "放到最大",
+  "close": "關閉",
+  "scrollToBottom": "回到底部",
+  "status": {
+    "idle": "待命",
+    "streaming": "串流中",
+    "done": "完成",
+    "stopped": "已停止",
+    "emptyStream": "空串流",
+    "endedWithoutDone": "已結束，沒有 [DONE]",
+    "interrupted": "串流中斷"
+  },
+  "quickPrompts": {
+    "intro": "嗨！可以用口語問收支、水箱、投資、配息、貸款或退休，也可以說「午餐 120」先出草稿再確認入帳：",
+    "items": {
+      "month-cashflow": {
+        "label": "本月收支",
+        "prompt": "本月日常收支與最大消費是什麼？"
+      },
+      "net-worth": {
+        "label": "淨資產與水箱",
+        "prompt": "目前淨資產與各水箱餘額是多少？"
+      },
+      "dividend-year": {
+        "label": "今年配息",
+        "prompt": "今年領了多少配息？列出主要標的。"
+      },
+      "portfolio": {
+        "label": "投資持倉",
+        "prompt": "目前個人投資持倉與未實現損益如何？"
+      },
+      "loans": {
+        "label": "貸款餘額",
+        "prompt": "目前進行中的貸款餘額與利率各是多少？"
+      },
+      "retirement": {
+        "label": "退休進度",
+        "prompt": "目前的退休規劃進度與達成率是多少？"
+      },
+      "colloquial-spend": {
+        "label": "這個月花比較兇嗎",
+        "prompt": "這個月花比較兇嗎"
+      }
+    }
+  },
+  "composer": {
+    "fileInputAria": "選擇圖片檔案",
+    "compressing": "圖片處理中…",
+    "previewAlt": "待送出圖片預覽",
+    "pastedImageName": "貼上的圖片",
+    "removeImageAria": "移除圖片",
+    "attachImageAria": "附加圖片",
+    "inputAria": "要送給模型的句子",
+    "send": "送出",
+    "stop": "停止",
+    "multiFileNotice": "單次限附一張圖片，已選取第一張",
+    "unsupportedMime": "僅支援 JPEG、PNG 或 WebP 圖片",
+    "readError": "無法讀取此圖片，請確認檔案未損壞"
+  },
+  "imageErrors": {
+    "unsupportedBrowser": "瀏覽器不支援圖片處理，請換用其他裝置",
+    "unsupportedMime": "僅支援 JPEG、PNG 或 WebP 圖片",
+    "invalidData": "圖片資料無效",
+    "readError": "無法讀取此圖片，請確認檔案未損壞",
+    "compressFailed": "無法壓縮此圖片，請換一張圖片重試",
+    "tooLarge": "圖片壓縮後仍超過 1.5 MB，請裁切或換一張較小的圖片"
+  },
+  "message": {
+    "roleUser": "你",
+    "roleAssistant": "助理",
+    "attachedImage": "已附圖片",
+    "thinking": "思考中",
+    "interrupted": "已中斷",
+    "copy": "複製",
+    "copied": "已複製",
+    "copyAria": "複製回覆",
+    "copiedAria": "已複製",
+    "regenerate": "重新生成",
+    "draftCancelled": "已取消，沒有入帳。",
+    "priorImagePlaceholder": "[使用者附上一張圖片]"
+  },
+  "draft": {
+    "ariaLabel": "財務事件草稿",
+    "pendingTitle": "待確認：{{kind}}",
+    "hint": "確認前不會寫入帳本。日期預設為當天。",
+    "expired": "草稿已過期，請關閉後重新說一次。",
+    "ledgerHint": "由你付款並全額分攤",
+    "dateLabel": "日期",
+    "dateAria": "草稿日期",
+    "descriptionLabel": "說明",
+    "descriptionAria": "草稿說明",
+    "cashFlowAria": "類型",
+    "capitalKindAria": "資本類型",
+    "quantityLabel": "數量",
+    "quantityAria": "草稿數量",
+    "reinvestLabel": "再投資股數",
+    "reinvestAria": "草稿再投資股數",
+    "amountLabel": "金額",
+    "amountAria": "草稿金額",
+    "missingField": "請補上{{field}}",
+    "selectField": "選擇{{field}}",
+    "confirm": "確認入帳",
+    "confirming": "入帳中…",
+    "syncing": "同步中…",
+    "cancel": "取消",
+    "close": "關閉",
+    "patchError": "改正失敗",
+    "confirmError": "確認失敗",
+    "cancelError": "取消失敗",
+    "networkError": "網路異常，請稍後再試",
+    "settled": "已入帳。",
+    "viewEntry": "查看這筆紀錄",
+    "kinds": {
+      "personal_cash": "個人流水",
+      "personal_transfer": "轉帳",
+      "bank_bill_pay": "繳卡",
+      "personal_invest_buy": "個人買進",
+      "personal_invest_sell": "個人賣出",
+      "personal_dividend_cash": "現金配息",
+      "personal_dividend_drip": "配息再投資",
+      "ledger_expense": "共享帳本支出",
+      "ledger_income": "共享帳本收入",
+      "portfolio_capital": "投資簿資本",
+      "loan_payoff": "貸款提前清償"
+    },
+    "fields": {
+      "date": "日期",
+      "amount": "金額",
+      "principal": "還本",
+      "cash_flow": "類型",
+      "tank_name": "水箱",
+      "dest_tank_name": "轉入水箱",
+      "category_name": "科目",
+      "realized_category_name": "已實現損益科目",
+      "description": "說明",
+      "instrument_name": "標的",
+      "quantity": "數量",
+      "reinvest_quantity": "再投資股數",
+      "fee": "手續費",
+      "ledger_name": "帳本",
+      "book_name": "投資簿",
+      "loan_name": "貸款",
+      "bank_name": "銀行",
+      "bill_year_month": "帳單月份",
+      "capital_kind": "資本類型"
+    },
+    "missing": {
+      "amount": "金額",
+      "tank": "水箱",
+      "category": "科目",
+      "instrument": "標的",
+      "quantity": "數量",
+      "reinvest_quantity": "再投資股數",
+      "source": "轉出水箱",
+      "dest": "轉入水箱",
+      "ledger": "帳本",
+      "book": "投資簿",
+      "loan": "貸款",
+      "bank": "銀行",
+      "unsupported": "不支援的事件",
+      "realized_category": "已實現損益科目",
+      "capital_kind": "資本類型"
+    },
+    "capitalKinds": {
+      "contribute": "增資",
+      "withdraw": "減資",
+      "pnl": "損益"
+    },
+    "cashFlows": {
+      "expense": "支出",
+      "income": "收入"
+    }
+  }
+}

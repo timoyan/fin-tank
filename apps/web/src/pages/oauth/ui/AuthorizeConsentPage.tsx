@@ -5,6 +5,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { errorMessage } from "@/shared/lib/errorMessage";
 import { useApp } from "@/shared/model/appContext";
@@ -35,6 +36,7 @@ const EMPTY_TOGGLES: Record<ScopeToggleKey, boolean> = {
 };
 
 function ScopeBadge({ granted }: { granted: boolean }) {
+  const { t } = useTranslation("oauth");
   return (
     <span
       className={
@@ -43,12 +45,13 @@ function ScopeBadge({ granted }: { granted: boolean }) {
           : "oauth-consent-badge oauth-consent-badge--new"
       }
     >
-      {granted ? "已授權" : "新請求"}
+      {granted ? t("consent.badges.granted") : t("consent.badges.new")}
     </span>
   );
 }
 
 export default function AuthorizeConsentPage() {
+  const { t } = useTranslation("oauth");
   const { user } = useApp();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -93,9 +96,9 @@ export default function AuthorizeConsentPage() {
     try {
       return new URL(redirectUri).host;
     } catch {
-      return redirectUri || "（無效 redirect）";
+      return redirectUri || t("consent.invalidRedirect");
     }
-  }, [redirectUri]);
+  }, [redirectUri, t]);
 
   useEffect(() => {
     if (!user) {
@@ -136,17 +139,27 @@ export default function AuthorizeConsentPage() {
     (requestedLedgersRead && toggles.ledgersRead ? 1 : 0) +
     (requestedLedgerExpenses && toggles.ledgerExpenses ? 1 : 0);
 
-  const summaryParts = [`已選 ${selectedScopeCount} 項權限`];
+  const summaryParts = [
+    t("consent.summary.selectedScopes", { count: selectedScopeCount }),
+  ];
   if (resourceConstraints?.fundingIds !== undefined) {
-    summaryParts.push(`限縮 ${resourceConstraints.fundingIds.length} 個水箱`);
+    summaryParts.push(
+      t("consent.summary.restrictedFundings", {
+        count: resourceConstraints.fundingIds.length,
+      }),
+    );
   } else if (
     availableResources &&
     availableResources.funding_locations.length > 0
   ) {
-    summaryParts.push("不限水箱");
+    summaryParts.push(t("consent.summary.unrestrictedFundings"));
   }
   if (resourceConstraints?.ledgerIds !== undefined) {
-    summaryParts.push(`限縮 ${resourceConstraints.ledgerIds.length} 本帳本`);
+    summaryParts.push(
+      t("consent.summary.restrictedLedgers", {
+        count: resourceConstraints.ledgerIds.length,
+      }),
+    );
   }
 
   const [error, submitAction, isPending] = useActionState(
@@ -180,9 +193,9 @@ export default function AuthorizeConsentPage() {
           window.location.assign(res.redirect_to);
           return null;
         }
-        return "未取得 redirect";
+        return t("consent.errors.missingRedirect");
       } catch (err) {
-        return errorMessage(err, "授權失敗");
+        return errorMessage(err, t("consent.errors.failed"));
       }
     },
     null,
@@ -196,12 +209,14 @@ export default function AuthorizeConsentPage() {
             <div className="oauth-consent-brand-row">
               <span className="oauth-consent-wordmark">Fin Tank</span>
             </div>
-            <h1 className="oauth-consent-title">授權代理存取</h1>
+            <h1 className="oauth-consent-title">{t("consent.heading")}</h1>
           </div>
           <div className="oauth-consent-state-body">
-            <p className="oauth-consent-subtitle">請先登入以授權代理…</p>
+            <p className="oauth-consent-subtitle">
+              {t("consent.signInPrompt")}
+            </p>
             <Link to="/" className="oauth-consent-link">
-              前往登入
+              {t("consent.goToSignIn")}
             </Link>
           </div>
         </div>
@@ -217,11 +232,13 @@ export default function AuthorizeConsentPage() {
             <div className="oauth-consent-brand-row">
               <span className="oauth-consent-wordmark">Fin Tank</span>
             </div>
-            <h1 className="oauth-consent-title">無法授權</h1>
+            <h1 className="oauth-consent-title">
+              {t("consent.cannotAuthorize")}
+            </h1>
           </div>
           <div className="oauth-consent-state-body">
             <p className="oauth-consent-subtitle">
-              缺少 client_id、redirect_uri 或 code_challenge。
+              {t("consent.missingParams")}
             </p>
           </div>
         </div>
@@ -233,7 +250,7 @@ export default function AuthorizeConsentPage() {
 
   return (
     <div className="oauth-consent-viewport">
-      <title>授權代理存取 - Fin Tank</title>
+      <title>{t("consent.pageTitle")}</title>
       <meta name="robots" content="noindex" />
 
       <main
@@ -248,19 +265,22 @@ export default function AuthorizeConsentPage() {
             <span className="oauth-consent-wordmark">Fin Tank</span>
             <span className="oauth-consent-account">{user.email}</span>
           </div>
-          <h1 className="oauth-consent-title">授權代理存取</h1>
+          <h1 className="oauth-consent-title">{t("consent.heading")}</h1>
           <p className="oauth-consent-subtitle">
-            帳號 <strong>{user.email}</strong> 即將授權下列應用程式存取
-            fin-tank。
+            {t("consent.subtitle", { email: user.email })}
           </p>
 
           <div className="oauth-consent-meta-strip">
             <div className="oauth-consent-meta-item">
-              <span className="oauth-consent-meta-label">應用程式</span>
+              <span className="oauth-consent-meta-label">
+                {t("consent.appLabel")}
+              </span>
               <span className="oauth-consent-meta-value">{clientName}</span>
             </div>
             <div className="oauth-consent-meta-item">
-              <span className="oauth-consent-meta-label">回呼主機</span>
+              <span className="oauth-consent-meta-label">
+                {t("consent.callbackHostLabel")}
+              </span>
               <span className="oauth-consent-meta-value">{redirectHost}</span>
             </div>
           </div>
@@ -268,7 +288,7 @@ export default function AuthorizeConsentPage() {
 
         {existingGrant ? (
           <div className="oauth-consent-banner" data-testid="reconsent-banner">
-            此應用程式已有有效授權。同意後會保留既有權限並合併新勾選的權限；資源限縮將套用下方最新設定。拒絕則維持既有授權不變。
+            {t("consent.reconsentBanner")}
           </div>
         ) : null}
 
@@ -280,9 +300,11 @@ export default function AuthorizeConsentPage() {
           }
         >
           <section className="oauth-consent-section">
-            <h2 className="oauth-consent-section-title">請求權限</h2>
+            <h2 className="oauth-consent-section-title">
+              {t("consent.permissionsTitle")}
+            </h2>
             <p className="oauth-consent-section-hint">
-              預設僅開啟唯讀權限，其他寫入與共享帳本權限需由您手動勾選。
+              {t("consent.permissionsHint")}
             </p>
 
             <div className="oauth-consent-scope-list">
@@ -296,9 +318,9 @@ export default function AuthorizeConsentPage() {
                 />
                 <span className="oauth-consent-scope-content">
                   <span className="oauth-consent-scope-main">
-                    <span>讀取財務資料（finance:read）— 預設開啟</span>
+                    <span>{t("consent.scopes.financeRead")}</span>
                     <span className="oauth-consent-badge oauth-consent-badge--required">
-                      必選
+                      {t("consent.badges.required")}
                     </span>
                     {existingGrant ? (
                       <ScopeBadge
@@ -322,9 +344,7 @@ export default function AuthorizeConsentPage() {
                   />
                   <span className="oauth-consent-scope-content">
                     <span className="oauth-consent-scope-main">
-                      <span>
-                        建立個人收支／轉帳（finance:transactions:create）
-                      </span>
+                      <span>{t("consent.scopes.txCreate")}</span>
                       {existingGrant ? (
                         <ScopeBadge
                           granted={existingScopes.has(SCOPE_FINANCE_TX_CREATE)}
@@ -353,9 +373,7 @@ export default function AuthorizeConsentPage() {
                   />
                   <span className="oauth-consent-scope-content">
                     <span className="oauth-consent-scope-main">
-                      <span>
-                        建立個人科目與群組（finance:categories:create）
-                      </span>
+                      <span>{t("consent.scopes.categoriesCreate")}</span>
                       {existingGrant ? (
                         <ScopeBadge
                           granted={existingScopes.has(
@@ -384,7 +402,7 @@ export default function AuthorizeConsentPage() {
                   />
                   <span className="oauth-consent-scope-content">
                     <span className="oauth-consent-scope-main">
-                      <span>讀取我參與的共享帳本</span>
+                      <span>{t("consent.scopes.ledgersRead")}</span>
                       {existingGrant ? (
                         <ScopeBadge
                           granted={existingScopes.has(
@@ -415,7 +433,7 @@ export default function AuthorizeConsentPage() {
                   />
                   <span className="oauth-consent-scope-content">
                     <span className="oauth-consent-scope-main">
-                      <span>在我有權限的共享帳本新增一筆</span>
+                      <span>{t("consent.scopes.ledgerExpenses")}</span>
                       {existingGrant ? (
                         <ScopeBadge
                           granted={existingScopes.has(
@@ -467,7 +485,7 @@ export default function AuthorizeConsentPage() {
                   });
                 }}
               >
-                拒絕
+                {t("consent.actions.deny")}
               </button>
               <button
                 type="button"
@@ -479,7 +497,9 @@ export default function AuthorizeConsentPage() {
                   });
                 }}
               >
-                {isPending ? "處理中…" : "同意"}
+                {isPending
+                  ? t("consent.actions.processing")
+                  : t("consent.actions.approve")}
               </button>
             </div>
           </div>

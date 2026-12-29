@@ -37,6 +37,8 @@ const CATALOG_LOADERS: Record<
     tools: () => import("./locales/en/tools.json"),
     share: () => import("./locales/en/share.json"),
     portfolioBooks: () => import("./locales/en/portfolioBooks.json"),
+    chat: () => import("./locales/en/chat.json"),
+    oauth: () => import("./locales/en/oauth.json"),
   },
   "zh-TW": {
     common: () => import("./locales/zh-TW/common.json"),
@@ -53,6 +55,8 @@ const CATALOG_LOADERS: Record<
     tools: () => import("./locales/zh-TW/tools.json"),
     share: () => import("./locales/zh-TW/share.json"),
     portfolioBooks: () => import("./locales/zh-TW/portfolioBooks.json"),
+    chat: () => import("./locales/zh-TW/chat.json"),
+    oauth: () => import("./locales/zh-TW/oauth.json"),
   },
 };
 

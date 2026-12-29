@@ -3,6 +3,8 @@
  * Targets ≤ 512 KB (≤ 1280px longest edge) with a hard cap of 1.5 MiB decoded bytes.
  */
 
+import { i18n } from "@/shared/i18n";
+
 export const CHAT_IMAGE_MAX_EDGE = 1280;
 export const CHAT_IMAGE_TARGET_BYTES = 512 * 1024;
 export const CHAT_IMAGE_HARD_MAX_BYTES = 1_572_864;
@@ -71,7 +73,7 @@ function encodeCanvas(
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    throw new Error("瀏覽器不支援圖片處理，請換用其他裝置");
+    throw new Error(i18n.t("chat:imageErrors.unsupportedBrowser"));
   }
   ctx.drawImage(bitmap, 0, 0, width, height);
 
@@ -105,20 +107,20 @@ export async function compressChatImage(
 ): Promise<CompressedChatImage> {
   const mime = (file.type || "").toLowerCase();
   if (!isSupportedChatImageMime(mime)) {
-    throw new Error("僅支援 JPEG、PNG 或 WebP 圖片");
+    throw new Error(i18n.t("chat:imageErrors.unsupportedMime"));
   }
   if (file.size <= 0) {
-    throw new Error("圖片資料無效");
+    throw new Error(i18n.t("chat:imageErrors.invalidData"));
   }
   if (typeof createImageBitmap !== "function") {
-    throw new Error("瀏覽器不支援圖片處理，請換用其他裝置");
+    throw new Error(i18n.t("chat:imageErrors.unsupportedBrowser"));
   }
 
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
-    throw new Error("無法讀取此圖片，請確認檔案未損壞");
+    throw new Error(i18n.t("chat:imageErrors.readError"));
   }
 
   try {
@@ -128,7 +130,7 @@ export async function compressChatImage(
       CHAT_IMAGE_MAX_EDGE,
     );
     if (primary.width <= 0 || primary.height <= 0) {
-      throw new Error("無法讀取此圖片，請確認檔案未損壞");
+      throw new Error(i18n.t("chat:imageErrors.readError"));
     }
 
     let best = encodeCanvas(
@@ -157,10 +159,10 @@ export async function compressChatImage(
     }
 
     if (!best) {
-      throw new Error("無法壓縮此圖片，請換一張圖片重試");
+      throw new Error(i18n.t("chat:imageErrors.compressFailed"));
     }
     if (best.bytes > CHAT_IMAGE_HARD_MAX_BYTES) {
-      throw new Error("圖片壓縮後仍超過 1.5 MB，請裁切或換一張較小的圖片");
+      throw new Error(i18n.t("chat:imageErrors.tooLarge"));
     }
     return best;
   } finally {

@@ -2,6 +2,7 @@ import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import OAuthGrantsPanel from "@/features/manage-oauth-grants";
+import { i18n } from "@/shared/i18n";
 
 const listOAuthGrants = vi.fn();
 const revokeOAuthGrant = vi.fn();
@@ -144,5 +145,26 @@ describe("OAuthGrantsPanel", () => {
     const scoped = screen.getByTestId("grant-constraints-g_scoped");
     expect(scoped).toHaveTextContent("水箱：現金");
     expect(scoped).toHaveTextContent("共享帳本：東京旅費");
+  });
+
+  it("renders grant panel in English and reacts to live locale switch", async () => {
+    await act(async () => {
+      await i18n.changeLanguage("en");
+    });
+    listOAuthGrants.mockResolvedValue([grant]);
+
+    render(<OAuthGrantsPanel />);
+
+    expect(
+      await screen.findByRole("button", { name: "Revoke all agents" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Revoke" })).toBeInTheDocument();
+
+    await act(async () => {
+      await i18n.changeLanguage("zh-TW");
+    });
+    expect(
+      screen.getByRole("button", { name: "撤銷全部 Agent" }),
+    ).toBeInTheDocument();
   });
 });

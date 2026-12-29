@@ -21,7 +21,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   try {
     raw = await request.json();
   } catch {
-    return jsonError("Invalid JSON", 400);
+    return jsonError("Invalid JSON", 400, "invalid_json");
   }
 
   const parsed = safeParseSchema(
@@ -30,7 +30,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     "Invalid body",
   );
   if (!parsed.ok) {
-    return jsonError(parsed.message, 400);
+    return jsonError(parsed.message, 400, "invalid_body");
   }
   const { token } = parsed.data;
 
@@ -39,6 +39,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     return Response.json(
       {
         error: "invalid_or_expired_token",
+        code: "verify_token_invalid",
         message: "Verification link is invalid or expired.",
       },
       { status: 400 },
@@ -59,16 +60,17 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     }>();
 
   if (!user) {
-    return jsonError("User not found", 404);
+    return jsonError("User not found", 404, "not_found");
   }
   if (user.status !== "active") {
-    return jsonError("Account is disabled", 403);
+    return jsonError("Account is disabled", 403, "forbidden");
   }
   if (isUnverifiedAccountExpired(user)) {
     await purgeExpiredUnverifiedUserById(env.DB, user.id);
     return Response.json(
       {
         error: "invalid_or_expired_token",
+        code: "verify_token_invalid",
         message: "Verification link is invalid or expired.",
       },
       { status: 400 },
@@ -84,6 +86,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     return Response.json(
       {
         error: "invalid_or_expired_token",
+        code: "verify_token_invalid",
         message: "Verification link is invalid or expired.",
       },
       { status: 400 },
@@ -92,7 +95,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
   const session = await issueSession(env.DB, user.id, request);
   if (!session.ok) {
-    return jsonError("Account is disabled", 403);
+    return jsonError("Account is disabled", 403, "forbidden");
   }
   return jsonOk(
     { success: true, user: session.user },

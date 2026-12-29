@@ -26,6 +26,7 @@ import {
   NO_PAYABLE_TANK_REFUSAL,
   proposeFinanceEvent,
 } from "#fn/chatWrites";
+import { resolveRequestLocale } from "#fn/locale";
 
 interface Env {
   DB: D1Database;
@@ -81,6 +82,7 @@ async function applyToolCalls(input: {
   queryOnly: boolean;
   draft: ChatDraftView | null;
   userText: string;
+  locale: "en" | "zh-TW";
 }): Promise<{
   draft: ChatDraftView | null;
   toolMessages: ToolMessage[];
@@ -95,7 +97,10 @@ async function applyToolCalls(input: {
         toolMessages.push({
           role: "tool",
           tool_call_id: c.id,
-          content: "這是查詢，不要入帳。",
+          content:
+            input.locale === "en"
+              ? "This is a read-only query; do not record or propose an entry."
+              : "這是查詢，不要入帳。",
         });
         continue;
       }
@@ -103,7 +108,10 @@ async function applyToolCalls(input: {
         toolMessages.push({
           role: "tool",
           tool_call_id: c.id,
-          content: "本回合已有一筆待確認草稿，請先處理那一筆。",
+          content:
+            input.locale === "en"
+              ? "A pending draft already exists for this turn. Please handle that draft first."
+              : "本回合已有一筆待確認草稿，請先處理那一筆。",
         });
         continue;
       }
@@ -127,7 +135,10 @@ async function applyToolCalls(input: {
               fields: proposed.draft.fields,
               missing: proposed.draft.missing,
             },
-            note: "尚未入帳，請使用者確認草稿",
+            note:
+              input.locale === "en"
+                ? "Not posted yet; ask the user to confirm the draft card."
+                : "尚未入帳，請使用者確認草稿",
           }),
         });
       } else {
@@ -168,23 +179,24 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   const userId = principalOrRes.userId;
   await expireStaleDrafts(env.DB, userId);
 
+  const locale = resolveRequestLocale(request);
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return jsonError("請傳送 JSON", 400);
+    return jsonError("請傳送 JSON", 400, "invalid_json");
   }
   const text = chatUserText(body);
   const parsedImage = parseChatImage(body);
   if (!parsedImage.ok) return jsonError(parsedImage.error, 400);
   if (!text && !parsedImage.image) {
-    return jsonError("請輸入內容或附上圖片", 400);
+    return jsonError("請輸入內容或附上圖片", 400, "chat_input_required");
   }
   const userContent = buildChatUserContent(text, parsedImage.image);
 
   const priorMessages = chatPrior(body);
   const messages: Record<string, unknown>[] = [
-    { role: "system", content: chatSystemPrompt() },
+    { role: "system", content: chatSystemPrompt(Date.now(), locale) },
     ...priorMessages,
     { role: "user", content: userContent },
   ];
@@ -203,7 +215,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     } as never)) as ModelMessage;
   } catch (error) {
     const detail = error instanceof Error ? error.message : "模型呼叫失敗";
-    return jsonError(detail, 500);
+    return jsonError(detail, 500, "chat_model_error");
   }
   const message = first.choices?.[0]?.message;
   const calls = normalizeToolCalls(message?.tool_calls);
@@ -244,6 +256,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       queryOnly,
       draft: null,
       userText: text,
+      locale,
     });
     draft = firstRound.draft;
     terminalRefusal = firstRound.terminalRefusal;
@@ -267,7 +280,10 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     if (calls.length === 0) {
       conversation.push({
         role: "system",
-        content: "使用者要記帳，請呼叫 propose_finance_event",
+        content:
+          locale === "en"
+            ? "The user wants to record a financial entry. Please call propose_finance_event."
+            : "使用者要記帳，請呼叫 propose_finance_event",
       });
     }
     let second: ModelMessage;
@@ -278,7 +294,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       } as never)) as ModelMessage;
     } catch (error) {
       const detail = error instanceof Error ? error.message : "模型呼叫失敗";
-      return jsonError(detail, 500);
+      return jsonError(detail, 500, "chat_model_error");
     }
     const secondMessage = second.choices?.[0]?.message;
     const secondCalls = normalizeToolCalls(secondMessage?.tool_calls);
@@ -296,6 +312,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         queryOnly,
         draft,
         userText: text,
+        locale,
       });
       draft = secondRound.draft;
       toolMessages.push(...secondRound.toolMessages);
@@ -314,14 +331,18 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
               {
                 role: "system",
                 content:
-                  "本回合已產生待確認草稿。只說明草稿欄位並請使用者在草稿卡確認或改正，不得聲稱已入帳，也不要叫使用者回覆「確認」來入帳。",
+                  locale === "en"
+                    ? 'A pending draft was created in this turn. Summarize the draft fields and ask the user to confirm or edit it on the draft card. Never claim it is already posted, and never ask the user to reply "confirm" to post.'
+                    : "本回合已產生待確認草稿。只說明草稿欄位並請使用者在草稿卡確認或改正，不得聲稱已入帳，也不要叫使用者回覆「確認」來入帳。",
               },
             ]
           : [
               {
                 role: "system",
                 content:
-                  "本回合沒有待確認草稿。不要聲稱已產生草稿，也不要叫使用者回覆「確認」來入帳。",
+                  locale === "en"
+                    ? 'No pending draft was created in this turn. Do not claim a draft exists, and do not ask the user to reply "confirm" to post.'
+                    : "本回合沒有待確認草稿。不要聲稱已產生草稿，也不要叫使用者回覆「確認」來入帳。",
               },
             ]),
       ],
@@ -330,7 +351,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     } as never)) as ReadableStream;
   } catch (error) {
     const detail = error instanceof Error ? error.message : "模型呼叫失敗";
-    return jsonError(detail, 500);
+    return jsonError(detail, 500, "chat_model_error");
   }
   // choices=[] so the bubble never paints this; client keeps it as prior.context.
   // A non-JSON tool string stays a string in this array; the client stringifies the value.

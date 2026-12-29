@@ -1,24 +1,13 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { resolveApiErrorMessage } from "@/shared/api/apiErrorCode";
 import { notifySessionExpired } from "@/shared/auth/sessionEvents";
+import { getActiveLocale, i18n } from "@/shared/i18n";
 import { utcInstantToLocalYmd } from "@/shared/model/finance/scheduleTime";
 import AppSelect from "@/shared/ui/AppSelect";
 import { DateField } from "@/shared/ui/DateField";
 import type { ChatDraftCardModel } from "./chatHelpers";
-
-const KIND_LABEL: Record<string, string> = {
-  personal_cash: "個人流水",
-  personal_transfer: "轉帳",
-  bank_bill_pay: "繳卡",
-  personal_invest_buy: "個人買進",
-  personal_invest_sell: "個人賣出",
-  personal_dividend_cash: "現金配息",
-  personal_dividend_drip: "配息再投資",
-  ledger_expense: "共享帳本支出",
-  ledger_income: "共享帳本收入",
-  portfolio_capital: "投資簿資本",
-  loan_payoff: "貸款提前清償",
-};
 
 const FIELD_LABEL: Record<string, string> = {
   date: "日期",
@@ -60,16 +49,20 @@ export const MISSING_LABEL: Record<string, string> = {
   capital_kind: "資本類型",
 };
 
-const CAPITAL_KIND_OPTIONS = [
-  { value: "contribute", label: "增資" },
-  { value: "withdraw", label: "減資" },
-  { value: "pnl", label: "損益" },
-];
+function getCapitalKindOptions(t: (key: string) => string) {
+  return [
+    { value: "contribute", label: t("draft.capitalKinds.contribute") },
+    { value: "withdraw", label: t("draft.capitalKinds.withdraw") },
+    { value: "pnl", label: t("draft.capitalKinds.pnl") },
+  ];
+}
 
-const CASH_FLOW_OPTIONS = [
-  { value: "expense", label: "支出" },
-  { value: "income", label: "收入" },
-];
+function getCashFlowOptions(t: (key: string) => string) {
+  return [
+    { value: "expense", label: t("draft.cashFlows.expense") },
+    { value: "income", label: t("draft.cashFlows.income") },
+  ];
+}
 
 const CHOICE_NAME_KEY: Record<string, string> = {
   tank: "tank_name",
@@ -124,16 +117,6 @@ function choiceLabelsForKind(kind: string): string[] {
   if (kind === "portfolio_capital") return ["book"];
   if (kind === "loan_payoff") return ["loan"];
   return [];
-}
-
-function choiceAriaLabel(label: string): string {
-  if (label === "source") return "轉出水箱";
-  if (label === "dest") return "轉入水箱";
-  return MISSING_LABEL[label] || label;
-}
-
-function missingText(label: string): string {
-  return MISSING_LABEL[label] || label;
 }
 
 function tankIdKey(kind: string): string {
@@ -211,6 +194,7 @@ function ChatDraftCardInner({
     viewPath?: string;
   }) => void;
 }) {
+  const { t } = useTranslation("chat");
   const [busy, setBusy] = useState(false);
   const [patching, setPatching] = useState(false);
   const [error, setError] = useState("");
@@ -411,7 +395,10 @@ function ChatDraftCardInner({
             {
               method: "PATCH",
               credentials: "include",
-              headers: { "content-type": "application/json" },
+              headers: {
+                "content-type": "application/json",
+                "Accept-Language": getActiveLocale(),
+              },
               body: JSON.stringify({ fields: batch }),
             },
           );
@@ -426,6 +413,7 @@ function ChatDraftCardInner({
           const body = await readJsonBody<{
             draft?: ChatDraftCardModel;
             error?: string;
+            code?: string;
           }>(res);
           if (
             !mountedRef.current ||
@@ -452,7 +440,9 @@ function ChatDraftCardInner({
             setLocal(next);
             settleDirty(batch, unqueuedKeys);
             syncInputs(reverted, unqueuedKeys);
-            setError(body?.error || "改正失敗");
+            setError(
+              resolveApiErrorMessage(body, i18n.t("chat:draft.patchError")),
+            );
             continue;
           }
           lastPatchFailedRef.current = false;
@@ -486,7 +476,7 @@ function ChatDraftCardInner({
           setLocal(next);
           settleDirty(batch, unqueuedKeys);
           syncInputs(reverted, unqueuedKeys);
-          setError("網路異常，請稍後再試");
+          setError(i18n.t("chat:draft.networkError"));
         }
       }
     } finally {
@@ -538,21 +528,33 @@ function ChatDraftCardInner({
       setError("");
       const res = await fetch(
         `/api/chat/drafts/${encodeURIComponent(localRef.current.id)}/confirm`,
-        { method: "POST", credentials: "include" },
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Accept-Language": getActiveLocale() },
+        },
       );
       const body = await readJsonBody<{
         result?: { view_path?: string };
         error?: string;
+        code?: string;
       }>(res);
       if (!res.ok) {
         if (res.status === 401) {
           notifySessionExpired();
         }
-        const message = body?.error || "確認失敗";
-        if (
+        const message = resolveApiErrorMessage(
+          body,
+          i18n.t("chat:draft.confirmError"),
+        );
+        const rawErr = typeof body?.error === "string" ? body.error : "";
+        const isExpiredOrCancelled =
           res.status === 409 &&
-          (message.includes("過期") || message.includes("取消"))
-        ) {
+          (body?.code === "chat_draft_expired" ||
+            body?.code === "chat_draft_cancelled" ||
+            rawErr.includes("過期") ||
+            rawErr.includes("取消"));
+        if (isExpiredOrCancelled) {
           settledRef.current = true;
           queuedFieldsRef.current = {};
           onSettled({ status: "cancelled" });
@@ -565,7 +567,7 @@ function ChatDraftCardInner({
       queuedFieldsRef.current = {};
       onSettled({ status: "confirmed", viewPath: body?.result?.view_path });
     } catch {
-      if (mountedRef.current) setError("網路異常，請稍後再試");
+      if (mountedRef.current) setError(i18n.t("chat:draft.networkError"));
     } finally {
       if (mountedRef.current) setBusy(false);
     }
@@ -578,18 +580,29 @@ function ChatDraftCardInner({
     try {
       const res = await fetch(
         `/api/chat/drafts/${encodeURIComponent(local.id)}/cancel`,
-        { method: "POST", credentials: "include" },
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Accept-Language": getActiveLocale() },
+        },
       );
       if (!res.ok) {
         if (res.status === 401) {
           notifySessionExpired();
         }
-        const body = await readJsonBody<{ error?: string }>(res);
-        const message = body?.error || "取消失敗";
-        if (
+        const body = await readJsonBody<{ error?: string; code?: string }>(res);
+        const message = resolveApiErrorMessage(
+          body,
+          i18n.t("chat:draft.cancelError"),
+        );
+        const rawErr = typeof body?.error === "string" ? body.error : "";
+        const isExpiredOrCancelled =
           res.status === 409 &&
-          (message.includes("過期") || message.includes("取消"))
-        ) {
+          (body?.code === "chat_draft_expired" ||
+            body?.code === "chat_draft_cancelled" ||
+            rawErr.includes("過期") ||
+            rawErr.includes("取消"));
+        if (isExpiredOrCancelled) {
           settledRef.current = true;
           queuedFieldsRef.current = {};
           onSettled({ status: "cancelled" });
@@ -604,7 +617,7 @@ function ChatDraftCardInner({
       onSettled({ status: "cancelled" });
     } catch {
       cancellingRef.current = false;
-      if (mountedRef.current) setError("網路異常，請稍後再試");
+      if (mountedRef.current) setError(i18n.t("chat:draft.networkError"));
     } finally {
       if (mountedRef.current) setBusy(false);
     }
@@ -630,9 +643,15 @@ function ChatDraftCardInner({
     return out;
   }, [local.choices]);
 
+  const kindLabel = t(`draft.kinds.${local.kind}`, {
+    defaultValue: local.kind,
+  });
+  const cashFlowOptions = getCashFlowOptions(t);
+  const capitalKindOptions = getCapitalKindOptions(t);
+
   return (
     <section
-      aria-label="財務事件草稿"
+      aria-label={t("draft.ariaLabel")}
       className="glass-panel-light"
       style={{
         marginTop: "var(--ft-space-3)",
@@ -640,24 +659,24 @@ function ChatDraftCardInner({
       }}
     >
       <p className="ft-section-title" style={{ margin: 0 }}>
-        待確認：{KIND_LABEL[local.kind] || local.kind}
+        {t("draft.pendingTitle", { kind: kindLabel })}
       </p>
-      <p className="ft-hint">確認前不會寫入帳本。日期預設為當天。</p>
+      <p className="ft-hint">{t("draft.hint")}</p>
       {expired ? (
         <p role="alert" className="ft-text-danger">
-          草稿已過期，請關閉後重新說一次。
+          {t("draft.expired")}
         </p>
       ) : null}
-      {isLedger ? <p className="ft-hint">由你付款並全額分攤</p> : null}
+      {isLedger ? <p className="ft-hint">{t("draft.ledgerHint")}</p> : null}
       {shown.length > 0 ? (
         <dl style={{ margin: 0, display: "grid", gap: FIELD_GAP }}>
-          {shown.map(([key, label]) => (
+          {shown.map(([key]) => (
             <div
               key={key}
               style={{ display: "flex", gap: "var(--ft-space-3)" }}
             >
               <dt className="ft-text-muted" style={{ minWidth: LABEL_MIN_W }}>
-                {label}
+                {t(`draft.fields.${key}`, { defaultValue: key })}
               </dt>
               <dd style={{ margin: 0 }}>{String(local.fields[key])}</dd>
             </div>
@@ -669,10 +688,10 @@ function ChatDraftCardInner({
         htmlFor={`chat-draft-date-${local.id}`}
         style={{ display: "block", marginTop: "var(--ft-space-3)" }}
       >
-        日期
+        {t("draft.dateLabel")}
         <DateField
           id={`chat-draft-date-${local.id}`}
-          aria-label="草稿日期"
+          aria-label={t("draft.dateAria")}
           value={dateValue}
           disabled={busy || expired}
           onChange={(next) => {
@@ -694,10 +713,10 @@ function ChatDraftCardInner({
         className="ft-text-muted"
         style={{ display: "block", marginTop: "var(--ft-space-3)" }}
       >
-        說明
+        {t("draft.descriptionLabel")}
         <input
           className="ark-input"
-          aria-label="草稿說明"
+          aria-label={t("draft.descriptionAria")}
           maxLength={200}
           value={descriptionValue}
           disabled={busy || expired}
@@ -723,9 +742,9 @@ function ChatDraftCardInner({
       {local.kind === "personal_cash" ? (
         <div style={{ marginTop: "var(--ft-space-3)" }}>
           <AppSelect
-            aria-label="類型"
+            aria-label={t("draft.cashFlowAria")}
             value={local.fields.cash_flow === "income" ? "income" : "expense"}
-            options={CASH_FLOW_OPTIONS}
+            options={cashFlowOptions}
             disabled={busy || expired}
             onChange={(value) => {
               if (value && value !== local.fields.cash_flow) {
@@ -737,13 +756,15 @@ function ChatDraftCardInner({
       ) : null}
       {choiceLabelsForKind(local.kind).map((label) => {
         const options = choiceOptions[label] || [];
-        const zh = choiceAriaLabel(label);
+        const fieldLabel = t(`draft.missing.${label}`, {
+          defaultValue: label,
+        });
         const missing = local.missing.includes(label);
         if (options.length === 0) {
           if (!missing) return null;
           return (
             <p key={label} role="alert" className="ft-text-danger">
-              請補上{zh}
+              {t("draft.missingField", { field: fieldLabel })}
             </p>
           );
         }
@@ -752,9 +773,9 @@ function ChatDraftCardInner({
         return (
           <div key={label} style={{ marginTop: "var(--ft-space-3)" }}>
             <AppSelect
-              aria-label={zh}
+              aria-label={fieldLabel}
               value={String(local.fields[idKey] || "")}
-              placeholder={`選擇${zh}`}
+              placeholder={t("draft.selectField", { field: fieldLabel })}
               disabled={busy || expired}
               options={options}
               onChange={(id) => {
@@ -774,20 +795,22 @@ function ChatDraftCardInner({
         .filter((label) => !choiceLabelsForKind(local.kind).includes(label))
         .map((label) => {
           const options = choiceOptions[label] || [];
-          const zh = missingText(label);
+          const fieldLabel = t(`draft.missing.${label}`, {
+            defaultValue: label,
+          });
           if (options.length === 0) {
             return (
               <p key={label} role="alert" className="ft-text-danger">
-                請補上{zh}
+                {t("draft.missingField", { field: fieldLabel })}
               </p>
             );
           }
           return (
             <div key={label} style={{ marginTop: "var(--ft-space-3)" }}>
               <AppSelect
-                aria-label={`選擇${zh}`}
+                aria-label={t("draft.selectField", { field: fieldLabel })}
                 value=""
-                placeholder={`選擇${zh}`}
+                placeholder={t("draft.selectField", { field: fieldLabel })}
                 disabled={busy || expired}
                 options={options}
                 onChange={(id) => {
@@ -808,10 +831,10 @@ function ChatDraftCardInner({
           className="ft-text-muted"
           style={{ display: "block", marginTop: "var(--ft-space-3)" }}
         >
-          數量
+          {t("draft.quantityLabel")}
           <input
             className="ark-input"
-            aria-label="草稿數量"
+            aria-label={t("draft.quantityAria")}
             value={quantityValue}
             disabled={busy || expired}
             onFocus={() => {
@@ -844,10 +867,10 @@ function ChatDraftCardInner({
           className="ft-text-muted"
           style={{ display: "block", marginTop: "var(--ft-space-3)" }}
         >
-          再投資股數
+          {t("draft.reinvestLabel")}
           <input
             className="ark-input"
-            aria-label="草稿再投資股數"
+            aria-label={t("draft.reinvestAria")}
             value={reinvestValue}
             disabled={busy || expired}
             onFocus={() => {
@@ -884,9 +907,9 @@ function ChatDraftCardInner({
       {local.kind === "portfolio_capital" ? (
         <div style={{ marginTop: "var(--ft-space-3)" }}>
           <AppSelect
-            aria-label="資本類型"
+            aria-label={t("draft.capitalKindAria")}
             value={String(local.fields.capital_kind || "contribute")}
-            options={CAPITAL_KIND_OPTIONS}
+            options={capitalKindOptions}
             disabled={busy || expired}
             onChange={(value) => {
               if (value && value !== local.fields.capital_kind) {
@@ -900,10 +923,10 @@ function ChatDraftCardInner({
         className="ft-text-muted"
         style={{ display: "block", marginTop: "var(--ft-space-3)" }}
       >
-        金額
+        {t("draft.amountLabel")}
         <input
           className="ark-input"
-          aria-label="草稿金額"
+          aria-label={t("draft.amountAria")}
           value={amountField}
           disabled={busy || expired}
           onFocus={() => {
@@ -953,7 +976,11 @@ function ChatDraftCardInner({
             minWidth: "var(--ft-touch-min)",
           }}
         >
-          {busy ? "入帳中…" : patching ? "同步中…" : "確認入帳"}
+          {busy
+            ? t("draft.confirming")
+            : patching
+              ? t("draft.syncing")
+              : t("draft.confirm")}
         </button>
         <button
           type="button"
@@ -965,7 +992,7 @@ function ChatDraftCardInner({
             minWidth: "var(--ft-touch-min)",
           }}
         >
-          {expired ? "關閉" : "取消"}
+          {expired ? t("draft.close") : t("draft.cancel")}
         </button>
       </div>
     </section>
@@ -984,11 +1011,12 @@ export function ChatDraftResultLink({
   viewPath: string;
   onNavigate: () => void;
 }) {
+  const { t } = useTranslation("chat");
   return (
     <p style={{ marginTop: "var(--ft-space-3)" }}>
-      已入帳。
+      {t("draft.settled")}
       <Link to={viewPath} onClick={onNavigate}>
-        查看這筆紀錄
+        {t("draft.viewEntry")}
       </Link>
     </p>
   );

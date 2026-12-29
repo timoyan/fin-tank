@@ -1,0 +1,152 @@
+{
+  "consent": {
+    "pageTitle": "授權代理存取 - Fin Tank",
+    "heading": "授權代理存取",
+    "subtitle": "帳號 {{email}} 即將授權下列應用程式存取 fin-tank。",
+    "signInPrompt": "請先登入以授權代理…",
+    "goToSignIn": "前往登入",
+    "cannotAuthorize": "無法授權",
+    "missingParams": "缺少 client_id、redirect_uri 或 code_challenge。",
+    "invalidRedirect": "（無效 redirect）",
+    "appLabel": "應用程式",
+    "callbackHostLabel": "回呼主機",
+    "reconsentBanner": "此應用程式已有有效授權。同意後會保留既有權限並合併新勾選的權限；資源限縮將套用下方最新設定。拒絕則維持既有授權不變。",
+    "permissionsTitle": "請求權限",
+    "permissionsHint": "預設僅開啟唯讀權限，其他寫入與共享帳本權限需由您手動勾選。",
+    "badges": {
+      "required": "必選",
+      "granted": "已授權",
+      "new": "新請求"
+    },
+    "scopes": {
+      "financeRead": "讀取財務資料（finance:read）— 預設開啟",
+      "txCreate": "建立個人收支／轉帳（finance:transactions:create）",
+      "categoriesCreate": "建立個人科目與群組（finance:categories:create）",
+      "ledgersRead": "讀取我參與的共享帳本",
+      "ledgerExpenses": "在我有權限的共享帳本新增一筆"
+    },
+    "summary": {
+      "selectedScopes": "已選 {{count}} 項權限",
+      "restrictedFundings": "限縮 {{count}} 個水箱",
+      "unrestrictedFundings": "不限水箱",
+      "restrictedLedgers": "限縮 {{count}} 本帳本"
+    },
+    "actions": {
+      "deny": "拒絕",
+      "approve": "同意",
+      "processing": "處理中…"
+    },
+    "errors": {
+      "missingRedirect": "未取得 redirect",
+      "failed": "授權失敗"
+    }
+  },
+  "resources": {
+    "title": "資源存取範圍（選填）",
+    "hint": "預設不限制；若勾選「限縮為指定資源」，此代理僅能存取所選水箱或共享帳本。",
+    "tanksLegend": "個人水箱",
+    "restrictTanks": "限縮為指定水箱（{{detail}}）",
+    "selectedCountTanks": "{{count}} 個已選",
+    "all": "全部",
+    "counterTanks": "已選 {{selected}} / {{total}} 個",
+    "selectAll": "全選",
+    "clear": "清除",
+    "filterTanksPlaceholder": "篩選水箱或銀行…",
+    "filterTanksAria": "篩選水箱或銀行",
+    "noMatchingTanks": "找不到符合「{{query}}」的水箱",
+    "emptyTanksWarn": "未選取任何水箱（此代理將無法存取任何水箱）",
+    "ledgersLegend": "共享帳本",
+    "restrictLedgers": "限縮為指定帳本（{{detail}}）",
+    "selectedCountLedgers": "{{count}} 本已選",
+    "counterLedgers": "已選 {{selected}} / {{total}} 本",
+    "filterLedgersPlaceholder": "篩選共享帳本…",
+    "filterLedgersAria": "篩選共享帳本",
+    "noMatchingLedgers": "找不到符合「{{query}}」的共享帳本",
+    "emptyLedgersWarn": "未選取任何帳本（此代理將無法存取任何共享帳本）"
+  },
+  "grants": {
+    "intro": "已授權的 AI 代理／MCP 客戶端。撤銷後其 access／refresh token 立刻失效。",
+    "revokeAll": "撤銷全部 Agent",
+    "revoking": "撤銷中…",
+    "empty": "目前沒有有效的代理授權。",
+    "noScope": "（無 scope）",
+    "tanksLabel": "水箱：",
+    "ledgersLabel": "共享帳本：",
+    "noneBlockedAll": "無（禁止全部）",
+    "unrestricted": "資源範圍：全部可用資源（不限縮）",
+    "revoke": "撤銷",
+    "processing": "處理中…",
+    "revoked": "已撤銷",
+    "revokedAllCount": "已撤銷全部 {{count}} 個代理授權。",
+    "confirmRevoke": "撤銷「{{name}}」的授權？該代理將立刻無法存取。",
+    "confirmRevokeAll": "撤銷全部 AI 代理／MCP 授權？所有外部代理將立刻無法存取。",
+    "stepUpRequired": "請先重新驗證身份後再撤銷全部代理。",
+    "stepUpDescription": "撤銷全部 AI/MCP Agent 授權屬於高風險操作，請先重新驗證身份（驗證後 10 分鐘內有效）。",
+    "listSeparator": "、",
+    "errors": {
+      "loadFailed": "無法載入授權列表",
+      "revokeFailed": "撤銷失敗",
+      "revokeAllFailed": "撤銷全部失敗"
+    }
+  },
+  "audit": {
+    "title": "授權與代理活動紀錄",
+    "intro": "系統保留最近 90 天內的外部代理寫入與授權拒絕紀錄，顯示最新 50 筆（不記錄常規唯讀查詢）。",
+    "refresh": "重新整理",
+    "loading": "載入中…",
+    "error": "無法載入授權活動紀錄。",
+    "empty": "尚無授權與代理活動紀錄。",
+    "emptyFiltered": "沒有符合篩選條件的紀錄。",
+    "decisionFilterAria": "決策篩選",
+    "grantFilterAria": "依代理篩選",
+    "allAgents": "所有代理",
+    "revokedSuffix": "（已撤銷）",
+    "denyReasonPrefix": "拒絕原因：",
+    "resourceWithLabel": "{{type}}：{{label}}",
+    "decisions": {
+      "all": "全部",
+      "deny": "僅拒絕",
+      "allow": "僅允許",
+      "allowBadge": "允許",
+      "denyBadge": "拒絕"
+    },
+    "capabilities": {
+      "personal.read": "讀取個人帳務",
+      "personal.tx.write": "新增個人交易",
+      "personal.tx.update": "修改個人交易",
+      "personal.categories.write": "新增個人科目／群組",
+      "ledger.read": "讀取共享帳本",
+      "ledger.expense.write": "新增共享帳本支出",
+      "portfolio.read": "讀取投資組合",
+      "shared.write": "修改共享資料",
+      "shared.invite.manage": "管理共享邀請",
+      "account.session": "管理帳號登入狀態",
+      "account.export": "匯出帳號資料",
+      "agent.grant.manage": "管理外部代理授權"
+    },
+    "denyReasons": {
+      "principal_not_allowed": "此連線身份不允許執行此操作",
+      "missing_capability": "授權範圍未包含此權限",
+      "not_owner": "僅擁有者可執行此操作",
+      "not_member": "非此共享資源成員",
+      "container_closed": "共享帳本或投資簿已關閉",
+      "sharing_paused": "已暫停共享",
+      "forbidden_role": "目前角色權限不足",
+      "external_agent_disabled": "已停用外部代理存取",
+      "resource_constrained": "超出此授權限縮的資源範圍"
+    },
+    "principalKinds": {
+      "user_session": "使用者登入連線",
+      "oauth_grant": "外部代理授權",
+      "invite_token": "邀請連結",
+      "internal": "系統排程"
+    },
+    "resourceTypes": {
+      "personal": "個人水箱",
+      "ledger": "共享帳本",
+      "portfolio_book": "共享投資簿",
+      "account": "帳號設定",
+      "capability_only": "功能操作"
+    }
+  }
+}

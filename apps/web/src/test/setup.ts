@@ -3,10 +3,12 @@ import { initReactI18next } from "react-i18next";
 import { beforeEach } from "vitest";
 import { i18n } from "@/shared/i18n";
 import enAuth from "@/shared/i18n/locales/en/auth.json";
+import enChat from "@/shared/i18n/locales/en/chat.json";
 import enCommon from "@/shared/i18n/locales/en/common.json";
 import enDashboard from "@/shared/i18n/locales/en/dashboard.json";
 import enLedger from "@/shared/i18n/locales/en/ledger.json";
 import enLoans from "@/shared/i18n/locales/en/loans.json";
+import enOauth from "@/shared/i18n/locales/en/oauth.json";
 import enPortfolio from "@/shared/i18n/locales/en/portfolio.json";
 import enPortfolioBooks from "@/shared/i18n/locales/en/portfolioBooks.json";
 import enReport from "@/shared/i18n/locales/en/report.json";
@@ -17,10 +19,12 @@ import enShell from "@/shared/i18n/locales/en/shell.json";
 import enTanks from "@/shared/i18n/locales/en/tanks.json";
 import enTools from "@/shared/i18n/locales/en/tools.json";
 import zhTwAuth from "@/shared/i18n/locales/zh-TW/auth.json";
+import zhTwChat from "@/shared/i18n/locales/zh-TW/chat.json";
 import zhTwCommon from "@/shared/i18n/locales/zh-TW/common.json";
 import zhTwDashboard from "@/shared/i18n/locales/zh-TW/dashboard.json";
 import zhTwLedger from "@/shared/i18n/locales/zh-TW/ledger.json";
 import zhTwLoans from "@/shared/i18n/locales/zh-TW/loans.json";
+import zhTwOauth from "@/shared/i18n/locales/zh-TW/oauth.json";
 import zhTwPortfolio from "@/shared/i18n/locales/zh-TW/portfolio.json";
 import zhTwPortfolioBooks from "@/shared/i18n/locales/zh-TW/portfolioBooks.json";
 import zhTwReport from "@/shared/i18n/locales/zh-TW/report.json";
@@ -55,6 +59,8 @@ if (!i18n.isInitialized) {
       "tools",
       "share",
       "portfolioBooks",
+      "chat",
+      "oauth",
     ],
     initAsync: false,
     resources: {
@@ -73,6 +79,8 @@ if (!i18n.isInitialized) {
         tools: enTools,
         share: enShare,
         portfolioBooks: enPortfolioBooks,
+        chat: enChat,
+        oauth: enOauth,
       },
       "zh-TW": {
         common: zhTwCommon,
@@ -89,6 +97,8 @@ if (!i18n.isInitialized) {
         tools: zhTwTools,
         share: zhTwShare,
         portfolioBooks: zhTwPortfolioBooks,
+        chat: zhTwChat,
+        oauth: zhTwOauth,
       },
     },
     interpolation: { escapeValue: false },

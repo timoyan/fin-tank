@@ -1,4 +1,5 @@
 import { HTTPError } from "ky";
+import { resolveApiErrorMessage } from "./apiErrorCode";
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -43,12 +44,14 @@ export async function readHttpErrorJson<
   }
 }
 
-/** Parse ky HTTPError JSON `error` or rethrow / wrap with fallback. */
+/** Parse ky HTTPError JSON `code` / `error` or rethrow / wrap with fallback. */
 export async function apiErr(err: unknown, fallback: string): Promise<never> {
   if (err instanceof HTTPError) {
-    const body = await readHttpErrorJson<{ error?: unknown }>(err);
-    if (typeof body?.error === "string" && body.error.trim()) {
-      throw new Error(body.error);
+    const body = await readHttpErrorJson<{ error?: unknown; code?: unknown }>(
+      err,
+    );
+    if (body) {
+      throw new Error(resolveApiErrorMessage(body, fallback));
     }
   }
   throw err instanceof Error ? err : new Error(fallback);

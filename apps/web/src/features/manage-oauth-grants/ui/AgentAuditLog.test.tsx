@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -6,6 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/shared/i18n";
 import type {
   AuthzAuditEventItem,
   OAuthGrantListItem,
@@ -183,5 +185,28 @@ describe("AgentAuditLog", () => {
       expect(screen.queryByTestId("agent-audit-event-aza_1")).toBeNull();
       expect(screen.getByTestId("agent-audit-event-aza_2")).toBeTruthy();
     });
+  });
+
+  it("renders audit log labels in English and updates live on language switch", async () => {
+    await act(async () => {
+      await i18n.changeLanguage("en");
+    });
+    fetchAuthzAuditEventsMock.mockResolvedValueOnce(eventsFixture);
+
+    render(<AgentAuditLog grants={grantsFixture} />);
+
+    expect(
+      await screen.findByText("Create personal transaction"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Allowed")).toBeInTheDocument();
+    expect(screen.getByText("Denied")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Outside the resource scope granted to this agent/),
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      await i18n.changeLanguage("zh-TW");
+    });
+    expect(screen.getByText("新增個人交易")).toBeInTheDocument();
   });
 });

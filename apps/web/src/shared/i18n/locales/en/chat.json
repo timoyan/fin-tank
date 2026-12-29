@@ -1,0 +1,179 @@
+{
+  "title": "Chat",
+  "resizeAria": "Drag to resize",
+  "newChat": "New chat",
+  "restoreSize": "Restore default size",
+  "maximize": "Maximize",
+  "close": "Close",
+  "scrollToBottom": "Scroll to bottom",
+  "status": {
+    "idle": "Ready",
+    "streaming": "Streaming",
+    "done": "Done",
+    "stopped": "Stopped",
+    "emptyStream": "Empty stream",
+    "endedWithoutDone": "Stream ended unexpectedly",
+    "interrupted": "Stream interrupted"
+  },
+  "quickPrompts": {
+    "intro": "Hi! Ask naturally about cashflow, tanks, investments, dividends, loans, or retirement—or say \"lunch 120\" to draft an entry before confirming:",
+    "items": {
+      "month-cashflow": {
+        "label": "This month",
+        "prompt": "What are my everyday income, expenses, and largest spend this month?"
+      },
+      "net-worth": {
+        "label": "Net worth & tanks",
+        "prompt": "What is my current net worth and balance of each tank?"
+      },
+      "dividend-year": {
+        "label": "Dividends this year",
+        "prompt": "How much in dividends have I received this year? List the main instruments."
+      },
+      "portfolio": {
+        "label": "Portfolio holdings",
+        "prompt": "How are my personal investment holdings and unrealized P&L?"
+      },
+      "loans": {
+        "label": "Loan balances",
+        "prompt": "What are my active loan balances and interest rates?"
+      },
+      "retirement": {
+        "label": "Retirement progress",
+        "prompt": "What is my current retirement plan progress and achievement rate?"
+      },
+      "colloquial-spend": {
+        "label": "Am I overspending?",
+        "prompt": "Am I spending more than usual this month?"
+      }
+    }
+  },
+  "composer": {
+    "fileInputAria": "Choose image file",
+    "compressing": "Processing image…",
+    "previewAlt": "Pending image preview",
+    "pastedImageName": "Pasted image",
+    "removeImageAria": "Remove image",
+    "attachImageAria": "Attach image",
+    "inputAria": "Message for the assistant",
+    "send": "Send",
+    "stop": "Stop",
+    "multiFileNotice": "Only one image can be attached per message; the first image was selected.",
+    "unsupportedMime": "Only JPEG, PNG, or WebP images are supported",
+    "readError": "Unable to read this image. Please make sure the file is not corrupted."
+  },
+  "imageErrors": {
+    "unsupportedBrowser": "Your browser does not support image processing. Please try another device.",
+    "unsupportedMime": "Only JPEG, PNG, or WebP images are supported",
+    "invalidData": "Invalid image data",
+    "readError": "Unable to read this image. Please make sure the file is not corrupted.",
+    "compressFailed": "Unable to compress this image. Please try a different image.",
+    "tooLarge": "Image still exceeds 1.5 MB after compression. Please crop it or choose a smaller image."
+  },
+  "message": {
+    "roleUser": "You",
+    "roleAssistant": "Assistant",
+    "attachedImage": "Image attached",
+    "thinking": "Thinking",
+    "interrupted": "Interrupted",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyAria": "Copy reply",
+    "copiedAria": "Copied",
+    "regenerate": "Regenerate",
+    "draftCancelled": "Cancelled. Nothing was posted.",
+    "priorImagePlaceholder": "[User attached an image]"
+  },
+  "draft": {
+    "ariaLabel": "Finance event draft",
+    "pendingTitle": "Pending confirmation: {{kind}}",
+    "hint": "Nothing is posted until you confirm. The date defaults to today.",
+    "expired": "This draft has expired. Please close it and ask again.",
+    "ledgerHint": "Paid by you and split in full",
+    "dateLabel": "Date",
+    "dateAria": "Draft date",
+    "descriptionLabel": "Description",
+    "descriptionAria": "Draft description",
+    "cashFlowAria": "Type",
+    "capitalKindAria": "Capital type",
+    "quantityLabel": "Quantity",
+    "quantityAria": "Draft quantity",
+    "reinvestLabel": "Reinvested shares",
+    "reinvestAria": "Draft reinvested shares",
+    "amountLabel": "Amount",
+    "amountAria": "Draft amount",
+    "missingField": "Please provide {{field}}",
+    "selectField": "Select {{field}}",
+    "confirm": "Confirm & post",
+    "confirming": "Posting…",
+    "syncing": "Syncing…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "patchError": "Failed to update draft",
+    "confirmError": "Failed to confirm draft",
+    "cancelError": "Failed to cancel draft",
+    "networkError": "Network error. Please try again.",
+    "settled": "Posted. ",
+    "viewEntry": "View entry",
+    "kinds": {
+      "personal_cash": "Personal transaction",
+      "personal_transfer": "Transfer",
+      "bank_bill_pay": "Card bill payment",
+      "personal_invest_buy": "Personal buy",
+      "personal_invest_sell": "Personal sell",
+      "personal_dividend_cash": "Cash dividend",
+      "personal_dividend_drip": "Dividend reinvestment",
+      "ledger_expense": "Shared ledger expense",
+      "ledger_income": "Shared ledger income",
+      "portfolio_capital": "Portfolio book capital",
+      "loan_payoff": "Early loan payoff"
+    },
+    "fields": {
+      "date": "Date",
+      "amount": "Amount",
+      "principal": "Principal",
+      "cash_flow": "Type",
+      "tank_name": "Tank",
+      "dest_tank_name": "Destination tank",
+      "category_name": "Category",
+      "realized_category_name": "Realized P&L category",
+      "description": "Description",
+      "instrument_name": "Instrument",
+      "quantity": "Quantity",
+      "reinvest_quantity": "Reinvested shares",
+      "fee": "Fee",
+      "ledger_name": "Shared ledger",
+      "book_name": "Portfolio book",
+      "loan_name": "Loan",
+      "bank_name": "Bank",
+      "bill_year_month": "Statement month",
+      "capital_kind": "Capital type"
+    },
+    "missing": {
+      "amount": "amount",
+      "tank": "tank",
+      "category": "category",
+      "instrument": "instrument",
+      "quantity": "quantity",
+      "reinvest_quantity": "reinvested shares",
+      "source": "source tank",
+      "dest": "destination tank",
+      "ledger": "shared ledger",
+      "book": "portfolio book",
+      "loan": "loan",
+      "bank": "bank",
+      "unsupported": "unsupported event",
+      "realized_category": "realized P&L category",
+      "capital_kind": "capital type"
+    },
+    "capitalKinds": {
+      "contribute": "Contribute",
+      "withdraw": "Withdraw",
+      "pnl": "P&L"
+    },
+    "cashFlows": {
+      "expense": "Expense",
+      "income": "Income"
+    }
+  }
+}

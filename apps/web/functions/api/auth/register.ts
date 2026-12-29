@@ -17,6 +17,7 @@ import {
   sendVerificationEmail,
   verifyLinkForRequest,
 } from "#fn/emailVerification";
+import { resolveRequestLocale } from "#fn/locale";
 import {
   checkRegistrationInviteIsValid,
   consumeRegistrationInvite,
@@ -60,44 +61,49 @@ async function bootstrapUserDefaults(db: D1Database, userId: string) {
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   const { env, request } = context;
+  const locale = resolveRequestLocale(request);
   let raw: unknown;
   try {
     raw = await request.json();
   } catch {
-    return jsonError("Invalid JSON", 400);
+    return jsonError("Invalid JSON", 400, "invalid_json");
   }
 
   const parsed = safeParseSchema(AuthRegisterBodySchema, raw, "Invalid body");
   if (!parsed.ok) {
-    return jsonError(parsed.message, 400);
+    return jsonError(parsed.message, 400, "invalid_body");
   }
   const body = parsed.data;
 
   const mode = parseRegisterMode(env.REGISTER_MODE);
   if (mode === "closed") {
-    return jsonError("Registration is closed", 403);
+    return jsonError("Registration is closed", 403, "registration_closed");
   }
 
   const email = normalizeEmail(body.email || "");
   const password = body.password || "";
   const nicknameRaw = (body.nickname || "").trim();
   if (!email?.includes("@")) {
-    return jsonError("Valid email required", 400);
+    return jsonError("Valid email required", 400, "email_required");
   }
   if (password.length < 8) {
-    return jsonError("Password must be at least 8 characters", 400);
+    return jsonError(
+      "Password must be at least 8 characters",
+      400,
+      "password_too_short",
+    );
   }
   if (!nicknameRaw) {
-    return jsonError("Nickname required", 400);
+    return jsonError("Nickname required", 400, "nickname_required");
   }
   if (nicknameRaw.length > 32) {
-    return jsonError("Nickname too long", 400);
+    return jsonError("Nickname too long", 400, "nickname_too_long");
   }
   const nickname = normalizeNickname(nicknameRaw, email);
 
   const allowed = await authAttemptAllowed(env.DB, "register", request, email);
   if (!allowed) {
-    return jsonError(AUTH_RATE_LIMIT_MESSAGE, 429);
+    return jsonError(AUTH_RATE_LIMIT_MESSAGE, 429, "rate_limited");
   }
 
   // 1. Verify invite BEFORE checking email existence to prevent enumeration
@@ -115,7 +121,11 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         body.invite_token || "",
       );
       if (!valid) {
-        return jsonError("Invite invalid or already used", 403);
+        return jsonError(
+          "Invite invalid or already used",
+          403,
+          "invite_invalid",
+        );
       }
       needsInviteConsumption = true;
     }
@@ -144,14 +154,14 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
           token,
           env.PUBLIC_APP_ORIGIN,
         );
-        await sendVerificationEmail(env, email, link);
+        await sendVerificationEmail(env, email, link, locale);
       }
       return jsonOk({ message: successMessage });
     }
 
     // Verified user already exists.
     // Send a separate email saying "Account exists" to prevent enumeration.
-    await sendAccountExistsEmail(env, email, env.PUBLIC_APP_ORIGIN);
+    await sendAccountExistsEmail(env, email, env.PUBLIC_APP_ORIGIN, locale);
     return jsonOk({ message: successMessage });
   }
 
@@ -165,7 +175,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       userId,
     );
     if (!consumed) {
-      return jsonError("Invite invalid or already used", 403);
+      return jsonError("Invite invalid or already used", 403, "invite_invalid");
     }
   }
 
@@ -186,7 +196,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       ).bind(userId, passwordHash, now),
     ]);
   } catch {
-    return jsonError("Registration failed", 500);
+    return jsonError("Registration failed", 500, "registration_failed");
   }
 
   await bootstrapUserDefaults(env.DB, userId);
@@ -194,7 +204,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   if (isTest) {
     const session = await issueSession(env.DB, userId, request);
     if (!session.ok) {
-      return jsonError("Registration failed", 500);
+      return jsonError("Registration failed", 500, "registration_failed");
     }
     return jsonOk(
       { user: { id: userId, email, nickname } },
@@ -206,7 +216,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   const token = await issueVerificationToken(env.DB, userId);
   if (token) {
     const link = verifyLinkForRequest(request, token, env.PUBLIC_APP_ORIGIN);
-    await sendVerificationEmail(env, email, link);
+    await sendVerificationEmail(env, email, link, locale);
   }
 
   // Do NOT create session for unverified users. Omit user id so this matches

@@ -577,18 +577,20 @@ describe("AiStreamPractice UI (143-chat-ai-enhancements)", () => {
     await waitFor(() => {
       expect(screen.getByText("已入帳。")).toBeInTheDocument();
     });
-    const settled = JSON.parse(
-      String(sessionStorage.getItem(threadKey("user-a"))),
-    ) as Array<{
-      draft?: { id?: string };
-      draftSettled?: { status?: string; viewPath?: string };
-    }>;
-    const keep = settled.find((turn) => turn.draft?.id === "draft-keep");
-    expect(keep?.draftSettled).toEqual({
-      status: "confirmed",
-      viewPath: "/personal?tx=tx-keep",
+    await waitFor(() => {
+      const settled = JSON.parse(
+        String(sessionStorage.getItem(threadKey("user-a"))),
+      ) as Array<{
+        draft?: { id?: string };
+        draftSettled?: { status?: string; viewPath?: string };
+      }>;
+      const keep = settled.find((turn) => turn.draft?.id === "draft-keep");
+      expect(keep?.draftSettled).toEqual({
+        status: "confirmed",
+        viewPath: "/personal?tx=tx-keep",
+      });
+      expect(settled.filter((turn) => turn.draftSettled).length).toBe(1);
     });
-    expect(settled.filter((turn) => turn.draftSettled).length).toBe(1);
   });
 
   it("keeps in-progress draft input after older turns are dropped", async () => {

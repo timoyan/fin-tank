@@ -12,11 +12,14 @@ import {
 } from "./session";
 import type { AuthEnv, UserSessionPrincipal } from "./types";
 
-function jsonError(message: string, status: number): Response {
-  return new Response(JSON.stringify({ error: message }), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
+function jsonError(message: string, status: number, code?: string): Response {
+  return new Response(
+    JSON.stringify(code ? { error: message, code } : { error: message }),
+    {
+      status,
+      headers: { "Content-Type": "application/json" },
+    },
+  );
 }
 
 export async function authenticate(
@@ -24,7 +27,7 @@ export async function authenticate(
   env: AuthEnv,
 ): Promise<UserSessionPrincipal | Response> {
   const token = sessionTokenFromCookie(request);
-  if (!token) return jsonError("Unauthorized", 401);
+  if (!token) return jsonError("Unauthorized", 401, "unauthorized");
 
   const tokenHash = await hashToken(token);
   const now = Date.now();
@@ -59,17 +62,17 @@ export async function authenticate(
       status: string;
     }>();
 
-  if (!row) return jsonError("Unauthorized", 401);
+  if (!row) return jsonError("Unauthorized", 401, "unauthorized");
 
   if (row.expires_at < now || row.idle_expires_at < now) {
     await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?")
       .bind(tokenHash)
       .run();
-    return jsonError("Session expired", 401);
+    return jsonError("Session expired", 401, "unauthorized");
   }
 
   if (row.status !== "active" || row.email_verified !== 1) {
-    return jsonError("Unauthorized", 401);
+    return jsonError("Unauthorized", 401, "unauthorized");
   }
 
   if (now - row.last_seen_at >= SESSION_TOUCH_INTERVAL_MS) {
