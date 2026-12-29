@@ -1,5 +1,7 @@
 # 💧 fin-tank ── 個人財務水箱、多幣別帳本與 AI 助理
 
+**繁體中文** | [English](README.en.md)
+
 **新人從這裡開始 → [docs/onboarding.md](docs/onboarding.md)**（約 60 分鐘：概念、資料流、目錄、本機、第一個改動）。
 
 `fin-tank` 是一款可自架於 **Cloudflare Pages + D1** 的個人與共享財務工作區。核心將傳統流水帳升級為以 **「水箱 (Tanks)」** 為核心的資金流向管理，結合交易流水、月度統計、投資持倉、貸款、排程補登、退休試算、共享帳本／投資簿、站內 AI「聊聊」助理，以及 OAuth 2.1 + MCP 外部 AI 整合。
