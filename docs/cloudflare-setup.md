@@ -376,3 +376,73 @@ npx yarn deploy
 | Passkey registration fails on production domain | `WEBAUTHN_RP_ID` or `WEBAUTHN_EXPECTED_ORIGINS` unset | Set both vars to match the production hostname/origin (no trailing slash) and redeploy. |
 | Google login button does not appear | `OIDC_GOOGLE_CLIENT_ID` / `OIDC_GOOGLE_CLIENT_SECRET` not set on Pages | Set both secrets via `wrangler pages secret put` (takes effect on next deployment or immediately in Dashboard). |
 | `npx yarn deploy` deploys to wrong Pages project name | `apps/web/package.json` passes `--project-name=fin-tank` | Run `npx yarn build`, then inside `apps/web` run `node ../../scripts/wrangler-deploy.mjs pages --project-name=<your-name> --branch=main`. |
+
+---
+
+## 7. Multi-Machine Workflow (Backing Up & Restoring `wrangler.local.toml`)
+
+Because `wrangler.local.toml` files are gitignored, you need them on any machine you deploy from. (All Cloudflare Secrets such as `MAIL_SEND_SECRET`, `CRON_SECRET`, `OIDC_GOOGLE_*`, and `FINNHUB_API_KEY` live in Cloudflare's cloud and do **not** need to be re-entered on new machines.)
+
+A simple, zero-token-in-GitHub way to sync these local configs across machines is storing them in a **Bitwarden Secure Note** (works on the free tier — no file attachment add-on needed).
+
+### Backing Up to Bitwarden
+
+1. Bundle all existing `wrangler.local.toml` files directly to your clipboard (without printing them to terminal history):
+   - **Windows (PowerShell)**:
+     ```powershell
+     @("apps/web/wrangler.local.toml","apps/cron/wrangler.local.toml","apps/mail/wrangler.local.toml") |
+       Where-Object { Test-Path $_ } |
+       ForEach-Object { "=== $_ ===`n" + (Get-Content $_ -Raw) } |
+       Set-Clipboard
+     ```
+   - **macOS (`pbcopy`) / Linux (`xclip`)**:
+     ```bash
+     for f in apps/web/wrangler.local.toml apps/cron/wrangler.local.toml apps/mail/wrangler.local.toml; do
+       [ -f "$f" ] && printf '=== %s ===\n%s\n\n' "$f" "$(cat "$f")"
+     done | pbcopy   # on Linux, replace pbcopy with: xclip -selection clipboard
+     ```
+2. In Bitwarden, click **+ New Item → Secure Note**, name it `fin-tank — wrangler.local.toml`, paste into **Notes**, optionally enable **Master password re-prompt**, and save.
+3. Clear your clipboard afterward (e.g., PowerShell `Set-Clipboard -Value ""`).
+
+### Restoring on a New Machine
+
+After cloning the repo, running `npx yarn install`, and authenticating with `npx wrangler login`:
+
+#### Option A: Clipboard One-Liner (No CLI required)
+
+Copy the full `Notes` text from Bitwarden, then run from the repo root:
+
+- **Windows (PowerShell)**:
+  ```powershell
+  $raw = Get-Clipboard -Raw
+  [regex]::Matches($raw, '(?ms)^=== ([^\r\n]+) ===\r?\n(.*?)(?=(?:^=== [^\r\n]+ ===|\z))') | ForEach-Object {
+    $p = $_.Groups[1].Value.Trim()
+    [System.IO.File]::WriteAllText((Join-Path (Get-Location) $p), $_.Groups[2].Value.TrimEnd() + "`n", (New-Object System.Text.UTF8Encoding($false)))
+    "Restored $p"
+  }
+  ```
+- **macOS / Linux (`awk`)**:
+  ```bash
+  pbpaste | awk '
+    /^=== .* ===$/ {
+      if (out) close(out)
+      out = substr($0, 5, length($0) - 8)
+      print "Restored " out > "/dev/stderr"
+      next
+    }
+    out { print > out }
+  '
+  ```
+
+#### Option B: Bitwarden CLI (`bw`)
+
+```bash
+# Install once: winget install Bitwarden.CLI  (or: brew install bitwarden-cli / npm i -g @bitwarden/cli)
+bw login
+# PowerShell: $env:BW_SESSION = (bw unlock --raw)
+# bash/zsh:   export BW_SESSION="$(bw unlock --raw)"
+
+bw get notes "fin-tank — wrangler.local.toml"
+```
+
+Pipe the output into the restore script above (or paste each section into its matching `wrangler.local.toml`), then deploy normally with `npx yarn deploy`.
