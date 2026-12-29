@@ -1,5 +1,8 @@
+import type { TFunction } from "i18next";
 import type React from "react";
+import { useTranslation } from "react-i18next";
 import { PersonalCategorySelect } from "@/entities/category";
+import { i18n } from "@/shared/i18n";
 import { isLiabilityClassification } from "@/shared/model/finance/tankTypes";
 import type { Tank, TankTypeDefinition } from "@/shared/model/finance/types";
 import AppSelect from "@/shared/ui/AppSelect";
@@ -73,6 +76,7 @@ export function TransactionDrawerForm({
   newTxAmount,
   setNewTxAmount,
 }: TransactionDrawerFormProps) {
+  const { t } = useTranslation("ledger");
   const sourceOptionCount = sourceFundingGroups.reduce(
     (n, g) => n + g.options.length,
     0,
@@ -122,7 +126,7 @@ export function TransactionDrawerForm({
               color: isEditing ? "var(--ft-warning)" : "var(--ft-accent)",
             }}
           >
-            {isEditing ? "✏️ 修正明細" : "✨ 新增明細"}
+            {isEditing ? t("drawer.editDetail") : t("drawer.newDetail")}
           </div>
           {!isEditing ? (
             <label
@@ -140,7 +144,7 @@ export function TransactionDrawerForm({
                 checked={isTransferMode}
                 onChange={(e) => setIsTransferMode(e.target.checked)}
               />
-              轉帳模式（資產搬家，不計入試算表）
+              {t("drawer.transferMode")}
             </label>
           ) : (
             <button
@@ -156,7 +160,7 @@ export function TransactionDrawerForm({
                 cursor: "pointer",
               }}
             >
-              取消修正
+              {t("drawer.cancelEdit")}
             </button>
           )}
         </div>
@@ -164,25 +168,25 @@ export function TransactionDrawerForm({
           value={newTxDate}
           onChange={setNewTxDate}
           required
-          aria-label="交易日期"
+          aria-label={t("drawer.dateAria")}
         />
         {allowPickCategory && !isTransferMode && (
           <PersonalCategorySelect
             mode="payment"
             value={categoryId || ""}
             onChange={(v) => onCategoryChange?.(v)}
-            placeholder="請選擇科目"
+            placeholder={t("drawer.pickCategory")}
             required
-            aria-label="記帳科目"
+            aria-label={t("drawer.categoryAria")}
           />
         )}
         <input
           type="text"
-          placeholder="備註說明..."
+          placeholder={t("drawer.descriptionPlaceholder")}
           value={newTxDesc}
           onChange={(e) => setNewTxDesc(e.target.value)}
           style={inputStyle}
-          aria-label="備註"
+          aria-label={t("drawer.descriptionAria")}
         />
         {setNewTxCurrency && (
           <div
@@ -194,12 +198,12 @@ export function TransactionDrawerForm({
               color: "var(--ft-text-muted)",
             }}
           >
-            <span>幣別（僅顯示同幣別帳戶）</span>
+            <span>{t("drawer.currencyLabel")}</span>
             <AppSelect
               value={newTxCurrency}
               onChange={handleCurrencyChange}
               options={currencyOptions}
-              aria-label="幣別"
+              aria-label={t("drawer.currencyAria")}
             />
           </div>
         )}
@@ -208,21 +212,21 @@ export function TransactionDrawerForm({
           onChange={setNewTxTankId}
           placeholder={
             sourceOptionCount === 0
-              ? `該幣別無可支付帳戶（${currencyCode}）`
+              ? t("drawer.noPayableForCurrency", { currency: currencyCode })
               : sourceTankPlaceholder
           }
           required
           groups={sourceFundingGroups}
-          aria-label="支付來源"
+          aria-label={t("drawer.sourceAria")}
         />
         {isTransferMode && (
           <AppSelect
             value={newTxDestTankId}
             onChange={setNewTxDestTankId}
-            placeholder="請選擇轉入帳戶（同幣別、非信用卡）"
+            placeholder={t("drawer.destPlaceholder")}
             required
             groups={destFundingGroups}
-            aria-label="轉入帳戶"
+            aria-label={t("drawer.destAria")}
           />
         )}
         <div
@@ -235,7 +239,7 @@ export function TransactionDrawerForm({
           <input
             type="number"
             step="0.01"
-            placeholder="金額 (正數)"
+            placeholder={t("drawer.amountPlaceholder")}
             value={newTxAmount}
             onChange={(e) => setNewTxAmount(e.target.value)}
             style={inputStyle}
@@ -258,7 +262,7 @@ export function TransactionDrawerForm({
               boxSizing: "border-box",
             }}
           >
-            {isEditing ? "更新" : "儲存"}
+            {isEditing ? t("drawer.update") : t("drawer.save")}
           </button>
         </div>
       </form>
@@ -270,12 +274,23 @@ export function resolveSourceTankPlaceholder(opts: {
   isTransferMode: boolean;
   categoryType?: string;
   selectedIsLiability: boolean;
+  t?: TFunction<"ledger">;
 }): string {
-  const { isTransferMode, categoryType, selectedIsLiability } = opts;
-  if (isTransferMode) return "請選擇轉出帳戶";
-  if (categoryType === "income") return "請選擇入帳資產帳戶";
-  if (selectedIsLiability) return "請選擇負債帳戶";
-  return "請選擇扣款資產帳戶";
+  const { isTransferMode, categoryType, selectedIsLiability, t } = opts;
+  const tr =
+    t ??
+    ((key: string, defaultValue: string) =>
+      i18n.t(key, { ns: "ledger", defaultValue }));
+  if (isTransferMode) {
+    return tr("drawer.placeholders.transferSource", "請選擇轉出帳戶");
+  }
+  if (categoryType === "income") {
+    return tr("drawer.placeholders.incomeSource", "請選擇入帳資產帳戶");
+  }
+  if (selectedIsLiability) {
+    return tr("drawer.placeholders.liabilitySource", "請選擇負債帳戶");
+  }
+  return tr("drawer.placeholders.expenseSource", "請選擇扣款資產帳戶");
 }
 
 export function tanksMatchingCurrency(tanks: Tank[], currencyCode: string) {

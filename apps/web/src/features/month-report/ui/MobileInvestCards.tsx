@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
+import { formatMonthShortLabel } from "../lib/cashflowChartData";
 import type { PersonalInvestMonthRow } from "../lib/personalInvestMonthStats";
 
 export interface MobileInvestCardsProps {
@@ -30,6 +32,7 @@ export default function MobileInvestCards({
   netTotalsByCurrency,
   initialMonth,
 }: MobileInvestCardsProps) {
+  const { t } = useTranslation("report");
   // 決定初始選中月份
   const defaultSelectedMonth = useMemo(() => {
     if (initialMonth && months.includes(initialMonth)) {
@@ -151,7 +154,6 @@ export default function MobileInvestCards({
         }}
       >
         {months.map((m) => {
-          const mNum = Number.parseInt(m.split(".")[1], 10);
           const isSelected = m === activeMonth;
           return (
             <button
@@ -180,7 +182,7 @@ export default function MobileInvestCards({
                 scrollMargin: "0 16px",
               }}
             >
-              {mNum}月
+              {formatMonthShortLabel(m)}
             </button>
           );
         })}
@@ -207,7 +209,7 @@ export default function MobileInvestCards({
           }}
         >
           <span style={{ fontSize: "0.85rem", color: "var(--ft-text-faint)" }}>
-            當月個人投資買賣總覽
+            {t("invest.mobileTitle")}
           </span>
         </div>
 
@@ -231,9 +233,9 @@ export default function MobileInvestCards({
               gap: "0.75rem",
             }}
           >
-            {currencyTotals.map((t) => (
+            {currencyTotals.map((ct) => (
               <div
-                key={t.currency}
+                key={ct.currency}
                 style={{
                   display: "flex",
                   flexDirection: "column",
@@ -254,23 +256,23 @@ export default function MobileInvestCards({
                       color: "var(--ft-text-secondary)",
                     }}
                   >
-                    淨投入 ({t.currency})
+                    {t("invest.netInvest", { currency: ct.currency })}
                   </span>
                   <span
-                    data-testid={`invest-summary-net-${t.currency}`}
+                    data-testid={`invest-summary-net-${ct.currency}`}
                     style={{
                       fontSize: "1.2rem",
                       fontWeight: 800,
                       fontVariantNumeric: "tabular-nums",
                       color:
-                        t.net > 0
+                        ct.net > 0
                           ? "var(--ft-danger-rose)"
-                          : t.net < 0
+                          : ct.net < 0
                             ? "var(--ft-success)"
                             : "var(--ft-text-faint)",
                     }}
                   >
-                    {formatSignedMoney(t.net, t.currency)}
+                    {formatSignedMoney(ct.net, ct.currency)}
                   </span>
                 </div>
                 <div
@@ -283,33 +285,33 @@ export default function MobileInvestCards({
                   }}
                 >
                   <span>
-                    總買入：
+                    {t("invest.totalBuy", { currency: ct.currency })}：
                     <strong
-                      data-testid={`invest-summary-total-${t.currency}`}
+                      data-testid={`invest-summary-total-${ct.currency}`}
                       style={{
                         color:
-                          t.buy > 0
+                          ct.buy > 0
                             ? "var(--ft-danger-rose)"
                             : "var(--ft-text-faint)",
                         fontVariantNumeric: "tabular-nums",
                       }}
                     >
-                      {formatMoney(t.buy, t.currency)}
+                      {formatMoney(ct.buy, ct.currency)}
                     </strong>
                   </span>
                   <span>
-                    總賣出：
+                    {t("invest.totalSell", { currency: ct.currency })}：
                     <strong
-                      data-testid={`invest-summary-sell-${t.currency}`}
+                      data-testid={`invest-summary-sell-${ct.currency}`}
                       style={{
                         color:
-                          t.sell > 0
+                          ct.sell > 0
                             ? "var(--ft-success)"
                             : "var(--ft-text-faint)",
                         fontVariantNumeric: "tabular-nums",
                       }}
                     >
-                      {formatMoney(t.sell, t.currency)}
+                      {formatMoney(ct.sell, ct.currency)}
                     </strong>
                   </span>
                 </div>
@@ -342,7 +344,7 @@ export default function MobileInvestCards({
               color: "var(--ft-text-secondary)",
             }}
           >
-            標的明細
+            {t("invest.mobileDetails")}
           </span>
 
           <button
@@ -368,7 +370,9 @@ export default function MobileInvestCards({
               transition: "all 0.15s ease",
             }}
           >
-            {showZeroAmount ? "顯示 0 項目" : "隱藏 0 項目"}
+            {showZeroAmount
+              ? t("mobileLedger.showZero")
+              : t("mobileLedger.hideZero")}
           </button>
         </div>
 
@@ -382,17 +386,24 @@ export default function MobileInvestCards({
               fontSize: "0.85rem",
             }}
           >
-            本月尚無任何個人投資買賣
+            {t("invest.mobileEmpty")}
           </div>
         ) : (
           displayItems.map((item) => {
             let detailText: string | null = null;
             if (item.buy > 0 && item.sell > 0) {
-              detailText = `買 ${formatMoney(item.buy, "TWD")} / 賣 ${formatMoney(item.sell, "TWD")}`;
+              detailText = t("invest.buySellPair", {
+                buy: formatMoney(item.buy, "TWD"),
+                sell: formatMoney(item.sell, "TWD"),
+              });
             } else if (item.sell > 0) {
-              detailText = `賣出 ${formatMoney(item.sell, "TWD")}`;
+              detailText = t("invest.sellShort", {
+                amount: formatMoney(item.sell, "TWD"),
+              });
             } else if (item.buy > 0) {
-              detailText = `買入 ${formatMoney(item.buy, "TWD")}`;
+              detailText = t("invest.buyShort", {
+                amount: formatMoney(item.buy, "TWD"),
+              });
             }
 
             return (

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { formatNumber } from "@/shared/i18n";
 import {
   type BillPaymentMonthSummary,
   calcBillPaymentMonthSummary,
@@ -21,6 +23,7 @@ export function BillPaymentStatsSection({
   banks,
   months,
 }: BillPaymentStatsSectionProps) {
+  const { t } = useTranslation("report");
   // 對每個月份呼叫計算邏輯
   const monthlySummaries: BillPaymentMonthSummary[] = months.map((m) => {
     // 轉 "YYYY.MM" -> "YYYY-MM"
@@ -40,7 +43,7 @@ export function BillPaymentStatsSection({
 
   const footerContent = (
     <tr style={MONTH_REPORT_FOOTER_ROW_STYLE}>
-      <td style={MONTH_REPORT_FOOTER_FIRST_COL_STYLE}>總計</td>
+      <td style={MONTH_REPORT_FOOTER_FIRST_COL_STYLE}>{t("bank.total")}</td>
       {monthlySummaries.map((s, idx) => (
         <td
           key={months[idx]}
@@ -52,7 +55,7 @@ export function BillPaymentStatsSection({
             fontWeight: 600,
           }}
         >
-          {s.grand_total > 0 ? s.grand_total.toLocaleString() : "-"}
+          {s.grand_total > 0 ? formatNumber(s.grand_total) : "-"}
         </td>
       ))}
     </tr>
@@ -60,17 +63,17 @@ export function BillPaymentStatsSection({
 
   return (
     <MonthReportTableLayout
-      description="個人銀行帳單×月繳費統計（不包含由交易流水發起的信用卡自動扣款）"
-      firstColumnLabel="銀行名稱"
+      description={t("bank.description")}
+      firstColumnLabel={t("bank.firstCol")}
       months={months}
       isEmpty={bankIdsArray.length === 0}
-      emptyMessage="此年份尚無銀行帳單繳費紀錄"
+      emptyMessage={t("bank.empty")}
       footer={footerContent}
       testId="month-report-bank-stats"
     >
       {bankIdsArray.map((bankId) => {
         const bank = banks.find((b) => b.id === bankId);
-        const bankName = bank ? bank.name : "未知銀行";
+        const bankName = bank ? bank.name : t("bank.unknownBank");
 
         return (
           <tr
@@ -99,7 +102,7 @@ export function BillPaymentStatsSection({
                       val > 0 ? "var(--ft-accent)" : "var(--ft-text-faint)",
                   }}
                 >
-                  {val > 0 ? val.toLocaleString() : "-"}
+                  {val > 0 ? formatNumber(val) : "-"}
                 </td>
               );
             })}

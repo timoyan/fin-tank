@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import { PersonalCategorySelect } from "@/entities/category";
 import {
   btnBase,
@@ -25,6 +26,7 @@ export function TransactionListFilters({
   onCategoryChange: (v: string) => void;
   onClear: () => void;
 }) {
+  const { t } = useTranslation("ledger");
   const fromId = useId();
   const toId = useId();
   const defaults = currentMonthFilterRange();
@@ -56,12 +58,12 @@ export function TransactionListFilters({
             maxWidth: "100%",
           }}
         >
-          起始日期
+          {t("filters.from")}
           <FilterDateField
             id={fromId}
             value={filterFrom}
             onChange={onFromChange}
-            aria-label="篩選起始日期"
+            aria-label={t("filters.fromAria")}
           />
         </label>
         <label
@@ -76,12 +78,12 @@ export function TransactionListFilters({
             maxWidth: "100%",
           }}
         >
-          結束日期
+          {t("filters.to")}
           <FilterDateField
             id={toId}
             value={filterTo}
             onChange={onToChange}
-            aria-label="篩選結束日期"
+            aria-label={t("filters.toAria")}
           />
         </label>
       </div>
@@ -106,14 +108,14 @@ export function TransactionListFilters({
             minWidth: 0,
           }}
         >
-          <span>科目</span>
+          <span>{t("filters.category")}</span>
           <PersonalCategorySelect
             mode="filter"
             value={filterCategoryId}
             onChange={onCategoryChange}
             allowedCategoryIds={listedCategoryIds}
-            placeholder="全部科目"
-            aria-label="篩選科目"
+            placeholder={t("filters.allCategories")}
+            aria-label={t("filters.categoryAria")}
           />
         </div>
         {showClear && (
@@ -128,7 +130,7 @@ export function TransactionListFilters({
               color: "var(--ft-text-muted)",
             }}
           >
-            清除篩選
+            {t("filters.clear")}
           </button>
         )}
       </div>

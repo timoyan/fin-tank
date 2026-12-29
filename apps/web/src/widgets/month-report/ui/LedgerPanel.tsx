@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { type CsvExportDataset, CsvExportSection } from "@/features/export-csv";
 import ExchangeRateDrawer from "@/features/manage-exchange-rates";
 import {
@@ -29,6 +30,7 @@ export default function LedgerPanel({
   variant = "page",
   onClose,
 }: LedgerPanelProps) {
+  const { t } = useTranslation("report");
   const workspace = useMonthReportWorkspace();
   const { reportYear, setReportYearOverride, exportCSV, rates } = workspace;
 
@@ -95,12 +97,12 @@ export default function LedgerPanel({
         >
           {(
             [
-              ["ledger", "收支"],
-              ["investment", "投資"],
-              ["dividend", "配息"],
-              ["net-worth", "資產"],
-              ["bank", "銀行"],
-              ["calendar", "日曆"],
+              ["ledger", t("tabs.ledger")],
+              ["investment", t("tabs.investment")],
+              ["dividend", t("tabs.dividend")],
+              ["net-worth", t("tabs.netWorth")],
+              ["bank", t("tabs.bank")],
+              ["calendar", t("tabs.calendar")],
             ] as const
           ).map(([tab, label]) => (
             <button
@@ -144,7 +146,7 @@ export default function LedgerPanel({
             whiteSpace: "nowrap",
           }}
         >
-          明細匯出
+          {t("drawer.quickExport")}
         </button>
       </div>
 
@@ -153,7 +155,7 @@ export default function LedgerPanel({
       <DialogShell
         open={isQuickExportOpen}
         onClose={() => setIsQuickExportOpen(false)}
-        ariaLabel="個人 CSV 明細匯出"
+        ariaLabel={t("drawer.quickExportTitle")}
         layer="dialog"
         contentStyle={{
           maxWidth: "480px",
@@ -180,12 +182,12 @@ export default function LedgerPanel({
               color: "var(--ft-text)",
             }}
           >
-            個人 CSV 明細匯出
+            {t("drawer.quickExportTitle")}
           </h3>
           <button
             type="button"
             className="ft-btn ft-btn--panel"
-            aria-label="關閉明細匯出"
+            aria-label={t("drawer.closeQuickExport")}
             onClick={() => setIsQuickExportOpen(false)}
             style={{ padding: "2px 10px", fontSize: "1rem" }}
           >
@@ -236,7 +238,7 @@ export default function LedgerPanel({
           ref={reportRef}
           role="dialog"
           aria-modal="true"
-          aria-label="統計"
+          aria-label={t("drawer.statsAria")}
           tabIndex={-1}
           style={{
             position: "fixed",

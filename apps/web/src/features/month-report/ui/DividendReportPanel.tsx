@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { displayMoney } from "@/shared/lib/displayMoney";
 import { useAmountsVisible } from "@/shared/lib/useAmountsVisible";
 import type { DividendYearStatsResponse } from "@/shared/lib/useYearStatsQuery";
@@ -35,6 +36,7 @@ export function DividendReportPanel({
   currentYear = new Date().getFullYear(),
   currentMonth = new Date().getMonth() + 1,
 }: DividendReportPanelProps) {
+  const { t } = useTranslation("report");
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const amountsVisible = useAmountsVisible();
 
@@ -74,7 +76,9 @@ export function DividendReportPanel({
   const payoutCount = stats.payout_count ?? 0;
   const isCold = loading && payoutCount === 0;
   if (isCold) {
-    return <PartialLoadBars rows={6} minHeight={280} label="載入配息統計…" />;
+    return (
+      <PartialLoadBars rows={6} minHeight={280} label={t("dividend.loading")} />
+    );
   }
 
   const nativeEntries = Object.entries(stats.annual_totals_by_currency ?? {});
@@ -82,7 +86,7 @@ export function DividendReportPanel({
   return (
     <BlockBusy
       busy={loading}
-      label="載入配息統計…"
+      label={t("dividend.loading")}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -127,16 +131,16 @@ export function DividendReportPanel({
               color: ft.text,
             }}
           >
-            {year} 年尚無配息紀錄
+            {t("dividend.emptyTitle", { year })}
           </p>
           <p style={{ margin: 0, fontSize: "0.85rem", color: ft.textMuted }}>
-            前往「個人持倉」對基金或 ETF 點擊「配息」即可開始累積年度股息月曆。
+            {t("dividend.emptyHint")}
           </p>
         </div>
       ) : (
         <>
           <section
-            aria-label="年度配息摘要"
+            aria-label={t("dividend.summaryAria")}
             style={{
               display: "grid",
               gridTemplateColumns:
@@ -146,7 +150,7 @@ export function DividendReportPanel({
           >
             <div className="glass-panel" style={{ padding: "12px 14px" }}>
               <div style={{ fontSize: "0.75rem", color: ft.textMuted }}>
-                年度配息總額
+                {t("dividend.totalAnnual")}
               </div>
               <div
                 style={{
@@ -176,7 +180,7 @@ export function DividendReportPanel({
 
             <div className="glass-panel" style={{ padding: "12px 14px" }}>
               <div style={{ fontSize: "0.75rem", color: ft.textMuted }}>
-                年化月均配息
+                {t("dividend.monthlyAvg")}
               </div>
               <div
                 style={{
@@ -202,14 +206,21 @@ export function DividendReportPanel({
               >
                 {coverage.ytdMonthCount !== null &&
                 coverage.ytdMonthlyTwd !== null
-                  ? `今年已過 ${coverage.ytdMonthCount} 個月均 ${displayMoney(amountsVisible, coverage.ytdMonthlyTwd, "TWD")}`
-                  : "全年 ÷ 12 個月平均"}
+                  ? t("dividend.ytdHint", {
+                      months: coverage.ytdMonthCount,
+                      avg: displayMoney(
+                        amountsVisible,
+                        coverage.ytdMonthlyTwd,
+                        "TWD",
+                      ),
+                    })
+                  : t("dividend.fullYearHint")}
               </div>
             </div>
 
             <div className="glass-panel" style={{ padding: "12px 14px" }}>
               <div style={{ fontSize: "0.75rem", color: ft.textMuted }}>
-                現金 vs 再投資
+                {t("dividend.cashVsDrip")}
               </div>
               <div
                 style={{
@@ -220,7 +231,9 @@ export function DividendReportPanel({
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
-                現金 {displayMoney(amountsVisible, stats.cash_twd, "TWD")}
+                {t("dividend.cashLabel", {
+                  amount: displayMoney(amountsVisible, stats.cash_twd, "TWD"),
+                })}
               </div>
               <div
                 style={{
@@ -230,13 +243,15 @@ export function DividendReportPanel({
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
-                再投資 {displayMoney(amountsVisible, stats.drip_twd, "TWD")}
+                {t("dividend.dripLabel", {
+                  amount: displayMoney(amountsVisible, stats.drip_twd, "TWD"),
+                })}
               </div>
             </div>
 
             <div className="glass-panel" style={{ padding: "12px 14px" }}>
               <div style={{ fontSize: "0.75rem", color: ft.textMuted }}>
-                配息次數與高峰
+                {t("dividend.countAndPeak")}
               </div>
               <div
                 style={{
@@ -246,7 +261,7 @@ export function DividendReportPanel({
                   marginTop: 4,
                 }}
               >
-                共 {stats.payout_count} 筆
+                {t("dividend.countValue", { count: stats.payout_count })}
               </div>
               <div
                 style={{
@@ -256,7 +271,16 @@ export function DividendReportPanel({
                 }}
               >
                 {coverage.peakMonth
-                  ? `最高 ${coverage.peakMonth.monthIndex}月 ${displayMoney(amountsVisible, coverage.peakMonth.amountTwd, "TWD")}`
+                  ? t("dividend.peakLabel", {
+                      month: t("table.monthHeader", {
+                        month: coverage.peakMonth.monthIndex,
+                      }),
+                      amount: displayMoney(
+                        amountsVisible,
+                        coverage.peakMonth.amountTwd,
+                        "TWD",
+                      ),
+                    })
                   : "—"}
               </div>
             </div>
@@ -284,7 +308,7 @@ export function DividendReportPanel({
 
           <section
             className="glass-panel"
-            aria-label="配息明細"
+            aria-label={t("dividend.detailsAria")}
             style={{
               padding: "1rem",
               display: "flex",
@@ -310,8 +334,13 @@ export function DividendReportPanel({
                 }}
               >
                 {selectedMonth
-                  ? `${selectedMonth} 配息明細（${filteredItems.length} 筆）`
-                  : `配息明細（${filteredItems.length} 筆）`}
+                  ? t("dividend.detailsTitleMonth", {
+                      month: selectedMonth,
+                      count: filteredItems.length,
+                    })
+                  : t("dividend.detailsTitle", {
+                      count: filteredItems.length,
+                    })}
               </h3>
               {selectedMonth ? (
                 <button
@@ -329,7 +358,7 @@ export function DividendReportPanel({
                     fontWeight: 600,
                   }}
                 >
-                  全部月份
+                  {t("dividend.allMonths")}
                 </button>
               ) : null}
             </div>
@@ -338,7 +367,7 @@ export function DividendReportPanel({
               <p
                 style={{ margin: 0, fontSize: "0.85rem", color: ft.textMuted }}
               >
-                此月份無配息紀錄。
+                {t("dividend.noItemsMonth")}
               </p>
             ) : (
               <ul
@@ -404,7 +433,9 @@ export function DividendReportPanel({
                             fontWeight: 600,
                           }}
                         >
-                          {item.is_drip ? "再投資" : "現金"}
+                          {item.is_drip
+                            ? t("dividend.dripBadge")
+                            : t("dividend.cashBadge")}
                         </span>
                       </div>
                       {item.description ? (

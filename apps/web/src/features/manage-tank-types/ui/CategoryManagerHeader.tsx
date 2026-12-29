@@ -1,4 +1,7 @@
+import { useTranslation } from "react-i18next";
+
 export function CategoryManagerHeader({ embedded }: { embedded: boolean }) {
+  const { t } = useTranslation("tanks");
   if (embedded) return null;
   return (
     <h2
@@ -9,7 +12,7 @@ export function CategoryManagerHeader({ embedded }: { embedded: boolean }) {
         fontWeight: "bold",
       }}
     >
-      ⚙️ 科目與水箱設定
+      {t("categories.header")}
     </h2>
   );
 }

@@ -1,5 +1,7 @@
 import type React from "react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { formatNumber } from "@/shared/i18n";
 import { newId } from "@/shared/lib/newId";
 import type {
   Bank,
@@ -34,6 +36,7 @@ export function BankBillPayForm({
   onSubmit,
   onCancel,
 }: BankBillPayFormProps) {
+  const { t } = useTranslation("tanks");
   const [yearMonth, setYearMonth] = useState(getLastMonthYYYYMM());
   const [amountStr, setAmountStr] = useState("");
   const [debitFundingId, setDebitFundingId] = useState<string>("");
@@ -61,7 +64,10 @@ export function BankBillPayForm({
     const displayName = bank ? `${bank.name} ${f.name}` : f.name;
     return {
       value: f.id,
-      label: `${displayName} (可用餘額: ${f.balance.toLocaleString()})`,
+      label: t("billPay.sourceOption", {
+        name: displayName,
+        balance: formatNumber(f.balance),
+      }),
     };
   });
 
@@ -78,7 +84,7 @@ export function BankBillPayForm({
           color: "var(--ft-text)",
         }}
       >
-        繳納 {bankName} 帳單
+        {t("billPay.title", { bank: bankName })}
       </h2>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
@@ -86,7 +92,7 @@ export function BankBillPayForm({
           htmlFor="yearMonth"
           style={{ fontSize: "0.85rem", color: "var(--ft-text-muted)" }}
         >
-          帳單年月
+          {t("billPay.yearMonth")}
         </label>
         <MonthField
           id="yearMonth"
@@ -101,7 +107,7 @@ export function BankBillPayForm({
           htmlFor="amount"
           style={{ fontSize: "0.85rem", color: "var(--ft-text-muted)" }}
         >
-          繳費金額 (TWD)
+          {t("billPay.amountLabel")}
         </label>
         <input
           id="amount"
@@ -111,21 +117,21 @@ export function BankBillPayForm({
           value={amountStr}
           onChange={(e) => setAmountStr(e.target.value)}
           className="ark-input"
-          placeholder="請輸入金額"
+          placeholder={t("billPay.amountPlaceholder")}
           required
         />
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
         <span style={{ fontSize: "0.85rem", color: "var(--ft-text-muted)" }}>
-          扣款來源
+          {t("billPay.sourceLabel")}
         </span>
         <AppSelect
-          aria-label="扣款來源"
+          aria-label={t("billPay.sourceLabel")}
           value={debitFundingId}
           onChange={(val: string) => setDebitFundingId(val)}
           options={fundingOptions}
-          placeholder="請選擇扣款帳號"
+          placeholder={t("billPay.sourcePlaceholder")}
         />
       </div>
 
@@ -142,14 +148,14 @@ export function BankBillPayForm({
           className="ft-btn ft-btn-ghost"
           onClick={onCancel}
         >
-          取消
+          {t("billPay.cancel")}
         </button>
         <button
           type="submit"
           className="ft-btn ft-btn-primary"
           disabled={!yearMonth || !amountStr || !debitFundingId}
         >
-          確認繳費
+          {t("billPay.submit")}
         </button>
       </div>
     </form>

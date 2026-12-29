@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import type { CategoryItem, Transaction } from "@/shared/model/finance/types";
 
@@ -21,6 +22,7 @@ export function TransactionRelatedList({
   hideRelatedList,
   isEditing,
 }: TransactionRelatedListProps) {
+  const { t } = useTranslation("ledger");
   if (!hideRelatedList) {
     return (
       <div style={{ flex: 1, overflowY: "auto", padding: "1.5rem" }}>
@@ -40,7 +42,7 @@ export function TransactionRelatedList({
                 fontSize: "0.9rem",
               }}
             >
-              這個月還沒有任何明細
+              {t("related.empty")}
             </div>
           ) : (
             filteredTxs.map((tx) => {
@@ -66,7 +68,7 @@ export function TransactionRelatedList({
                   <button
                     type="button"
                     onClick={() => onEdit(tx.id)}
-                    title="點擊修正此筆"
+                    title={t("related.clickToEdit")}
                     style={{
                       flex: 1,
                       textAlign: "left",
@@ -84,7 +86,7 @@ export function TransactionRelatedList({
                       }}
                     >
                       {tx.date}
-                      {isActiveEdit ? " · 編輯中" : ""}
+                      {isActiveEdit ? t("related.editing") : ""}
                     </div>
                     <div
                       style={{
@@ -96,7 +98,7 @@ export function TransactionRelatedList({
                       {tx.description ||
                         categories?.find((c) => c.id === tx.category_id)
                           ?.name ||
-                        "未知"}
+                        t("related.unknown")}
                     </div>
                   </button>
                   <div
@@ -122,7 +124,7 @@ export function TransactionRelatedList({
                     <button
                       type="button"
                       onClick={() => onEdit(tx.id)}
-                      title="修正"
+                      title={t("related.edit")}
                       style={{
                         background: "transparent",
                         border: "none",
@@ -136,7 +138,7 @@ export function TransactionRelatedList({
                     <button
                       type="button"
                       onClick={() => onDelete(tx.id)}
-                      title="刪除"
+                      title={t("related.delete")}
                       style={{
                         background: "transparent",
                         border: "none",
@@ -177,7 +179,7 @@ export function TransactionRelatedList({
             fontWeight: 500,
           }}
         >
-          🗑️ 刪除此筆
+          {t("related.deleteThis")}
         </button>
       </div>
     );

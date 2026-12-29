@@ -22,5 +22,41 @@
   "emailChange": {
     "success": "Email changed to {{email}}. Other devices have been signed out.",
     "error": "This email change link is invalid, expired, or the email is already in use."
+  },
+  "tankTypes": {
+    "cash": "Cash Tank",
+    "credit_card": "Credit Card Tank",
+    "cashShort": "Cash",
+    "creditCardShort": "Credit Card"
+  },
+  "fundingKinds": {
+    "bank_account": "Account",
+    "credit_card": "Credit Card",
+    "cash": "Cash",
+    "other": "Other"
+  },
+  "categories": {
+    "income": "Income",
+    "expense": "Expense",
+    "uncategorized": "Uncategorized",
+    "all": "All categories",
+    "pickPlaceholder": "Select category"
+  },
+  "validation": {
+    "cardLast4": "Card last 4 digits must be exactly 4 numbers"
+  },
+  "calendar": {
+    "navAria": "Switch calendar month",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
   }
 }

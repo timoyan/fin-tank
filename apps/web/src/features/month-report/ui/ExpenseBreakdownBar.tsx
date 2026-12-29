@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import type { ExpenseGroupBreakdown } from "../lib/cashflowChartData";
 
@@ -19,8 +20,11 @@ const PALETTE = [
 
 export function ExpenseBreakdownBar({
   breakdown,
-  title = "支出結構佔比",
+  title,
 }: ExpenseBreakdownBarProps) {
+  const { t } = useTranslation("report");
+  const resolvedTitle =
+    title ?? t("dashboard.expenseShareTitle", { month: "" }).trim();
   const { totalExpense, items } = breakdown;
 
   if (totalExpense <= 0 || items.length === 0) {
@@ -37,7 +41,7 @@ export function ExpenseBreakdownBar({
           textAlign: "center",
         }}
       >
-        {title}：尚無支出紀錄
+        {t("dashboard.expenseEmpty", { title: resolvedTitle })}
       </div>
     );
   }
@@ -69,7 +73,7 @@ export function ExpenseBreakdownBar({
             color: "var(--ft-text-secondary, #3c2e24)",
           }}
         >
-          {title}
+          {resolvedTitle}
         </span>
         <span
           style={{
@@ -77,7 +81,9 @@ export function ExpenseBreakdownBar({
             color: "var(--ft-text-muted, #5a4638)",
           }}
         >
-          總計 {formatMoney(totalExpense, "TWD")}
+          {t("dashboard.expenseTotal", {
+            total: formatMoney(totalExpense, "TWD"),
+          })}
         </span>
       </div>
 

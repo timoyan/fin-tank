@@ -1,0 +1,35 @@
+{
+  "monthStatsAria": "Monthly summary",
+  "kpi": {
+    "income": "Income",
+    "expense": "Expenses",
+    "balance": "Balance"
+  },
+  "record": "Record",
+  "cash": {
+    "title": "Monthly Activity",
+    "caption": "Monthly cash transactions",
+    "columns": {
+      "date": "Date",
+      "summary": "Summary",
+      "amount": "Amount"
+    },
+    "empty": "No transactions this month",
+    "editLinkAria": "{{summary}}, edit transaction"
+  },
+  "shared": {
+    "title": "Shared",
+    "ledgers": "Shared Ledgers",
+    "books": "Shared Portfolios",
+    "empty": "No active shared items"
+  },
+  "fallback": {
+    "uncategorized": "Uncategorized",
+    "twdUnavailable": "{{original}} (TWD N/A)",
+    "twdEquivalent": "{{original}} ({{twd}})"
+  },
+  "errors": {
+    "monthStats": "Unable to load monthly income and expenses",
+    "recentStats": "Unable to load recent transactions"
+  }
+}

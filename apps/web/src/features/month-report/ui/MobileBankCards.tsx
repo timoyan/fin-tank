@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import { calcBillPaymentMonthSummary } from "@/shared/model/finance/billPaymentStats";
 import type { Bank, BankBillPayment } from "@/shared/model/finance/types";
+import { formatMonthShortLabel } from "../lib/cashflowChartData";
 
 export interface MobileBankCardsProps {
   /** 當前報表年份的 12 個月 key（如 `2026.01` … `2026.12`） */
@@ -20,6 +22,7 @@ export default function MobileBankCards({
   banks,
   initialMonth,
 }: MobileBankCardsProps) {
+  const { t } = useTranslation("report");
   // 決定初始選中月份
   const defaultSelectedMonth = useMemo(() => {
     if (initialMonth && months.includes(initialMonth)) {
@@ -113,7 +116,6 @@ export default function MobileBankCards({
         }}
       >
         {months.map((m) => {
-          const mNum = Number.parseInt(m.split(".")[1], 10);
           const isSelected = m === activeMonth;
           return (
             <button
@@ -142,7 +144,7 @@ export default function MobileBankCards({
                 scrollMargin: "0 16px",
               }}
             >
-              {mNum}月
+              {formatMonthShortLabel(m)}
             </button>
           );
         })}
@@ -169,7 +171,7 @@ export default function MobileBankCards({
           }}
         >
           <span style={{ fontSize: "0.85rem", color: "var(--ft-text-faint)" }}>
-            當月銀行帳單總繳費
+            {t("bank.mobileTotal")}
           </span>
           <span
             data-testid="bank-summary-total"
@@ -209,7 +211,7 @@ export default function MobileBankCards({
               color: "var(--ft-text-secondary)",
             }}
           >
-            銀行明細
+            {t("bank.mobileDetails")}
           </span>
 
           <button
@@ -235,7 +237,9 @@ export default function MobileBankCards({
               transition: "all 0.15s ease",
             }}
           >
-            {showZeroAmount ? "顯示 0 項目" : "隱藏 0 項目"}
+            {showZeroAmount
+              ? t("mobileLedger.showZero")
+              : t("mobileLedger.hideZero")}
           </button>
         </div>
 
@@ -249,7 +253,7 @@ export default function MobileBankCards({
               fontSize: "0.85rem",
             }}
           >
-            本月尚無任何銀行帳單繳費紀錄
+            {t("bank.mobileEmpty")}
           </div>
         ) : (
           displayItems.map((item) => (

@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { type CSSProperties, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import {
   calculateExpenseBreakdown,
@@ -50,10 +51,12 @@ export function MonthCashflowDashboard({
   onSelectMonth,
   defaultExpanded = false,
 }: MonthCashflowDashboardProps) {
+  const { t, i18n } = useTranslation("report");
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
 
   // 計算年度收支總結與 12 個月走勢
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-compute month labels on live locale switch
   const yearlySummary = useMemo(
     () =>
       calculateYearlyCashflow(
@@ -62,7 +65,7 @@ export function MonthCashflowDashboard({
         groupsConfig,
         dualSavingsContext,
       ),
-    [months, projections, groupsConfig, dualSavingsContext],
+    [months, projections, groupsConfig, dualSavingsContext, i18n.language],
   );
 
   // 決定佔比條使用的月份：優先使用者選中月份，否則預設最新有資料的月份或第一個月
@@ -106,8 +109,10 @@ export function MonthCashflowDashboard({
     ? selectedMonthBar.savingsBreakdown
     : yearlySavingsBreakdown;
   const savingsBreakdownTitle = selectedMonthBar
-    ? `${formatMonthShortLabel(selectedMonthBar.month)} 儲蓄拆解`
-    : `${reportYear} 年儲蓄拆解`;
+    ? t("savings.monthTitle", {
+        month: formatMonthShortLabel(selectedMonthBar.month),
+      })
+    : t("savings.yearTitle", { year: reportYear });
 
   return (
     <div
@@ -144,7 +149,7 @@ export function MonthCashflowDashboard({
               color: "var(--ft-accent-text)",
             }}
           >
-            {reportYear} 年收支走勢看板
+            {t("dashboard.title", { year: reportYear })}
           </h3>
           {!isExpanded && (
             <span
@@ -153,8 +158,10 @@ export function MonthCashflowDashboard({
                 color: "var(--ft-text-secondary)",
               }}
             >
-              收入 {formatMoney(totalIncome, "TWD")} · 支出{" "}
-              {formatMoney(totalExpense, "TWD")} · 結餘{" "}
+              {t("dashboard.summaryLine", {
+                income: formatMoney(totalIncome, "TWD"),
+                expense: formatMoney(totalExpense, "TWD"),
+              })}
               <span
                 style={{
                   fontWeight: 600,
@@ -185,7 +192,9 @@ export function MonthCashflowDashboard({
           }}
           data-testid="toggle-dashboard-expand"
         >
-          <span>{isExpanded ? "收起看板" : "展開看板"}</span>
+          <span>
+            {isExpanded ? t("dashboard.collapse") : t("dashboard.expand")}
+          </span>
           {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>
       </div>
@@ -200,7 +209,7 @@ export function MonthCashflowDashboard({
             data-testid="cashflow-dashboard-kpis"
           >
             <div style={{ ...kpiCardStyle, gridColumn: "1 / -1" }}>
-              <div style={kpiLabelStyle}>年度總結餘</div>
+              <div style={kpiLabelStyle}>{t("dashboard.yearNet")}</div>
               <div
                 data-testid="dashboard-kpi-net"
                 style={{
@@ -215,7 +224,7 @@ export function MonthCashflowDashboard({
               </div>
             </div>
             <div style={kpiCardStyle}>
-              <div style={kpiLabelStyle}>年度總收入</div>
+              <div style={kpiLabelStyle}>{t("dashboard.yearIncome")}</div>
               <div
                 data-testid="dashboard-kpi-income"
                 style={{
@@ -227,7 +236,7 @@ export function MonthCashflowDashboard({
               </div>
             </div>
             <div style={kpiCardStyle}>
-              <div style={kpiLabelStyle}>年度總支出</div>
+              <div style={kpiLabelStyle}>{t("dashboard.yearExpense")}</div>
               <div
                 data-testid="dashboard-kpi-expense"
                 style={{
@@ -239,7 +248,7 @@ export function MonthCashflowDashboard({
               </div>
             </div>
             <div style={kpiCardStyle}>
-              <div style={kpiLabelStyle}>廣義儲蓄率</div>
+              <div style={kpiLabelStyle}>{t("dashboard.broadRate")}</div>
               <div
                 data-testid="dashboard-kpi-broad-savings-rate"
                 style={{
@@ -253,7 +262,7 @@ export function MonthCashflowDashboard({
               </div>
             </div>
             <div style={kpiCardStyle}>
-              <div style={kpiLabelStyle}>流動性儲蓄率</div>
+              <div style={kpiLabelStyle}>{t("dashboard.liquidityRate")}</div>
               <div
                 data-testid="dashboard-kpi-liquidity-savings-rate"
                 style={{
@@ -287,7 +296,9 @@ export function MonthCashflowDashboard({
                 }}
               >
                 <span>
-                  {breakdownOpen ? "收起儲蓄拆解" : savingsBreakdownTitle}
+                  {breakdownOpen
+                    ? t("savings.collapse")
+                    : savingsBreakdownTitle}
                 </span>
                 {breakdownOpen ? (
                   <ChevronUp size={14} aria-hidden />
@@ -323,7 +334,9 @@ export function MonthCashflowDashboard({
           >
             <ExpenseBreakdownBar
               breakdown={monthBreakdown}
-              title={`${formatMonthShortLabel(activeBreakdownMonth)} 支出結構佔比`}
+              title={t("dashboard.expenseShareTitle", {
+                month: formatMonthShortLabel(activeBreakdownMonth),
+              })}
             />
           </div>
         </div>

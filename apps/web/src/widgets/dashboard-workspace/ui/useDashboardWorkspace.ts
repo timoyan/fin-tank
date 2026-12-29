@@ -1,6 +1,8 @@
 import { useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { queryKeys } from "@/shared/api/queryKeys";
+import { i18n } from "@/shared/i18n";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
 import { useNetWorthQuery } from "@/shared/lib/useNetWorthQuery";
@@ -88,8 +90,19 @@ export function formatSharedHoldingAmount(
   const ccy = (currency || "TWD").toUpperCase();
   if (ccy === "TWD") return formatMoney(equity, "TWD");
   const original = formatMoney(equity, ccy);
-  if (equityTwd === null) return `${original}（台幣暫無）`;
-  return `${original}（${formatMoney(equityTwd, "TWD")}）`;
+  if (equityTwd === null) {
+    return i18n.t("fallback.twdUnavailable", {
+      ns: "dashboard",
+      original,
+      defaultValue: `${original}（台幣暫無）`,
+    });
+  }
+  return i18n.t("fallback.twdEquivalent", {
+    ns: "dashboard",
+    original,
+    twd: formatMoney(equityTwd, "TWD"),
+    defaultValue: `${original}（${formatMoney(equityTwd, "TWD")}）`,
+  });
 }
 
 function todayLocalMonth(): { year: number; yyyymm: string } {
@@ -125,6 +138,7 @@ export type DashboardActiveLedgerRow = {
 
 /** 總覽工作區：store 衍生（淨資產／月收支／近期流水／活躍共享） */
 export function useDashboardWorkspace() {
+  const { t } = useTranslation("dashboard");
   const { user, syncStatus } = useApp();
   const slice = useFinanceStore(
     useShallow((s) => ({
@@ -225,7 +239,7 @@ export function useDashboardWorkspace() {
     slice.transactions,
     syncStatus,
     mapMonthKpis,
-    "無法載入本月收支",
+    t("errors.monthStats"),
     { monthIncome: 0, monthExpense: 0 },
   );
   const { monthIncome, monthExpense } = monthKpis;
@@ -238,7 +252,7 @@ export function useDashboardWorkspace() {
     queryKeys.personal.stats.recent,
     "stats/recent",
     recentFromApi,
-    "無法載入近期流水",
+    t("errors.recentStats"),
     { recentCashTx: [], recentInvestTx: [] },
     readsReady,
   );

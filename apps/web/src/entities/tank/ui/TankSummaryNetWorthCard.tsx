@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import { balanceColor, displayMoney } from "./tankSummaryHelpers";
 
@@ -18,6 +19,7 @@ export function TankSummaryNetWorthCard({
   portfolioMarket,
   sharedBooksEquity,
 }: TankSummaryNetWorthCardProps) {
+  const { t } = useTranslation("tanks");
   return (
     <div
       className="glass-panel-light"
@@ -34,7 +36,7 @@ export function TankSummaryNetWorthCard({
           marginBottom: "4px",
         }}
       >
-        淨資產總計 (TWD)
+        {t("netWorth.total")}
       </div>
       <div
         style={{
@@ -61,12 +63,12 @@ export function TankSummaryNetWorthCard({
       >
         {(
           [
-            ["資產", totalAssets],
-            ["持倉", portfolioMarket],
-            ["共享持有", sharedBooksEquity],
+            ["assets", t("netWorth.assets"), totalAssets],
+            ["holdings", t("netWorth.holdings"), portfolioMarket],
+            ["shared", t("netWorth.shared"), sharedBooksEquity],
           ] as const
-        ).map(([label, value]) => (
-          <div key={label} style={{ minWidth: 0 }}>
+        ).map(([key, label, value]) => (
+          <div key={key} style={{ minWidth: 0 }}>
             <div
               style={{
                 fontSize: "0.68rem",
@@ -89,9 +91,7 @@ export function TankSummaryNetWorthCard({
               title={
                 amountsVisible
                   ? `${label} ${formatMoney(value, "TWD")}${
-                      label === "共享持有"
-                        ? "（本人在共享投資簿的資本帳戶持有）"
-                        : ""
+                      key === "shared" ? t("netWorth.sharedTooltipSuffix") : ""
                     }`
                   : undefined
               }

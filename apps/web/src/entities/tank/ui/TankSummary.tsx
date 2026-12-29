@@ -1,5 +1,6 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
 import { useNetWorthQuery } from "@/shared/lib/useNetWorthQuery";
@@ -46,6 +47,7 @@ export default function TankSummary({
   onViewHistory,
   lockInnerScroll = false,
 }: TankSummaryProps = {}) {
+  const { t } = useTranslation("tanks");
   const isNarrow = useIsNarrow();
   const { storeBanks, storeFundingLocations, rates, storeBankBillPayments } =
     useFinanceStore(
@@ -150,7 +152,7 @@ export default function TankSummary({
   return (
     <BlockBusy
       busy={sectionLoading}
-      label="載入財務水箱…"
+      label={t("summary.loading")}
       className="glass-panel ft-tank-summary"
       testId="tank-summary"
       style={{
@@ -197,15 +199,23 @@ export default function TankSummary({
                 fontWeight: "bold",
               }}
             >
-              財務水箱
+              {t("summary.title")}
             </h2>
             <button
               type="button"
               className="ft-btn ft-tank-touch ft-tank-touch--compact ft-tank-touch--icon"
               onClick={toggleAmountsVisible}
               aria-pressed={!amountsVisible}
-              aria-label={amountsVisible ? "隱藏金額與卡號" : "顯示金額與卡號"}
-              title={amountsVisible ? "隱藏金額與卡號" : "顯示金額與卡號"}
+              aria-label={
+                amountsVisible
+                  ? t("summary.hideAmounts")
+                  : t("summary.showAmounts")
+              }
+              title={
+                amountsVisible
+                  ? t("summary.hideAmounts")
+                  : t("summary.showAmounts")
+              }
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -246,7 +256,9 @@ export default function TankSummary({
                 flexShrink: 0,
               }}
             >
-              {showZeroBalances ? "隱藏零餘額" : `零餘額 ${zeroCount}`}
+              {showZeroBalances
+                ? t("summary.hideZero")
+                : t("summary.showZero", { count: zeroCount })}
             </button>
           ) : null}
         </div>

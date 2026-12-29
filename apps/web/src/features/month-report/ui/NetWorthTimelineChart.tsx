@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { formatNumber, getActiveLocale } from "@/shared/i18n";
 import { displayMoney } from "@/shared/lib/displayMoney";
 import {
   computeTimelineCoords,
@@ -24,13 +26,42 @@ const CHART_DIMS = {
   padBottom: 34,
 };
 
-function formatCompactTick(value: number, amountsVisible: boolean): string {
+function formatCompactTick(
+  value: number,
+  amountsVisible: boolean,
+  t: ReturnType<typeof useTranslation<"report">>["t"],
+): string {
   if (!amountsVisible) return "•••";
   const abs = Math.abs(value);
-  if (abs >= 100_000_000) return `${(value / 100_000_000).toFixed(1)}億`;
-  if (abs >= 10_000)
-    return `${Math.round(value / 10_000).toLocaleString("zh-TW")}萬`;
-  return Math.round(value).toLocaleString("zh-TW");
+  if (getActiveLocale() === "zh-TW") {
+    if (abs >= 100_000_000) {
+      return t("netWorth.compactBillion", {
+        val: (value / 100_000_000).toFixed(1),
+      });
+    }
+    if (abs >= 10_000) {
+      return t("netWorth.compactMillion", {
+        val: formatNumber(Math.round(value / 10_000)),
+      });
+    }
+    return formatNumber(Math.round(value));
+  }
+  if (abs >= 1_000_000_000) {
+    return t("netWorth.compactBillion", {
+      val: (value / 1_000_000_000).toFixed(1),
+    });
+  }
+  if (abs >= 1_000_000) {
+    return t("netWorth.compactMillion", {
+      val: (value / 1_000_000).toFixed(1),
+    });
+  }
+  if (abs >= 1_000) {
+    return t("netWorth.compactThousand", {
+      val: Math.round(value / 1_000),
+    });
+  }
+  return formatNumber(Math.round(value));
 }
 
 export function NetWorthTimelineChart({
@@ -40,6 +71,7 @@ export function NetWorthTimelineChart({
   selectedMonth,
   onSelectMonth,
 }: NetWorthTimelineChartProps) {
+  const { t } = useTranslation("report");
   const coords = useMemo(
     () => computeTimelineCoords(snapshots, deductLoans, CHART_DIMS),
     [snapshots, deductLoans],
@@ -58,7 +90,7 @@ export function NetWorthTimelineChart({
   return (
     <section
       className="glass-panel"
-      aria-label="淨資產時間軸走勢圖"
+      aria-label={t("netWorth.timelineAria")}
       style={{
         padding: "1rem",
         display: "flex",
@@ -85,16 +117,16 @@ export function NetWorthTimelineChart({
           }}
         >
           {deductLoans
-            ? "淨資產走勢（扣除貸款餘額）"
-            : "淨資產走勢（總覽口徑）"}
+            ? t("netWorth.timelineTitleLoans")
+            : t("netWorth.timelineTitle")}
         </h3>
         {coords.points.length === 1 ? (
           <span style={{ fontSize: "0.78rem", color: ft.textMuted }}>
-            再累積 1 個月（或補登歷史月份）即可繪製趨勢線
+            {t("netWorth.timelineSingleHint")}
           </span>
         ) : (
           <span style={{ fontSize: "0.75rem", color: ft.textMuted }}>
-            點擊或使用鍵盤選取節點查看明細
+            {t("netWorth.timelineHint")}
           </span>
         )}
       </div>
@@ -119,7 +151,10 @@ export function NetWorthTimelineChart({
           {activePoint.snapshot.year_month}
         </strong>
         <span>
-          {deductLoans ? "扣債淨值" : "淨資產總計"}：
+          {deductLoans
+            ? t("netWorth.netAfterLoansLabel")
+            : t("netWorth.netTotalLabel")}
+          ：
           <strong
             style={{
               color:
@@ -136,11 +171,11 @@ export function NetWorthTimelineChart({
           </strong>
         </span>
         <span>
-          水箱{" "}
+          {t("netWorth.tanksLabel")}{" "}
           {displayMoney(amountsVisible, activePoint.snapshot.tanks_twd, "TWD")}
         </span>
         <span>
-          持倉{" "}
+          {t("netWorth.portfolioLabel")}{" "}
           {displayMoney(
             amountsVisible,
             activePoint.snapshot.portfolio_twd,
@@ -148,7 +183,7 @@ export function NetWorthTimelineChart({
           )}
         </span>
         <span>
-          共享{" "}
+          {t("netWorth.sharedLabel")}{" "}
           {displayMoney(
             amountsVisible,
             activePoint.snapshot.shared_books_twd,
@@ -157,7 +192,7 @@ export function NetWorthTimelineChart({
         </span>
         {activePoint.snapshot.loans_twd > 0 ? (
           <span style={{ color: ft.warningText }}>
-            貸款{" "}
+            {t("netWorth.loansLabel")}{" "}
             {displayMoney(
               amountsVisible,
               activePoint.snapshot.loans_twd,
@@ -170,7 +205,7 @@ export function NetWorthTimelineChart({
       <div style={{ width: "100%", overflowX: "auto", minWidth: 0 }}>
         <svg
           role="img"
-          aria-label="月度淨資產折線圖"
+          aria-label={t("netWorth.lineChartAria")}
           viewBox={`0 0 ${CHART_DIMS.width} ${CHART_DIMS.height}`}
           style={{
             width: "100%",
@@ -196,7 +231,7 @@ export function NetWorthTimelineChart({
                 fontSize="11"
                 fill={ft.textMuted}
               >
-                {formatCompactTick(tick.value, amountsVisible)}
+                {formatCompactTick(tick.value, amountsVisible, t)}
               </text>
             </g>
           ))}

@@ -1,4 +1,5 @@
 import { type CSSProperties, Fragment, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import type { CategoryItem } from "@/shared/model/finance/types";
 import { groupMonthTotal } from "../lib/groupMonthTotal";
@@ -15,16 +16,19 @@ import {
   MonthReportTableLayout,
 } from "./MonthReportTableLayout";
 
-function formatSavingsTooltip(breakdown: DualSavingsBreakdown): string {
+function formatSavingsTooltip(
+  breakdown: DualSavingsBreakdown,
+  t: ReturnType<typeof useTranslation<"report">>["t"],
+): string {
   const pensionBadge =
     breakdown.voluntaryPensionSource === "retirement_plan"
-      ? " (退休設定估算)"
+      ? t("savings.pensionEstimated")
       : "";
   return [
-    `現金留存: ${formatMoney(breakdown.cashRetentionTwd, "TWD", { signed: true })}`,
-    `股票／基金淨投入: ${formatMoney(breakdown.investNetTwd, "TWD", { signed: true })}`,
-    `房貸本金: ${formatMoney(breakdown.mortgagePrincipalTwd, "TWD")}`,
-    `勞退自提${pensionBadge}: ${formatMoney(breakdown.voluntaryPensionTwd, "TWD")}`,
+    `${t("savings.cashRetention")}: ${formatMoney(breakdown.cashRetentionTwd, "TWD", { signed: true })}`,
+    `${t("savings.investNet")}: ${formatMoney(breakdown.investNetTwd, "TWD", { signed: true })}`,
+    `${t("savings.mortgagePrincipal")}: ${formatMoney(breakdown.mortgagePrincipalTwd, "TWD")}`,
+    `${t("savings.voluntaryPension")}${pensionBadge}: ${formatMoney(breakdown.voluntaryPensionTwd, "TWD")}`,
   ].join("\n");
 }
 
@@ -38,7 +42,7 @@ interface LedgerTableProps {
   /** 目前展開的分群（groupName）；空＝全收合 */
   expandedGroupKeys?: ReadonlySet<string>;
   onToggleGroup?: (groupName: string) => void;
-  expandCollapseLabel?: "全部展開" | "全部收合";
+  expandCollapseLabel?: string;
   onExpandCollapseAll?: () => void;
   expandCollapseDisabled?: boolean;
 }
@@ -55,6 +59,7 @@ export default function LedgerTable({
   onExpandCollapseAll,
   expandCollapseDisabled = false,
 }: LedgerTableProps) {
+  const { t } = useTranslation("report");
   const footerRowHeightPx = 42;
   const footerSticky = (rowsFromBottom: number) => ({
     bottom: rowsFromBottom * footerRowHeightPx,
@@ -104,7 +109,7 @@ export default function LedgerTable({
         data-testid="month-report-month-totals"
         style={MONTH_REPORT_FOOTER_ROW_STYLE}
       >
-        <td style={footerLabelStyle(5)}>當月結餘 (淨收入)</td>
+        <td style={footerLabelStyle(5)}>{t("table.netBalance")}</td>
         {monthSummaries.map(({ month, netBalance }) => (
           <td
             key={month}
@@ -118,7 +123,7 @@ export default function LedgerTable({
         data-testid="month-report-month-income"
         style={MONTH_REPORT_FOOTER_ROW_STYLE}
       >
-        <td style={footerLabelStyle(4)}>總收入</td>
+        <td style={footerLabelStyle(4)}>{t("table.totalIncome")}</td>
         {monthSummaries.map(({ month, totalIncome }) => (
           <td
             key={month}
@@ -135,7 +140,7 @@ export default function LedgerTable({
         data-testid="month-report-month-expense"
         style={MONTH_REPORT_FOOTER_ROW_STYLE}
       >
-        <td style={footerLabelStyle(3)}>總支出</td>
+        <td style={footerLabelStyle(3)}>{t("table.totalExpense")}</td>
         {monthSummaries.map(({ month, totalExpense }) => (
           <td
             key={month}
@@ -154,11 +159,11 @@ export default function LedgerTable({
         data-testid="month-report-month-broad-savings"
         style={MONTH_REPORT_FOOTER_ROW_STYLE}
       >
-        <td style={footerLabelStyle(2)}>廣義儲蓄率</td>
+        <td style={footerLabelStyle(2)}>{t("table.broadSavingsRate")}</td>
         {monthSummaries.map(({ month, broadSavingsRate, savingsBreakdown }) => (
           <td
             key={month}
-            title={formatSavingsTooltip(savingsBreakdown)}
+            title={formatSavingsTooltip(savingsBreakdown, t)}
             style={footerAmountCellStyle("var(--ft-text-secondary)", 2)}
           >
             {broadSavingsRate === null
@@ -171,12 +176,12 @@ export default function LedgerTable({
         data-testid="month-report-month-liquidity-savings"
         style={MONTH_REPORT_FOOTER_ROW_STYLE}
       >
-        <td style={footerLabelStyle(1)}>流動性儲蓄率</td>
+        <td style={footerLabelStyle(1)}>{t("table.liquiditySavingsRate")}</td>
         {monthSummaries.map(
           ({ month, liquiditySavingsRate, savingsBreakdown }) => (
             <td
               key={month}
-              title={formatSavingsTooltip(savingsBreakdown)}
+              title={formatSavingsTooltip(savingsBreakdown, t)}
               style={footerAmountCellStyle("var(--ft-text-secondary)", 1)}
             >
               {liquiditySavingsRate === null
@@ -190,7 +195,7 @@ export default function LedgerTable({
         data-testid="month-report-month-invest-pnl"
         style={MONTH_REPORT_FOOTER_ROW_STYLE}
       >
-        <td style={footerLabelStyle(0)}>投資損益</td>
+        <td style={footerLabelStyle(0)}>{t("table.investmentPnl")}</td>
         {monthSummaries.map(({ month, investmentPnl }) => (
           <td
             key={month}
@@ -231,8 +236,8 @@ export default function LedgerTable({
 
   return (
     <MonthReportTableLayout
-      description="由交易流水投影的科目×月報表（唯讀）；工具列可切換年份與展開分群"
-      firstColumnLabel="收支科目"
+      description={t("table.description")}
+      firstColumnLabel={t("table.firstCol")}
       months={months}
       footer={footerContent}
       headerAction={expandButton}
@@ -291,7 +296,7 @@ export default function LedgerTable({
                         letterSpacing: 0,
                       }}
                     >
-                      （費用／配息／已實現損益；持倉加減碼見投資面板）
+                      {t("table.investNote")}
                     </span>
                   )}
                 </td>

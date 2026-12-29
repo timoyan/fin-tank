@@ -4,6 +4,7 @@ import {
   DEFAULT_LOCALE,
   DEFAULT_NAMESPACE,
   detectInitialLocale,
+  I18N_NAMESPACES,
   type I18nNamespace,
   normalizeLocale,
   type SupportedLocale,
@@ -25,16 +26,24 @@ const CATALOG_LOADERS: Record<
     common: () => import("./locales/en/common.json"),
     auth: () => import("./locales/en/auth.json"),
     shell: () => import("./locales/en/shell.json"),
+    dashboard: () => import("./locales/en/dashboard.json"),
+    ledger: () => import("./locales/en/ledger.json"),
+    tanks: () => import("./locales/en/tanks.json"),
+    report: () => import("./locales/en/report.json"),
   },
   "zh-TW": {
     common: () => import("./locales/zh-TW/common.json"),
     auth: () => import("./locales/zh-TW/auth.json"),
     shell: () => import("./locales/zh-TW/shell.json"),
+    dashboard: () => import("./locales/zh-TW/dashboard.json"),
+    ledger: () => import("./locales/zh-TW/ledger.json"),
+    tanks: () => import("./locales/zh-TW/tanks.json"),
+    report: () => import("./locales/zh-TW/report.json"),
   },
 };
 
 function isNamespace(ns: string): ns is I18nNamespace {
-  return ns === "common" || ns === "auth" || ns === "shell";
+  return (I18N_NAMESPACES as readonly string[]).includes(ns);
 }
 
 function loadCatalog(

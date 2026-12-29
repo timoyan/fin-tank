@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 
 export function BankInstitutionForm({
   editingBankId,
@@ -17,6 +18,7 @@ export function BankInstitutionForm({
   onSubmit: (e: FormEvent) => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation("tanks");
   return (
     <form
       onSubmit={onSubmit}
@@ -24,33 +26,37 @@ export function BankInstitutionForm({
       data-testid="funding-form-bank"
     >
       <strong style={{ fontSize: "0.9rem" }}>
-        {editingBankId ? "編輯銀行" : "新增銀行"}
+        {editingBankId
+          ? t("funding.bankFormEdit")
+          : t("funding.bankFormCreate")}
       </strong>
       <input
         className="ark-input"
-        placeholder="銀行名稱"
+        placeholder={t("funding.bankNamePlaceholder")}
         value={bankName}
         onChange={(e) => onNameChange(e.target.value)}
-        aria-label="銀行名稱"
+        aria-label={t("funding.bankNamePlaceholder")}
       />
       <input
         className="ark-input"
-        placeholder="大概出帳日（選填 1–31）"
+        placeholder={t("funding.bankStatementPlaceholder")}
         inputMode="numeric"
         value={statementDay}
         onChange={(e) => onStatementDayChange(e.target.value)}
-        aria-label="大概出帳日"
+        aria-label={t("funding.bankStatementAria")}
       />
       <div className="funding-form-actions">
         <button type="submit" className="settings-toolbar-btn primary">
-          {editingBankId ? "儲存銀行" : "建立銀行"}
+          {editingBankId
+            ? t("funding.bankSaveBtn")
+            : t("funding.bankCreateBtn")}
         </button>
         <button
           type="button"
           className="settings-toolbar-btn cancel"
           onClick={onCancel}
         >
-          取消
+          {t("funding.cancel")}
         </button>
       </div>
     </form>

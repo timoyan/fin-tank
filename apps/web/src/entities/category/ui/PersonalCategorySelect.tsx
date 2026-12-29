@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { buildPersonalCategorySelectGroups } from "@/entities/category/lib/buildPersonalCategorySelectGroups";
 import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
@@ -50,6 +51,7 @@ export default function PersonalCategorySelect({
   allowedCategoryIds,
   extraTopOptions,
 }: PersonalCategorySelectProps) {
+  const { t, i18n } = useTranslation("common");
   const { categories: storeCategories, groups: storeGroups } = useFinanceStore(
     useShallow((s) => ({
       categories: s.categories || [],
@@ -73,18 +75,20 @@ export default function PersonalCategorySelect({
     return categories.filter((c) => allow.has(c.id));
   }, [categories, allowedCategoryIds, value]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-compute labels on live locale switch
   const categoryGroups = useMemo(
     () => buildPersonalCategorySelectGroups(scopedCategories, groups),
-    [scopedCategories, groups],
+    [scopedCategories, groups, i18n.language],
   );
 
   const topOptions = useMemo(() => {
-    const base = mode === "filter" ? [{ value: "", label: "全部科目" }] : [];
+    const base =
+      mode === "filter" ? [{ value: "", label: t("categories.all") }] : [];
     const merged = extraTopOptions?.length
       ? [...base, ...extraTopOptions]
       : base;
     return merged.length > 0 ? merged : undefined;
-  }, [mode, extraTopOptions]);
+  }, [mode, extraTopOptions, t]);
 
   return (
     <AppSelect
@@ -93,7 +97,10 @@ export default function PersonalCategorySelect({
       options={topOptions}
       groups={categoryGroups}
       placeholder={
-        placeholder ?? (mode === "filter" ? "全部科目" : "請選擇科目")
+        placeholder ??
+        (mode === "filter"
+          ? t("categories.all")
+          : t("categories.pickPlaceholder"))
       }
       disabled={disabled}
       required={required}

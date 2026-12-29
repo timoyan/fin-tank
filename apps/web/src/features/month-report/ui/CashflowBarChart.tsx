@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import type { MonthlyCashflowBarData } from "../lib/cashflowChartData";
 
@@ -15,6 +16,7 @@ export function CashflowBarChart({
   selectedMonth,
   onSelectMonth,
 }: CashflowBarChartProps) {
+  const { t } = useTranslation("report");
   const [hoveredMonth, setHoveredMonth] = useState<string | null>(null);
 
   // SVG 座標空間定義
@@ -45,7 +47,9 @@ export function CashflowBarChart({
           role="img"
           aria-labelledby="cashflow-bar-chart-title"
         >
-          <title id="cashflow-bar-chart-title">年度收支走勢圖</title>
+          <title id="cashflow-bar-chart-title">
+            {t("dashboard.chartTitle")}
+          </title>
           {/* 背景參考基準線 (50% 與 100%) */}
           <line
             x1="0"
@@ -121,7 +125,7 @@ export function CashflowBarChart({
                 data-testid={`bar-month-${d.month}`}
               >
                 <title>
-                  {`${d.monthLabel} (${d.month})\n收入: ${formatMoney(d.income, "TWD")}\n支出: ${formatMoney(d.expense, "TWD")}\n結餘: ${formatMoney(d.netBalance, "TWD", { signed: true })}\n廣義儲蓄率: ${d.broadSavingsRate !== null ? `${d.broadSavingsRate.toFixed(1)}%` : "-"}\n流動性儲蓄率: ${d.liquiditySavingsRate !== null ? `${d.liquiditySavingsRate.toFixed(1)}%` : "-"}`}
+                  {`${d.monthLabel} (${d.month})\n${t("dashboard.legendIncome")}: ${formatMoney(d.income, "TWD")}\n${t("dashboard.legendExpense")}: ${formatMoney(d.expense, "TWD")}\n${t("dashboard.yearNet")}: ${formatMoney(d.netBalance, "TWD", { signed: true })}\n${t("dashboard.broadRate")}: ${d.broadSavingsRate !== null ? `${d.broadSavingsRate.toFixed(1)}%` : "-"}\n${t("dashboard.liquidityRate")}: ${d.liquiditySavingsRate !== null ? `${d.liquiditySavingsRate.toFixed(1)}%` : "-"}`}
                 </title>
 
                 {/* 選中或懸停背景高亮 */}
@@ -222,7 +226,7 @@ export function CashflowBarChart({
               backgroundColor: "var(--ft-success, #047857)",
             }}
           />
-          <span>總收入</span>
+          <span>{t("dashboard.legendIncome")}</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
           <span
@@ -233,7 +237,7 @@ export function CashflowBarChart({
               backgroundColor: "var(--ft-danger-rose, #9f2d2d)",
             }}
           />
-          <span>總支出</span>
+          <span>{t("dashboard.legendExpense")}</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
           <span
@@ -245,7 +249,7 @@ export function CashflowBarChart({
             }}
           />
           <span style={{ fontSize: "0.7rem", color: "var(--ft-text-faint)" }}>
-            底點：綠盈 / 紅虧
+            {t("dashboard.legendDot")}
           </span>
         </div>
       </div>

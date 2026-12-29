@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import TankSummary from "@/entities/tank";
 import { LoansPanel } from "@/features/manage-loans";
@@ -23,6 +24,7 @@ import TransactionListPanel from "@/widgets/transaction-list";
 
 /** 個人工作區：桌機三欄；手機 流水｜帳戶。 */
 export default function PersonalLayout() {
+  const { t } = useTranslation("ledger");
   const { isMobile, user, syncStatus } = useApp();
   const { personalTab, personalView, setPersonalView } = usePersonalTab();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -90,7 +92,8 @@ export default function PersonalLayout() {
         <BankBillPayDialog
           bankId={payBillBankId}
           bankName={
-            banks.find((b) => b.id === payBillBankId)?.name || "未知銀行"
+            banks.find((b) => b.id === payBillBankId)?.name ||
+            t("workspace.unknownBank")
           }
           onSubmit={(payment) => {
             const fundingSeed = (fundingLocations || []).find(
@@ -108,7 +111,8 @@ export default function PersonalLayout() {
         <BankBillHistoryDialog
           bankId={viewHistoryBankId}
           bankName={
-            banks.find((b) => b.id === viewHistoryBankId)?.name || "未知銀行"
+            banks.find((b) => b.id === viewHistoryBankId)?.name ||
+            t("workspace.unknownBank")
           }
           payments={(bankBillPayments || []).filter(
             (p) => p.bank_id === viewHistoryBankId && p.is_deleted !== 1,
@@ -142,7 +146,7 @@ export default function PersonalLayout() {
           overflow: "hidden",
         }}
       >
-        <nav className="ft-subnav" aria-label="個人區塊">
+        <nav className="ft-subnav" aria-label={t("workspace.subnavAria")}>
           <button
             type="button"
             aria-pressed={personalView === "tx"}
@@ -153,7 +157,7 @@ export default function PersonalLayout() {
               }
             }}
           >
-            流水
+            {t("workspace.tabTx")}
           </button>
           <button
             type="button"
@@ -170,7 +174,7 @@ export default function PersonalLayout() {
               });
             }}
           >
-            帳戶
+            {t("workspace.tabAccounts")}
           </button>
         </nav>
         <div

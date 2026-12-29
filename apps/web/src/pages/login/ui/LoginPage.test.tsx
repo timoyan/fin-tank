@@ -218,7 +218,9 @@ describe("LoginPage", () => {
     await user.click(screen.getByRole("button", { name: "還沒有帳號？註冊" }));
 
     expect(screen.getByLabelText(/暱稱/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "註冊" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "註冊" }),
+    ).toBeInTheDocument();
   });
 
   it("disables submit and ignores a second click while login is in flight", async () => {

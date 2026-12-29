@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useTransactionListWorkspace } from "./useTransactionListWorkspace";
 
 const TransactionDrawer = lazy(() => import("@/features/add-transaction"));
 
 /** 總覽第一次按「記帳」才掛上，與流水頁共用同一套抽屜。 */
 export function TransactionComposeHost({ openNonce }: { openNonce: number }) {
+  const { t } = useTranslation("ledger");
   const ws = useTransactionListWorkspace();
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: openNew 每次 render 都是新函式，只跟按下次數走
@@ -24,7 +26,7 @@ export function TransactionComposeHost({ openNonce }: { openNonce: number }) {
     <Suspense
       fallback={
         <div className="ft-dashboard-compose-pending" role="status">
-          正在開啟記帳
+          {t("compose.opening")}
         </div>
       }
     >

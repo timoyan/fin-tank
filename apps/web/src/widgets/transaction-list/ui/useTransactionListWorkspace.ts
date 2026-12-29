@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { formatFundingLabel } from "@/entities/bank";
 import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
@@ -16,6 +17,7 @@ import { useTransactionListRemote } from "./useTransactionListRemote";
 
 /** 流水工作區：組裝列表讀取與記帳 compose（公開回傳形狀凍結） */
 export function useTransactionListWorkspace() {
+  const { t, i18n } = useTranslation("ledger");
   const readsReady = usePersonalReadsEnabled();
   const state = useFinanceStore(
     useShallow((s) => ({
@@ -75,6 +77,7 @@ export function useTransactionListWorkspace() {
     [groups],
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-compute labels on live locale switch
   const tankName = useMemo(() => {
     const map = new Map<string, string>();
     for (const loc of fundingLocations) {
@@ -83,7 +86,7 @@ export function useTransactionListWorkspace() {
       }
     }
     return map;
-  }, [banks, fundingLocations]);
+  }, [banks, fundingLocations, i18n.language]);
 
   /** 科目 id → 名稱；群組 id → 名稱；科目 id → 群組顯示名（缺則「未分類」） */
   const categoryLabels = useMemo(() => {
@@ -94,14 +97,17 @@ export function useTransactionListWorkspace() {
     const groupLabelByCatId = new Map<string, string>();
     for (const c of activeCategories) {
       nameById.set(c.id, c.name);
-      groupLabelByCatId.set(c.id, groupNameById.get(c.group_id) || "未分類");
+      groupLabelByCatId.set(
+        c.id,
+        groupNameById.get(c.group_id) || t("list.uncategorized"),
+      );
     }
     // API list may include categories not yet in local cache
     for (const [id, name] of remote.remoteCategoryNames) {
       if (!nameById.has(id)) nameById.set(id, name);
     }
     return { nameById, groupLabelByCatId, groupNameById };
-  }, [activeCategories, activeGroups, remote.remoteCategoryNames]);
+  }, [activeCategories, activeGroups, remote.remoteCategoryNames, t]);
 
   const currencyOptions = useMemo(() => {
     const keys = Object.keys(state.rates.rates || {});

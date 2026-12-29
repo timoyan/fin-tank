@@ -6,6 +6,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/shared/api/apiClient";
 import { queryKeys } from "@/shared/api/queryKeys";
+import { i18n } from "@/shared/i18n";
 import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
 import { useApp } from "@/shared/model/appContext";
 import { useFinanceStore } from "@/shared/model/finance/store";
@@ -277,7 +278,12 @@ export function useTransactionListRemote(storeTransactions: Transaction[]) {
       if (!filterCategoryId) setRangeCategoryIds(new Set());
     }
     setRemoteLoading(false);
-    setRemoteError("無法載入篩選結果");
+    setRemoteError(
+      i18n.t("list.remoteError", {
+        ns: "ledger",
+        defaultValue: "無法載入篩選結果",
+      }),
+    );
   }, [listQuery.isError, filterCategoryId]);
 
   const listedTxs = useMemo(() => sortListedTxs(remoteTxs || []), [remoteTxs]);

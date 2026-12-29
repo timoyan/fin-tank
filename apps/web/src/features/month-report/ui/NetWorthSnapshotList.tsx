@@ -1,4 +1,5 @@
 import { Pencil, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { displayMoney } from "@/shared/lib/displayMoney";
 import type { NetWorthSnapshotRecord } from "@/shared/model/finance/netWorthHistory";
 import { ft } from "@/shared/ui/tokens";
@@ -34,6 +35,7 @@ export function NetWorthSnapshotList({
   onEdit,
   onDelete,
 }: NetWorthSnapshotListProps) {
+  const { t } = useTranslation("report");
   if (snapshots.length === 0) return null;
 
   const descending = [...snapshots].reverse();
@@ -41,7 +43,7 @@ export function NetWorthSnapshotList({
   return (
     <section
       className="glass-panel"
-      aria-label="月度快照明細"
+      aria-label={t("netWorth.listAria")}
       style={{
         padding: "1rem",
         display: "flex",
@@ -58,7 +60,7 @@ export function NetWorthSnapshotList({
           color: ft.text,
         }}
       >
-        月度快照明細（{descending.length} 筆）
+        {t("netWorth.listTitle", { count: descending.length })}
       </h3>
 
       {/* Desktop Table */}
@@ -79,18 +81,28 @@ export function NetWorthSnapshotList({
                 textAlign: "right",
               }}
             >
-              <th style={{ textAlign: "left", padding: "8px 6px" }}>月份</th>
-              <th style={{ padding: "8px 6px" }}>水箱</th>
-              <th style={{ padding: "8px 6px" }}>個人持倉</th>
-              <th style={{ padding: "8px 6px" }}>共享投資</th>
+              <th style={{ textAlign: "left", padding: "8px 6px" }}>
+                {t("netWorth.colMonth")}
+              </th>
+              <th style={{ padding: "8px 6px" }}>{t("netWorth.colTanks")}</th>
+              <th style={{ padding: "8px 6px" }}>
+                {t("netWorth.colPortfolio")}
+              </th>
+              <th style={{ padding: "8px 6px" }}>{t("netWorth.colShared")}</th>
               {showLoans ? (
-                <th style={{ padding: "8px 6px" }}>貸款餘額</th>
+                <th style={{ padding: "8px 6px" }}>{t("netWorth.colLoans")}</th>
               ) : null}
               <th style={{ padding: "8px 6px" }}>
-                {deductLoans ? "扣債淨值" : "淨資產總計"}
+                {deductLoans
+                  ? t("netWorth.netAfterLoansLabel")
+                  : t("netWorth.netTotalLabel")}
               </th>
-              <th style={{ textAlign: "center", padding: "8px 6px" }}>來源</th>
-              <th style={{ textAlign: "right", padding: "8px 6px" }}>操作</th>
+              <th style={{ textAlign: "center", padding: "8px 6px" }}>
+                {t("netWorth.colSource")}
+              </th>
+              <th style={{ textAlign: "right", padding: "8px 6px" }}>
+                {t("netWorth.colActions")}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -145,7 +157,9 @@ export function NetWorthSnapshotList({
                   </td>
                   <td style={{ textAlign: "center", padding: "10px 6px" }}>
                     <span style={sourceBadgeStyle(row.source)}>
-                      {row.source === "manual" ? "手動" : "自動"}
+                      {row.source === "manual"
+                        ? t("netWorth.sourceManual")
+                        : t("netWorth.sourceAuto")}
                     </span>
                   </td>
                   <td style={{ textAlign: "right", padding: "10px 6px" }}>
@@ -158,7 +172,9 @@ export function NetWorthSnapshotList({
                     >
                       <button
                         type="button"
-                        aria-label={`編輯 ${row.year_month}`}
+                        aria-label={t("netWorth.editAria", {
+                          month: row.year_month,
+                        })}
                         disabled={disabled}
                         onClick={() => onEdit(row)}
                         className="ft-btn"
@@ -171,11 +187,13 @@ export function NetWorthSnapshotList({
                         }}
                       >
                         <Pencil size={13} aria-hidden />
-                        編輯
+                        {t("netWorth.edit")}
                       </button>
                       <button
                         type="button"
-                        aria-label={`刪除 ${row.year_month}`}
+                        aria-label={t("netWorth.deleteAria", {
+                          month: row.year_month,
+                        })}
                         disabled={disabled}
                         onClick={() => onDelete(row)}
                         className="ft-btn"
@@ -189,7 +207,7 @@ export function NetWorthSnapshotList({
                         }}
                       >
                         <Trash2 size={13} aria-hidden />
-                        刪除
+                        {t("netWorth.delete")}
                       </button>
                     </div>
                   </td>
@@ -241,7 +259,9 @@ export function NetWorthSnapshotList({
                     {row.year_month}
                   </strong>
                   <span style={sourceBadgeStyle(row.source)}>
-                    {row.source === "manual" ? "手動" : "自動"}
+                    {row.source === "manual"
+                      ? t("netWorth.sourceManual")
+                      : t("netWorth.sourceAuto")}
                   </span>
                 </div>
                 <strong
@@ -266,18 +286,21 @@ export function NetWorthSnapshotList({
                 }}
               >
                 <div>
-                  水箱 {displayMoney(amountsVisible, row.tanks_twd, "TWD")}
+                  {t("netWorth.tanksLabel")}{" "}
+                  {displayMoney(amountsVisible, row.tanks_twd, "TWD")}
                 </div>
                 <div>
-                  持倉 {displayMoney(amountsVisible, row.portfolio_twd, "TWD")}
+                  {t("netWorth.portfolioLabel")}{" "}
+                  {displayMoney(amountsVisible, row.portfolio_twd, "TWD")}
                 </div>
                 <div>
-                  共享{" "}
+                  {t("netWorth.sharedLabel")}{" "}
                   {displayMoney(amountsVisible, row.shared_books_twd, "TWD")}
                 </div>
                 {showLoans ? (
                   <div style={{ color: ft.warningText }}>
-                    貸款 {displayMoney(amountsVisible, row.loans_twd, "TWD")}
+                    {t("netWorth.loansLabel")}{" "}
+                    {displayMoney(amountsVisible, row.loans_twd, "TWD")}
                   </div>
                 ) : null}
               </div>
@@ -291,17 +314,21 @@ export function NetWorthSnapshotList({
               >
                 <button
                   type="button"
-                  aria-label={`編輯 ${row.year_month}`}
+                  aria-label={t("netWorth.editAria", {
+                    month: row.year_month,
+                  })}
                   disabled={disabled}
                   onClick={() => onEdit(row)}
                   className="ft-btn"
                   style={{ minHeight: "44px", padding: "0 14px" }}
                 >
-                  編輯
+                  {t("netWorth.edit")}
                 </button>
                 <button
                   type="button"
-                  aria-label={`刪除 ${row.year_month}`}
+                  aria-label={t("netWorth.deleteAria", {
+                    month: row.year_month,
+                  })}
                   disabled={disabled}
                   onClick={() => onDelete(row)}
                   className="ft-btn"
@@ -311,7 +338,7 @@ export function NetWorthSnapshotList({
                     color: ft.danger,
                   }}
                 >
-                  刪除
+                  {t("netWorth.delete")}
                 </button>
               </div>
             </li>

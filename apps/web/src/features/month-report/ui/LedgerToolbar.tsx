@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 
 interface LedgerToolbarProps {
   onExportCSV: () => void;
@@ -11,7 +12,7 @@ interface LedgerToolbarProps {
   reportYear?: number;
   onReportYearChange?: (year: number) => void;
   /** 全部展開／全部收合（標題區） */
-  expandCollapseLabel?: "全部展開" | "全部收合";
+  expandCollapseLabel?: string;
   onExpandCollapseAll?: () => void;
   expandCollapseDisabled?: boolean;
 }
@@ -51,6 +52,7 @@ export default function LedgerToolbar({
   onExpandCollapseAll,
   expandCollapseDisabled = false,
 }: LedgerToolbarProps) {
+  const { t } = useTranslation("report");
   const showExpand = expandCollapseLabel != null && onExpandCollapseAll != null;
 
   return (
@@ -69,7 +71,7 @@ export default function LedgerToolbar({
                 gap: "6px",
               }}
             >
-              📊 統計
+              {t("toolbar.title")}
             </span>
 
             {/* 手機版關閉按鈕置於右上角 */}
@@ -85,7 +87,7 @@ export default function LedgerToolbar({
                     color: "var(--ft-danger-pale)",
                   }}
                 >
-                  ✕ 關閉
+                  {t("toolbar.close")}
                 </button>
               </div>
             )}
@@ -106,8 +108,8 @@ export default function LedgerToolbar({
                   className="ft-ledger-toolbar-btn"
                   onClick={() => onReportYearChange(reportYear - 1)}
                   style={yearBtnStyle}
-                  aria-label="前一年"
-                  title="前一年"
+                  aria-label={t("toolbar.prevYear")}
+                  title={t("toolbar.prevYear")}
                 >
                   ‹
                 </button>
@@ -121,15 +123,15 @@ export default function LedgerToolbar({
                     fontVariantNumeric: "tabular-nums",
                   }}
                 >
-                  {reportYear} 年
+                  {t("toolbar.yearLabel", { year: reportYear })}
                 </span>
                 <button
                   type="button"
                   className="ft-ledger-toolbar-btn"
                   onClick={() => onReportYearChange(reportYear + 1)}
                   style={yearBtnStyle}
-                  aria-label="下一年"
-                  title="下一年"
+                  aria-label={t("toolbar.nextYear")}
+                  title={t("toolbar.nextYear")}
                 >
                   ›
                 </button>
@@ -176,7 +178,7 @@ export default function LedgerToolbar({
                   color: "var(--ft-accent)",
                 }}
               >
-                📥 匯出 CSV
+                {t("toolbar.exportCsv")}
               </button>
 
               {/* 桌面版關閉按鈕 */}
@@ -192,7 +194,7 @@ export default function LedgerToolbar({
                       color: "var(--ft-danger-pale)",
                     }}
                   >
-                    ✕ 關閉
+                    {t("toolbar.close")}
                   </button>
                 </div>
               )}
@@ -215,8 +217,8 @@ export default function LedgerToolbar({
                   className="ft-ledger-toolbar-btn"
                   onClick={() => onReportYearChange(reportYear - 1)}
                   style={yearBtnStyle}
-                  aria-label="前一年"
-                  title="前一年"
+                  aria-label={t("toolbar.prevYear")}
+                  title={t("toolbar.prevYear")}
                 >
                   ‹
                 </button>
@@ -230,15 +232,15 @@ export default function LedgerToolbar({
                     fontVariantNumeric: "tabular-nums",
                   }}
                 >
-                  {reportYear} 年
+                  {t("toolbar.yearLabel", { year: reportYear })}
                 </span>
                 <button
                   type="button"
                   className="ft-ledger-toolbar-btn"
                   onClick={() => onReportYearChange(reportYear + 1)}
                   style={yearBtnStyle}
-                  aria-label="下一年"
-                  title="下一年"
+                  aria-label={t("toolbar.nextYear")}
+                  title={t("toolbar.nextYear")}
                 >
                   ›
                 </button>
@@ -284,7 +286,7 @@ export default function LedgerToolbar({
                 color: "var(--ft-accent)",
               }}
             >
-              📥 匯出 CSV
+              {t("toolbar.exportCsv")}
             </button>
 
             {onOpenRates && (
@@ -298,7 +300,7 @@ export default function LedgerToolbar({
                   color: "var(--ft-success)",
                 }}
               >
-                💱 匯率表
+                {t("toolbar.rates")}
               </button>
             )}
 
@@ -313,7 +315,7 @@ export default function LedgerToolbar({
                   color: "var(--ft-text-dim)",
                 }}
               >
-                ⚙️ 管理設定
+                {t("toolbar.settings")}
               </button>
             )}
           </div>

@@ -1,5 +1,6 @@
 import { type FormEvent, useId } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import {
   buildFundingSelectGroups,
   fundingLocationFromTank,
@@ -109,6 +110,7 @@ export default function TransactionDrawer({
   ],
   formError = null,
 }: TransactionDrawerProps) {
+  const { t } = useTranslation("ledger");
   const titleId = useId();
   const panelRef = useOverlayFocus(activeCell != null, onClose);
   const isEditing = editingTxId != null;
@@ -145,6 +147,7 @@ export default function TransactionDrawer({
     isTransferMode,
     categoryType: activeCategory?.type,
     selectedIsLiability,
+    t,
   });
 
   const filteredTxs = activeCell
@@ -193,9 +196,12 @@ export default function TransactionDrawer({
                 <h3 id={titleId} style={{ margin: 0 }}>
                   {allowPickCategory
                     ? isEditing
-                      ? "📝 修正紀錄"
-                      : "📝 新增紀錄"
-                    : `📝 新增 / 編輯紀錄 (${activeCell.categoryName} - ${activeCell.month.replace(".", "年")}月)`}
+                      ? t("drawer.editTitle")
+                      : t("drawer.newTitle")
+                    : t("drawer.cellTitle", {
+                        category: activeCell.categoryName,
+                        month: activeCell.month.replace(".", "-"),
+                      })}
                 </h3>
                 {activeCell.categoryName.includes("投資") ||
                 activeCell.categoryName.includes("基金") ? (
@@ -206,13 +212,13 @@ export default function TransactionDrawer({
                       color: "var(--ft-text-muted)",
                     }}
                   >
-                    個人標的加減碼請至「投資」；本科目僅記手續費、配息或已實現損益。
+                    {t("drawer.investmentHint")}
                   </p>
                 ) : null}
               </div>
               <button
                 type="button"
-                aria-label="關閉"
+                aria-label={t("drawer.close")}
                 onClick={onClose}
                 style={{
                   background: "transparent",

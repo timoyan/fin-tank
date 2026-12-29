@@ -1,5 +1,6 @@
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { ActiveCell } from "@/entities/transaction";
 import { useFinanceStore } from "@/shared/model/finance/store";
 import type {
@@ -34,6 +35,7 @@ type ComposeDeps = {
 
 /** Drawer form state, save／delete／transfer handlers, fin-quick-add. */
 export function useTransactionListCompose(deps: ComposeDeps) {
+  const { t } = useTranslation("ledger");
   const {
     categories,
     activeCategories,
@@ -150,7 +152,7 @@ export function useTransactionListCompose(deps: ComposeDeps) {
       const catName =
         categoryNameStr ||
         activeCategories.find((c) => c.id === catId)?.name ||
-        "未選科目";
+        t("compose.noCategorySelected");
       setNewTxDate(date);
       setNewTxDesc("");
       setNewTxAmount("");
@@ -263,10 +265,10 @@ export function useTransactionListCompose(deps: ComposeDeps) {
     setNewTxAmount(String(Math.abs(tx.amount)));
     setNewTxTankId(tx.source_funding_id);
     setNewTxCurrency(currency);
-    setFormError(tx.category_id ? null : "此筆尚無科目，請先選擇科目後再更新");
+    setFormError(tx.category_id ? null : t("compose.missingCategoryOnEdit"));
     setActiveCell({
       categoryId: tx.category_id || "",
-      categoryName: cat?.name || "未選科目",
+      categoryName: cat?.name || t("compose.noCategorySelected"),
       month: monthKeyFromDate(tx.date),
     });
     setDrawerOpen(true);
@@ -306,43 +308,45 @@ export function useTransactionListCompose(deps: ComposeDeps) {
     e.preventDefault();
     setFormError(null);
     if (!activeCell?.categoryId && !isTransferMode) {
-      setFormError("請選擇科目");
+      setFormError(t("compose.pickCategory"));
       return;
     }
     const numVal = Number.parseFloat(newTxAmount);
     if (Number.isNaN(numVal) || numVal === 0) {
-      setFormError("請輸入有效金額");
+      setFormError(t("compose.invalidAmount"));
       return;
     }
 
     const currency = (newTxCurrency || "TWD").toUpperCase();
     const tankMatches = (tankId: string) => {
-      const t = tankViews.find((x) => x.id === tankId && x.is_deleted !== 1);
-      return Boolean(t && (t.currency || "TWD").toUpperCase() === currency);
+      const tank = tankViews.find((x) => x.id === tankId && x.is_deleted !== 1);
+      return Boolean(
+        tank && (tank.currency || "TWD").toUpperCase() === currency,
+      );
     };
 
     if (isTransferMode && !editingTxId) {
       if (!newTxTankId || !newTxDestTankId || newTxTankId === newTxDestTankId) {
-        setFormError("請選擇不同的轉出／轉入水箱");
+        setFormError(t("compose.sameTransferTank"));
         return;
       }
       if (!tankMatches(newTxTankId) || !tankMatches(newTxDestTankId)) {
-        setFormError("轉帳水箱須與幣別相同");
+        setFormError(t("compose.transferCurrencyMismatch"));
         return;
       }
       const beforeIds = new Set(
-        (useFinanceStore.getState().transactions || []).map((t) => t.id),
+        (useFinanceStore.getState().transactions || []).map((tx) => tx.id),
       );
       transferBetweenTanks(newTxTankId, newTxDestTankId, Math.abs(numVal), {
         date: newTxDate,
-        description: newTxDesc || "水箱轉帳",
+        description: newTxDesc || t("compose.defaultTransferDesc"),
         currency,
         fundingSeeds: fundingLocations,
       });
       const createdIds = useFinanceStore
         .getState()
-        .transactions.filter((t) => !beforeIds.has(t.id))
-        .map((t) => t.id);
+        .transactions.filter((tx) => !beforeIds.has(tx.id))
+        .map((tx) => tx.id);
       setDrawerOpen(false);
       setActiveCell(null);
       if (createdIds.length > 0) scheduleListReconcile(createdIds);
@@ -350,17 +354,17 @@ export function useTransactionListCompose(deps: ComposeDeps) {
     }
 
     if (isTransferMode && editingTxId) {
-      setFormError("轉帳明細請刪除後重新新增（暫不支援直接修改）");
+      setFormError(t("compose.editTransferUnsupported"));
       return;
     }
 
     const categoryId = activeCell?.categoryId;
     if (!categoryId) {
-      setFormError("請選擇科目");
+      setFormError(t("compose.pickCategory"));
       return;
     }
     if (!newTxTankId || !tankMatches(newTxTankId)) {
-      setFormError("請選擇與幣別相同的水箱");
+      setFormError(t("compose.tankCurrencyMismatch"));
       return;
     }
     const category = categories.find((c) => c.id === categoryId);

@@ -1,5 +1,6 @@
 import type React from "react";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import { useFinanceStore } from "@/shared/model/finance/store";
@@ -27,6 +28,7 @@ export default function DashboardWorkspace({
 }: {
   onRecord: () => void;
 }) {
+  const { t } = useTranslation("dashboard");
   const ws = useDashboardWorkspace();
   const transactions = useFinanceStore((s) => s.transactions || []);
 
@@ -41,8 +43,9 @@ export default function DashboardWorkspace({
         transactions,
         ws.recentCashTx,
         ws.categoryName,
+        t("fallback.uncategorized"),
       ),
-    [transactions, ws.monthKey, ws.categoryName, ws.recentCashTx],
+    [transactions, ws.monthKey, ws.categoryName, ws.recentCashTx, t],
   );
 
   const hasShared =
@@ -54,20 +57,20 @@ export default function DashboardWorkspace({
         <div className="ft-overview-pulse-main">
           <h1>{monthTitle}</h1>
           <fieldset
-            aria-label="本月統計"
+            aria-label={t("monthStatsAria")}
             style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}
           >
             <dl className="ft-overview-kpis">
               <div>
-                <dt>收入</dt>
+                <dt>{t("kpi.income")}</dt>
                 <dd>{formatMoney(ws.monthIncome, "TWD")}</dd>
               </div>
               <div>
-                <dt>支出</dt>
+                <dt>{t("kpi.expense")}</dt>
                 <dd data-out="true">{formatMoney(monthExpenseAbs, "TWD")}</dd>
               </div>
               <div className="ft-overview-kpi-balance">
-                <dt>結餘</dt>
+                <dt>{t("kpi.balance")}</dt>
                 <dd
                   data-out={monthBalance < 0 ? "true" : undefined}
                   data-in={monthBalance > 0 ? "true" : undefined}
@@ -93,7 +96,7 @@ export default function DashboardWorkspace({
           onClick={onRecord}
           style={{ minHeight: 44, height: "auto" }}
         >
-          記帳
+          {t("record")}
         </button>
       </header>
 
@@ -102,21 +105,21 @@ export default function DashboardWorkspace({
           className="ft-overview-cash"
           aria-busy={ws.recentStatsLoading || undefined}
         >
-          <h2 className="ft-overview-panel-title">本月流水</h2>
+          <h2 className="ft-overview-panel-title">{t("cash.title")}</h2>
           <div className="ft-overview-table-wrap">
             <table className="ft-overview-table">
-              <caption className="ft-sr-only">本月交易流水</caption>
+              <caption className="ft-sr-only">{t("cash.caption")}</caption>
               <thead>
                 <tr>
-                  <th scope="col">日期</th>
-                  <th scope="col">摘要</th>
-                  <th scope="col">金額</th>
+                  <th scope="col">{t("cash.columns.date")}</th>
+                  <th scope="col">{t("cash.columns.summary")}</th>
+                  <th scope="col">{t("cash.columns.amount")}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={3}>本月尚無交易</td>
+                    <td colSpan={3}>{t("cash.empty")}</td>
                   </tr>
                 ) : (
                   rows.map((row) => (
@@ -129,7 +132,9 @@ export default function DashboardWorkspace({
                         <Link
                           to={`/personal?tx=${encodeURIComponent(row.id)}`}
                           className="ft-overview-tx-link"
-                          aria-label={`${row.summary}，編輯流水`}
+                          aria-label={t("cash.editLinkAria", {
+                            summary: row.summary,
+                          })}
                         >
                           {row.summary}
                         </Link>
@@ -143,13 +148,13 @@ export default function DashboardWorkspace({
           </div>
         </section>
 
-        <aside className="ft-overview-shared" aria-label="共享">
-          <h2 className="ft-overview-panel-title">共享</h2>
+        <aside className="ft-overview-shared" aria-label={t("shared.title")}>
+          <h2 className="ft-overview-panel-title">{t("shared.title")}</h2>
           {hasShared ? (
             <div className="ft-overview-shared-body">
               {ws.activeLedgers.length > 0 ? (
                 <div className="ft-overview-shared-block">
-                  <h3>共享帳本</h3>
+                  <h3>{t("shared.ledgers")}</h3>
                   {ws.activeLedgers.map((ledger) => (
                     <Link
                       key={ledger.id}
@@ -164,7 +169,7 @@ export default function DashboardWorkspace({
               ) : null}
               {ws.activeSharedBooks.length > 0 ? (
                 <div className="ft-overview-shared-block">
-                  <h3>共享投資</h3>
+                  <h3>{t("shared.books")}</h3>
                   {ws.activeSharedBooks.map((book) => (
                     <Link
                       key={book.id}
@@ -185,7 +190,7 @@ export default function DashboardWorkspace({
               ) : null}
             </div>
           ) : (
-            <p className="ft-overview-shared-empty">尚無進行中的共享</p>
+            <p className="ft-overview-shared-empty">{t("shared.empty")}</p>
           )}
         </aside>
       </div>

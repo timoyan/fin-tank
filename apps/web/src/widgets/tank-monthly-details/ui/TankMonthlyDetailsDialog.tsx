@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import { displayMoney } from "@/entities/tank/ui/tankSummaryHelpers";
 import { queryKeys } from "@/shared/api/queryKeys";
@@ -80,6 +81,7 @@ export function TankMonthlyDetailsDialog({
   onClose,
 }: TankMonthlyDetailsDialogProps) {
   void syncStatus;
+  const { t } = useTranslation("tanks");
   const readsReady = usePersonalReadsEnabled();
   const storeFunding = useFinanceStore(
     useShallow((s) => ({
@@ -126,7 +128,7 @@ export function TankMonthlyDetailsDialog({
     queryKeys.personal.transactions.list(listFilters),
     listPath,
     mapList,
-    "無法載入本月明細",
+    t("monthlyDetails.loadError"),
     [],
     readsReady,
   );
@@ -142,10 +144,14 @@ export function TankMonthlyDetailsDialog({
   const getTitle = (tx: TankMonthRow) => {
     if (tx.dest_funding_id) {
       if (tx.source_funding_id === tank.id) {
-        return `轉出至 ${nameById.get(tx.dest_funding_id) || tx.dest_funding_id}`;
+        return t("monthlyDetails.transferOut", {
+          target: nameById.get(tx.dest_funding_id) || tx.dest_funding_id,
+        });
       }
       if (tx.dest_funding_id === tank.id) {
-        return `自 ${nameById.get(tx.source_funding_id) || tx.source_funding_id} 轉入`;
+        return t("monthlyDetails.transferIn", {
+          source: nameById.get(tx.source_funding_id) || tx.source_funding_id,
+        });
       }
     }
 
@@ -156,20 +162,16 @@ export function TankMonthlyDetailsDialog({
       tx.kind === "fee" ||
       tx.kind === "realized"
     ) {
-      const suffix =
-        tx.kind === "buy"
-          ? "買入"
-          : tx.kind === "sell"
-            ? "賣出"
-            : tx.kind === "dividend"
-              ? "配息"
-              : tx.kind === "fee"
-                ? "費用"
-                : "已實現";
-      return tx.description?.trim() || `投資 ${suffix}`;
+      const suffix = t(`monthlyDetails.investKinds.${tx.kind}`);
+      return (
+        tx.description?.trim() ||
+        t("monthlyDetails.investFallback", { kind: suffix })
+      );
     }
 
-    return tx.category_name || tx.description || "未分類";
+    return (
+      tx.category_name || tx.description || t("monthlyDetails.uncategorized")
+    );
   };
 
   const getAmountColor = (tx: TankMonthRow) => {
@@ -192,7 +194,7 @@ export function TankMonthlyDetailsDialog({
 
   return (
     <DialogShell
-      ariaLabel={`${tank.name} 本月明細`}
+      ariaLabel={t("monthlyDetails.title", { name: tank.name })}
       onClose={onClose}
       layer="dialog"
       contentClassName="glass-panel"
@@ -222,7 +224,7 @@ export function TankMonthlyDetailsDialog({
             fontSize: "1.1rem",
           }}
         >
-          {tank.name} 本月明細
+          {t("monthlyDetails.title", { name: tank.name })}
         </h3>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <button
@@ -236,7 +238,7 @@ export function TankMonthlyDetailsDialog({
               fontSize: "1.05rem",
               padding: "4px",
             }}
-            aria-label="關閉"
+            aria-label={t("monthlyDetails.close")}
           >
             ✕
           </button>
@@ -261,7 +263,11 @@ export function TankMonthlyDetailsDialog({
           aria-busy={loading || undefined}
         >
           {loading && items.length === 0 && !error ? (
-            <PartialLoadBars rows={5} minHeight={240} label="載入中…" />
+            <PartialLoadBars
+              rows={5}
+              minHeight={240}
+              label={t("monthlyDetails.loading")}
+            />
           ) : error && items.length === 0 ? (
             <div
               style={{
@@ -282,12 +288,12 @@ export function TankMonthlyDetailsDialog({
                 padding: "2rem 0",
               }}
             >
-              本月尚無交易紀錄
+              {t("monthlyDetails.empty")}
             </div>
           ) : (
             <BlockBusy
               busy={loading}
-              label="載入中…"
+              label={t("monthlyDetails.loading")}
               style={{
                 display: "flex",
                 flexDirection: "column",

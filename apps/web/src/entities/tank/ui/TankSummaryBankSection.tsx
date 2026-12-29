@@ -1,5 +1,6 @@
 import { CreditCard, History } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { shouldShowBalanceSummary } from "@/shared/model/finance/fundingKinds";
 import type {
   BankSectionView,
@@ -89,13 +90,14 @@ function FundingRow({
   getTwdBalance: (loc: FundingLocation) => number;
   onClick?: () => void;
 }) {
+  const { t } = useTranslation("tanks");
   const showBal = shouldShowBalanceSummary(loc);
   const pad = "0.45rem 0.7rem";
   const typeLabel =
     loc.kind === "bank_account"
-      ? "帳號"
+      ? t("bankSection.kindAccount")
       : loc.kind === "credit_card"
-        ? "信用卡"
+        ? t("bankSection.kindCard")
         : null;
 
   const nameBlock = (
@@ -246,6 +248,7 @@ export function TankSummaryBankSection({
   onViewHistory,
   recentBillPayments = {},
 }: TankSummaryFundingSectionsProps) {
+  const { t } = useTranslation("tanks");
   const grid = {
     display: "flex" as const,
     flexWrap: "wrap" as const,
@@ -292,7 +295,9 @@ export function TankSummaryBankSection({
                       color: "var(--ft-text-faint)",
                     }}
                   >
-                    出帳日: 每月 {section.bank.typical_statement_day} 日
+                    {t("bankSection.statementDay", {
+                      day: section.bank.typical_statement_day,
+                    })}
                   </span>
                 ) : null}
                 {recentBillPayments[section.bank.id] ? (
@@ -302,14 +307,15 @@ export function TankSummaryBankSection({
                       color: "var(--ft-text-faint)",
                     }}
                   >
-                    最近繳費:{" "}
-                    {recentBillPayments[section.bank.id].bill_year_month} (
-                    {displayMoney(
-                      amountsVisible,
-                      recentBillPayments[section.bank.id].amount,
-                      "TWD",
-                    )}
-                    )
+                    {t("bankSection.recentPayment", {
+                      month:
+                        recentBillPayments[section.bank.id].bill_year_month,
+                      amount: displayMoney(
+                        amountsVisible,
+                        recentBillPayments[section.bank.id].amount,
+                        "TWD",
+                      ),
+                    })}
                   </span>
                 ) : null}
               </div>
@@ -325,8 +331,8 @@ export function TankSummaryBankSection({
                         style={{
                           padding: "0 0.25rem",
                         }}
-                        title="繳費"
-                        aria-label="繳費"
+                        title={t("bankSection.payBill")}
+                        aria-label={t("bankSection.payBill")}
                         onClick={() => onPayBill(section.bank.id)}
                       >
                         <CreditCard size={14} color="var(--ft-accent-text)" />
@@ -339,8 +345,8 @@ export function TankSummaryBankSection({
                         style={{
                           padding: "0 0.25rem",
                         }}
-                        title="繳費紀錄"
-                        aria-label="繳費紀錄"
+                        title={t("bankSection.paymentHistory")}
+                        aria-label={t("bankSection.paymentHistory")}
                         onClick={() => onViewHistory(section.bank.id)}
                       >
                         <History size={14} color="var(--ft-text-muted)" />
@@ -358,7 +364,9 @@ export function TankSummaryBankSection({
                   color: "var(--ft-text-faint)",
                 }}
               >
-                {section.isEmpty ? "尚無帳號" : "全為零餘額（已隱藏）"}
+                {section.isEmpty
+                  ? t("bankSection.noAccounts")
+                  : t("bankSection.allZeroHidden")}
               </p>
             ) : (
               <div style={grid}>
@@ -396,7 +404,7 @@ export function TankSummaryBankSection({
               gap: "0.5rem",
             }}
           >
-            {sectionHeading("其他", "var(--ft-accent)")}
+            {sectionHeading(t("bankSection.other"), "var(--ft-accent)")}
           </div>
           <div style={grid}>
             {filterVisible(other.locations, showZeroBalances).map((loc) => (

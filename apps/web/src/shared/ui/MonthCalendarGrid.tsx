@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import {
   buildMonthGrid,
   formatCalendarMonthLabel,
@@ -9,7 +10,7 @@ import {
 import { cx, glassPanel } from "@/shared/ui/panda";
 
 const glassPanelLight = glassPanel({ tone: "light" });
-const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"] as const;
+const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 /** 蓋過月度統計 dialog（z-index 2001），避免被 overflow:hidden 裁切 */
 const CELL_FLOAT_Z = 2100;
@@ -252,6 +253,7 @@ export default function MonthCalendarGrid({
   cellMaxHeight = 160,
   fillAvailableHeight = false,
 }: MonthCalendarGridProps) {
+  const { t } = useTranslation("common");
   const cells = useMemo(() => buildMonthGrid(yearMonth), [yearMonth]);
   const fixedCellHeight = Math.max(cellMinHeight, cellMaxHeight);
   const weekRowCount = useMemo(
@@ -313,13 +315,13 @@ export default function MonthCalendarGrid({
           padding: 0,
           minWidth: 0,
         }}
-        aria-label="切換日曆月份"
+        aria-label={t("calendar.navAria")}
       >
         <button
           type="button"
           className="action-btn"
-          aria-label="上一月"
-          title="上一月"
+          aria-label={t("calendar.prevMonth")}
+          title={t("calendar.prevMonth")}
           onClick={() => onYearMonthChange(shiftCalendarMonth(yearMonth, -1))}
           style={monthNavBtnStyle}
         >
@@ -339,8 +341,8 @@ export default function MonthCalendarGrid({
         <button
           type="button"
           className="action-btn"
-          aria-label="下一月"
-          title="下一月"
+          aria-label={t("calendar.nextMonth")}
+          title={t("calendar.nextMonth")}
           onClick={() => onYearMonthChange(shiftCalendarMonth(yearMonth, 1))}
           style={monthNavBtnStyle}
         >
@@ -368,9 +370,9 @@ export default function MonthCalendarGrid({
           flexShrink: 0,
         }}
       >
-        {WEEKDAYS.map((d) => (
+        {WEEKDAY_KEYS.map((key) => (
           <div
-            key={d}
+            key={key}
             style={{
               textAlign: "center",
               fontSize: "0.7rem",
@@ -379,7 +381,7 @@ export default function MonthCalendarGrid({
               padding: "4px 0",
             }}
           >
-            {d}
+            {t(`calendar.weekdays.${key}`)}
           </div>
         ))}
       </div>

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import { normalizeCardLast4 } from "@/shared/model/finance/tankTypes";
 import type { Tank } from "@/shared/model/finance/types";
 import { currencyCode } from "./tankSummaryHelpers";
@@ -13,6 +14,7 @@ export function TankMetaRow({
   muted?: boolean;
   amountsVisible: boolean;
 }) {
+  const { t } = useTranslation("tanks");
   const last4 = normalizeCardLast4(tank.card_last4);
   const chipBase: CSSProperties = {
     fontSize: "0.65rem",
@@ -33,7 +35,7 @@ export function TankMetaRow({
       }}
     >
       <span
-        title="幣別"
+        title={t("meta.currency")}
         style={{
           ...chipBase,
           color: muted ? "var(--ft-text-faint)" : "var(--ft-accent-text)",
@@ -47,7 +49,7 @@ export function TankMetaRow({
       </span>
       {last4 ? (
         <span
-          title="卡號末四碼"
+          title={t("meta.cardLast4")}
           style={{
             ...chipBase,
             color: muted ? "var(--ft-text-faint)" : "var(--ft-text-dim)",

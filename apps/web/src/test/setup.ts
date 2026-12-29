@@ -4,10 +4,18 @@ import { beforeEach } from "vitest";
 import { i18n } from "@/shared/i18n";
 import enAuth from "@/shared/i18n/locales/en/auth.json";
 import enCommon from "@/shared/i18n/locales/en/common.json";
+import enDashboard from "@/shared/i18n/locales/en/dashboard.json";
+import enLedger from "@/shared/i18n/locales/en/ledger.json";
+import enReport from "@/shared/i18n/locales/en/report.json";
 import enShell from "@/shared/i18n/locales/en/shell.json";
+import enTanks from "@/shared/i18n/locales/en/tanks.json";
 import zhTwAuth from "@/shared/i18n/locales/zh-TW/auth.json";
 import zhTwCommon from "@/shared/i18n/locales/zh-TW/common.json";
+import zhTwDashboard from "@/shared/i18n/locales/zh-TW/dashboard.json";
+import zhTwLedger from "@/shared/i18n/locales/zh-TW/ledger.json";
+import zhTwReport from "@/shared/i18n/locales/zh-TW/report.json";
 import zhTwShell from "@/shared/i18n/locales/zh-TW/shell.json";
+import zhTwTanks from "@/shared/i18n/locales/zh-TW/tanks.json";
 import {
   clearPersonalBootSyncArm,
   setPersonalReadsReady,
@@ -18,11 +26,27 @@ if (!i18n.isInitialized) {
     lng: "zh-TW",
     fallbackLng: "en",
     defaultNS: "common",
-    ns: ["common", "auth", "shell"],
+    ns: ["common", "auth", "shell", "dashboard", "ledger", "tanks", "report"],
     initAsync: false,
     resources: {
-      en: { common: enCommon, auth: enAuth, shell: enShell },
-      "zh-TW": { common: zhTwCommon, auth: zhTwAuth, shell: zhTwShell },
+      en: {
+        common: enCommon,
+        auth: enAuth,
+        shell: enShell,
+        dashboard: enDashboard,
+        ledger: enLedger,
+        tanks: enTanks,
+        report: enReport,
+      },
+      "zh-TW": {
+        common: zhTwCommon,
+        auth: zhTwAuth,
+        shell: zhTwShell,
+        dashboard: zhTwDashboard,
+        ledger: zhTwLedger,
+        tanks: zhTwTanks,
+        report: zhTwReport,
+      },
     },
     interpolation: { escapeValue: false },
     react: { useSuspense: false },

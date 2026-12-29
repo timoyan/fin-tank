@@ -1,7 +1,9 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import type { CategoryItem } from "@/shared/model/finance/types";
+import { formatMonthShortLabel } from "../lib/cashflowChartData";
 import { groupMonthTotal } from "../lib/groupMonthTotal";
 import { monthReportSummary } from "../lib/monthReportSummary";
 import type { DualSavingsContext, GroupConfig } from "../report.types";
@@ -30,6 +32,7 @@ export default function MobileLedgerCards({
   selectedMonth: controlledMonth,
   onSelectMonth,
 }: MobileLedgerCardsProps) {
+  const { t } = useTranslation("report");
   const [breakdownOpen, setBreakdownOpen] = useState(false);
   // 決定初始選中月份
   const defaultSelectedMonth = useMemo(() => {
@@ -168,7 +171,6 @@ export default function MobileLedgerCards({
         }}
       >
         {months.map((m) => {
-          const mNum = Number.parseInt(m.split(".")[1], 10);
           const isSelected = m === activeMonth;
           return (
             <button
@@ -200,7 +202,7 @@ export default function MobileLedgerCards({
                 scrollMargin: "0 16px",
               }}
             >
-              {mNum}月
+              {formatMonthShortLabel(m)}
             </button>
           );
         })}
@@ -227,7 +229,7 @@ export default function MobileLedgerCards({
           }}
         >
           <span style={{ fontSize: "0.85rem", color: "var(--ft-text-faint)" }}>
-            當月結餘 (淨收入)
+            {t("table.netBalance")}
           </span>
           <span
             data-testid="summary-net-balance"
@@ -256,7 +258,7 @@ export default function MobileLedgerCards({
         >
           <div>
             <div style={{ fontSize: "0.75rem", color: "var(--ft-text-faint)" }}>
-              總收入
+              {t("table.totalIncome")}
             </div>
             <div
               data-testid="summary-total-income"
@@ -274,7 +276,7 @@ export default function MobileLedgerCards({
 
           <div>
             <div style={{ fontSize: "0.75rem", color: "var(--ft-text-faint)" }}>
-              總支出
+              {t("table.totalExpense")}
             </div>
             <div
               data-testid="summary-total-expense"
@@ -311,7 +313,7 @@ export default function MobileLedgerCards({
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            <span>廣義儲蓄率</span>
+            <span>{t("table.broadSavingsRate")}</span>
             <span style={{ fontWeight: 600 }}>
               {broadSavingsRate === null
                 ? "-"
@@ -332,7 +334,7 @@ export default function MobileLedgerCards({
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            <span>流動性儲蓄率</span>
+            <span>{t("table.liquiditySavingsRate")}</span>
             <span style={{ fontWeight: 600 }}>
               {liquiditySavingsRate === null
                 ? "-"
@@ -360,7 +362,7 @@ export default function MobileLedgerCards({
               cursor: "pointer",
             }}
           >
-            <span>儲蓄拆解</span>
+            <span>{t("savings.toggleLabel")}</span>
             {breakdownOpen ? (
               <ChevronUp size={14} aria-hidden />
             ) : (
@@ -371,7 +373,9 @@ export default function MobileLedgerCards({
           {breakdownOpen ? (
             <SavingsBreakdownDetails
               breakdown={savingsBreakdown}
-              title="當月儲蓄拆解"
+              title={t("savings.monthTitle", {
+                month: formatMonthShortLabel(activeMonth),
+              })}
               dataTestId="summary-savings-breakdown"
             />
           ) : null}
@@ -390,7 +394,7 @@ export default function MobileLedgerCards({
               borderRadius: "4px",
             }}
           >
-            <span>投資損益</span>
+            <span>{t("table.investmentPnl")}</span>
             <span
               style={{
                 fontWeight: 700,
@@ -430,7 +434,7 @@ export default function MobileLedgerCards({
               color: "var(--ft-text-secondary)",
             }}
           >
-            分類明細
+            {t("mobileLedger.categoryDetails")}
           </span>
 
           <button
@@ -456,7 +460,9 @@ export default function MobileLedgerCards({
               transition: "all 0.15s ease",
             }}
           >
-            {showZeroAmount ? "顯示 0 項目" : "隱藏 0 項目"}
+            {showZeroAmount
+              ? t("mobileLedger.showZero")
+              : t("mobileLedger.hideZero")}
           </button>
         </div>
 
@@ -472,7 +478,7 @@ export default function MobileLedgerCards({
               fontSize: "0.85rem",
             }}
           >
-            本月尚無任何收支記錄
+            {t("mobileLedger.empty")}
           </div>
         ) : (
           groupStats
@@ -621,7 +627,7 @@ export default function MobileLedgerCards({
                             padding: "4px 0",
                           }}
                         >
-                          本月無子科目明細
+                          {t("mobileLedger.noSubItems")}
                         </div>
                       ) : (
                         g.subItems.map((item) => (

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import type { DualSavingsBreakdown } from "../report.types";
 
@@ -75,6 +76,7 @@ export function SavingsBreakdownDetails({
   title,
   dataTestId,
 }: SavingsBreakdownDetailsProps) {
+  const { t } = useTranslation("report");
   const showBroadIncomeBase =
     breakdown.broadIncomeTwd !== breakdown.liquidityIncomeTwd;
 
@@ -94,21 +96,21 @@ export function SavingsBreakdownDetails({
 
       <dl style={{ ...gridStyle, margin: 0 }}>
         <div style={itemStyle}>
-          <dt style={labelStyle}>現金留存</dt>
+          <dt style={labelStyle}>{t("savings.cashRetention")}</dt>
           <dd style={{ ...valueStyle, margin: 0 }}>
             {formatMoney(breakdown.cashRetentionTwd, "TWD", { signed: true })}
           </dd>
         </div>
 
         <div style={itemStyle}>
-          <dt style={labelStyle}>股票／基金淨投入</dt>
+          <dt style={labelStyle}>{t("savings.investNet")}</dt>
           <dd style={{ ...valueStyle, margin: 0 }}>
             {formatMoney(breakdown.investNetTwd, "TWD", { signed: true })}
           </dd>
         </div>
 
         <div style={itemStyle}>
-          <dt style={labelStyle}>房貸本金</dt>
+          <dt style={labelStyle}>{t("savings.mortgagePrincipal")}</dt>
           <dd style={{ ...valueStyle, margin: 0 }}>
             {formatMoney(breakdown.mortgagePrincipalTwd, "TWD")}
           </dd>
@@ -116,9 +118,9 @@ export function SavingsBreakdownDetails({
 
         <div style={itemStyle}>
           <dt style={labelStyle}>
-            <span>勞退自提</span>
+            <span>{t("savings.voluntaryPension")}</span>
             {breakdown.voluntaryPensionSource === "retirement_plan" ? (
-              <span style={badgeStyle}>(退休設定估算)</span>
+              <span style={badgeStyle}>{t("savings.pensionEstimated")}</span>
             ) : null}
           </dt>
           <dd style={{ ...valueStyle, margin: 0 }}>
@@ -129,21 +131,21 @@ export function SavingsBreakdownDetails({
 
       <div style={footerStyle}>
         <span>
-          流動性儲蓄{" "}
+          {t("savings.liquiditySavings")}{" "}
           <strong style={{ color: "var(--ft-text)" }}>
             {formatMoney(breakdown.liquiditySavingsTwd, "TWD", {
               signed: true,
             })}
           </strong>
           {" → "}
-          廣義儲蓄{" "}
+          {t("savings.broadSavings")}{" "}
           <strong style={{ color: "var(--ft-text)" }}>
             {formatMoney(breakdown.broadSavingsTwd, "TWD", { signed: true })}
           </strong>
         </span>
         {showBroadIncomeBase ? (
           <span>
-            廣義收入基準{" "}
+            {t("savings.broadIncomeBase")}{" "}
             <strong style={{ color: "var(--ft-text)" }}>
               {formatMoney(breakdown.broadIncomeTwd, "TWD")}
             </strong>

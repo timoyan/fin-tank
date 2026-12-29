@@ -1,5 +1,6 @@
 import { Trash2 } from "lucide-react";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
 import { useMergedBanks } from "@/shared/lib/usePersonalCatalogQuery";
@@ -26,6 +27,7 @@ export function BankBillHistoryDialog({
   onDelete,
   onClose,
 }: BankBillHistoryDialogProps) {
+  const { t } = useTranslation("tanks");
   const storeBanks = useFinanceStore((s) => s.banks || []);
   const { value: banks } = useMergedBanks(
     storeBanks,
@@ -51,7 +53,7 @@ export function BankBillHistoryDialog({
 
   return (
     <DialogShell
-      ariaLabel={`${bankName} 繳費紀錄`}
+      ariaLabel={t("billHistory.title", { bank: bankName })}
       onClose={onClose}
       layer="dialog"
       contentStyle={{
@@ -76,7 +78,7 @@ export function BankBillHistoryDialog({
           color: "var(--ft-text)",
         }}
       >
-        {bankName} 繳費紀錄
+        {t("billHistory.title", { bank: bankName })}
       </h2>
 
       <div style={{ flex: 1, overflowY: "auto", paddingRight: "0.5rem" }}>
@@ -89,7 +91,7 @@ export function BankBillHistoryDialog({
               margin: 0,
             }}
           >
-            目前沒有繳費紀錄。
+            {t("billHistory.empty")}
           </p>
         ) : (
           <div
@@ -100,7 +102,9 @@ export function BankBillHistoryDialog({
             }}
           >
             {sortedPayments.map((p) => {
-              const fName = fundingMap[p.debit_funding_id] || "未知扣款來源";
+              const fName =
+                fundingMap[p.debit_funding_id] ||
+                t("billHistory.unknownSource");
               const d = new Date(p.paid_at);
               const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -141,17 +145,16 @@ export function BankBillHistoryDialog({
                         marginTop: "0.25rem",
                       }}
                     >
-                      {fName} · 繳納於 {dateStr}
+                      {t("billHistory.paidOn", {
+                        source: fName,
+                        date: dateStr,
+                      })}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => {
-                      if (
-                        window.confirm(
-                          "確定要刪除這筆繳費紀錄嗎？（刪除後會自動歸還扣款來源餘額）",
-                        )
-                      ) {
+                      if (window.confirm(t("billHistory.confirmDelete"))) {
                         onDelete(p.id);
                       }
                     }}
@@ -167,8 +170,8 @@ export function BankBillHistoryDialog({
                       borderRadius: "0.25rem",
                       transition: "background-color 0.2s",
                     }}
-                    aria-label="刪除"
-                    title="刪除繳費紀錄"
+                    aria-label={t("billHistory.deleteAria")}
+                    title={t("billHistory.deleteTitle")}
                   >
                     <Trash2 size={18} />
                   </button>
@@ -187,7 +190,7 @@ export function BankBillHistoryDialog({
         }}
       >
         <button type="button" className="ft-btn ft-btn-ghost" onClick={onClose}>
-          關閉
+          {t("billHistory.close")}
         </button>
       </div>
     </DialogShell>

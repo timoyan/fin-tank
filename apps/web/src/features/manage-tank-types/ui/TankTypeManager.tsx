@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
 import {
   useMergedFundingLocations,
@@ -9,6 +10,7 @@ import { getTanksWithBalances } from "@/shared/model/finance/projections";
 import { useFinanceStore } from "@/shared/model/finance/store";
 import {
   countTanksUsingType,
+  getTankTypeDisplayName,
   mergeTankTypesWithDefaults,
 } from "@/shared/model/finance/tankTypes";
 import type {
@@ -22,6 +24,7 @@ export default function TankTypeManager({
 }: {
   flush?: boolean;
 }) {
+  const { t } = useTranslation("tanks");
   const {
     storeTankTypes,
     storeFundingLocations,
@@ -111,12 +114,15 @@ export default function TankTypeManager({
   };
 
   const handleDelete = (d: TankTypeDefinition) => {
+    const displayName = getTankTypeDisplayName(d);
     const used = countTanksUsingType(d.id, tanks);
     if (used > 0) {
-      setEditError(`仍有 ${used} 個水箱使用「${d.name}」，無法刪除`);
+      setEditError(
+        t("tankTypes.inUseError", { count: used, name: displayName }),
+      );
       return;
     }
-    if (!confirm(`確定刪除類型「${d.name}」？`)) return;
+    if (!confirm(t("tankTypes.confirmDelete", { name: displayName }))) return;
     const err = deleteTankType(d.id);
     if (err) setEditError(err);
   };
@@ -158,7 +164,7 @@ export default function TankTypeManager({
               color: "var(--ft-text-secondary)",
             }}
           >
-            🏷️ 管理水箱類型
+            {t("tankTypes.title")}
           </h3>
           <p
             style={{
@@ -167,7 +173,7 @@ export default function TankTypeManager({
               color: "var(--ft-text-faint)",
             }}
           >
-            可設定資產／負債、可否結清、可否用於投資出入金；使用中不可刪除。
+            {t("tankTypes.subtitle")}
           </p>
         </div>
         <button
@@ -187,7 +193,7 @@ export default function TankTypeManager({
             cursor: "pointer",
           }}
         >
-          {showAdd ? "✖ 取消新增" : "➕ 新增類型"}
+          {showAdd ? t("tankTypes.cancelAdd") : t("tankTypes.addBtn")}
         </button>
       </div>
 
@@ -250,7 +256,7 @@ export default function TankTypeManager({
                         color: "var(--ft-text-secondary)",
                       }}
                     >
-                      {d.name}{" "}
+                      {getTankTypeDisplayName(d)}{" "}
                       <span
                         style={{
                           color: "var(--ft-text-faint)",
@@ -267,16 +273,23 @@ export default function TankTypeManager({
                         marginTop: "4px",
                       }}
                     >
-                      {d.classification === "asset" ? "資產" : "負債"}
-                      {d.can_payoff === 1 ? " · 可結清" : ""}
-                      {d.can_use_for_investment === 1 ? " · 可投資出入金" : ""}
-                      {" · "}使用中 {used} 個
+                      {d.classification === "asset"
+                        ? t("tankTypes.asset")
+                        : t("tankTypes.liability")}
+                      {d.can_payoff === 1 ? t("tankTypes.canPayoff") : ""}
+                      {d.can_use_for_investment === 1
+                        ? t("tankTypes.canInvest")
+                        : ""}
+                      {" · "}
+                      {t("tankTypes.usedCount", { count: used })}
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: "4px" }}>
                     <button
                       type="button"
                       onClick={() => startEdit(d)}
+                      aria-label={t("tankTypes.editTitle")}
+                      title={t("tankTypes.editTitle")}
                       style={{
                         background: "none",
                         border: "none",
@@ -291,7 +304,9 @@ export default function TankTypeManager({
                       onClick={() => handleDelete(d)}
                       disabled={used > 0}
                       title={
-                        used > 0 ? `仍有 ${used} 個水箱使用中` : "刪除類型"
+                        used > 0
+                          ? t("tankTypes.inUseTooltip", { count: used })
+                          : t("tankTypes.deleteTitle")
                       }
                       style={{
                         background: "none",
