@@ -13,6 +13,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
 ### Added
 
 - 多國語言支援 Phase 5（AI Chat, OAuth/MCP & Backend，Spec `168`）：新增 `chat`、`oauth` 兩組按需載入雙語語言包（`en` / `zh-TW`，獨立 Vite chunk）並於預載 `common` 補齊 `chatDock.*` 與 `apiErrors.*`，完成聊聊 AI 介面／草稿卡／圖片壓縮錯誤與雙語 System Prompt（跟隨 `Accept-Language`）、OAuth 授權同意頁與設定「外部代理」／稽核紀錄（含語系化時間與資源標籤）、4 封帳號交易信雙語範本（HTML 跳脫保護，零 `apps/mail` 變動），以及向後相容的後端 API 錯誤碼（`{ error, code? }`）與前端自動映射，正式完成全站 5 階段（16 namespaces × 2 語系）多國語言支援（[#11](https://github.com/timoyan/fin-tank/pull/11)）。
@@ -22,6 +24,8 @@
 - 多國語言支援 Phase 1（Foundation + Auth + Shell，Spec `164`）：於 `apps/web/src/shared/i18n/` 建立 `i18next` + `react-i18next` 雙層動態按需載入架構（`locales/{en,zh-TW}/{common,auth,shell}.json` 切分為獨立 Vite chunk）、語系偵測與持久化（`ft-locale` → 瀏覽器語系 → `en`）、日期／數字格式 helper、CI key 對齊檢查（`yarn check:i18n` 接入 `test:harness`）、共用 `LanguageSwitcher`（登入頁、設定「一般」分頁與手機更多帳號頁）及桌機側欄一鍵語系切換鈕，並完成登入／Passkey／OIDC／重設密碼／驗證信箱／錯誤邊界／桌機側欄／手機底欄／文件標題／設定外框之英繁雙語化（[#6](https://github.com/timoyan/fin-tank/pull/6)）。
 
 ### Docs
+
+- 更新英文首頁 [`README.md`](README.md) 截圖為全新英文介面（`docs/assets/demo-*.png`）、繁中 [`README.zh-TW.md`](README.zh-TW.md) 保留繁中介面截圖（`docs/assets/demo-*-zh.png`），並於雙語 README 補齊多國語言（`en` / `zh-TW`）功能亮點。
 
 - 將 [`CONTRIBUTING.md`](CONTRIBUTING.md) 與 [`SECURITY.md`](SECURITY.md) 改為英文為主、文末附繁體中文摘要，對齊英文優先的開源文件風格（[#8](https://github.com/timoyan/fin-tank/pull/8)）。
 - 新增 AI Agent 可讀的 Cloudflare 自架部署手冊 [`docs/cloudflare-setup.md`](docs/cloudflare-setup.md)，並於 `README.md` 與 `docs/README.md` 加入入口連結與提示詞範例（[#1](https://github.com/timoyan/fin-tank/pull/1)）。

@@ -39,6 +39,7 @@ Documentation index: [docs/README.md](docs/README.md) · Onboarding: [docs/onboa
 7. **🔐 Modern Auth & Security**: Email + password (`scrypt`), **Passkey (WebAuthn)**, **Google OIDC** (optional), 10-minute **Step-Up** verification for sensitive actions, device session management, and security audit logs.
 8. **🤖 External AI Agent Integration (OAuth 2.1 + MCP)**: Built-in OAuth 2.1 (PKCE) + MCP Server with granular scopes, tank/ledger resource scoping, consent UI, grant revocation, and audit history.
 9. **📱 Desktop & Mobile PWA**: Collapsible desktop left rail (`/dashboard`, `/personal`, `/share`, `/schedule`, `/retirement`, `/settings`), `Cmd/Ctrl + K` command palette, UTF-8 BOM CSV export, and bottom-nav mobile PWA (`< 768px`) with App Shortcuts.
+10. **🌐 Bilingual (`en` / `zh-TW`)**: Two-level lazy-loaded `i18next` catalogs (16 namespaces split into on-demand hashed chunks), live language switching on login/sidebar/settings, `Accept-Language`-aware AI Chat system prompt and transactional emails, and backward-compatible API error-code mapping.
 
 ---
 
