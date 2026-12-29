@@ -20,7 +20,7 @@
 
 ### Docs
 
-- 將 [`CONTRIBUTING.md`](CONTRIBUTING.md) 與 [`SECURITY.md`](SECURITY.md) 改為英文為主、文末附繁體中文摘要，對齊英文優先的開源文件風格。
+- 將 [`CONTRIBUTING.md`](CONTRIBUTING.md) 與 [`SECURITY.md`](SECURITY.md) 改為英文為主、文末附繁體中文摘要，對齊英文優先的開源文件風格（[#8](https://github.com/timoyan/fin-tank/pull/8)）。
 - 新增 AI Agent 可讀的 Cloudflare 自架部署手冊 [`docs/cloudflare-setup.md`](docs/cloudflare-setup.md)，並於 `README.md` 與 `docs/README.md` 加入入口連結與提示詞範例（[#1](https://github.com/timoyan/fin-tank/pull/1)）。
 - 於 [`docs/cloudflare-setup.md`](docs/cloudflare-setup.md) 補充多電腦部署的 `wrangler.local.toml` Bitwarden 備份與還原指南（含 PowerShell／macOS／Linux 剪貼簿一鍵腳本與 `bw` CLI 用法）（[#2](https://github.com/timoyan/fin-tank/pull/2)）。
 - 梳理文件索引與狀態：[`docs/README.md`](docs/README.md) 依讀者角色重編 4 大分區並更新至 2026-12 現況、[`docs/task.md`](docs/task.md) 瘦身為僅保留未完成待辦、[`docs/roadmap.md`](docs/roadmap.md) 補齊 2026-12 已落地功能，並清理 `docs/architecture/` 內 6 個繪圖驗證暫存檔（[#3](https://github.com/timoyan/fin-tank/pull/3)）。
