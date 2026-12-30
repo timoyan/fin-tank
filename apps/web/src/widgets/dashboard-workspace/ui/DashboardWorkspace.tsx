@@ -8,7 +8,10 @@ import {
   filterDashboardActivityRows,
 } from "./dashboardActivityRows";
 import { buildDashboardExpenseBreakdown } from "./dashboardExpenseBreakdown";
-import { buildDashboardTankSnapshots } from "./dashboardTankSnapshots";
+import {
+  buildDashboardTankSnapshots,
+  DEFAULT_VISIBLE_TANKS,
+} from "./dashboardTankSnapshots";
 import { ExpenseBreakdownCard } from "./ExpenseBreakdownCard";
 import { MonthlyActivityPanel } from "./MonthlyActivityPanel";
 import { SharedCompactCard } from "./SharedCompactCard";
@@ -39,8 +42,14 @@ export default function DashboardWorkspace({
 
   const tankStrip = useMemo(() => {
     void i18n.language;
-    return buildDashboardTankSnapshots(ws.tanks, ws.tankTypes, ws.ratesMap);
-  }, [ws.tanks, ws.tankTypes, ws.ratesMap, i18n.language]);
+    return buildDashboardTankSnapshots(
+      ws.tanks,
+      ws.tankTypes,
+      ws.ratesMap,
+      DEFAULT_VISIBLE_TANKS,
+      ws.banks,
+    );
+  }, [ws.tanks, ws.tankTypes, ws.ratesMap, ws.banks, i18n.language]);
 
   const allActivityRows = useMemo(
     () =>

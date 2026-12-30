@@ -7,6 +7,7 @@ import { formatMoney } from "@/shared/lib/formatMoney";
 import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
 import { useNetWorthQuery } from "@/shared/lib/useNetWorthQuery";
 import {
+  useMergedBanks,
   useMergedCategoryCatalog,
   useMergedFundingLocations,
   useMergedTankTypes,
@@ -40,6 +41,10 @@ import {
   isLedgerStatusClosed,
   type SystemState,
 } from "@/shared/model/finance/types";
+import {
+  buildActiveBankNameMap,
+  formatTankDisplayName,
+} from "./dashboardTankSnapshots";
 import type { RecentCashDisplay } from "./RecentTxList";
 
 /** GET /api/stats/recent body. */
@@ -163,6 +168,7 @@ export function useDashboardWorkspace() {
   const slice = useFinanceStore(
     useShallow((s) => ({
       fundingLocations: s.fundingLocations || [],
+      banks: s.banks || [],
       tankTypes: s.tankTypes || [],
       transactions: s.transactions,
       rates: s.rates,
@@ -194,6 +200,7 @@ export function useDashboardWorkspace() {
     slice.fundingLocations,
     readsReady,
   );
+  const { value: banks } = useMergedBanks(slice.banks, readsReady);
   const { value: mergedTankTypes } = useMergedTankTypes(
     slice.tankTypes,
     readsReady,
@@ -308,12 +315,14 @@ export function useDashboardWorkspace() {
   );
 
   const tankNameMap = useMemo(() => {
+    const bankMap = buildActiveBankNameMap(banks);
     const map = new Map<string, string>();
     for (const tank of tanks) {
-      map.set(tank.id, tank.name);
+      const bankName = (tank.bank_id && bankMap.get(tank.bank_id)) || null;
+      map.set(tank.id, formatTankDisplayName(tank.name, bankName));
     }
     return map;
-  }, [tanks]);
+  }, [tanks, banks]);
 
   const localTanksTotalTwd = useMemo(
     () =>
@@ -405,6 +414,7 @@ export function useDashboardWorkspace() {
     recentStatsLoading,
     recentStatsError,
     tanks,
+    banks,
     tankTypes,
     tankNameMap,
     ratesMap,
