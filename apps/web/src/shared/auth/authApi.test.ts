@@ -5,6 +5,7 @@ import {
   fetchMe,
   loginRequest,
   logoutRequest,
+  prefetchMe,
   registerRequest,
 } from "@/shared/auth/authApi";
 
@@ -54,6 +55,57 @@ describe("authApi", () => {
       json: vi.fn().mockRejectedValue(new Error("nope")),
     });
     await expect(fetchMe()).resolves.toBeNull();
+  });
+
+  it("prefetchMe is consumed once by fetchMe and subsequent calls hit the network", async () => {
+    get
+      .mockReturnValueOnce(
+        jsonChain({ user: { id: "u1", email: "a@b.c", nickname: "First" } }),
+      )
+      .mockReturnValueOnce(
+        jsonChain({ user: { id: "u1", email: "a@b.c", nickname: "Second" } }),
+      );
+
+    const p1 = prefetchMe();
+    const p2 = prefetchMe();
+    expect(p1).toBe(p2);
+    expect(get).toHaveBeenCalledTimes(1);
+
+    await expect(fetchMe()).resolves.toEqual({
+      id: "u1",
+      email: "a@b.c",
+      nickname: "First",
+    });
+    expect(get).toHaveBeenCalledTimes(1);
+
+    await expect(fetchMe()).resolves.toEqual({
+      id: "u1",
+      email: "a@b.c",
+      nickname: "Second",
+    });
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it("logoutRequest clears any pending prefetchMe promise", async () => {
+    get
+      .mockReturnValueOnce(
+        jsonChain({ user: { id: "u1", email: "a@b.c", nickname: "Stale" } }),
+      )
+      .mockReturnValueOnce(
+        jsonChain({ user: { id: "u2", email: "b@b.c", nickname: "Fresh" } }),
+      );
+    post.mockReturnValueOnce(jsonChain({ ok: true }));
+
+    void prefetchMe();
+    expect(get).toHaveBeenCalledTimes(1);
+
+    await logoutRequest();
+    await expect(fetchMe()).resolves.toEqual({
+      id: "u2",
+      email: "b@b.c",
+      nickname: "Fresh",
+    });
+    expect(get).toHaveBeenCalledTimes(2);
   });
 
   it("loginRequest and registerRequest return user", async () => {

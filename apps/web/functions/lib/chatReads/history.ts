@@ -1,4 +1,5 @@
 /** Prior-turn sanitization and user-text extraction for practice chat reads. */
+import type { SupportedLocale } from "#fn/locale";
 import { isPlainObject } from "./tools";
 
 /** Blank and non-strings never reach the model. */
@@ -11,13 +12,31 @@ export function chatUserText(body: unknown): string {
 /** No amounts, and no selected name in the tool result. */
 const PRIOR_ASSISTANT = "已回答。金額不可沿用。";
 const IMAGE_USER_PLACEHOLDER = "[使用者附上一張圖片]";
-const IMAGE_SUMMARY_PREFIX = "圖片摘要：";
+export const IMAGE_SUMMARY_PREFIXES: Record<SupportedLocale, string> = {
+  "zh-TW": "圖片摘要：",
+  en: "Image summary: ",
+  ja: "画像要約：",
+  ko: "이미지 요약: ",
+};
+const IMAGE_SUMMARY_PREFIX_RE =
+  /^(?:圖片摘要：|画像要約：|이미지 요약:\s*|image summary:\s*)/i;
 
-function formatImageSummary(text: string): string {
-  const body = text.startsWith(IMAGE_SUMMARY_PREFIX)
-    ? text.slice(IMAGE_SUMMARY_PREFIX.length)
-    : text;
-  return `${IMAGE_SUMMARY_PREFIX}${[...body].slice(0, 1200).join("")}`;
+export function imageSummaryPrefixForLocale(
+  locale: SupportedLocale = "zh-TW",
+): string {
+  return IMAGE_SUMMARY_PREFIXES[locale] ?? IMAGE_SUMMARY_PREFIXES["zh-TW"];
+}
+
+export function formatImageSummary(
+  text: string,
+  locale?: SupportedLocale,
+): string {
+  const matched = IMAGE_SUMMARY_PREFIX_RE.exec(text);
+  const body = matched ? text.slice(matched[0].length) : text;
+  const prefix = locale
+    ? imageSummaryPrefixForLocale(locale)
+    : (matched?.[0] ?? IMAGE_SUMMARY_PREFIXES["zh-TW"]);
+  return `${prefix}${[...body].slice(0, 1200).join("")}`;
 }
 
 function precedingUserHadImage(
@@ -43,7 +62,7 @@ export function priorEndedWithImageSummary(
 ): boolean {
   const last = prior[prior.length - 1];
   return (
-    last?.role === "assistant" && last.content.startsWith(IMAGE_SUMMARY_PREFIX)
+    last?.role === "assistant" && IMAGE_SUMMARY_PREFIX_RE.test(last.content)
   );
 }
 
@@ -125,7 +144,10 @@ export function priorFromRead(raw: string): string {
 }
 
 /** Short window of finished turns for follow-ups. Junk is dropped, never thrown. */
-export function chatPrior(body: unknown): { role: string; content: string }[] {
+export function chatPrior(
+  body: unknown,
+  locale?: SupportedLocale,
+): { role: string; content: string }[] {
   const prior = isPlainObject(body) ? body.prior : undefined;
   if (!Array.isArray(prior)) return [];
   const kept: { role: string; content: string }[] = [];
@@ -148,7 +170,7 @@ export function chatPrior(body: unknown): { role: string; content: string }[] {
             ? hasToolContext
               ? priorFromRead(t.context as string)
               : precedingUserHadImage(prior, i)
-                ? formatImageSummary(text)
+                ? formatImageSummary(text, locale)
                 : PRIOR_ASSISTANT
             : [...text].slice(0, 800).join(""),
       });

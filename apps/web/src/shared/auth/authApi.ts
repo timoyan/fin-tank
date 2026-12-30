@@ -45,13 +45,35 @@ export type RegistrationInviteRow = {
   created_at: number;
 };
 
-export async function fetchMe(): Promise<AuthUser | null> {
+let prefetchedMePromise: Promise<AuthUser | null> | null = null;
+
+async function fetchMeFromNetwork(): Promise<AuthUser | null> {
   try {
     const data = await api.get("auth/me").json<{ user: AuthUser }>();
     return data.user;
   } catch {
     return null;
   }
+}
+
+/**
+ * Starts a single in-flight `auth/me` request early (e.g. alongside `initI18n()`).
+ * The next `fetchMe()` call consumes and clears this promise; subsequent calls hit the network.
+ */
+export function prefetchMe(): Promise<AuthUser | null> {
+  if (!prefetchedMePromise) {
+    prefetchedMePromise = fetchMeFromNetwork();
+  }
+  return prefetchedMePromise;
+}
+
+export async function fetchMe(): Promise<AuthUser | null> {
+  if (prefetchedMePromise) {
+    const pending = prefetchedMePromise;
+    prefetchedMePromise = null;
+    return pending;
+  }
+  return fetchMeFromNetwork();
 }
 
 export async function updateThemePreference(
@@ -86,6 +108,7 @@ export async function loginRequest(
   const data = await api
     .post("auth/login", { json: parsed.data })
     .json<{ user: AuthUser }>();
+  prefetchedMePromise = null;
   return data.user;
 }
 
@@ -115,6 +138,7 @@ export async function registerRequest(
   if (data.message) {
     throw new Error(`REGISTER_SUCCESS:${data.message}`);
   }
+  prefetchedMePromise = null;
   return data.user;
 }
 
@@ -169,6 +193,7 @@ export async function resendVerificationRequest(email: string): Promise<void> {
 }
 
 export async function logoutRequest(): Promise<void> {
+  prefetchedMePromise = null;
   try {
     await api.post("auth/logout").json();
   } catch {

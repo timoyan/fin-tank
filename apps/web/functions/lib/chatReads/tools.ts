@@ -105,7 +105,7 @@ export const CHAT_READ_TOOLS = [
     function: {
       name: "get_balances",
       description:
-        "台幣淨資產（net_worth_twd 為 TWD 合計）與每個未刪除資產水箱（不含信用卡）的名稱、幣別、該幣別餘額（不同幣別不可相加）",
+        "台幣淨資產（net_worth_twd 為水箱、個人持倉與共享投資簿個人權益 shared_books_twd 之 TWD 合計）與每個未刪除資產水箱（不含信用卡）的名稱、幣別、該幣別餘額（不同幣別不可相加）",
       parameters: emptyParam,
     },
   },

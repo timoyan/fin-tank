@@ -4,13 +4,25 @@ import type { ExpenseBreakdownResult } from "./dashboardExpenseBreakdown";
 
 export type ExpenseBreakdownCardProps = {
   breakdown: ExpenseBreakdownResult;
+  loading?: boolean;
 };
+
+const BREAKDOWN_SKELETON_KEYS = [
+  "sk-1",
+  "sk-2",
+  "sk-3",
+  "sk-4",
+  "sk-5",
+] as const;
 
 /**
  * Monthly Expense Breakdown card (Top 5 categories + aggregated Remaining)
  * with horizontal proportional bars and TWD amounts.
  */
-export function ExpenseBreakdownCard({ breakdown }: ExpenseBreakdownCardProps) {
+export function ExpenseBreakdownCard({
+  breakdown,
+  loading = false,
+}: ExpenseBreakdownCardProps) {
   const { t } = useTranslation("dashboard");
 
   return (
@@ -27,7 +39,24 @@ export function ExpenseBreakdownCard({ breakdown }: ExpenseBreakdownCardProps) {
         ) : null}
       </div>
 
-      {breakdown.items.length === 0 ? (
+      {loading && breakdown.items.length === 0 ? (
+        <ul
+          className="ft-overview-breakdown-list"
+          aria-busy="true"
+          data-testid="breakdown-skeleton"
+        >
+          {BREAKDOWN_SKELETON_KEYS.map((key) => (
+            <li
+              key={key}
+              className="ft-overview-breakdown-item ft-overview-skeleton-item"
+              aria-hidden="true"
+            >
+              <div className="ft-overview-skeleton-line" data-size="full" />
+              <div className="ft-overview-skeleton-bar" />
+            </li>
+          ))}
+        </ul>
+      ) : breakdown.items.length === 0 ? (
         <p className="ft-overview-card-empty">{t("breakdown.empty")}</p>
       ) : (
         <ul className="ft-overview-breakdown-list">

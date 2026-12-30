@@ -5,6 +5,7 @@ import {
   buildChatUserContent,
   chatLooksLikeImageFollowupConfirm,
   parseChatImage,
+  stripImageDataUrlsForFollowup,
 } from "#fn/chatImage";
 import {
   chatPrior,
@@ -239,9 +240,9 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   if (!text && !parsedImage.image) {
     return jsonError("請輸入內容或附上圖片", 400, "chat_input_required");
   }
-  const userContent = buildChatUserContent(text, parsedImage.image);
+  const userContent = buildChatUserContent(text, parsedImage.image, locale);
 
-  const priorMessages = chatPrior(body);
+  const priorMessages = chatPrior(body, locale);
   const messages: Record<string, unknown>[] = [
     { role: "system", content: chatSystemPrompt(Date.now(), locale) },
     ...priorMessages,
@@ -323,6 +324,9 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     });
   }
 
+  const firstRoundHasAssistantText = (message?.content?.trim().length ?? 0) > 0;
+  const firstRoundProcessedImage =
+    parsedImage.image !== null && firstRoundHasAssistantText;
   if (writeLike && !draft && !terminalRefusal) {
     if (calls.length === 0) {
       conversation.push({
@@ -330,11 +334,14 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         content: localizedNote(locale, "retryWrite"),
       });
     }
+    const secondMessages = firstRoundProcessedImage
+      ? stripImageDataUrlsForFollowup(conversation)
+      : conversation;
     let second: ModelMessage;
     try {
       second = (await env.AI.run(MODEL, {
         ...base,
-        messages: conversation,
+        messages: secondMessages,
       } as never)) as ModelMessage;
     } catch (error) {
       const detail = error instanceof Error ? error.message : "模型呼叫失敗";
@@ -364,12 +371,25 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     }
   }
 
+  const hasCurrentTurnAssistantText = conversation
+    .slice(messages.length)
+    .some(
+      (m) =>
+        m.role === "assistant" &&
+        typeof m.content === "string" &&
+        m.content.trim().length > 0,
+    );
+  const finalBaseMessages =
+    parsedImage.image !== null &&
+    (draft !== null || hasCurrentTurnAssistantText)
+      ? stripImageDataUrlsForFollowup(conversation)
+      : conversation;
   let stream: ReadableStream;
   try {
     stream = (await env.AI.run(MODEL, {
       ...base,
       messages: [
-        ...conversation,
+        ...finalBaseMessages,
         ...(draft
           ? [
               {

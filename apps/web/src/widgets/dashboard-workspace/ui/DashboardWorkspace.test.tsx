@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/shared/i18n";
+import { setPersonalReadsReady } from "@/shared/lib/personalReadsGate";
 import { DEFAULT_STATE } from "@/shared/model/finance/persistMerge";
 import { useFinanceStore } from "@/shared/model/finance/store";
 import DashboardWorkspace from "./DashboardWorkspace";
@@ -11,6 +12,7 @@ import DashboardWorkspace from "./DashboardWorkspace";
 const mockMonthStats = vi.fn();
 const mockNetWorth = vi.fn();
 const mockRecent = vi.fn();
+const mockFundingLoading = vi.fn(() => false);
 
 vi.mock("@/shared/model/appContext", () => ({
   useApp: () => ({ user: null, syncStatus: "idle" }),
@@ -27,6 +29,23 @@ vi.mock("@/shared/lib/useNetWorthQuery", () => ({
 vi.mock("@/shared/lib/usePersonalGetQuery", () => ({
   usePersonalGetQuery: () => mockRecent(),
 }));
+
+vi.mock("@/shared/lib/usePersonalCatalogQuery", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("@/shared/lib/usePersonalCatalogQuery")
+    >();
+  return {
+    ...actual,
+    useMergedFundingLocations: (
+      fallback: Parameters<typeof actual.useMergedFundingLocations>[0],
+      enabled: Parameters<typeof actual.useMergedFundingLocations>[1],
+    ) => {
+      const res = actual.useMergedFundingLocations(fallback, enabled);
+      return mockFundingLoading() ? { ...res, loading: true } : res;
+    },
+  };
+});
 
 function todayMonthKey(): string {
   const n = new Date();
@@ -52,6 +71,7 @@ describe("DashboardWorkspace", () => {
     await act(async () => {
       await i18n.changeLanguage("en");
     });
+    setPersonalReadsReady(true);
 
     mockMonthStats.mockReturnValue({
       value: { monthIncome: 80000, monthExpense: -25000 },
@@ -73,6 +93,7 @@ describe("DashboardWorkspace", () => {
       loading: false,
       error: null,
     });
+    mockFundingLoading.mockReturnValue(false);
 
     useFinanceStore.getState().importState({
       ...DEFAULT_STATE,
@@ -84,9 +105,55 @@ describe("DashboardWorkspace", () => {
   });
 
   afterEach(async () => {
+    setPersonalReadsReady(false);
     await act(async () => {
       await i18n.changeLanguage("zh-TW");
     });
+  });
+
+  it("renders skeletons while initial reads are pending and empty state once ready", () => {
+    setPersonalReadsReady(false);
+    mockRecent.mockReturnValue({
+      value: { recentCashTx: [], recentInvestTx: [] },
+      loading: true,
+      error: null,
+    });
+    const { rerender } = renderWorkspace();
+    expect(screen.getByTestId("tanks-skeleton")).toBeInTheDocument();
+    expect(screen.getByTestId("breakdown-skeleton")).toBeInTheDocument();
+    expect(screen.queryByText("No active tanks yet")).not.toBeInTheDocument();
+
+    act(() => {
+      setPersonalReadsReady(true);
+    });
+    mockRecent.mockReturnValue({
+      value: { recentCashTx: [], recentInvestTx: [] },
+      loading: false,
+      error: null,
+    });
+    mockFundingLoading.mockReturnValue(false);
+    rerender(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <MemoryRouter>
+          <DashboardWorkspace onRecord={vi.fn()} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByTestId("tanks-skeleton")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("breakdown-skeleton")).not.toBeInTheDocument();
+    expect(screen.getByText("No active tanks yet")).toBeInTheDocument();
+  });
+
+  it("keeps tanks skeleton visible while readsReady is true and funding query is still loading", () => {
+    setPersonalReadsReady(true);
+    mockFundingLoading.mockReturnValue(true);
+    renderWorkspace();
+    expect(screen.getByTestId("tanks-skeleton")).toBeInTheDocument();
+    expect(screen.queryByText("No active tanks yet")).not.toBeInTheDocument();
   });
 
   it("renders pulse KPIs, personal net worth including shared portfolio equity, and triggers Record", () => {

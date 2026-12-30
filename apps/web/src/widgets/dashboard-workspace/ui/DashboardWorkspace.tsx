@@ -119,6 +119,7 @@ export default function DashboardWorkspace({
         model={tankStrip}
         expanded={tanksExpanded}
         onToggleExpand={() => setTanksExpanded((prev) => !prev)}
+        loading={ws.tanksLoading}
       />
 
       <div className="ft-overview-twin">
@@ -131,7 +132,10 @@ export default function DashboardWorkspace({
         />
 
         <div className="ft-overview-side">
-          <ExpenseBreakdownCard breakdown={expenseBreakdown} />
+          <ExpenseBreakdownCard
+            breakdown={expenseBreakdown}
+            loading={ws.recentStatsLoading}
+          />
           <SharedCompactCard
             activeLedgers={ws.activeLedgers}
             activeSharedBooks={ws.activeSharedBooks}

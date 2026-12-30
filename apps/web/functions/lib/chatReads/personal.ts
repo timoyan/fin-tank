@@ -1,7 +1,7 @@
 /** Personal finance read-only tools for practice chat reads. */
 import { listFundingLocations } from "#fn/mcp/catalog";
+import { sumAssetTanksTwd, sumNetWorthTwd } from "#fn/mcp/netWorth";
 import {
-  computeNetWorthTwd,
   currentTaipeiMonth,
   loadExchangeRates,
   personalPositionsMarketTwd,
@@ -11,6 +11,7 @@ import {
   type SpendCalendarMonth,
 } from "#fn/mcp/spendCalendar";
 import { getYearCashflowStats } from "#fn/mcp/yearStats";
+import { sharedEquityForUser } from "#fn/sharedEquity";
 
 /** Raw rows overflow the model context; hand it category totals + top rows. */
 export function spendDigest({ month, items }: SpendCalendarMonth) {
@@ -244,12 +245,15 @@ export async function getBalances(
 ): Promise<string> {
   // Avoid getPersonalSnapshot: it also pulls month stats and the latest 10 txs.
   const rates = await loadExchangeRates(db);
-  const [tanks, positionsMarketTwd] = await Promise.all([
+  const [tanks, positionsMarketTwd, sharedBooksTwd] = await Promise.all([
     listFundingLocations(db, userId, rates),
     personalPositionsMarketTwd(db, userId, rates),
+    sharedEquityForUser(db, userId, rates),
   ]);
+  const tanksTwd = sumAssetTanksTwd(tanks);
   return JSON.stringify({
-    net_worth_twd: computeNetWorthTwd(tanks, positionsMarketTwd),
+    net_worth_twd: sumNetWorthTwd(tanksTwd, positionsMarketTwd, sharedBooksTwd),
+    shared_books_twd: sharedBooksTwd,
     tanks: tanks
       .filter((t) => t.kind !== "credit_card")
       .map((t) => ({

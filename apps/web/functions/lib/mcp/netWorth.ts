@@ -34,6 +34,14 @@ export function sumAssetTanksTwd(
   return tanks.value;
 }
 
+export function sumNetWorthTwd(
+  tanksTwd: number,
+  portfolioTwd: number,
+  sharedBooksTwd: number,
+): number {
+  return currency(tanksTwd).add(portfolioTwd).add(sharedBooksTwd).value;
+}
+
 export async function getNetWorthSnapshot(
   db: D1Database,
   userId: string,
@@ -46,6 +54,6 @@ export async function getNetWorthSnapshot(
     sharedEquityForUser(db, userId, rates),
   ]);
   const tanks = sumAssetTanksTwd(funding);
-  const total = currency(tanks).add(portfolio).add(shared_books).value;
+  const total = sumNetWorthTwd(tanks, portfolio, shared_books);
   return { tanks, portfolio, shared_books, total };
 }

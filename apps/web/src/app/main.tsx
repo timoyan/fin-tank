@@ -9,6 +9,7 @@ import { I18nextProvider } from "react-i18next";
 import { BrowserRouter } from "react-router-dom";
 import App from "@/app/App";
 import { AppErrorBoundary } from "@/app/AppErrorBoundary";
+import { prefetchMe } from "@/shared/auth/authApi";
 import { i18n, initI18n } from "@/shared/i18n";
 import { installIosKeyboardViewportFix } from "@/shared/lib/iosKeyboardViewportFix";
 import { setNeedRefresh, setUpdateSwFn } from "@/shared/lib/pwa/pwaUpdate";
@@ -80,6 +81,7 @@ const queryClient = new QueryClient({
 const container = document.getElementById("root");
 if (container) {
   const root = createRoot(container);
+  void prefetchMe();
   void initI18n()
     .catch(() => undefined)
     .finally(() => {

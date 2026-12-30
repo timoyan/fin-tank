@@ -11,6 +11,17 @@
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- 補齊站內「聊聊」4 語系（`zh-TW` / `en` / `ja` / `ko`）後端一致性：`history.ts` 圖片摘要前綴支援 4 語系、`chatImage.ts` 補齊多語預設圖片提示與跟進確認正則、`propose.ts` 補齊多語記帳／查詢啟發式並避免英文 `record` 名詞誤判；同時讓 `chatReads` 的 `getBalances` 納入共享投資簿個人份額（`shared_books_twd`），與 `/dashboard`、`/personal` 及 `/api/stats/net-worth` 口徑完全一致（[#19](https://github.com/timoyan/fin-tank/pull/19)）。
+
+### Changed
+
+- 優化站內「聊聊」附圖多輪推論：僅於本輪已有助手文字回覆或已產生草稿時，在 Round 2 與最終串流剝離重複傳送的 Base64 `image_url`，降低多輪推論 Neurons 消耗且不影響空內容工具呼叫流程（[#19](https://github.com/timoyan/fin-tank/pull/19)）。
+- 優化前端首屏載入與 `/dashboard` 冷啟動 CLS：移除 `index.css` 阻塞渲染的 `@import` Google Fonts 改由 `index.html` 以 `preconnect`＋非阻塞樣式載入、`main.tsx` 並行預取 `prefetchMe()` 與 `initI18n()`（登入／註冊／登出自動清除預取快取），並為 `TankWaterLevelStrip` 與 `ExpenseBreakdownCard` 補上載入中骨架佔位（含手機版卡片寬度對齊）（[#19](https://github.com/timoyan/fin-tank/pull/19)）。
+
 ## [1.4.1] - 2026-12-30
 
 ### Fixed
