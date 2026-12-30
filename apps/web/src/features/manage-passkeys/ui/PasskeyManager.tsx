@@ -19,6 +19,7 @@ import {
 } from "@/shared/auth/passkeyApi";
 import { StepUpModal } from "@/shared/auth/StepUpModal";
 import { isStepUpRequiredError } from "@/shared/auth/sessionOpsApi";
+import { getActiveLocale } from "@/shared/i18n";
 import { authFieldStyle, panelBtnCancel } from "@/shared/ui/panelControlStyles";
 
 type Feedback = {
@@ -28,7 +29,7 @@ type Feedback = {
 
 function formatTime(ms: number): string {
   try {
-    return new Date(ms).toLocaleString("zh-TW", { hour12: false });
+    return new Date(ms).toLocaleString(getActiveLocale(), { hour12: false });
   } catch {
     return String(ms);
   }

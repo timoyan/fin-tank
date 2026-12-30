@@ -6,6 +6,7 @@ import {
   type RegistrationInviteRow,
   revokeRegistrationInvite,
 } from "@/shared/auth/authApi";
+import { getActiveLocale } from "@/shared/i18n";
 import { errorMessage } from "@/shared/lib/errorMessage";
 
 function statusLabel(s: string): string {
@@ -177,7 +178,7 @@ export default function RegistrationInvitesPanel() {
                   style={{ fontSize: "0.65rem", color: "var(--ft-text-faint)" }}
                 >
                   到期{" "}
-                  {new Date(i.expires_at).toLocaleString("zh-TW", {
+                  {new Date(i.expires_at).toLocaleString(getActiveLocale(), {
                     timeZone: "Asia/Taipei",
                   })}
                 </div>

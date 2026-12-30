@@ -1,0 +1,92 @@
+{
+  "title": "대출",
+  "loading": "대출을 불러오는 중…",
+  "kinds": {
+    "mortgage": "주택담보대출",
+    "personal_credit": "신용대출",
+    "other": "기타"
+  },
+  "timelineKinds": {
+    "rate": "금리 변경",
+    "interest": "이자",
+    "principal": "원금",
+    "prepay_principal": "중도상환 (원금)",
+    "prepay_fee": "중도상환 (수수료)",
+    "other_loan_tx": "대출 거래"
+  },
+  "actions": {
+    "add": "대출 추가",
+    "save": "저장",
+    "cancel": "취소",
+    "close": "닫기",
+    "inferRate": "금리 추정",
+    "addRatePeriod": "금리 구간 추가",
+    "confirmPrepay": "중도상환 확인",
+    "deleteLoan": "대출 삭제"
+  },
+  "empty": {
+    "noOpenLoans": "진행 중인 대출이 없습니다",
+    "noCategories": "카테고리가 없습니다. 설정 → 그룹 및 카테고리에서 \"대출 이자\", \"대출 원금\" 등을 생성하세요.",
+    "noTimeline": "기록이 아직 없습니다"
+  },
+  "summary": {
+    "balance": "잔액",
+    "rate": "금리",
+    "graceUntil": "거치 기간: {{date}}까지",
+    "paidOffCount": "상환 완료 ({{count}})"
+  },
+  "dialogs": {
+    "manageTitle": "대출 관리",
+    "listAria": "대출 목록",
+    "detailTitle": "대출 상세",
+    "detailAria": "대출 상세: {{name}}",
+    "timelineTitle": "타임라인",
+    "timelineAria": "대출 타임라인",
+    "manageHeading": "{{name}} · 관리",
+    "adjustRateTitle": "금리 조정",
+    "prepayTitle": "중도상환"
+  },
+  "fields": {
+    "name": "이름",
+    "kind": "종류",
+    "currency": "통화",
+    "original": "대출 원금",
+    "balance": "현재 잔액",
+    "payment": "월 상환액",
+    "termMonths": "기간 (개월)",
+    "termValue": "{{count}}개월",
+    "ratePct": "연이율 %",
+    "period": "대출 기간",
+    "startDate": "시작일",
+    "endDate": "종료일",
+    "graceEnd": "거치 종료일 (선택)",
+    "grace": "거치 기간",
+    "paymentDay": "납부일 (1–31)",
+    "debitAccount": "출금 계좌",
+    "interestCategory": "이자 카테고리",
+    "principalCategory": "원금 카테고리",
+    "feeCategory": "수수료 카테고리",
+    "feeCategoryPlaceholder": "수수료 카테고리 (선택 = 이자)",
+    "rateEffectiveDate": "금리 적용일",
+    "newRatePct": "새 금리 %",
+    "prepayDate": "중도상환일",
+    "prepayAmount": "상환 원금",
+    "prepayFee": "수수료"
+  },
+  "messages": {
+    "loanCreated": "대출이 추가되었습니다 (오늘부터 자동 출금, 과거 내역 미소급)",
+    "rateAdded": "금리 구간이 추가되었습니다 (과거 출금에 영향 없음)",
+    "prepayRecorded": "중도상환이 기록되었습니다",
+    "loanDeleted": "대출이 삭제되었습니다",
+    "confirmDelete": "이 대출을 삭제하시겠습니까?",
+    "rateInferred": "추정 연이율 약 {{rate}}% (수정 가능)"
+  },
+  "validation": {
+    "cannotInferRate": "금리를 추정할 수 없습니다 (대출 원금, 월 상환액, 기간을 확인하세요)",
+    "nameRequired": "대출 이름을 입력하세요",
+    "invalidDateRange": "유효한 시작일과 종료일을 입력하세요",
+    "invalidGraceDate": "거치 종료일은 시작일과 종료일 사이여야 합니다",
+    "accountsRequired": "출금 계좌, 이자 카테고리, 원금 카테고리를 선택하세요",
+    "invalidRate": "유효한 연이율을 입력하세요 (직접 입력 또는 추정)"
+  }
+}

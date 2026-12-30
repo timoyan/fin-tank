@@ -108,7 +108,8 @@ export function buildPersonalInvestBuySpendByMonth(
     });
   }
 
-  const sortLocale = getActiveLocale() === "zh-TW" ? "zh-Hant" : "en";
+  const activeLocale = getActiveLocale();
+  const sortLocale = activeLocale === "zh-TW" ? "zh-Hant" : activeLocale;
   rows.sort((a, b) => a.label.localeCompare(b.label, sortLocale));
   return rows;
 }

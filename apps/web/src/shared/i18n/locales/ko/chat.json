@@ -1,0 +1,179 @@
+{
+  "title": "채팅",
+  "resizeAria": "드래그하여 크기 조정",
+  "newChat": "새 채팅",
+  "restoreSize": "기본 크기로 복원",
+  "maximize": "최대화",
+  "close": "닫기",
+  "scrollToBottom": "맨 아래로 스크롤",
+  "status": {
+    "idle": "준비됨",
+    "streaming": "응답 중",
+    "done": "완료",
+    "stopped": "중지됨",
+    "emptyStream": "빈 응답",
+    "endedWithoutDone": "응답이 예기치 않게 종료되었습니다",
+    "interrupted": "응답이 중단되었습니다"
+  },
+  "quickPrompts": {
+    "intro": "안녕하세요! 현금 흐름, 계좌, 투자, 배당, 대출, 은퇴 시뮬레이션에 대해 편하게 질문하세요. \"점심 120\"처럼 입력하면 확인 전에 초안 카드를 만들 수 있습니다.",
+    "items": {
+      "month-cashflow": {
+        "label": "이번 달 수지",
+        "prompt": "이번 달 일상 수입, 지출, 가장 큰 지출은 얼마인가요?"
+      },
+      "net-worth": {
+        "label": "순자산 및 계좌",
+        "prompt": "현재 순자산과 각 계좌 잔액은 얼마인가요?"
+      },
+      "dividend-year": {
+        "label": "올해 배당",
+        "prompt": "올해 배당금을 총 얼마 받았나요? 주요 종목도 알려주세요."
+      },
+      "portfolio": {
+        "label": "포트폴리오",
+        "prompt": "개인 포트폴리오 보유 현황과 평가 손익은 어떤가요?"
+      },
+      "loans": {
+        "label": "대출 잔액",
+        "prompt": "현재 진행 중인 대출 잔액과 금리는 얼마인가요?"
+      },
+      "retirement": {
+        "label": "은퇴 시뮬레이션",
+        "prompt": "현재 은퇴 계획 진행 상황과 달성률은 얼마인가요?"
+      },
+      "colloquial-spend": {
+        "label": "과소비 중인가요?",
+        "prompt": "이번 달에 평소보다 많이 쓰고 있나요?"
+      }
+    }
+  },
+  "composer": {
+    "fileInputAria": "이미지 파일 선택",
+    "compressing": "이미지 처리 중…",
+    "previewAlt": "첨부 대기 이미지 미리보기",
+    "pastedImageName": "붙여넣은 이미지",
+    "removeImageAria": "이미지 제거",
+    "attachImageAria": "이미지 첨부",
+    "inputAria": "어시스턴트에게 보낼 메시지",
+    "send": "전송",
+    "stop": "중지",
+    "multiFileNotice": "메시지당 이미지 1장만 첨부할 수 있습니다. 첫 번째 이미지가 선택되었습니다.",
+    "unsupportedMime": "JPEG, PNG 또는 WebP 이미지만 지원됩니다",
+    "readError": "이미지를 읽을 수 없습니다. 파일이 손상되지 않았는지 확인하세요."
+  },
+  "imageErrors": {
+    "unsupportedBrowser": "브라우저가 이미지 처리를 지원하지 않습니다. 다른 기기에서 시도해 주세요.",
+    "unsupportedMime": "JPEG, PNG 또는 WebP 이미지만 지원됩니다",
+    "invalidData": "유효하지 않은 이미지 데이터입니다",
+    "readError": "이미지를 읽을 수 없습니다. 파일이 손상되지 않았는지 확인하세요.",
+    "compressFailed": "이미지를 압축할 수 없습니다. 다른 이미지를 시도해 주세요.",
+    "tooLarge": "압축 후에도 이미지가 1.5 MB를 초과합니다. 자르거나 더 작은 이미지를 선택하세요."
+  },
+  "message": {
+    "roleUser": "나",
+    "roleAssistant": "어시스턴트",
+    "attachedImage": "이미지 첨부됨",
+    "thinking": "생각 중",
+    "interrupted": "중단됨",
+    "copy": "복사",
+    "copied": "복사됨",
+    "copyAria": "답변 복사",
+    "copiedAria": "복사됨",
+    "regenerate": "재생성",
+    "draftCancelled": "취소되었습니다. 기록되지 않았습니다.",
+    "priorImagePlaceholder": "[사용자가 이미지를 첨부했습니다]"
+  },
+  "draft": {
+    "ariaLabel": "금융 이벤트 초안",
+    "pendingTitle": "확인 대기: {{kind}}",
+    "hint": "확인하기 전까지 기록되지 않습니다. 기본 날짜는 오늘입니다.",
+    "expired": "이 초안은 만료되었습니다. 닫고 다시 요청해 주세요.",
+    "ledgerHint": "본인이 결제하고 전액 정산",
+    "dateLabel": "날짜",
+    "dateAria": "초안 날짜",
+    "descriptionLabel": "설명",
+    "descriptionAria": "초안 설명",
+    "cashFlowAria": "유형",
+    "capitalKindAria": "자본 유형",
+    "quantityLabel": "수량",
+    "quantityAria": "초안 수량",
+    "reinvestLabel": "재투자 수량",
+    "reinvestAria": "초안 재투자 수량",
+    "amountLabel": "금액",
+    "amountAria": "초안 금액",
+    "missingField": "{{field}}을(를) 입력해 주세요",
+    "selectField": "{{field}} 선택",
+    "confirm": "확인 및 기록",
+    "confirming": "기록 중…",
+    "syncing": "동기화 중…",
+    "cancel": "취소",
+    "close": "닫기",
+    "patchError": "초안 수정에 실패했습니다",
+    "confirmError": "초안 확인에 실패했습니다",
+    "cancelError": "초안 취소에 실패했습니다",
+    "networkError": "네트워크 오류입니다. 다시 시도하세요.",
+    "settled": "기록되었습니다. ",
+    "viewEntry": "항목 보기",
+    "kinds": {
+      "personal_cash": "개인 거래",
+      "personal_transfer": "이체",
+      "bank_bill_pay": "카드 대금 납부",
+      "personal_invest_buy": "개인 매수",
+      "personal_invest_sell": "개인 매도",
+      "personal_dividend_cash": "현금 배당",
+      "personal_dividend_drip": "배당 재투자",
+      "ledger_expense": "공유 장부 지출",
+      "ledger_income": "공유 장부 수입",
+      "portfolio_capital": "공유 투자장 자본",
+      "loan_payoff": "대출 중도상환"
+    },
+    "fields": {
+      "date": "날짜",
+      "amount": "금액",
+      "principal": "원금",
+      "cash_flow": "유형",
+      "tank_name": "계좌",
+      "dest_tank_name": "입금 계좌",
+      "category_name": "카테고리",
+      "realized_category_name": "실현 손익 카테고리",
+      "description": "설명",
+      "instrument_name": "종목",
+      "quantity": "수량",
+      "reinvest_quantity": "재투자 수량",
+      "fee": "수수료",
+      "ledger_name": "공유 장부",
+      "book_name": "공유 투자장",
+      "loan_name": "대출",
+      "bank_name": "은행",
+      "bill_year_month": "청구 월",
+      "capital_kind": "자본 유형"
+    },
+    "missing": {
+      "amount": "금액",
+      "tank": "계좌",
+      "category": "카테고리",
+      "instrument": "종목",
+      "quantity": "수량",
+      "reinvest_quantity": "재투자 수량",
+      "source": "출금 계좌",
+      "dest": "입금 계좌",
+      "ledger": "공유 장부",
+      "book": "공유 투자장",
+      "loan": "대출",
+      "bank": "은행",
+      "unsupported": "지원하지 않는 이벤트",
+      "realized_category": "실현 손익 카테고리",
+      "capital_kind": "자본 유형"
+    },
+    "capitalKinds": {
+      "contribute": "납입",
+      "withdraw": "인출",
+      "pnl": "손익"
+    },
+    "cashFlows": {
+      "expense": "지출",
+      "income": "수입"
+    }
+  }
+}

@@ -49,14 +49,15 @@ export interface ExpenseGroupBreakdown {
   items: ExpenseGroupBreakdownItem[];
 }
 
-/** 格式化月份標籤，例如 "2026.01" -> "1月" (zh-TW) or "Jan" (en) */
+/** 格式化月份標籤，例如 "2026.01" -> "1月" (zh-TW/ja), "1월" (ko), or "Jan" (en) */
 export function formatMonthShortLabel(monthKey: string): string {
   const parts = monthKey.split(".");
   if (parts.length === 2) {
     const m = Number.parseInt(parts[1], 10);
     if (!Number.isNaN(m) && m >= 1 && m <= 12) {
       const locale = getActiveLocale();
-      if (locale === "zh-TW") return `${m}月`;
+      if (locale === "zh-TW" || locale === "ja") return `${m}月`;
+      if (locale === "ko") return `${m}월`;
       return new Intl.DateTimeFormat(locale, { month: "short" }).format(
         new Date(2026, m - 1, 1),
       );

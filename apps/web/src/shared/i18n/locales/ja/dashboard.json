@@ -1,0 +1,35 @@
+{
+  "monthStatsAria": "月次サマリー",
+  "kpi": {
+    "income": "収入",
+    "expense": "支出",
+    "balance": "収支差額"
+  },
+  "record": "記録",
+  "cash": {
+    "title": "今月の取引",
+    "caption": "今月の現金取引一覧",
+    "columns": {
+      "date": "日付",
+      "summary": "摘要",
+      "amount": "金額"
+    },
+    "empty": "今月の取引はありません",
+    "editLinkAria": "{{summary}}、取引を編集"
+  },
+  "shared": {
+    "title": "共有",
+    "ledgers": "共有帳簿",
+    "books": "共有投資ブック",
+    "empty": "進行中の共有項目はありません"
+  },
+  "fallback": {
+    "uncategorized": "未分類",
+    "twdUnavailable": "{{original}}（TWD 換算不可）",
+    "twdEquivalent": "{{original}}（{{twd}}）"
+  },
+  "errors": {
+    "monthStats": "月次収支を読み込めませんでした",
+    "recentStats": "最近の取引を読み込めませんでした"
+  }
+}

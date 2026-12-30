@@ -19,9 +19,20 @@ describe("normalizeLocale", () => {
     expect(normalizeLocale("EN_AU")).toBe("en");
   });
 
+  it("normalizes Japanese and Korean variants to ja and ko", () => {
+    expect(normalizeLocale("ja")).toBe("ja");
+    expect(normalizeLocale("ja-JP")).toBe("ja");
+    expect(normalizeLocale("ja_JP")).toBe("ja");
+    expect(normalizeLocale("JA-jp")).toBe("ja");
+    expect(normalizeLocale("ko")).toBe("ko");
+    expect(normalizeLocale("ko-KR")).toBe("ko");
+    expect(normalizeLocale("ko_KR")).toBe("ko");
+    expect(normalizeLocale("ko-Hang-KR")).toBe("ko");
+  });
+
   it("returns null for unsupported or malformed tags", () => {
-    expect(normalizeLocale("ja-JP")).toBeNull();
     expect(normalizeLocale("fr")).toBeNull();
+    expect(normalizeLocale("de-DE")).toBeNull();
     expect(normalizeLocale("zh-CN")).toBeNull();
     expect(normalizeLocale("")).toBeNull();
     expect(normalizeLocale("   ")).toBeNull();
@@ -44,6 +55,18 @@ describe("detectInitialLocale", () => {
         navigatorLanguages: ["en-US"],
       }),
     ).toBe("zh-TW");
+    expect(
+      detectInitialLocale({
+        stored: "ja-JP",
+        navigatorLanguages: ["en-US"],
+      }),
+    ).toBe("ja");
+    expect(
+      detectInitialLocale({
+        stored: "ko-KR",
+        navigatorLanguages: ["zh-TW"],
+      }),
+    ).toBe("ko");
   });
 
   it("falls back to navigator languages when stored value is missing or malformed", () => {
@@ -52,7 +75,13 @@ describe("detectInitialLocale", () => {
         stored: "invalid-locale",
         navigatorLanguages: ["ja-JP", "zh-HK", "en-US"],
       }),
-    ).toBe("zh-TW");
+    ).toBe("ja");
+    expect(
+      detectInitialLocale({
+        stored: null,
+        navigatorLanguages: ["ko-KR", "en-US"],
+      }),
+    ).toBe("ko");
     expect(
       detectInitialLocale({
         stored: null,
@@ -65,7 +94,7 @@ describe("detectInitialLocale", () => {
     expect(
       detectInitialLocale({
         stored: null,
-        navigatorLanguages: ["ja-JP", "de-DE"],
+        navigatorLanguages: ["fr-FR", "de-DE"],
       }),
     ).toBe(DEFAULT_LOCALE);
     expect(

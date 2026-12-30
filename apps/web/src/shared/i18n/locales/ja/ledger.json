@@ -1,0 +1,87 @@
+{
+  "workspace": {
+    "subnavAria": "個人セクション",
+    "tabTx": "取引",
+    "tabAccounts": "口座",
+    "unknownBank": "不明な銀行"
+  },
+  "list": {
+    "title": "📒 取引履歴",
+    "count": "{{count}}件",
+    "loadingFiltered": "絞り込み結果を読み込み中…",
+    "loadingList": "取引を読み込み中…",
+    "loadingMore": "読み込み中…",
+    "empty": "取引がありません。「記録」から追加してください。",
+    "unknownCategory": "不明なカテゴリ",
+    "transfer": "振替",
+    "noDescription": "（摘要なし）",
+    "uncategorized": "未分類",
+    "remoteError": "絞り込み結果を読み込めませんでした"
+  },
+  "actions": {
+    "add": "記録",
+    "report": "レポート"
+  },
+  "filters": {
+    "from": "開始日",
+    "fromAria": "絞り込み開始日",
+    "to": "終了日",
+    "toAria": "絞り込み終了日",
+    "category": "カテゴリ",
+    "allCategories": "すべてのカテゴリ",
+    "categoryAria": "カテゴリで絞り込み",
+    "clear": "絞り込みを解除"
+  },
+  "compose": {
+    "opening": "入力フォームを開いています…",
+    "noCategorySelected": "カテゴリ未選択",
+    "missingCategoryOnEdit": "この取引にはカテゴリがありません。更新前に選択してください。",
+    "pickCategory": "カテゴリを選択してください",
+    "invalidAmount": "有効な金額を入力してください",
+    "sameTransferTank": "振替元と振替先には異なる口座を選択してください",
+    "transferCurrencyMismatch": "振替口座は選択した通貨と一致する必要があります",
+    "defaultTransferDesc": "口座振替",
+    "editTransferUnsupported": "振替を変更する場合は、削除して新しく作成してください。",
+    "tankCurrencyMismatch": "選択した通貨に一致する口座を選択してください"
+  },
+  "drawer": {
+    "editTitle": "📝 取引を編集",
+    "newTitle": "📝 新規取引",
+    "cellTitle": "📝 取引を追加／編集（{{category}} - {{month}}）",
+    "investmentHint": "銘柄の売買は「投資」から行ってください。このカテゴリでは手数料・配当・確定損益のみ記録します。",
+    "close": "閉じる",
+    "editDetail": "✏️ 詳細を編集",
+    "newDetail": "✨ 新規明細",
+    "transferMode": "振替モード（資金移動・レポート集計外）",
+    "cancelEdit": "編集をキャンセル",
+    "dateAria": "取引日",
+    "pickCategory": "カテゴリを選択",
+    "categoryAria": "カテゴリ",
+    "descriptionPlaceholder": "メモ…",
+    "descriptionAria": "メモ",
+    "currencyLabel": "通貨（一致する口座のみ表示）",
+    "currencyAria": "通貨",
+    "noPayableForCurrency": "{{currency}} に対応した支払い可能な口座がありません",
+    "sourceAria": "振替元／支払い口座",
+    "destPlaceholder": "振替先口座を選択（同一通貨・カード以外）",
+    "destAria": "振替先口座",
+    "amountPlaceholder": "金額（正の数）",
+    "update": "更新",
+    "save": "保存",
+    "placeholders": {
+      "transferSource": "振替元口座を選択",
+      "incomeSource": "入金先資産口座を選択",
+      "liabilitySource": "負債口座を選択",
+      "expenseSource": "出金元資産口座を選択"
+    }
+  },
+  "related": {
+    "empty": "今月の明細はまだありません",
+    "clickToEdit": "クリックしてこの取引を編集",
+    "editing": " · 編集中",
+    "unknown": "不明",
+    "edit": "編集",
+    "delete": "削除",
+    "deleteThis": "🗑️ この取引を削除"
+  }
+}

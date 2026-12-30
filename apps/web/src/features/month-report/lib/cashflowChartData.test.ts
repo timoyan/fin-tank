@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { setLocale } from "@/shared/i18n";
 import { buildDualSavingsContext } from "../lib/dualSavings";
 import type { GroupConfig } from "../report.types";
 import {
@@ -41,10 +42,20 @@ describe("cashflowChartData", () => {
     },
   ];
 
-  it("formatMonthShortLabel extracts month correctly", () => {
+  it("formatMonthShortLabel extracts month correctly", async () => {
     expect(formatMonthShortLabel("2026.01")).toBe("1月");
     expect(formatMonthShortLabel("2026.11")).toBe("11月");
     expect(formatMonthShortLabel("invalid")).toBe("invalid");
+
+    await setLocale("ja");
+    expect(formatMonthShortLabel("2026.01")).toBe("1月");
+    expect(formatMonthShortLabel("2026.12")).toBe("12月");
+
+    await setLocale("ko");
+    expect(formatMonthShortLabel("2026.01")).toBe("1월");
+    expect(formatMonthShortLabel("2026.12")).toBe("12월");
+
+    await setLocale("zh-TW");
   });
 
   it("calculateYearlyCashflow calculates income, expense, and net correctly", () => {

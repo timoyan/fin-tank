@@ -1,0 +1,136 @@
+{
+  "title": "定期予定",
+  "subtitle": "個人の自動記帳ルールです。右側のフォームで選択したルールを編集します。ローンの自動引き落としとは別管理です。",
+  "actions": {
+    "add": "+ 予定を追加",
+    "addPlain": "予定を追加",
+    "save": "予定を保存",
+    "cancel": "キャンセル",
+    "edit": "編集",
+    "pause": "一時停止",
+    "resume": "再開",
+    "delete": "削除",
+    "deleteTitle": "予定を削除",
+    "rebuild": "新ルールとして再作成",
+    "dismiss": "閉じる",
+    "backToList": "一覧へ戻る",
+    "clearSelection": "選択を解除"
+  },
+  "status": {
+    "paused": "一時停止中",
+    "legacy": "旧形式",
+    "creating": "作成中…",
+    "nextOccurrence": "次回 {{date}}",
+    "noNext": "今後の予定なし"
+  },
+  "kinds": {
+    "cash": "収支",
+    "transfer": "振替",
+    "invest_buy": "投資",
+    "invest_buy_full": "投資買付"
+  },
+  "frequencies": {
+    "daily": "毎日",
+    "weekly": "毎週",
+    "monthly": "毎月",
+    "yearly": "毎年",
+    "custom": "カスタム"
+  },
+  "weekdays": {
+    "0": "日",
+    "1": "月",
+    "2": "火",
+    "3": "水",
+    "4": "木",
+    "5": "金",
+    "6": "土"
+  },
+  "meta": {
+    "everyNDays": "{{count}}日ごと",
+    "everyNWeeks": "{{count}}週ごと · {{weekday}}",
+    "weeklyOn": "毎週 · {{weekday}}",
+    "everyNMonths": "{{count}}か月ごと · {{day}}日",
+    "monthlyOn": "毎月 · {{day}}日",
+    "yearlyOn": "毎年 · {{month}}/{{day}}",
+    "everyCustom": "{{parts}}ごと",
+    "unitYear": "{{count}}年",
+    "unitMonth": "{{count}}か月",
+    "unitWeek": "{{count}}週",
+    "unitDay": "{{count}}日",
+    "monthOption": "{{month}}月",
+    "dayOption": "{{day}}日"
+  },
+  "empty": {
+    "noV2": "v2の定期予定はまだありません。右上の「予定を追加」から作成してください。",
+    "defaultList": "定期予定はありません。",
+    "unknownCategory": "不明なカテゴリ",
+    "instrumentFallback": "銘柄"
+  },
+  "legacy": {
+    "sectionTitle": "旧ルール参照",
+    "hint": "自動記帳されません · クリックして再作成"
+  },
+  "workspace": {
+    "rebuildTitle": "新ルールとして再作成",
+    "editTitle": "予定を編集",
+    "createTitle": "予定を追加",
+    "confirmDelete": "予定「{{name}}」を削除しますか？元に戻せません。",
+    "calendarCaption": "有効な定期予定日 · クリックして編集"
+  },
+  "form": {
+    "sections": {
+      "kind": "種別",
+      "amount": "金額・口座",
+      "frequency": "頻度",
+      "preview": "日付・プレビュー"
+    },
+    "kindLabel": "タイプ",
+    "nameLabel": "予定名",
+    "namePlaceholder": "例：住宅ローン、給与振替、0050 積立",
+    "categoryLabel": "カテゴリ",
+    "categoryPlaceholder": "-- カテゴリを選択 --",
+    "instrumentLabel": "銘柄",
+    "instrumentPlaceholder": "-- 銘柄を選択 --",
+    "instrumentPrice": "価格 {{price}}",
+    "amountLabel": "金額（TWD）",
+    "investAmountLabel": "投資金額（TWD）",
+    "amountPlaceholder": "例：20000",
+    "sourceAccount": "出金元口座",
+    "destAccount": "入金先口座",
+    "accountLabel": "口座",
+    "selectShort": "-- 選択 --",
+    "selectAccount": "-- 口座を選択 --",
+    "frequencyLabel": "頻度",
+    "intervalDays": "N日ごと",
+    "intervalWeeks": "N週ごと",
+    "intervalMonths": "Nか月ごと",
+    "unitYears": "年",
+    "unitMonths": "か月",
+    "unitWeeks": "週",
+    "unitDays": "日",
+    "dayOfMonthLabel": "毎月の日付（29〜31は月末に自動調整）",
+    "weekdayLabel": "曜日",
+    "monthLabel": "月",
+    "dayLabel": "日",
+    "previewPrefix": "日付の解釈タイムゾーン：",
+    "previewNextLabel": "次回プレビュー：",
+    "startDateLabel": "開始日（{{tz}}）",
+    "endDateLabel": "終了日（任意）",
+    "previewNameFallback": "プレビュー"
+  },
+  "validation": {
+    "nameRequired": "予定名を入力してください",
+    "invalidAmount": "有効な金額を入力してください",
+    "accountRequired": "口座を選択してください",
+    "categoryRequired": "収支予定にはカテゴリが必要です",
+    "destDifferentRequired": "異なる振替先口座を選択してください",
+    "instrumentRequired": "投資銘柄を選択してください",
+    "investAccountRequired": "投資に利用可能な口座を選択してください",
+    "positiveInterval": "間隔は正の整数で入力してください",
+    "customIntervalRequired": "カスタム周期は年・月・週・日のいずれかを1以上にしてください",
+    "weekdayRequired": "曜日を選択してください",
+    "monthRequired": "月を選択してください",
+    "dayRange": "日付は1〜31の範囲で入力してください",
+    "startDateRequired": "開始日を設定してください"
+  }
+}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from "@/shared/i18n";
+import { formatNumber, getActiveLocale } from "@/shared/i18n";
 import type {
   RetirementDisplayMode,
   RetirementTargetMode,
@@ -50,19 +50,23 @@ export function RetirementTrajectoryChart({
   displayMode,
   targetMode = "living_expense",
 }: RetirementTrajectoryChartProps) {
-  const { t, i18n } = useTranslation("retirement");
+  const { t } = useTranslation("retirement");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const formatCompactTwd = (value: number): string => {
     const abs = Math.abs(value);
-    if (i18n.language === "zh-TW") {
+    const locale = getActiveLocale();
+    if (locale === "zh-TW" || locale === "ja" || locale === "ko") {
+      const billionUnit = locale === "ko" ? "억" : "億";
+      const myriadUnit =
+        locale === "zh-TW" ? "萬" : locale === "ja" ? "万" : "만";
       if (abs >= 100_000_000) {
-        return `${(value / 100_000_000).toFixed(1)}億`;
+        return `${(value / 100_000_000).toFixed(1)}${billionUnit}`;
       }
       if (abs >= 10_000) {
-        return `${Math.round(value / 10_000).toLocaleString("zh-TW")}萬`;
+        return `${Math.round(value / 10_000).toLocaleString(locale)}${myriadUnit}`;
       }
-      return Math.round(value).toLocaleString("zh-TW");
+      return Math.round(value).toLocaleString(locale);
     }
     if (abs >= 1_000_000) {
       return `${(value / 1_000_000).toFixed(1)}M`;

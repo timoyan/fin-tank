@@ -1,0 +1,136 @@
+{
+  "title": "정기 일정",
+  "subtitle": "개인 자동 기록 규칙입니다. 오른쪽 양식에서 선택한 규칙을 수정하세요. 대출 자동 출금과는 별도로 관리됩니다.",
+  "actions": {
+    "add": "+ 일정 추가",
+    "addPlain": "일정 추가",
+    "save": "일정 저장",
+    "cancel": "취소",
+    "edit": "수정",
+    "pause": "일시정지",
+    "resume": "재개",
+    "delete": "삭제",
+    "deleteTitle": "일정 삭제",
+    "rebuild": "새 규칙으로 다시 만들기",
+    "dismiss": "닫기",
+    "backToList": "목록으로 돌아가기",
+    "clearSelection": "선택 해제"
+  },
+  "status": {
+    "paused": "일시정지됨",
+    "legacy": "구형",
+    "creating": "생성 중…",
+    "nextOccurrence": "다음 {{date}}",
+    "noNext": "예정된 일정 없음"
+  },
+  "kinds": {
+    "cash": "현금 흐름",
+    "transfer": "이체",
+    "invest_buy": "투자",
+    "invest_buy_full": "투자 매수"
+  },
+  "frequencies": {
+    "daily": "매일",
+    "weekly": "매주",
+    "monthly": "매월",
+    "yearly": "매년",
+    "custom": "사용자 지정"
+  },
+  "weekdays": {
+    "0": "일",
+    "1": "월",
+    "2": "화",
+    "3": "수",
+    "4": "목",
+    "5": "금",
+    "6": "토"
+  },
+  "meta": {
+    "everyNDays": "{{count}}일마다",
+    "everyNWeeks": "{{count}}주마다 · {{weekday}}",
+    "weeklyOn": "매주 · {{weekday}}",
+    "everyNMonths": "{{count}}개월마다 · {{day}}일",
+    "monthlyOn": "매월 · {{day}}일",
+    "yearlyOn": "매년 · {{month}}/{{day}}",
+    "everyCustom": "{{parts}}마다",
+    "unitYear": "{{count}}년",
+    "unitMonth": "{{count}}개월",
+    "unitWeek": "{{count}}주",
+    "unitDay": "{{count}}일",
+    "monthOption": "{{month}}월",
+    "dayOption": "{{day}}일"
+  },
+  "empty": {
+    "noV2": "아직 v2 정기 일정이 없습니다. 오른쪽 상단 \"일정 추가\"를 클릭해 생성하세요.",
+    "defaultList": "정기 일정이 없습니다.",
+    "unknownCategory": "알 수 없는 카테고리",
+    "instrumentFallback": "종목"
+  },
+  "legacy": {
+    "sectionTitle": "구형 규칙 참고",
+    "hint": "자동 기록되지 않음 · 클릭하여 다시 만들기"
+  },
+  "workspace": {
+    "rebuildTitle": "새 규칙으로 다시 만들기",
+    "editTitle": "일정 수정",
+    "createTitle": "일정 추가",
+    "confirmDelete": "\"{{name}}\" 일정을 삭제하시겠습니까? 되돌릴 수 없습니다.",
+    "calendarCaption": "활성 정기 일정일 · 항목을 클릭하여 수정"
+  },
+  "form": {
+    "sections": {
+      "kind": "종류",
+      "amount": "금액 및 계좌",
+      "frequency": "주기",
+      "preview": "날짜 및 미리보기"
+    },
+    "kindLabel": "유형",
+    "nameLabel": "일정 이름",
+    "namePlaceholder": "예: 주택담보대출, 급여 이체, 0050 적립식",
+    "categoryLabel": "카테고리",
+    "categoryPlaceholder": "-- 카테고리 선택 --",
+    "instrumentLabel": "종목",
+    "instrumentPlaceholder": "-- 종목 선택 --",
+    "instrumentPrice": "가격 {{price}}",
+    "amountLabel": "금액 (TWD)",
+    "investAmountLabel": "투자 금액 (TWD)",
+    "amountPlaceholder": "예: 20000",
+    "sourceAccount": "출금 계좌",
+    "destAccount": "입금 계좌",
+    "accountLabel": "계좌",
+    "selectShort": "-- 선택 --",
+    "selectAccount": "-- 계좌 선택 --",
+    "frequencyLabel": "주기",
+    "intervalDays": "N일마다",
+    "intervalWeeks": "N주마다",
+    "intervalMonths": "N개월마다",
+    "unitYears": "년",
+    "unitMonths": "개월",
+    "unitWeeks": "주",
+    "unitDays": "일",
+    "dayOfMonthLabel": "매월 날짜 (29–31일은 말일로 자동 조정)",
+    "weekdayLabel": "요일",
+    "monthLabel": "월",
+    "dayLabel": "일",
+    "previewPrefix": "날짜 기준 시간대:",
+    "previewNextLabel": "다음 미리보기:",
+    "startDateLabel": "시작일 ({{tz}})",
+    "endDateLabel": "종료일 (선택)",
+    "previewNameFallback": "미리보기"
+  },
+  "validation": {
+    "nameRequired": "일정 이름을 입력하세요",
+    "invalidAmount": "유효한 금액을 입력하세요",
+    "accountRequired": "계좌를 선택하세요",
+    "categoryRequired": "현금 흐름 일정에는 카테고리가 필요합니다",
+    "destDifferentRequired": "서로 다른 입금 계좌를 선택하세요",
+    "instrumentRequired": "투자 종목을 선택하세요",
+    "investAccountRequired": "투자 가능한 계좌를 선택하세요",
+    "positiveInterval": "간격은 양의 정수여야 합니다",
+    "customIntervalRequired": "사용자 지정 주기는 년/월/주/일 중 하나 이상이 0보다 커야 합니다",
+    "weekdayRequired": "요일을 선택하세요",
+    "monthRequired": "월을 선택하세요",
+    "dayRange": "날짜는 1에서 31 사이여야 합니다",
+    "startDateRequired": "시작일을 설정하세요"
+  }
+}

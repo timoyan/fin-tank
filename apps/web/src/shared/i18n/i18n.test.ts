@@ -17,6 +17,20 @@ describe("i18n runtime", () => {
     expect(document.documentElement.lang).toBe("en");
     expect(i18n.t("loading", { ns: "common" })).toBe("Loading…");
 
+    const okJa = await setLocale("ja");
+    expect(okJa).toBe(true);
+    expect(getActiveLocale()).toBe("ja");
+    expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("ja");
+    expect(document.documentElement.lang).toBe("ja");
+    expect(i18n.t("loading", { ns: "common" })).toBe("読み込み中…");
+
+    const okKo = await setLocale("ko");
+    expect(okKo).toBe(true);
+    expect(getActiveLocale()).toBe("ko");
+    expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("ko");
+    expect(document.documentElement.lang).toBe("ko");
+    expect(i18n.t("loading", { ns: "common" })).toBe("불러오는 중…");
+
     const okBack = await setLocale("zh-TW");
     expect(okBack).toBe(true);
     expect(getActiveLocale()).toBe("zh-TW");

@@ -1256,4 +1256,101 @@ describe("POST /api/chat image analysis (157-chat-image-analysis)", () => {
     expect(run).toHaveBeenCalledTimes(2);
     expect(writes.proposeFinanceEvent).not.toHaveBeenCalled();
   });
+
+  it("uses Japanese and Korean system prompts and inline notes based on Accept-Language", async () => {
+    run.mockReset();
+    run.mockResolvedValueOnce({
+      choices: [
+        {
+          message: {
+            content: "",
+            tool_calls: [
+              {
+                id: "ja_q1",
+                type: "function",
+                function: { name: "propose_finance_event", arguments: "{}" },
+              },
+            ],
+          },
+        },
+      ],
+    });
+    run.mockResolvedValueOnce(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            new TextEncoder().encode(
+              'data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n',
+            ),
+          );
+          controller.close();
+        },
+      }),
+    );
+    const jaRes = await post(
+      { text: "這個月花多少" },
+      { "Accept-Language": "ja-JP,ja;q=0.9" },
+    );
+    expect(jaRes.status).toBe(200);
+    await jaRes.text();
+    expect(sent()[0]?.content).toContain("必ず日本語で回答してください");
+    const jaFinalMsgs = (
+      run.mock.calls[1][1] as { messages: { role: string; content: string }[] }
+    ).messages;
+    expect(
+      jaFinalMsgs.some(
+        (m) =>
+          m.role === "tool" &&
+          m.content.includes("これは読み取り専用の質問です"),
+      ),
+    ).toBe(true);
+    expect(jaFinalMsgs[jaFinalMsgs.length - 1]?.content).toContain(
+      "このターンでは確認待ちの下書きは作成されていません",
+    );
+
+    run.mockReset();
+    run.mockResolvedValueOnce({
+      choices: [{ message: { content: "" } }],
+    });
+    run.mockResolvedValueOnce({
+      choices: [{ message: { content: "" } }],
+    });
+    run.mockResolvedValueOnce(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            new TextEncoder().encode(
+              'data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n',
+            ),
+          );
+          controller.close();
+        },
+      }),
+    );
+    const koRes = await post(
+      { text: "記錄 午餐 120 現金" },
+      { "Accept-Language": "ko-KR,ko;q=0.9" },
+    );
+    expect(koRes.status).toBe(200);
+    await koRes.text();
+    expect(sent()[0]?.content).toContain("반드시 한국어로 답변하세요");
+    const koRetryMsgs = (
+      run.mock.calls[1][1] as { messages: { role: string; content: string }[] }
+    ).messages;
+    expect(
+      koRetryMsgs.some(
+        (m) =>
+          m.role === "system" &&
+          m.content.includes(
+            "사용자가 기록을 원합니다. propose_finance_event를 호출하세요.",
+          ),
+      ),
+    ).toBe(true);
+    const koFinalMsgs = (
+      run.mock.calls[2][1] as { messages: { role: string; content: string }[] }
+    ).messages;
+    expect(koFinalMsgs[koFinalMsgs.length - 1]?.content).toContain(
+      "이번 턴에는 확인 대기 초안이 생성되지 않았습니다",
+    );
+  });
 });
