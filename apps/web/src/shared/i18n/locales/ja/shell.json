@@ -1,0 +1,88 @@
+{
+  "skipToMain": "メインコンテンツへスキップ",
+  "nav": {
+    "workspace": "ワークスペース",
+    "dashboard": "ダッシュボード",
+    "personal": "個人",
+    "share": "共有",
+    "shareLedgers": "共有帳簿",
+    "sharePortfolio": "共有投資ブック",
+    "schedule": "定期予定",
+    "retirement": "退職試算",
+    "settings": "設定",
+    "more": "その他",
+    "rates": "為替レート"
+  },
+  "rail": {
+    "expand": "サイドバーを展開",
+    "collapse": "サイドバーを折りたたむ",
+    "quickSearch": "クイック検索",
+    "quickSearchWithShortcut": "クイック検索（{{shortcut}}）",
+    "shareChildTitle": "共有 · {{label}}",
+    "switchLanguage": "言語を切り替え（{{next}}）",
+    "logout": "ログアウト"
+  },
+  "pwa": {
+    "update": "アップデートがあります",
+    "updateTitle": "クリックして再読み込みし、最新バージョンへ更新"
+  },
+  "sync": {
+    "syncing": "同期中…",
+    "offline": "オフライン",
+    "offlineWithTime": "オフライン · {{time}}",
+    "live": "ライブ",
+    "synced": "同期済み",
+    "syncedWithTime": "同期済み · {{time}}",
+    "titleOffline": "オフライン",
+    "titleOfflineWithTime": "オフライン（最終同期：{{time}}）",
+    "titleLive": "ライブ接続中（プッシュ更新）／クリックで手動同期",
+    "titleLiveWithTime": "ライブ接続中（プッシュ更新）／最終同期：{{time}}（クリックで再同期）",
+    "titleLastSync": "最終同期：{{time}}（クリックで再同期）",
+    "titleNever": "未同期（クリックで同期）"
+  },
+  "more": {
+    "ariaLabel": "その他の機能",
+    "tabs": {
+      "account": "アカウント",
+      "schedule": "定期予定",
+      "retirement": "退職試算",
+      "settings": "設定",
+      "rates": "為替"
+    },
+    "account": {
+      "languageLabel": "言語",
+      "languageHint": "この端末の表示言語を選択します。",
+      "logout": "ログアウト"
+    }
+  },
+  "documentTitle": {
+    "format": "{{label}} - Fin Tank",
+    "dashboard": "ダッシュボード",
+    "personal": "個人",
+    "share": "共有",
+    "schedule": "定期予定",
+    "retirement": "退職シミュレーション",
+    "settings": "設定",
+    "rates": "為替レート",
+    "more": "その他"
+  },
+  "settings": {
+    "title": "設定",
+    "subtitle": "口座、カテゴリ、終了した共有帳簿、登録招待、環境設定を管理",
+    "tablistLabel": "設定カテゴリ",
+    "tabs": {
+      "tanks": "口座",
+      "password": "パスワードとセキュリティ",
+      "categories": "カテゴリ",
+      "ledgers": "共有帳簿",
+      "invites": "登録招待",
+      "agents": "エージェント連携",
+      "data": "データ",
+      "general": "一般"
+    },
+    "general": {
+      "heading": "言語",
+      "description": "表示言語を選択します。変更は即座に適用され、この端末に保存されます。"
+    }
+  }
+}

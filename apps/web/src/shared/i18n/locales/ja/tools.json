@@ -1,0 +1,100 @@
+{
+  "commandPalette": {
+    "dialogAria": "コマンドパレット",
+    "searchAria": "ページ、操作、または個人取引を検索",
+    "searchPlaceholder": "ページ、操作、または個人取引を検索…",
+    "listboxAria": "コマンドと検索結果",
+    "empty": "一致する項目が見つかりません",
+    "groups": {
+      "navigation": "ナビゲーション",
+      "action": "アクション",
+      "transactions": "取引"
+    },
+    "unnamedTx": "名称未設定の取引",
+    "commands": {
+      "nav-dashboard": {
+        "title": "ダッシュボード"
+      },
+      "nav-personal": {
+        "title": "個人"
+      },
+      "nav-share-ledgers": {
+        "title": "共有帳簿"
+      },
+      "nav-share-portfolio": {
+        "title": "共有投資ブック"
+      },
+      "nav-schedule": {
+        "title": "定期予定"
+      },
+      "nav-retirement": {
+        "title": "退職シミュレーション"
+      },
+      "nav-settings": {
+        "title": "設定"
+      },
+      "nav-settings-tanks": {
+        "title": "口座設定"
+      },
+      "nav-settings-categories": {
+        "title": "カテゴリ設定"
+      },
+      "nav-settings-data": {
+        "title": "データ設定"
+      },
+      "act-record": {
+        "title": "取引を記録",
+        "subtitle": "取引入力フォームを開く"
+      },
+      "act-chat": {
+        "title": "チャットを開く",
+        "subtitle": "AIチャットアシスタントを起動"
+      },
+      "act-rates": {
+        "title": "為替レートを開く",
+        "subtitle": "為替レートの確認・管理"
+      },
+      "act-sync": {
+        "title": "今すぐ同期",
+        "subtitle": "クラウドと全データを再同期"
+      }
+    }
+  },
+  "csvExport": {
+    "title": "CSV エクスポート",
+    "description": "Excel や Google スプレッドシート向けの個人用 UTF-8 BOM CSV をクラウドからエクスポートします（共有帳簿・共有投資ブックは含みません）。",
+    "datasets": {
+      "transactions": "取引履歴",
+      "investments": "投資売買",
+      "dividends": "配当"
+    },
+    "periods": {
+      "year": "年間",
+      "month": "単月"
+    },
+    "fields": {
+      "dataset": "データ種別",
+      "period": "期間",
+      "year": "年",
+      "month": "月",
+      "yearOption": "{{year}}年",
+      "monthOption": "{{month}}月"
+    },
+    "actions": {
+      "export": "CSV エクスポート",
+      "exporting": "エクスポート中…"
+    },
+    "status": {
+      "emptyFile": "対象期間の記録はありません。ヘッダーのみのファイルをダウンロードしました（{{filename}}）",
+      "downloaded": "{{filename}} をダウンロードしました（{{count}}行）"
+    },
+    "errors": {
+      "loginRequired": "CSV をエクスポートするにはログインしてください",
+      "onlineRequired": "クラウドから CSV をエクスポートするにはインターネット接続が必要です",
+      "stepUpRequired": "CSV をエクスポートする前に本人確認を行ってください。",
+      "failedStatus": "エクスポートに失敗しました（{{status}}）",
+      "genericFailed": "エクスポートに失敗しました。しばらくしてから再度お試しください"
+    },
+    "stepUpDescription": "個人財務データの CSV エクスポートは機密操作です。本人確認を行ってください（10分間有効）。"
+  }
+}

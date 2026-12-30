@@ -3,7 +3,7 @@
  * Mirrors frontend `normalizeLocale()` rules without importing SPA modules.
  */
 
-export type SupportedLocale = "en" | "zh-TW";
+export type SupportedLocale = "en" | "zh-TW" | "ja" | "ko";
 
 export const DEFAULT_LOCALE: SupportedLocale = "en";
 
@@ -23,6 +23,14 @@ function normalizeLocaleTag(raw: string): SupportedLocale | null {
     tag === "zh-mo"
   ) {
     return "zh-TW";
+  }
+
+  if (tag === "ja" || tag.startsWith("ja-")) {
+    return "ja";
+  }
+
+  if (tag === "ko" || tag.startsWith("ko-")) {
+    return "ko";
   }
 
   return null;

@@ -22,6 +22,29 @@ describe("LanguageSwitcher", () => {
     expect(trigger).toHaveTextContent("繁體中文");
 
     await user.click(trigger);
+    expect(screen.getByRole("option", { name: "English" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "繁體中文" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "日本語" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "한국어" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("option", { name: "日本語" }));
+    await waitFor(() => {
+      expect(getActiveLocale()).toBe("ja");
+      expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("ja");
+      expect(document.documentElement.lang).toBe("ja");
+    });
+
+    await user.click(screen.getByRole("combobox"));
+    await user.click(screen.getByRole("option", { name: "한국어" }));
+    await waitFor(() => {
+      expect(getActiveLocale()).toBe("ko");
+      expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("ko");
+      expect(document.documentElement.lang).toBe("ko");
+    });
+
+    await user.click(screen.getByRole("combobox"));
     await user.click(screen.getByRole("option", { name: "English" }));
 
     await waitFor(() => {

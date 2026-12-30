@@ -27,7 +27,7 @@
 | OAuth 2.1 + MCP Server（資源限縮／授權同意頁／稽核日誌，130–160） | **已完成**；[156](../specs/156-agent-grant-hardening.md)、[160](../specs/160-oauth-consent-redesign.md) |
 | Passkey / WebAuthn＋Google OIDC＋Step-Up 驗證（138、151–153） | **已完成**；[138](../specs/138-passkey-webauthn.md)、[152](../specs/152-authn-oidc.md) |
 | 命令面板（`Cmd/Ctrl+K`）、CSV 匯出、PWA Shortcuts、可收合側欄（139、144、145、162） | **已完成**；[144](../specs/144-csv-export.md)、[145](../specs/145-command-palette.md) |
-| 多國語言 i18n（首波 `en`＋`zh-TW`，16 namespaces 雙層按需載入＋後端雙語，164–168） | **已完成**；[164](../specs/164-i18n-foundation-auth-shell.md)–[168](../specs/168-i18n-ai-oauth-backend.md) |
+| 多國語言 i18n（`en`／`zh-TW`／`ja`／`ko`，16 namespaces × 4 語系雙層按需載入＋後端多語，164–169） | **已完成**；[164](../specs/164-i18n-foundation-auth-shell.md)–[169](../specs/169-i18n-ja-ko.md) |
 | 共享收據（多圖／R2） | **已完成** |
 | 讀模型 RQ＋專用 GET＋invalidate | **已完成**（P0–P4／105–114）；[react-query-read-model.md](./react-query-read-model.md) |
 | 結構健康 067–073、115–119、126 | **已全數收斂**；詳見 [codebase-health.md](./codebase-health.md) |

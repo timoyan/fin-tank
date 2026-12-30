@@ -1,0 +1,179 @@
+{
+  "title": "チャット",
+  "resizeAria": "ドラッグしてサイズ変更",
+  "newChat": "新しいチャット",
+  "restoreSize": "既定サイズに戻す",
+  "maximize": "最大化",
+  "close": "閉じる",
+  "scrollToBottom": "最下部へスクロール",
+  "status": {
+    "idle": "準備完了",
+    "streaming": "応答中",
+    "done": "完了",
+    "stopped": "停止済み",
+    "emptyStream": "応答が空でした",
+    "endedWithoutDone": "応答が途中で終了しました",
+    "interrupted": "応答が中断されました"
+  },
+  "quickPrompts": {
+    "intro": "こんにちは！収支、口座、投資、配当、ローン、退職試算などについて気軽に質問できます。「ランチ 120」のように入力すると、確定前に下書きカードを作成できます。",
+    "items": {
+      "month-cashflow": {
+        "label": "今月の収支",
+        "prompt": "今月の日常収入、支出、および最大の出費は何ですか？"
+      },
+      "net-worth": {
+        "label": "純資産と口座",
+        "prompt": "現在の純資産と各口座の残高を教えてください。"
+      },
+      "dividend-year": {
+        "label": "今年の配当",
+        "prompt": "今年の配当金は合計いくらですか？主な銘柄も教えてください。"
+      },
+      "portfolio": {
+        "label": "投資持分",
+        "prompt": "個人ポートフォリオの保有状況と評価損益はどうなっていますか？"
+      },
+      "loans": {
+        "label": "ローン残高",
+        "prompt": "現在の返済中ローンの残高と金利を教えてください。"
+      },
+      "retirement": {
+        "label": "退職試算の進捗",
+        "prompt": "現在の退職シミュレーションの進捗と達成率はどのくらいですか？"
+      },
+      "colloquial-spend": {
+        "label": "使いすぎ？",
+        "prompt": "今月はいつもより使いすぎていますか？"
+      }
+    }
+  },
+  "composer": {
+    "fileInputAria": "画像ファイルを選択",
+    "compressing": "画像を処理中…",
+    "previewAlt": "送信待ち画像のプレビュー",
+    "pastedImageName": "貼り付けた画像",
+    "removeImageAria": "画像を削除",
+    "attachImageAria": "画像を添付",
+    "inputAria": "アシスタントへのメッセージ",
+    "send": "送信",
+    "stop": "停止",
+    "multiFileNotice": "1回のメッセージに添付できる画像は1枚のみです。最初の画像を選択しました。",
+    "unsupportedMime": "JPEG、PNG、または WebP 画像のみ対応しています",
+    "readError": "画像を読み込めませんでした。ファイルが破損していないか確認してください。"
+  },
+  "imageErrors": {
+    "unsupportedBrowser": "お使いのブラウザは画像処理に対応していません。別の端末でお試しください。",
+    "unsupportedMime": "JPEG、PNG、または WebP 画像のみ対応しています",
+    "invalidData": "画像データが無効です",
+    "readError": "画像を読み込めませんでした。ファイルが破損していないか確認してください。",
+    "compressFailed": "画像を圧縮できませんでした。別の画像をお試しください。",
+    "tooLarge": "圧縮後も画像サイズが 1.5 MB を超えています。トリミングするか小さい画像を選択してください。"
+  },
+  "message": {
+    "roleUser": "あなた",
+    "roleAssistant": "アシスタント",
+    "attachedImage": "画像添付あり",
+    "thinking": "考え中",
+    "interrupted": "中断されました",
+    "copy": "コピー",
+    "copied": "コピー済み",
+    "copyAria": "返答をコピー",
+    "copiedAria": "コピー済み",
+    "regenerate": "再生成",
+    "draftCancelled": "キャンセルしました。何も記帳されていません。",
+    "priorImagePlaceholder": "[ユーザーが画像を添付しました]"
+  },
+  "draft": {
+    "ariaLabel": "財務イベントの下書き",
+    "pendingTitle": "確認待ち：{{kind}}",
+    "hint": "確認するまで記帳されません。日付の既定値は今日です。",
+    "expired": "この下書きは期限切れです。閉じてからもう一度お試しください。",
+    "ledgerHint": "あなたが立替えて全額割り勘",
+    "dateLabel": "日付",
+    "dateAria": "下書きの日付",
+    "descriptionLabel": "説明",
+    "descriptionAria": "下書きの説明",
+    "cashFlowAria": "種別",
+    "capitalKindAria": "資本種別",
+    "quantityLabel": "数量",
+    "quantityAria": "下書きの数量",
+    "reinvestLabel": "再投資口数",
+    "reinvestAria": "下書きの再投資口数",
+    "amountLabel": "金額",
+    "amountAria": "下書きの金額",
+    "missingField": "{{field}} を入力してください",
+    "selectField": "{{field}} を選択",
+    "confirm": "確認して記帳",
+    "confirming": "記帳中…",
+    "syncing": "同期中…",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "patchError": "下書きの更新に失敗しました",
+    "confirmError": "下書きの確定に失敗しました",
+    "cancelError": "下書きのキャンセルに失敗しました",
+    "networkError": "ネットワークエラーが発生しました。もう一度お試しください。",
+    "settled": "記帳しました。",
+    "viewEntry": "明細を表示",
+    "kinds": {
+      "personal_cash": "個人取引",
+      "personal_transfer": "振替",
+      "bank_bill_pay": "カード引き落とし",
+      "personal_invest_buy": "個人買付",
+      "personal_invest_sell": "個人売却",
+      "personal_dividend_cash": "現金配当",
+      "personal_dividend_drip": "配当再投資",
+      "ledger_expense": "共有帳簿の支出",
+      "ledger_income": "共有帳簿の収入",
+      "portfolio_capital": "共有投資ブックの資本",
+      "loan_payoff": "ローン繰上返済"
+    },
+    "fields": {
+      "date": "日付",
+      "amount": "金額",
+      "principal": "元本",
+      "cash_flow": "種別",
+      "tank_name": "口座",
+      "dest_tank_name": "振替先口座",
+      "category_name": "カテゴリ",
+      "realized_category_name": "確定損益カテゴリ",
+      "description": "説明",
+      "instrument_name": "銘柄",
+      "quantity": "数量",
+      "reinvest_quantity": "再投資口数",
+      "fee": "手数料",
+      "ledger_name": "共有帳簿",
+      "book_name": "共有投資ブック",
+      "loan_name": "ローン",
+      "bank_name": "銀行",
+      "bill_year_month": "請求月",
+      "capital_kind": "資本種別"
+    },
+    "missing": {
+      "amount": "金額",
+      "tank": "口座",
+      "category": "カテゴリ",
+      "instrument": "銘柄",
+      "quantity": "数量",
+      "reinvest_quantity": "再投資口数",
+      "source": "出金元口座",
+      "dest": "振替先口座",
+      "ledger": "共有帳簿",
+      "book": "共有投資ブック",
+      "loan": "ローン",
+      "bank": "銀行",
+      "unsupported": "未対応のイベント",
+      "realized_category": "確定損益カテゴリ",
+      "capital_kind": "資本種別"
+    },
+    "capitalKinds": {
+      "contribute": "拠出",
+      "withdraw": "引出",
+      "pnl": "損益"
+    },
+    "cashFlows": {
+      "expense": "支出",
+      "income": "収入"
+    }
+  }
+}

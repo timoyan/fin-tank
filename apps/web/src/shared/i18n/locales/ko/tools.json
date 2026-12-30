@@ -1,0 +1,100 @@
+{
+  "commandPalette": {
+    "dialogAria": "명령 팔레트",
+    "searchAria": "페이지, 작업 또는 개인 거래 검색",
+    "searchPlaceholder": "페이지, 작업 또는 개인 거래 검색…",
+    "listboxAria": "명령 및 검색 결과",
+    "empty": "일치하는 항목이 없습니다",
+    "groups": {
+      "navigation": "이동",
+      "action": "작업",
+      "transactions": "거래"
+    },
+    "unnamedTx": "이름 없는 거래",
+    "commands": {
+      "nav-dashboard": {
+        "title": "대시보드"
+      },
+      "nav-personal": {
+        "title": "개인"
+      },
+      "nav-share-ledgers": {
+        "title": "공유 장부"
+      },
+      "nav-share-portfolio": {
+        "title": "공유 투자장"
+      },
+      "nav-schedule": {
+        "title": "정기 일정"
+      },
+      "nav-retirement": {
+        "title": "은퇴 시뮬레이션"
+      },
+      "nav-settings": {
+        "title": "설정"
+      },
+      "nav-settings-tanks": {
+        "title": "계좌 설정"
+      },
+      "nav-settings-categories": {
+        "title": "카테고리 설정"
+      },
+      "nav-settings-data": {
+        "title": "데이터 설정"
+      },
+      "act-record": {
+        "title": "거래 기록",
+        "subtitle": "거래 입력 양식 열기"
+      },
+      "act-chat": {
+        "title": "채팅 열기",
+        "subtitle": "AI 채팅 어시스턴트 패널 실행"
+      },
+      "act-rates": {
+        "title": "환율 열기",
+        "subtitle": "외화 환율 조회 및 관리"
+      },
+      "act-sync": {
+        "title": "지금 동기화",
+        "subtitle": "클라우드와 모든 데이터 다시 동기화"
+      }
+    }
+  },
+  "csvExport": {
+    "title": "CSV 내보내기",
+    "description": "Excel 또는 Google 스프레드시트용 개인 UTF-8 BOM CSV 파일을 클라우드에서 내보냅니다 (공유 장부 및 공유 투자장 제외).",
+    "datasets": {
+      "transactions": "거래 내역",
+      "investments": "투자 거래",
+      "dividends": "배당"
+    },
+    "periods": {
+      "year": "연간",
+      "month": "단월"
+    },
+    "fields": {
+      "dataset": "데이터셋",
+      "period": "기간",
+      "year": "연도",
+      "month": "월",
+      "yearOption": "{{year}}년",
+      "monthOption": "{{month}}월"
+    },
+    "actions": {
+      "export": "CSV 내보내기",
+      "exporting": "내보내는 중…"
+    },
+    "status": {
+      "emptyFile": "해당 기간 기록이 없어 헤더만 포함된 파일을 다운로드했습니다 ({{filename}})",
+      "downloaded": "{{filename}} 다운로드 완료 ({{count}}행)"
+    },
+    "errors": {
+      "loginRequired": "CSV 파일을 내보내려면 로그인하세요",
+      "onlineRequired": "클라우드에서 CSV를 내보내려면 인터넷 연결이 필요합니다",
+      "stepUpRequired": "CSV 내보내기 전에 본인 확인을 다시 진행해 주세요.",
+      "failedStatus": "내보내기 실패 ({{status}})",
+      "genericFailed": "내보내기에 실패했습니다. 잠시 후 다시 시도하세요"
+    },
+    "stepUpDescription": "개인 금융 CSV 파일 내보내기는 민감한 작업입니다. 본인 확인을 다시 진행해 주세요 (10분간 유효)."
+  }
+}

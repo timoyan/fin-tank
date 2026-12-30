@@ -1,0 +1,92 @@
+{
+  "title": "ローン",
+  "loading": "ローンを読み込み中…",
+  "kinds": {
+    "mortgage": "住宅ローン",
+    "personal_credit": "カードローン・無担保",
+    "other": "その他"
+  },
+  "timelineKinds": {
+    "rate": "金利変更",
+    "interest": "利息",
+    "principal": "元本",
+    "prepay_principal": "繰上返済（元本）",
+    "prepay_fee": "繰上返済（手数料）",
+    "other_loan_tx": "ローン取引"
+  },
+  "actions": {
+    "add": "ローンを追加",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "inferRate": "金利を逆算",
+    "addRatePeriod": "金利期間を追加",
+    "confirmPrepay": "繰上返済を確定",
+    "deleteLoan": "ローンを削除"
+  },
+  "empty": {
+    "noOpenLoans": "返済中のローンはありません",
+    "noCategories": "カテゴリがありません。設定 → グループとカテゴリで「ローン利息」「ローン元本」等を作成してください。",
+    "noTimeline": "記録はまだありません"
+  },
+  "summary": {
+    "balance": "残高",
+    "rate": "金利",
+    "graceUntil": "据置期間：{{date}} まで",
+    "paidOffCount": "完済済み（{{count}}）"
+  },
+  "dialogs": {
+    "manageTitle": "ローン管理",
+    "listAria": "ローン一覧",
+    "detailTitle": "ローン詳細",
+    "detailAria": "ローン詳細：{{name}}",
+    "timelineTitle": "履歴",
+    "timelineAria": "ローン履歴",
+    "manageHeading": "{{name}} · 管理",
+    "adjustRateTitle": "金利変更",
+    "prepayTitle": "繰上返済"
+  },
+  "fields": {
+    "name": "名前",
+    "kind": "種別",
+    "currency": "通貨",
+    "original": "借入元本",
+    "balance": "現在残高",
+    "payment": "毎月返済額",
+    "termMonths": "期間（か月）",
+    "termValue": "{{count}}か月",
+    "ratePct": "年利率 %",
+    "period": "借入期間",
+    "startDate": "開始日",
+    "endDate": "終了日",
+    "graceEnd": "据置終了日（任意）",
+    "grace": "据置期間",
+    "paymentDay": "返済日（1〜31）",
+    "debitAccount": "引き落とし口座",
+    "interestCategory": "利息カテゴリ",
+    "principalCategory": "元本カテゴリ",
+    "feeCategory": "手数料カテゴリ",
+    "feeCategoryPlaceholder": "手数料カテゴリ（任意＝利息）",
+    "rateEffectiveDate": "金利適用日",
+    "newRatePct": "新金利 %",
+    "prepayDate": "繰上返済日",
+    "prepayAmount": "返済元本",
+    "prepayFee": "手数料"
+  },
+  "messages": {
+    "loanCreated": "ローンを追加しました（本日から自動引き落とし開始／過去分は遡及しません）",
+    "rateAdded": "金利期間を追加しました（過去の引き落としには影響しません）",
+    "prepayRecorded": "繰上返済を記録しました",
+    "loanDeleted": "ローンを削除しました",
+    "confirmDelete": "このローンを削除しますか？",
+    "rateInferred": "推定年利率 約{{rate}}%（編集可能）"
+  },
+  "validation": {
+    "cannotInferRate": "金利を逆算できません（借入元本・毎月返済額・期間を確認してください）",
+    "nameRequired": "ローン名を入力してください",
+    "invalidDateRange": "有効な開始日と終了日を入力してください",
+    "invalidGraceDate": "据置終了日は開始日と終了日の間で指定してください",
+    "accountsRequired": "引き落とし口座・利息カテゴリ・元本カテゴリを選択してください",
+    "invalidRate": "有効な年利率を入力してください（手入力または逆算）"
+  }
+}

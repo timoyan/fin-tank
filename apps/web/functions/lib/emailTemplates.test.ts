@@ -61,6 +61,42 @@ describe("emailTemplates", () => {
     expect(zh.html).toContain(`<a href="${link}">${link}</a>`);
   });
 
+  it("renders all 4 templates in ja and ko with HTML escaping", () => {
+    const queryLink = "https://fin-tank.com/verify?token=abc&ref=1";
+    const escaped = "https://fin-tank.com/verify?token=abc&amp;ref=1";
+
+    const jaVerify = verificationEmailTemplate(queryLink, "ja");
+    expect(jaVerify.subject).toBe("Fin Tank メールアドレス認証");
+    expect(jaVerify.text).toContain(queryLink);
+    expect(jaVerify.html).toContain(`<a href="${escaped}">${escaped}</a>`);
+
+    const koVerify = verificationEmailTemplate(queryLink, "ko");
+    expect(koVerify.subject).toBe("Fin Tank 이메일 인증");
+    expect(koVerify.text).toContain(queryLink);
+    expect(koVerify.html).toContain(`<a href="${escaped}">${escaped}</a>`);
+
+    expect(accountExistsEmailTemplate(link, "ja").subject).toBe(
+      "Fin Tank アカウントのお知らせ",
+    );
+    expect(accountExistsEmailTemplate(link, "ko").subject).toBe(
+      "Fin Tank 계정 안내",
+    );
+
+    expect(passwordResetEmailTemplate(link, "ja").subject).toBe(
+      "Fin Tank パスワード再設定",
+    );
+    expect(passwordResetEmailTemplate(link, "ko").subject).toBe(
+      "Fin Tank 비밀번호 재설정",
+    );
+
+    expect(emailChangeEmailTemplate(link, "ja").subject).toBe(
+      "Fin Tank メールアドレス変更の確認",
+    );
+    expect(emailChangeEmailTemplate(link, "ko").subject).toBe(
+      "Fin Tank 이메일 변경 확인",
+    );
+  });
+
   it("escapes HTML special characters in html while keeping text raw", () => {
     const queryLink = "https://fin-tank.com/verify?token=abc&ref=1";
     const escaped = "https://fin-tank.com/verify?token=abc&amp;ref=1";

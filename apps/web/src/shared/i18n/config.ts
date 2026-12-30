@@ -1,4 +1,4 @@
-export type SupportedLocale = "en" | "zh-TW";
+export type SupportedLocale = "en" | "zh-TW" | "ja" | "ko";
 export type I18nNamespace =
   | "common"
   | "auth"
@@ -20,6 +20,8 @@ export type I18nNamespace =
 export const SUPPORTED_LOCALES: readonly SupportedLocale[] = [
   "en",
   "zh-TW",
+  "ja",
+  "ko",
 ] as const;
 
 export const I18N_NAMESPACES: readonly I18nNamespace[] = [
@@ -48,12 +50,16 @@ export const LOCALE_STORAGE_KEY = "ft-locale" as const;
 export const LOCALE_LABELS: Record<SupportedLocale, string> = {
   en: "English",
   "zh-TW": "繁體中文",
+  ja: "日本語",
+  ko: "한국어",
 };
 
 /**
  * Normalize a BCP-47 language tag to a supported locale, or `null` if unsupported.
  * - `zh-TW`, `zh-Hant`, `zh-Hant-*`, `zh-HK`, `zh-MO` → `"zh-TW"`
  * - `en`, `en-*` → `"en"`
+ * - `ja`, `ja-*` → `"ja"`
+ * - `ko`, `ko-*` → `"ko"`
  */
 export function normalizeLocale(
   raw: string | null | undefined,
@@ -74,6 +80,14 @@ export function normalizeLocale(
     tag === "zh-mo"
   ) {
     return "zh-TW";
+  }
+
+  if (tag === "ja" || tag.startsWith("ja-")) {
+    return "ja";
+  }
+
+  if (tag === "ko" || tag.startsWith("ko-")) {
+    return "ko";
   }
 
   return null;

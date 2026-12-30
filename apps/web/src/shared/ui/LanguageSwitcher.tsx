@@ -18,7 +18,7 @@ export interface LanguageSwitcherProps {
 
 /**
  * Reusable language switcher primitive displaying native language labels
- * (`English`, `繁體中文`) so users can recognize their language in any locale.
+ * (`English`, `繁體中文`, `日本語`, `한국어`) so users can recognize their language in any locale.
  */
 export function LanguageSwitcher({
   variant = "default",

@@ -436,6 +436,18 @@ describe("AppHeader collapsible rail", () => {
     await user.click(toggle);
 
     expect(
+      await screen.findByRole("link", { name: "ダッシュボード" }),
+    ).toBeDefined();
+    expect(toggle).toHaveTextContent("日本語");
+
+    await user.click(toggle);
+
+    expect(await screen.findByRole("link", { name: "대시보드" })).toBeDefined();
+    expect(toggle).toHaveTextContent("한국어");
+
+    await user.click(toggle);
+
+    expect(
       await screen.findByRole("link", { name: "Dashboard" }),
     ).toBeDefined();
     expect(toggle).toHaveTextContent("English");

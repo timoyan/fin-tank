@@ -1,0 +1,88 @@
+{
+  "skipToMain": "본문으로 건너뛰기",
+  "nav": {
+    "workspace": "워크스페이스",
+    "dashboard": "대시보드",
+    "personal": "개인",
+    "share": "공유",
+    "shareLedgers": "공유 장부",
+    "sharePortfolio": "공유 투자장",
+    "schedule": "정기 일정",
+    "retirement": "은퇴 시뮬레이션",
+    "settings": "설정",
+    "more": "더보기",
+    "rates": "환율"
+  },
+  "rail": {
+    "expand": "사이드바 펼치기",
+    "collapse": "사이드바 접기",
+    "quickSearch": "빠른 검색",
+    "quickSearchWithShortcut": "빠른 검색 ({{shortcut}})",
+    "shareChildTitle": "공유 · {{label}}",
+    "switchLanguage": "언어 전환 ({{next}})",
+    "logout": "로그아웃"
+  },
+  "pwa": {
+    "update": "업데이트 가능",
+    "updateTitle": "클릭하여 새로고침하고 최신 버전으로 업데이트"
+  },
+  "sync": {
+    "syncing": "동기화 중…",
+    "offline": "오프라인",
+    "offlineWithTime": "오프라인 · {{time}}",
+    "live": "실시간",
+    "synced": "동기화됨",
+    "syncedWithTime": "동기화됨 · {{time}}",
+    "titleOffline": "오프라인",
+    "titleOfflineWithTime": "오프라인 (마지막 동기화: {{time}})",
+    "titleLive": "실시간 연결됨 (푸시 업데이트); 클릭하여 수동 동기화",
+    "titleLiveWithTime": "실시간 연결됨 (푸시 업데이트); 마지막 동기화: {{time}} (클릭하여 다시 동기화)",
+    "titleLastSync": "마지막 동기화: {{time}} (클릭하여 다시 동기화)",
+    "titleNever": "아직 동기화되지 않음 (클릭하여 동기화)"
+  },
+  "more": {
+    "ariaLabel": "더 많은 기능",
+    "tabs": {
+      "account": "계정",
+      "schedule": "정기 일정",
+      "retirement": "은퇴 시뮬레이션",
+      "settings": "설정",
+      "rates": "환율"
+    },
+    "account": {
+      "languageLabel": "언어",
+      "languageHint": "이 기기에서 사용할 인터페이스 언어를 선택하세요.",
+      "logout": "로그아웃"
+    }
+  },
+  "documentTitle": {
+    "format": "{{label}} - Fin Tank",
+    "dashboard": "대시보드",
+    "personal": "개인",
+    "share": "공유",
+    "schedule": "정기 일정",
+    "retirement": "은퇴 시뮬레이션",
+    "settings": "설정",
+    "rates": "환율",
+    "more": "더보기"
+  },
+  "settings": {
+    "title": "설정",
+    "subtitle": "계좌, 카테고리, 마감된 장부, 가입 초대 및 환경설정을 관리합니다",
+    "tablistLabel": "설정 카테고리",
+    "tabs": {
+      "tanks": "계좌",
+      "password": "비밀번호 및 보안",
+      "categories": "카테고리",
+      "ledgers": "공유 장부",
+      "invites": "가입 초대",
+      "agents": "에이전트 접근",
+      "data": "데이터",
+      "general": "일반"
+    },
+    "general": {
+      "heading": "언어",
+      "description": "선호하는 표시 언어를 선택하세요. 변경 사항은 즉시 적용되며 이 기기에 저장됩니다."
+    }
+  }
+}

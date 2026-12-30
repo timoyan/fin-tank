@@ -1,0 +1,110 @@
+{
+  "brand": "Fin Tank",
+  "loading": "読み込み中…",
+  "close": "閉じる",
+  "back": "戻る",
+  "language": "言語",
+  "dismissNotice": "通知を閉じる",
+  "actions": {
+    "cancel": "キャンセル",
+    "confirm": "確認",
+    "retry": "再試行"
+  },
+  "errorBoundary": {
+    "heading": "このページを表示できません",
+    "message": "予期しないエラーが発生しました。同期済みデータには影響ありません。ダッシュボードに戻るかページを再読み込みしてください。",
+    "goHome": "ダッシュボードへ",
+    "reload": "ページを再読み込み"
+  },
+  "session": {
+    "expired": "この端末のセッションは期限切れか、別の端末からログアウトされました。再度ログインしてください。"
+  },
+  "emailChange": {
+    "success": "メールアドレスを {{email}} に変更しました。他の端末はログアウトされました。",
+    "error": "この変更リンクは無効か期限切れ、またはそのメールアドレスは既に使用されています。"
+  },
+  "tankTypes": {
+    "cash": "現金口座",
+    "credit_card": "クレジットカード",
+    "cashShort": "現金",
+    "creditCardShort": "カード"
+  },
+  "fundingKinds": {
+    "bank_account": "銀行口座",
+    "credit_card": "クレジットカード",
+    "cash": "現金",
+    "other": "その他"
+  },
+  "categories": {
+    "income": "収入",
+    "expense": "支出",
+    "uncategorized": "未分類",
+    "all": "すべてのカテゴリ",
+    "pickPlaceholder": "カテゴリを選択"
+  },
+  "validation": {
+    "cardLast4": "カード下4桁は数字4桁で入力してください"
+  },
+  "calendar": {
+    "navAria": "カレンダーの月を切り替え",
+    "prevMonth": "前月",
+    "nextMonth": "翌月",
+    "weekdays": {
+      "mon": "月",
+      "tue": "火",
+      "wed": "水",
+      "thu": "木",
+      "fri": "金",
+      "sat": "土",
+      "sun": "日"
+    }
+  },
+  "inviteAccept": {
+    "ledgerAlreadyMember": "すでにこの共有帳簿のメンバーです",
+    "ledgerJoined": "共有帳簿に参加しました。同期中…",
+    "ledgerFailed": "招待の承諾に失敗しました。リンクが有効かご確認ください。",
+    "bookAlreadyMember": "すでにこの共有投資ブックのメンバーです",
+    "bookJoined": "共有投資ブックに参加しました。同期中…",
+    "bookFailed": "招待の承諾に失敗しました。リンクが有効かご確認ください。"
+  },
+  "chatDock": {
+    "open": "チャット",
+    "loading": "読み込み中…",
+    "retry": "チャットを再読み込み"
+  },
+  "apiErrors": {
+    "invalid_json": "リクエスト形式が正しくありません。",
+    "invalid_body": "リクエスト内容が正しくありません。",
+    "unauthorized": "続行するにはログインしてください。",
+    "forbidden": "この操作を実行する権限がありません。",
+    "not_found": "指定されたリソースが見つかりません。",
+    "rate_limited": "試行回数が上限に達しました。しばらくしてから再度お試しください。",
+    "step_up_required": "続行する前に本人確認を行ってください。",
+    "invalid_credentials": "メールアドレスまたはパスワードが正しくありません。",
+    "registration_closed": "現在、新規登録を停止しています。",
+    "invite_invalid": "招待リンクが無効か、既に使用されています。",
+    "email_required": "有効なメールアドレスを入力してください。",
+    "password_too_short": "パスワードは8文字以上で入力してください。",
+    "password_same_as_current": "新しいパスワードは現在と異なるものにしてください。",
+    "nickname_required": "ニックネームを入力してください。",
+    "nickname_too_long": "ニックネームは32文字以内で入力してください。",
+    "registration_failed": "登録に失敗しました。もう一度お試しください。",
+    "email_in_use": "このメールアドレスは既に使用されています。",
+    "email_same_as_current": "新しいメールアドレスは現在と異なるものにしてください。",
+    "email_change_token_invalid": "変更リンクが無効か期限切れです。",
+    "reset_token_invalid": "パスワード再設定リンクが無効か期限切れです。",
+    "verify_token_invalid": "確認リンクが無効か期限切れです。",
+    "password_already_set": "このアカウントには既にパスワードが設定されています。",
+    "passkey_not_configured": "このサーバーではパスキーが設定されていません。",
+    "passkey_auth_failed": "パスキーの認証に失敗しました。",
+    "passkey_reg_failed": "パスキーの登録に失敗しました。",
+    "passkey_already_registered": "このパスキーは既に登録されています。",
+    "challenge_expired": "認証チャレンジの有効期限が切れました。やり直してください。",
+    "chat_input_required": "メッセージを入力するか、画像を添付してください。",
+    "chat_draft_not_found": "下書きが見つかりません。",
+    "chat_draft_expired": "この下書きは期限切れです。",
+    "chat_draft_cancelled": "この下書きは既にキャンセルされています。",
+    "chat_draft_fields_required": "下書きの必須項目が不足しています。",
+    "chat_model_error": "AIアシスタントでエラーが発生しました。もう一度お試しください。"
+  }
+}

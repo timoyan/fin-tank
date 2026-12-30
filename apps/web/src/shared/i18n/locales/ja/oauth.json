@@ -1,0 +1,152 @@
+{
+  "consent": {
+    "pageTitle": "エージェント連携を許可 - Fin Tank",
+    "heading": "エージェント連携を許可",
+    "subtitle": "アカウント {{email}} は以下のアプリに Fin Tank へのアクセスを許可しようとしています。",
+    "signInPrompt": "このエージェントを許可するにはログインしてください…",
+    "goToSignIn": "ログインへ",
+    "cannotAuthorize": "許可できません",
+    "missingParams": "client_id、redirect_uri、または code_challenge が不足しています。",
+    "invalidRedirect": "（無効なリダイレクト）",
+    "appLabel": "アプリケーション",
+    "callbackHostLabel": "コールバックホスト",
+    "reconsentBanner": "このアプリには既に有効な認可があります。承認すると既存の権限を維持したまま新しい権限が統合され、リソース制限は下記の設定に従います。拒否すると既存の認可は変更されません。",
+    "permissionsTitle": "要求された権限",
+    "permissionsHint": "読み取り専用アクセスは既定で有効です。書き込みおよび共有帳簿の権限は手動でチェックする必要があります。",
+    "badges": {
+      "required": "必須",
+      "granted": "許可済み",
+      "new": "新規"
+    },
+    "scopes": {
+      "financeRead": "財務データの読み取り（finance:read）— 既定で有効",
+      "txCreate": "個人取引／振替の作成（finance:transactions:create）",
+      "categoriesCreate": "個人カテゴリおよびグループの作成（finance:categories:create）",
+      "ledgersRead": "参加中の共有帳簿を読み取り",
+      "ledgerExpenses": "編集可能な共有帳簿に明細を追加"
+    },
+    "summary": {
+      "selectedScopes": "{{count}}件の権限を選択中",
+      "restrictedFundings": "{{count}}件の口座に制限",
+      "unrestrictedFundings": "すべての口座",
+      "restrictedLedgers": "{{count}}件の共有帳簿に制限"
+    },
+    "actions": {
+      "deny": "拒否",
+      "approve": "許可",
+      "processing": "処理中…"
+    },
+    "errors": {
+      "missingRedirect": "リダイレクトURLが返されませんでした",
+      "failed": "認可に失敗しました"
+    }
+  },
+  "resources": {
+    "title": "リソースアクセス範囲（任意）",
+    "hint": "既定では無制限です。制限すると、このエージェントは選択した口座または共有帳簿にのみアクセスできます。",
+    "tanksLegend": "個人口座",
+    "restrictTanks": "選択した口座に制限（{{detail}}）",
+    "selectedCountTanks": "{{count}}件選択中",
+    "all": "すべて",
+    "counterTanks": "{{selected}} / {{total}} 件選択中",
+    "selectAll": "すべて選択",
+    "clear": "クリア",
+    "filterTanksPlaceholder": "口座または銀行で絞り込み…",
+    "filterTanksAria": "口座または銀行で絞り込み",
+    "noMatchingTanks": "「{{query}}」に一致する口座はありません",
+    "emptyTanksWarn": "口座が選択されていません（このエージェントはどの口座にもアクセスできません）",
+    "ledgersLegend": "共有帳簿",
+    "restrictLedgers": "選択した共有帳簿に制限（{{detail}}）",
+    "selectedCountLedgers": "{{count}}件選択中",
+    "counterLedgers": "{{selected}} / {{total}} 件選択中",
+    "filterLedgersPlaceholder": "共有帳簿で絞り込み…",
+    "filterLedgersAria": "共有帳簿で絞り込み",
+    "noMatchingLedgers": "「{{query}}」に一致する共有帳簿はありません",
+    "emptyLedgersWarn": "共有帳簿が選択されていません（このエージェントはどの共有帳簿にもアクセスできません）"
+  },
+  "grants": {
+    "intro": "認可済みの AI エージェント／MCP クライアント。取り消すとアクセスおよびリフレッシュトークンが即座に無効になります。",
+    "revokeAll": "すべて取り消す",
+    "revoking": "取り消し中…",
+    "empty": "有効なエージェント認可はありません。",
+    "noScope": "（スコープなし）",
+    "tanksLabel": "口座：",
+    "ledgersLabel": "共有帳簿：",
+    "noneBlockedAll": "なし（すべてブロック）",
+    "unrestricted": "アクセス範囲：利用可能な全リソース（無制限）",
+    "revoke": "取り消す",
+    "processing": "処理中…",
+    "revoked": "取り消しました",
+    "revokedAllCount": "{{count}}件のエージェント認可をすべて取り消しました。",
+    "confirmRevoke": "「{{name}}」のアクセスを取り消しますか？このエージェントは直ちにアクセスを失います。",
+    "confirmRevokeAll": "すべての AI エージェント／MCP 認可を取り消しますか？すべての外部エージェントが直ちにアクセスを失います。",
+    "stepUpRequired": "すべて取り消す前に本人確認を行ってください。",
+    "stepUpDescription": "すべての AI/MCP エージェント認可の取り消しは高リスク操作です。本人確認を行ってください（10分間有効）。",
+    "listSeparator": "、",
+    "errors": {
+      "loadFailed": "認可一覧を読み込めませんでした",
+      "revokeFailed": "認可の取り消しに失敗しました",
+      "revokeAllFailed": "一括取り消しに失敗しました"
+    }
+  },
+  "audit": {
+    "title": "認可・エージェント操作ログ",
+    "intro": "過去90日間の外部エージェントによる書き込みと認可拒否イベントの最新50件を表示します（通常の読み取りは省略）。",
+    "refresh": "更新",
+    "loading": "読み込み中…",
+    "error": "操作ログを読み込めませんでした。",
+    "empty": "認可またはエージェントの操作履歴はまだありません。",
+    "emptyFiltered": "現在の条件に一致する記録はありません。",
+    "decisionFilterAria": "判定結果で絞り込み",
+    "grantFilterAria": "エージェントで絞り込み",
+    "allAgents": "すべてのエージェント",
+    "revokedSuffix": "（取り消し済み）",
+    "denyReasonPrefix": "理由：",
+    "resourceWithLabel": "{{type}}：{{label}}",
+    "decisions": {
+      "all": "すべて",
+      "deny": "拒否のみ",
+      "allow": "許可のみ",
+      "allowBadge": "許可",
+      "denyBadge": "拒否"
+    },
+    "capabilities": {
+      "personal.read": "個人財務データの読み取り",
+      "personal.tx.write": "個人取引の作成",
+      "personal.tx.update": "個人取引の更新",
+      "personal.categories.write": "個人カテゴリ／グループの作成",
+      "ledger.read": "共有帳簿の読み取り",
+      "ledger.expense.write": "共有帳簿の支出作成",
+      "portfolio.read": "ポートフォリオの読み取り",
+      "shared.write": "共有データの変更",
+      "shared.invite.manage": "共有招待の管理",
+      "account.session": "アカウントセッション管理",
+      "account.export": "アカウントデータのエクスポート",
+      "agent.grant.manage": "外部エージェント認可の管理"
+    },
+    "denyReasons": {
+      "principal_not_allowed": "この主体はこの操作を実行できません",
+      "missing_capability": "認可スコープにこの権限が含まれていません",
+      "not_owner": "オーナーのみ実行できます",
+      "not_member": "この共有リソースのメンバーではありません",
+      "container_closed": "共有帳簿または共有投資ブックは終了しています",
+      "sharing_paused": "共同編集は一時停止中です",
+      "forbidden_role": "ロールの権限が不足しています",
+      "external_agent_disabled": "外部エージェントアクセスは無効化されています",
+      "resource_constrained": "このエージェントに許可されたリソース範囲外です"
+    },
+    "principalKinds": {
+      "user_session": "ユーザーセッション",
+      "oauth_grant": "外部エージェント認可",
+      "invite_token": "招待リンク",
+      "internal": "システム定期処理"
+    },
+    "resourceTypes": {
+      "personal": "個人口座",
+      "ledger": "共有帳簿",
+      "portfolio_book": "共有投資ブック",
+      "account": "アカウント設定",
+      "capability_only": "操作"
+    }
+  }
+}

@@ -33,7 +33,8 @@ function formatCompactTick(
 ): string {
   if (!amountsVisible) return "•••";
   const abs = Math.abs(value);
-  if (getActiveLocale() === "zh-TW") {
+  const locale = getActiveLocale();
+  if (locale === "zh-TW" || locale === "ja" || locale === "ko") {
     if (abs >= 100_000_000) {
       return t("netWorth.compactBillion", {
         val: (value / 100_000_000).toFixed(1),

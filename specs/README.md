@@ -60,6 +60,7 @@ Spec Kit 執行期產出在 `specs/<feature>/`（`spec.md`／`plan.md`／`tasks.
 | [166-i18n-portfolio-loans-schedules-retirement.md](./166-i18n-portfolio-loans-schedules-retirement.md) | 多國語言支援 Phase 3（Portfolio, Loans, Schedules, Retirement & Tools：`portfolio`/`loans`/`schedules`/`retirement`/`tools` 五組按需語言包、個人持倉／貸款／排程／退休試算／命令面板雙向搜尋與 CSV 匯出雙語化） |
 | [167-i18n-shared-ledgers-portfolio-books.md](./167-i18n-shared-ledgers-portfolio-books.md) | 多國語言支援 Phase 4（Shared Ledgers & Portfolio Books：`share`/`portfolioBooks` 按需語言包、`common:inviteAccept.*` 冷啟動邀請提示、`/share` 共享帳本／收據／邀請／共享投資簿與共享殼層雙語化） |
 | [168-i18n-ai-oauth-backend.md](./168-i18n-ai-oauth-backend.md) | 多國語言支援 Phase 5（AI Chat, OAuth/MCP & Backend：`chat`/`oauth` 按需語言包、`common:chatDock.*` 與 `common:apiErrors.*`、`Accept-Language` 傳遞與解析、聊聊 UI＋雙語 System Prompt、OAuth 授權同意頁／Agent 稽核紀錄、4 封雙語交易信與向後相容 API 錯誤碼映射） |
+| [169-i18n-ja-ko.md](./169-i18n-ja-ko.md) | 多國語言擴充：日文（`ja`）與韓文（`ko`）（4 語系 × 16 namespaces 共 64 份按需語言包、4 語系圖表萬／億刻度與日期／排序格式化、`Accept-Language`、4 封多語交易信與 AI 聊聊日／韓 System Prompt 與工具提示） |
 | [080-native-login.md](./080-native-login.md)–[084-native-transfer-payoff.md](./084-native-transfer-payoff.md) | Expo 登入／記帳／調撥繳卡 |
 
 ## 審查稿／總覽稿（尚未進 Spec Kit 或總覽索引）

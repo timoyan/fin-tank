@@ -26,7 +26,7 @@ import {
   NO_PAYABLE_TANK_REFUSAL,
   proposeFinanceEvent,
 } from "#fn/chatWrites";
-import { resolveRequestLocale } from "#fn/locale";
+import { resolveRequestLocale, type SupportedLocale } from "#fn/locale";
 
 interface Env {
   DB: D1Database;
@@ -74,6 +74,62 @@ function normalizeToolCalls(raw: ToolCall[] | undefined): NormalizedCall[] {
     }));
 }
 
+type LocalizedNoteKey =
+  | "queryOnly"
+  | "draftExists"
+  | "draftPending"
+  | "retryWrite"
+  | "postTurnDraft"
+  | "postTurnNoDraft";
+
+const LOCALIZED_NOTES: Record<
+  LocalizedNoteKey,
+  Record<SupportedLocale, string>
+> = {
+  queryOnly: {
+    en: "This is a read-only query; do not record or propose an entry.",
+    "zh-TW": "這是查詢，不要入帳。",
+    ja: "これは読み取り専用の質問です。記帳や下書きの提案はしないでください。",
+    ko: "이것은 읽기 전용 질문입니다. 기록하거나 초안을 제안하지 마세요.",
+  },
+  draftExists: {
+    en: "A pending draft already exists for this turn. Please handle that draft first.",
+    "zh-TW": "本回合已有一筆待確認草稿，請先處理那一筆。",
+    ja: "このターンには既に確認待ちの下書きがあります。先にその下書きを処理してください。",
+    ko: "이번 턴에 이미 확인 대기 중인 초안이 있습니다. 먼저 해당 초안을 처리해 주세요.",
+  },
+  draftPending: {
+    en: "Not posted yet; ask the user to confirm the draft card.",
+    "zh-TW": "尚未入帳，請使用者確認草稿",
+    ja: "まだ記帳されていません。ユーザーに下書きカードの確認をお願いしてください。",
+    ko: "아직 기록되지 않았습니다. 사용자에게 초안 카드 확인을 요청하세요.",
+  },
+  retryWrite: {
+    en: "The user wants to record a financial entry. Please call propose_finance_event.",
+    "zh-TW": "使用者要記帳，請呼叫 propose_finance_event",
+    ja: "ユーザーは記帳を希望しています。propose_finance_event を呼び出してください。",
+    ko: "사용자가 기록을 원합니다. propose_finance_event를 호출하세요.",
+  },
+  postTurnDraft: {
+    en: 'A pending draft was created in this turn. Summarize the draft fields and ask the user to confirm or edit it on the draft card. Never claim it is already posted, and never ask the user to reply "confirm" to post.',
+    "zh-TW":
+      "本回合已產生待確認草稿。只說明草稿欄位並請使用者在草稿卡確認或改正，不得聲稱已入帳，也不要叫使用者回覆「確認」來入帳。",
+    ja: "このターンで確認待ちの下書きが作成されました。下書きの内容を説明し、下書きカードでの確認・修正のみを案内してください。既に記帳済みと言ったり、「確認」と返信するよう促してはいけません。",
+    ko: '이번 턴에 확인 대기 초안이 생성되었습니다. 초안 항목을 설명하고 초안 카드에서 확인 또는 수정하라고 안내하세요. 이미 기록되었다고 말하거나 "확인"이라고 답장하라고 요청하지 마세요.',
+  },
+  postTurnNoDraft: {
+    en: 'No pending draft was created in this turn. Do not claim a draft exists, and do not ask the user to reply "confirm" to post.',
+    "zh-TW":
+      "本回合沒有待確認草稿。不要聲稱已產生草稿，也不要叫使用者回覆「確認」來入帳。",
+    ja: "このターンでは確認待ちの下書きは作成されていません。下書きがあると言ったり、「確認」と返信するよう促してはいけません。",
+    ko: '이번 턴에는 확인 대기 초안이 생성되지 않았습니다. 초안이 있다고 말하거나 "확인"이라고 답장하라고 요청하지 마세요.',
+  },
+};
+
+function localizedNote(locale: SupportedLocale, key: LocalizedNoteKey): string {
+  return LOCALIZED_NOTES[key][locale] ?? LOCALIZED_NOTES[key].en;
+}
+
 async function applyToolCalls(input: {
   env: Env;
   userId: string;
@@ -82,7 +138,7 @@ async function applyToolCalls(input: {
   queryOnly: boolean;
   draft: ChatDraftView | null;
   userText: string;
-  locale: "en" | "zh-TW";
+  locale: SupportedLocale;
 }): Promise<{
   draft: ChatDraftView | null;
   toolMessages: ToolMessage[];
@@ -97,10 +153,7 @@ async function applyToolCalls(input: {
         toolMessages.push({
           role: "tool",
           tool_call_id: c.id,
-          content:
-            input.locale === "en"
-              ? "This is a read-only query; do not record or propose an entry."
-              : "這是查詢，不要入帳。",
+          content: localizedNote(input.locale, "queryOnly"),
         });
         continue;
       }
@@ -108,10 +161,7 @@ async function applyToolCalls(input: {
         toolMessages.push({
           role: "tool",
           tool_call_id: c.id,
-          content:
-            input.locale === "en"
-              ? "A pending draft already exists for this turn. Please handle that draft first."
-              : "本回合已有一筆待確認草稿，請先處理那一筆。",
+          content: localizedNote(input.locale, "draftExists"),
         });
         continue;
       }
@@ -135,10 +185,7 @@ async function applyToolCalls(input: {
               fields: proposed.draft.fields,
               missing: proposed.draft.missing,
             },
-            note:
-              input.locale === "en"
-                ? "Not posted yet; ask the user to confirm the draft card."
-                : "尚未入帳，請使用者確認草稿",
+            note: localizedNote(input.locale, "draftPending"),
           }),
         });
       } else {
@@ -280,10 +327,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     if (calls.length === 0) {
       conversation.push({
         role: "system",
-        content:
-          locale === "en"
-            ? "The user wants to record a financial entry. Please call propose_finance_event."
-            : "使用者要記帳，請呼叫 propose_finance_event",
+        content: localizedNote(locale, "retryWrite"),
       });
     }
     let second: ModelMessage;
@@ -330,19 +374,13 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
           ? [
               {
                 role: "system",
-                content:
-                  locale === "en"
-                    ? 'A pending draft was created in this turn. Summarize the draft fields and ask the user to confirm or edit it on the draft card. Never claim it is already posted, and never ask the user to reply "confirm" to post.'
-                    : "本回合已產生待確認草稿。只說明草稿欄位並請使用者在草稿卡確認或改正，不得聲稱已入帳，也不要叫使用者回覆「確認」來入帳。",
+                content: localizedNote(locale, "postTurnDraft"),
               },
             ]
           : [
               {
                 role: "system",
-                content:
-                  locale === "en"
-                    ? 'No pending draft was created in this turn. Do not claim a draft exists, and do not ask the user to reply "confirm" to post.'
-                    : "本回合沒有待確認草稿。不要聲稱已產生草稿，也不要叫使用者回覆「確認」來入帳。",
+                content: localizedNote(locale, "postTurnNoDraft"),
               },
             ]),
       ],
