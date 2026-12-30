@@ -15,7 +15,7 @@
 
 ### Added
 
-- 多國語言擴充：新增日文（`ja`）與韓文（`ko`）完整支援（Spec `169`），補齊全站 16 組按需載入語言包（32 份新 JSON 檔、4 語系共 64 個獨立 Vite chunk）、`LanguageSwitcher` 四語原生選項（`English` / `繁體中文` / `日本語` / `한국어`）、4 語系圖表萬／億（`万`/`億`、`만`/`억`）刻度與日期／排序格式化，以及後端 `Accept-Language`、4 封帳號交易信範本與 AI 聊聊日／韓 System Prompt 與工具提示。
+- 多國語言擴充：新增日文（`ja`）與韓文（`ko`）完整支援（Spec `169`），補齊全站 16 組按需載入語言包（32 份新 JSON 檔、4 語系共 64 個獨立 Vite chunk）、`LanguageSwitcher` 四語原生選項（`English` / `繁體中文` / `日本語` / `한국어`）、4 語系圖表萬／億（`万`/`億`、`만`/`억`）刻度與日期／排序格式化，以及後端 `Accept-Language`、4 封帳號交易信範本與 AI 聊聊日／韓 System Prompt 與工具提示（[#12](https://github.com/timoyan/fin-tank/pull/12)）。
 
 ### Docs
 
