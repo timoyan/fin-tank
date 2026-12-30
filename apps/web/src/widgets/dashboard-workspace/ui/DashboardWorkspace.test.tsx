@@ -109,7 +109,7 @@ describe("DashboardWorkspace", () => {
     expect(onRecord).toHaveBeenCalledTimes(1);
   });
 
-  it("shows 4 prioritized tanks by default and toggles expand/collapse when > 4 tanks", () => {
+  it("excludes credit_card tanks and shows 4 asset tanks by default with expand/collapse when > 4", () => {
     useFinanceStore.getState().importState({
       ...DEFAULT_STATE,
       fundingLocations: [
@@ -185,26 +185,64 @@ describe("DashboardWorkspace", () => {
     renderWorkspace();
 
     const strip = screen.getByRole("region", { name: "Tanks" });
-    expect(within(strip).getByText("Cube Card")).toBeInTheDocument();
+    expect(within(strip).queryByText("Cube Card")).not.toBeInTheDocument();
     expect(within(strip).getByText("Main Checking")).toBeInTheDocument();
     expect(within(strip).getByText("Savings")).toBeInTheDocument();
     expect(within(strip).getByText("Wallet")).toBeInTheDocument();
-    expect(within(strip).queryByText("Pocket")).not.toBeInTheDocument();
+    expect(within(strip).getByText("Pocket")).toBeInTheDocument();
     expect(within(strip).queryByText("Spare")).not.toBeInTheDocument();
 
     const toggle = within(strip).getByRole("button", {
-      name: "Show all (6)",
+      name: "Show all (5)",
     });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
 
     fireEvent.click(toggle);
-    expect(within(strip).getByText("Pocket")).toBeInTheDocument();
     expect(within(strip).getByText("Spare")).toBeInTheDocument();
+    expect(within(strip).queryByText("Cube Card")).not.toBeInTheDocument();
 
     const collapse = within(strip).getByRole("button", { name: "Show less" });
     expect(collapse).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(collapse);
     expect(within(strip).queryByText("Spare")).not.toBeInTheDocument();
+  });
+
+  it("renders empty state with no expand toggle when only credit_card tanks exist", () => {
+    useFinanceStore.getState().importState({
+      ...DEFAULT_STATE,
+      fundingLocations: [
+        {
+          id: "cc1",
+          name: "Cube Card",
+          kind: "credit_card",
+          bank_id: null,
+          currency: "TWD",
+          balance: -8000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "cc2",
+          name: "Backup Card",
+          kind: "credit_card",
+          bank_id: null,
+          currency: "TWD",
+          balance: 0,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+    });
+
+    renderWorkspace();
+
+    const strip = screen.getByRole("region", { name: "Tanks" });
+    expect(within(strip).getByText("No active tanks yet")).toBeInTheDocument();
+    expect(within(strip).queryByText("Cube Card")).not.toBeInTheDocument();
+    expect(within(strip).queryByText("Backup Card")).not.toBeInTheDocument();
+    expect(within(strip).queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("filters monthly activity across All, Expense, Income, and Investment tabs and renders expense breakdown", () => {
