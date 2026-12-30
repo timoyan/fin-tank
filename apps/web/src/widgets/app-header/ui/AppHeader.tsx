@@ -3,7 +3,6 @@ import {
   BookOpen,
   CalendarClock,
   Landmark,
-  Languages,
   LayoutDashboard,
   LogOut,
   PanelLeftClose,
@@ -18,13 +17,7 @@ import type React from "react";
 import { lazy, Suspense, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import {
-  formatDateTime,
-  getActiveLocale,
-  LOCALE_LABELS,
-  SUPPORTED_LOCALES,
-  setLocale,
-} from "@/shared/i18n";
+import { formatDateTime } from "@/shared/i18n";
 import { getCommandShortcutLabel } from "@/shared/lib/commandShortcut";
 import { usePwaUpdate } from "@/shared/lib/pwa/pwaUpdate";
 import { useUiDrawer } from "@/shared/lib/uiQuery";
@@ -34,6 +27,7 @@ import {
   formatSyncStatusLabel,
   formatSyncStatusTitle,
 } from "@/shared/sync/syncStatusLabel";
+import { LanguageSwitcher } from "@/shared/ui/LanguageSwitcher";
 import { useCollapsibleRail } from "@/widgets/app-header/model/useCollapsibleRail";
 
 const ExchangeRateDrawer = lazy(
@@ -203,16 +197,6 @@ export default function AppHeader({
   };
 
   const toggleLabel = collapsed ? t("rail.expand") : t("rail.collapse");
-  // Depend on i18n.language so active/next locale labels update reactively
-  void i18n.language;
-  const activeLocale = getActiveLocale();
-  const nextLocale =
-    SUPPORTED_LOCALES[
-      (SUPPORTED_LOCALES.indexOf(activeLocale) + 1) % SUPPORTED_LOCALES.length
-    ];
-  const switchLanguageLabel = t("rail.switchLanguage", {
-    next: LOCALE_LABELS[nextLocale],
-  });
 
   return (
     <>
@@ -489,23 +473,11 @@ export default function AppHeader({
             paddingTop: 20,
           }}
         >
-          <button
-            type="button"
-            data-testid="rail-language-toggle"
-            onClick={() => {
-              void setLocale(nextLocale);
-            }}
-            aria-label={switchLanguageLabel}
-            title={switchLanguageLabel}
-            style={footBtn}
-          >
-            <Languages {...ICON_PROPS} />
-            {collapsed ? null : (
-              <span style={{ whiteSpace: "nowrap" }}>
-                {LOCALE_LABELS[activeLocale]}
-              </span>
-            )}
-          </button>
+          <LanguageSwitcher
+            variant="rail"
+            collapsed={collapsed}
+            ariaLabel={t("rail.language")}
+          />
           <button
             type="button"
             onClick={() => openDrawer("rates")}

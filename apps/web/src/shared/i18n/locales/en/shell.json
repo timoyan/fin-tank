@@ -19,7 +19,7 @@
     "quickSearch": "Quick search",
     "quickSearchWithShortcut": "Quick search ({{shortcut}})",
     "shareChildTitle": "Shared · {{label}}",
-    "switchLanguage": "Switch language ({{next}})",
+    "language": "Language",
     "logout": "Sign out"
   },
   "pwa": {

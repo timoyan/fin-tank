@@ -4,6 +4,7 @@
   "close": "閉じる",
   "back": "戻る",
   "language": "言語",
+  "languageSystem": "システム設定（{{locale}}）",
   "dismissNotice": "通知を閉じる",
   "actions": {
     "cancel": "キャンセル",
