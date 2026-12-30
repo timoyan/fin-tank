@@ -26,6 +26,11 @@ vi.mock("#fn/chatWrites", async (importOriginal) => ({
   expireStaleDrafts: writes.expireStaleDrafts,
 }));
 
+import {
+  DEFAULT_CHAT_MODEL_FALLBACK_TEXT,
+  DEFAULT_CHAT_MODEL_FALLBACK_VISION,
+  DEFAULT_CHAT_MODEL_PRIMARY,
+} from "#fn/chatModel";
 import { onRequestPost } from "./chat";
 
 const run = vi.fn();
@@ -48,7 +53,11 @@ beforeEach(() => {
   });
 });
 
-function post(body: unknown, headers?: HeadersInit) {
+function post(
+  body: unknown,
+  headers?: HeadersInit,
+  envOverrides?: Record<string, string | undefined>,
+) {
   const request = new Request("http://x/api/chat", {
     method: "POST",
     headers,
@@ -56,7 +65,7 @@ function post(body: unknown, headers?: HeadersInit) {
   });
   return onRequestPost({
     request,
-    env: { DB: {}, AI: { run } },
+    env: { DB: {}, AI: { run }, ...envOverrides },
   } as unknown as Parameters<typeof onRequestPost>[0]);
 }
 
@@ -1550,5 +1559,149 @@ describe("POST /api/chat image analysis (157-chat-image-analysis)", () => {
     expect(JSON.stringify(run.mock.calls[0][1])).toContain(imgUrl);
     expect(JSON.stringify(run.mock.calls[1][1])).toContain(imgUrl);
     expect(JSON.stringify(run.mock.calls[2][1])).toContain(imgUrl);
+  });
+});
+
+describe("POST /api/chat model fallback & env overrides (172-chat-model-profile-fallback)", () => {
+  const validDataUrl =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+
+  it("falls back to DEFAULT_CHAT_MODEL_FALLBACK_TEXT on text-only Round 1 primary failure without chat_template_kwargs", async () => {
+    run.mockReset();
+    run.mockRejectedValueOnce(new Error("upstream 503"));
+    run.mockResolvedValueOnce({
+      choices: [{ message: { content: "fallback text ok" } }],
+    });
+
+    const res = await post({ text: "餘額?" });
+    expect(res.status).toBe(200);
+    const body = await res.text();
+    expect(body).toContain("fallback text ok");
+    expect(body).toContain("[DONE]");
+
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(run.mock.calls[0]?.[0]).toBe(DEFAULT_CHAT_MODEL_PRIMARY);
+    expect(run.mock.calls[0]?.[1]).toHaveProperty("chat_template_kwargs");
+    expect(run.mock.calls[1]?.[0]).toBe(DEFAULT_CHAT_MODEL_FALLBACK_TEXT);
+    expect(run.mock.calls[1]?.[1]).not.toHaveProperty("chat_template_kwargs");
+  });
+
+  it("falls back to DEFAULT_CHAT_MODEL_FALLBACK_VISION on image-attached Round 1 primary failure without chat_template_kwargs", async () => {
+    run.mockReset();
+    run.mockRejectedValueOnce(new Error("upstream timeout"));
+    run.mockResolvedValueOnce({
+      choices: [{ message: { content: "vision fallback ok" } }],
+    });
+
+    const res = await post({
+      text: "",
+      image: { dataUrl: validDataUrl },
+    });
+    expect(res.status).toBe(200);
+    const body = await res.text();
+    expect(body).toContain("vision fallback ok");
+    expect(body).toContain("[DONE]");
+
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(run.mock.calls[0]?.[0]).toBe(DEFAULT_CHAT_MODEL_PRIMARY);
+    expect(run.mock.calls[1]?.[0]).toBe(DEFAULT_CHAT_MODEL_FALLBACK_VISION);
+    expect(run.mock.calls[1]?.[1]).not.toHaveProperty("chat_template_kwargs");
+  });
+
+  it("falls back to DEFAULT_CHAT_MODEL_FALLBACK_TEXT on final streaming call after image was stripped", async () => {
+    run.mockReset();
+    run.mockResolvedValueOnce({
+      choices: [
+        {
+          message: {
+            content: "Receipt shows lunch 150 TWD.",
+            tool_calls: [
+              {
+                id: "c1",
+                type: "function",
+                function: { name: "list_chat_catalog", arguments: "{}" },
+              },
+            ],
+          },
+        },
+      ],
+    });
+    run.mockRejectedValueOnce(new Error("stream primary 502"));
+    run.mockResolvedValueOnce(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            new TextEncoder().encode(
+              'data: {"choices":[{"delta":{"content":"stream recovered"}}]}\n\ndata: [DONE]\n\n',
+            ),
+          );
+          controller.close();
+        },
+      }),
+    );
+
+    const res = await post(
+      {
+        text: "這張收據多少錢？",
+        image: { dataUrl: validDataUrl },
+      },
+      { "Accept-Language": "zh-TW" },
+    );
+    expect(res.status).toBe(200);
+    const body = await res.text();
+    expect(body).toContain("stream recovered");
+    expect(run).toHaveBeenCalledTimes(3);
+    expect(run.mock.calls[0]?.[0]).toBe(DEFAULT_CHAT_MODEL_PRIMARY);
+    expect(run.mock.calls[1]?.[0]).toBe(DEFAULT_CHAT_MODEL_PRIMARY);
+    expect(run.mock.calls[2]?.[0]).toBe(DEFAULT_CHAT_MODEL_FALLBACK_TEXT);
+    expect(run.mock.calls[2]?.[1]).not.toHaveProperty("chat_template_kwargs");
+    expect(JSON.stringify(run.mock.calls[2]?.[1])).not.toContain("data:image/");
+  });
+
+  it("returns HTTP 500 chat_model_error when both primary and fallback fail", async () => {
+    run.mockReset();
+    run.mockRejectedValueOnce(new Error("primary 503"));
+    run.mockRejectedValueOnce(new Error("fallback 500"));
+
+    const res = await post({ text: "餘額?" });
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({
+      error: "fallback 500",
+      code: "chat_model_error",
+    });
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it("respects CHAT_MODEL_PRIMARY, CHAT_MODEL_FALLBACK_TEXT, and CHAT_MODEL_FALLBACK_VISION env overrides", async () => {
+    const customEnv = {
+      CHAT_MODEL_PRIMARY: "  @cf/custom/primary  ",
+      CHAT_MODEL_FALLBACK_TEXT: "  @cf/custom/text-fb  ",
+      CHAT_MODEL_FALLBACK_VISION: "  @cf/custom/vision-fb  ",
+    };
+
+    run.mockReset();
+    run.mockRejectedValueOnce(new Error("primary down"));
+    run.mockResolvedValueOnce({
+      choices: [{ message: { content: "custom text fb" } }],
+    });
+    const textRes = await post({ text: "餘額?" }, undefined, customEnv);
+    expect(textRes.status).toBe(200);
+    expect(run.mock.calls[0]?.[0]).toBe("@cf/custom/primary");
+    expect(run.mock.calls[1]?.[0]).toBe("@cf/custom/text-fb");
+    expect(run.mock.calls[0]?.[1]).not.toHaveProperty("chat_template_kwargs");
+
+    run.mockReset();
+    run.mockRejectedValueOnce(new Error("primary down"));
+    run.mockResolvedValueOnce({
+      choices: [{ message: { content: "custom vision fb" } }],
+    });
+    const imgRes = await post(
+      { text: "", image: { dataUrl: validDataUrl } },
+      undefined,
+      customEnv,
+    );
+    expect(imgRes.status).toBe(200);
+    expect(run.mock.calls[0]?.[0]).toBe("@cf/custom/primary");
+    expect(run.mock.calls[1]?.[0]).toBe("@cf/custom/vision-fb");
   });
 });

@@ -63,6 +63,7 @@ Converge 後從 feature plan／research 抽出的**決策庫**（唯讀）。細
 | [169](./169-i18n-ja-ko.md) | 多國語言擴充：`ja` 日文與 `ko` 韓文（兩碼語系標籤正規化、CJK 萬／億圖表刻度、模組層 `LOCALIZED_NOTES`、4 語系交易信與 AI 聊聊提示詞對齊） |
 | [170](./170-theme-presets.md) | 多主題外觀預設與跨裝置同步（修訂憲章原則 VI、單一來源 `[data-theme]` Panda tokens、`ThemeSwitcher` token 縮圖、零閃爍首繪與 `users.theme` + `GET`/`PATCH /api/auth/me`） |
 | [171](./171-dashboard-redesign.md) | 總覽水箱水位重設計（方向 A1：全寬月脈搏＋個人淨資產、水箱水位列桌機 4 格展開／手機橫向滑動、5 欄交易流水與篩選分頁、Top 5 支出分類＋「剩餘」、精簡 `不進水箱` 共享卡與 `/api/stats/recent` 水箱關聯） |
+| [172](./172-chat-model-profile-fallback.md) | 聊聊模型 Profile 抽象與 5xx 模態備援（`#fn/chatModel`、選用 `CHAT_MODEL_*` 覆寫、依當次 `messages` 是否含 `image_url` 自動降級文字／圖片備援與 `extraParams`/`supportsTools` 隔離） |
 
 現況架構總覽：[../react-query-read-model.md](../react-query-read-model.md)、[../store.md](../store.md)。結構下一刀：[../codebase-health.md](../codebase-health.md)。
 

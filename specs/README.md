@@ -63,6 +63,7 @@ Spec Kit 執行期產出在 `specs/<feature>/`（`spec.md`／`plan.md`／`tasks.
 | [169-i18n-ja-ko.md](./169-i18n-ja-ko.md) | 多國語言擴充：日文（`ja`）與韓文（`ko`）（4 語系 × 16 namespaces 共 64 份按需語言包、4 語系圖表萬／億刻度與日期／排序格式化、`Accept-Language`、4 封多語交易信與 AI 聊聊日／韓 System Prompt 與工具提示） |
 | [170-theme-presets.md](./170-theme-presets.md) | 多主題外觀預設（`water-drop` 預設、`deep-reservoir`、`warm-paper` 單一來源 `[data-theme]` token、零閃爍首繪、`Settings → General` 4 語系色票切換器、`GET`/`PATCH /api/auth/me` 與 D1 `users.theme` 跨裝置同步、水滴 favicon 與 PWA 圖示） |
 | [171-dashboard-redesign.md](./171-dashboard-redesign.md) | 總覽水箱水位重設計（方向 A1：全寬月脈搏＋個人總淨資產、水箱水位列與桌機 4 格預設展開／手機橫向滑動、5 欄本月交易流水與全部／支出／收入／投資篩選、Top 5 支出分類＋「剩餘」、精簡 `不進水箱` 共享卡與 `/api/stats/recent` 水箱關聯） |
+| [172-chat-model-profile-fallback.md](./172-chat-model-profile-fallback.md) | 聊聊模型 Profile 抽象與 5xx 自動備援（`#fn/chatModel`、選用 `CHAT_MODEL_*` 環境變數覆寫、模態感知文字／圖片自動備援與 `extraParams`／`supportsTools` 隔離） |
 | [080-native-login.md](./080-native-login.md)–[084-native-transfer-payoff.md](./084-native-transfer-payoff.md) | Expo 登入／記帳／調撥繳卡 |
 
 ## 審查稿／總覽稿（尚未進 Spec Kit 或總覽索引）
