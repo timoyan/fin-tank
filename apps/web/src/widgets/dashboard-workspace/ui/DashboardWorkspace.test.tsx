@@ -361,7 +361,7 @@ describe("DashboardWorkspace", () => {
     const breakdown = screen.getByRole("region", {
       name: "Monthly Expense Breakdown",
     });
-    expect(within(breakdown).getByText("Dining")).toBeInTheDocument();
+    expect(within(breakdown).getByText("Daily - Dining")).toBeInTheDocument();
     expect(within(breakdown).getByText("100%")).toBeInTheDocument();
   });
 
@@ -385,5 +385,103 @@ describe("DashboardWorkspace", () => {
     expect(alerts.map((el) => el.textContent)).toContain(
       "Unable to load net worth",
     );
+  });
+
+  it("renders bank name prefix for same-named tanks across different banks and plain name for bankless tanks", () => {
+    const ym = todayMonthKey();
+    useFinanceStore.getState().importState({
+      ...DEFAULT_STATE,
+      banks: [
+        {
+          id: "bank-a",
+          name: "Cathay",
+          typical_statement_day: null,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "bank-b",
+          name: "Esun",
+          typical_statement_day: null,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+      fundingLocations: [
+        {
+          id: "t1",
+          name: "Checking",
+          kind: "bank_account",
+          bank_id: "bank-a",
+          currency: "TWD",
+          balance: 50000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "t2",
+          name: "Checking",
+          kind: "bank_account",
+          bank_id: "bank-b",
+          currency: "TWD",
+          balance: 30000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "t3",
+          name: "Wallet",
+          kind: "cash",
+          bank_id: null,
+          currency: "TWD",
+          balance: 5000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+      groups: [{ id: "g1", name: "Daily", updated_at: 1, is_deleted: 0 }],
+      categories: [
+        {
+          id: "c-food",
+          name: "Dining",
+          type: "expense",
+          group_id: "g1",
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+      transactions: [
+        {
+          id: "tx-bank-a",
+          date: `${ym}-12`,
+          category_id: "c-food",
+          amount: -250,
+          source_funding_id: "t1",
+          dest_funding_id: null,
+          description: "Brunch",
+          currency: "TWD",
+          exchange_rate: 1,
+          updated_at: 1,
+          is_deleted: 0,
+          kind: "cash",
+        },
+      ],
+    });
+
+    renderWorkspace();
+
+    const strip = screen.getByRole("region", { name: "Tanks" });
+    expect(within(strip).getByText("Cathay · Checking")).toBeInTheDocument();
+    expect(within(strip).getByText("Esun · Checking")).toBeInTheDocument();
+    expect(within(strip).getByText("Wallet")).toBeInTheDocument();
+
+    const activity = screen.getByRole("region", { name: "Monthly Activity" });
+    expect(within(activity).getByText("Brunch")).toBeInTheDocument();
+    expect(
+      within(activity).getAllByText("Cathay · Checking").length,
+    ).toBeGreaterThan(0);
   });
 });

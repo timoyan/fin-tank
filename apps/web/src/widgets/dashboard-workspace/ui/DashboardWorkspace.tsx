@@ -8,7 +8,10 @@ import {
   filterDashboardActivityRows,
 } from "./dashboardActivityRows";
 import { buildDashboardExpenseBreakdown } from "./dashboardExpenseBreakdown";
-import { buildDashboardTankSnapshots } from "./dashboardTankSnapshots";
+import {
+  buildDashboardTankSnapshots,
+  DEFAULT_VISIBLE_TANKS,
+} from "./dashboardTankSnapshots";
 import { ExpenseBreakdownCard } from "./ExpenseBreakdownCard";
 import { MonthlyActivityPanel } from "./MonthlyActivityPanel";
 import { SharedCompactCard } from "./SharedCompactCard";
@@ -20,7 +23,7 @@ import { useDashboardWorkspace } from "./useDashboardWorkspace";
  * 1. 本月收支脈搏 + 個人淨資產頂帶
  * 2. 水箱水位卡片列（桌面預設 4 張可展開；手機橫向滑動）
  * 3. 本月交易流水（含科目、水箱、全部／支出／收入／投資篩選）
- * 4. 副欄：本月支出分類（Top 4 + 其他）＋ 緊湊共享卡片（不進水箱）
+ * 4. 副欄：本月支出分類（Top 5 + 剩餘）＋ 緊湊共享卡片（不進水箱）
  */
 export default function DashboardWorkspace({
   onRecord,
@@ -39,8 +42,14 @@ export default function DashboardWorkspace({
 
   const tankStrip = useMemo(() => {
     void i18n.language;
-    return buildDashboardTankSnapshots(ws.tanks, ws.tankTypes, ws.ratesMap);
-  }, [ws.tanks, ws.tankTypes, ws.ratesMap, i18n.language]);
+    return buildDashboardTankSnapshots(
+      ws.tanks,
+      ws.tankTypes,
+      ws.ratesMap,
+      DEFAULT_VISIBLE_TANKS,
+      ws.banks,
+    );
+  }, [ws.tanks, ws.tankTypes, ws.ratesMap, ws.banks, i18n.language]);
 
   const allActivityRows = useMemo(
     () =>

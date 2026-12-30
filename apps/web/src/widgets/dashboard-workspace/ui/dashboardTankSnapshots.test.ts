@@ -200,4 +200,79 @@ describe("buildDashboardTankSnapshots", () => {
     expect(model.hiddenCount).toBe(1);
     expect(model.hiddenSubtotalTwd).toBe(2000);
   });
+
+  it("prefixes active bank names, ignores deleted banks, avoids duplicate prefixes, and sorts ties by displayName", () => {
+    const banks = [
+      { id: "b1", name: "國泰", is_deleted: 0 },
+      { id: "b2", name: "玉山", is_deleted: 0 },
+      { id: "b-del", name: "已刪銀行", is_deleted: 1 },
+      { id: "b-empty", name: "   ", is_deleted: 0 },
+    ];
+    const tanks = [
+      makeTank({
+        id: "t-cathay",
+        name: "台幣活存",
+        bank_id: "b1",
+        balance: 0,
+      }),
+      makeTank({
+        id: "t-esun",
+        name: "台幣活存",
+        bank_id: "b2",
+        balance: 0,
+      }),
+      makeTank({
+        id: "t-prefixed",
+        name: "國泰 薪轉戶",
+        bank_id: "b1",
+        balance: 0,
+      }),
+      makeTank({
+        id: "t-no-bank",
+        name: "零錢包",
+        bank_id: null,
+        balance: 0,
+      }),
+      makeTank({
+        id: "t-del-bank",
+        name: "舊戶頭",
+        bank_id: "b-del",
+        balance: 0,
+      }),
+      makeTank({
+        id: "t-empty-bank",
+        name: "空白銀行戶頭",
+        bank_id: "b-empty",
+        balance: 0,
+      }),
+    ];
+
+    const model = buildDashboardTankSnapshots(
+      tanks,
+      DEFAULT_TANK_TYPES,
+      { TWD: 1 },
+      DEFAULT_VISIBLE_TANKS,
+      banks,
+    );
+
+    const byId = new Map(model.all.map((t) => [t.id, t]));
+    expect(byId.get("t-cathay")?.bankName).toBe("國泰");
+    expect(byId.get("t-cathay")?.displayName).toBe("國泰 · 台幣活存");
+    expect(byId.get("t-esun")?.bankName).toBe("玉山");
+    expect(byId.get("t-esun")?.displayName).toBe("玉山 · 台幣活存");
+    expect(byId.get("t-prefixed")?.bankName).toBe("國泰");
+    expect(byId.get("t-prefixed")?.displayName).toBe("國泰 薪轉戶");
+    expect(byId.get("t-no-bank")?.bankName).toBeNull();
+    expect(byId.get("t-no-bank")?.displayName).toBe("零錢包");
+    expect(byId.get("t-del-bank")?.bankName).toBeNull();
+    expect(byId.get("t-del-bank")?.displayName).toBe("舊戶頭");
+    expect(byId.get("t-empty-bank")?.bankName).toBeNull();
+    expect(byId.get("t-empty-bank")?.displayName).toBe("空白銀行戶頭");
+
+    // Verify tie-breaker sort follows displayName ascending
+    const expectedOrder = model.all
+      .map((t) => t.displayName)
+      .sort((a, b) => a.localeCompare(b));
+    expect(model.all.map((t) => t.displayName)).toEqual(expectedOrder);
+  });
 });

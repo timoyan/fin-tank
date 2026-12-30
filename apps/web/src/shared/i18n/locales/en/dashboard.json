@@ -53,7 +53,7 @@
   "breakdown": {
     "title": "Monthly Expense Breakdown",
     "totalLabel": "Total",
-    "other": "Other",
+    "other": "Remaining",
     "empty": "No expenses this month"
   },
   "shared": {

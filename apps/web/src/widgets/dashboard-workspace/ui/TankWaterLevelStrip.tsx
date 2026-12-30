@@ -68,13 +68,18 @@ export function TankWaterLevelStrip({
                 to="/personal"
                 className="ft-overview-tank-card"
                 aria-label={t("tanks.cardAria", {
-                  name: tank.name,
+                  name: tank.displayName,
                   type: tank.typeLabel,
                   balance: formatMoney(tank.balance, tank.currency),
                 })}
               >
                 <div className="ft-overview-tank-head">
-                  <span className="ft-overview-tank-name">{tank.name}</span>
+                  <span
+                    className="ft-overview-tank-name"
+                    title={tank.displayName}
+                  >
+                    {tank.displayName}
+                  </span>
                   <span className="ft-overview-tank-type">
                     {tank.typeLabel}
                   </span>
