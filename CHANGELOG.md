@@ -13,6 +13,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增 Web Vitals Phase 1 診斷與防回歸機制：於 `apps/web/src/shared/lib/webVitalsDebug.ts` 加入僅在開發環境或 `?debug=vitals` 參數下延遲動態載入的 `web-vitals/attribution` 指標診斷（正式環境零負擔，並補齊 11 則單元測試）；同時新增 `scripts/check-bundle-budget.mjs`（`yarn check:bundle`）與 `.github/workflows/ci-harness.yml` 的 `check-bundle` job，於 CI 自動驗證正式建置、入口 JS/CSS／初始總量／最大單一 chunk 的 gzip 預算以及 `web-vitals` 獨立延遲拆包（[#20](https://github.com/timoyan/fin-tank/pull/20)）。
+
 ## [1.4.2] - 2026-12-30
 
 ### Fixed

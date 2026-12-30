@@ -1986,6 +1986,7 @@ __metadata:
     vite: "npm:^8.4.4"
     vite-plugin-pwa: "npm:^2.0.0"
     vitest: "npm:^5.1.2"
+    web-vitals: "npm:^6.2.3"
     wrangler: "npm:^4.176.0"
     zod: "npm:^4.6.7"
     zustand: "npm:^5.1.0"
@@ -10870,6 +10871,13 @@ __metadata:
   version: 4.0.0-beta.3
   resolution: "web-streams-polyfill@npm:4.0.0-beta.3"
   checksum: 10c0/a9596779db2766990117ed3a158e0b0e9f69b887a6d6ba0779940259e95f99dc3922e534acc3e5a117b5f5905300f527d6fbf8a9f0957faf1d8e585ce3452e8e
+  languageName: node
+  linkType: hard
+
+"web-vitals@npm:^6.2.3":
+  version: 6.2.3
+  resolution: "web-vitals@npm:6.2.3"
+  checksum: 10c0/d7db74ab8503f069db0f697b1b1318670062616a1b46464abde98dc599ffbf71c0080f39bfe739ed122da12f6980fe882d471e86a78fedad61a4bfa1abffa32c
   languageName: node
   linkType: hard
 
