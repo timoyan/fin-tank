@@ -13,6 +13,8 @@
 
 ## [Unreleased]
 
+## [1.4.6] - 2026-12-31
+
 ### Fixed
 
 - 修正 `/dashboard` 載入期間版面位移（CLS）與桌面端冷啟動 TTFB：`MonthlyActivityPanel` 新增 5 列載入骨架、`SharedCompactCard` 串接 `sharedLoading` 補齊 2 列骨架並對齊水箱／支出分類骨架高度（`apps/web/src/index.css`），同時在 `apps/web/src/sw.ts` 的 `activate` 事件啟用 `navigationPreload` 讓 Service Worker 冷啟動與 HTML 請求並行，並補齊單元測試（[#23](https://github.com/timoyan/fin-tank/pull/23)）。
