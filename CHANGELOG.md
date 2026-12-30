@@ -11,6 +11,13 @@
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- 總覽「個人淨資產」納入共享投資簿的個人持有份額（`sharedBooks`），並以 `currency.js` 精確加總、備援計算僅計資產類水箱，與 `/personal` `TankSummary` 及 `GET /api/stats/net-worth` 口徑完全一致；`sharedBooks !== 0` 時副標加列「共享持有」並同步更新 4 語系（含修正英文提示為 `Excludes shared ledgers & loans`）（[#18](https://github.com/timoyan/fin-tank/pull/18)）。
+- 補齊 iOS 主畫面 180×180 實心底色（`#0f2438`、無透明角）`apple-touch-icon.png` 與同步重繪一致的水滴版 `pwa-192x192.png`／`pwa-512x512.png`，並於 `apps/web/index.html` 及 `apps/web/vite.config.ts` PWA manifest 圖示加上 `?v=2` 破快取參數（[#18](https://github.com/timoyan/fin-tank/pull/18)）。
+
 ## [1.4.0] - 2026-12-30
 
 ### Changed

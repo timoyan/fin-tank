@@ -9,6 +9,7 @@ export type DashboardPulseHeaderProps = {
   personalNetWorth: {
     tanks: number;
     portfolio: number;
+    sharedBooks: number;
     personalTotal: number;
   };
   monthStatsError: string | null;
@@ -18,7 +19,7 @@ export type DashboardPulseHeaderProps = {
 
 /**
  * Top pulse band: current month heading, monthly cash-flow KPIs,
- * personal net worth summary (tanks + portfolio, excluding shared books & loans),
+ * personal net worth summary (tanks + portfolio + shared portfolio equity, excluding shared ledgers & loans),
  * inline error alerts, and the primary Record button.
  */
 export function DashboardPulseHeader({
@@ -32,6 +33,8 @@ export function DashboardPulseHeader({
   onRecord,
 }: DashboardPulseHeaderProps) {
   const { t } = useTranslation("dashboard");
+  const formattedTanks = formatMoney(personalNetWorth.tanks, "TWD");
+  const formattedPortfolio = formatMoney(personalNetWorth.portfolio, "TWD");
 
   return (
     <header className="ft-overview-pulse">
@@ -53,10 +56,19 @@ export function DashboardPulseHeader({
                 <dt>{t("netWorth.label")}</dt>
                 <dd>{formatMoney(personalNetWorth.personalTotal, "TWD")}</dd>
                 <dd className="ft-overview-kpi-sub">
-                  {t("netWorth.breakdown", {
-                    tanks: formatMoney(personalNetWorth.tanks, "TWD"),
-                    portfolio: formatMoney(personalNetWorth.portfolio, "TWD"),
-                  })}
+                  {personalNetWorth.sharedBooks !== 0
+                    ? t("netWorth.breakdownWithShared", {
+                        tanks: formattedTanks,
+                        portfolio: formattedPortfolio,
+                        sharedBooks: formatMoney(
+                          personalNetWorth.sharedBooks,
+                          "TWD",
+                        ),
+                      })
+                    : t("netWorth.breakdown", {
+                        tanks: formattedTanks,
+                        portfolio: formattedPortfolio,
+                      })}
                 </dd>
               </div>
               <div>

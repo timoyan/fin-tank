@@ -397,4 +397,4 @@ Fin Tank supports three curated token-driven appearance presets defined solely i
 
 - **Pre-paint cache:** `apps/web/index.html` reads `localStorage["ft-theme"]` synchronously before React mounts and updates `<html data-theme="...">` and `<meta name="theme-color">`.
 - **Cross-device sync:** Authenticated users persist `users.theme` in D1 via `GET /api/auth/me` and `PATCH /api/auth/me`.
-- **Brand icons:** `favicon.svg`, `pwa-192x192.png`, `pwa-512x512.png`, and `shortcut-record-192x192.png` use the cohesive Fin Tank water-drop emblem on `#0f2438`.
+- **Brand icons:** `favicon.svg`, `apple-touch-icon.png` (180×180 opaque `#0f2438`), `pwa-192x192.png`, `pwa-512x512.png`, and `shortcut-record-192x192.png` use the cohesive Fin Tank water-drop emblem on `#0f2438` (with `?v=2` cache-busting query strings in `index.html` and the PWA manifest).

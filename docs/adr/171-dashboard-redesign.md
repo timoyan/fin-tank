@@ -11,7 +11,7 @@
 ## 決策
 
 1. **採「方向 A1：水箱水位總覽」四區架構（零新增 API、零 DB 異動）**
-   - **頂部全寬脈搏帶（`.ft-overview-pulse`）**：背景與底線採 full-bleed 橫跨主畫面，內層對齊 `max-width: 1440px`；並排呈現當月收入／支出／結餘、個人總淨資產（`tanks + portfolio`，嚴格排除共享帳本／共享投資簿與個人貸款）與 44px 主記帳鈕。
+   - **頂部全寬脈搏帶（`.ft-overview-pulse`）**：背景與底線採 full-bleed 橫跨主畫面，內層對齊 `max-width: 1440px`；並排呈現當月收入／支出／結餘、個人總淨資產（`tanks + portfolio + sharedBooks`，與 `/personal` `TankSummary` 及 `GET /api/stats/net-worth` 一致，包含共享投資簿個人持有份額、排除共享帳本與個人貸款）與 44px 主記帳鈕。
    - **水箱水位列（`TankWaterLevelStrip`）**：僅顯示活躍資產類水箱（排除信用卡等 `classification === 'liability'` 負債類水箱，不影響總淨資產與 `/personal`），掛接活躍銀行時以 `銀行名 · 水箱名` 顯示以區分跨銀行同名帳戶；桌機預設單列最多 4 張（非零資產依絕對 TWD 餘額降冪，零餘額殿後），超過 4 個提供原地展開／收合切換鈕（僅顯示總數如「顯示全部 (N)」）；手機（`< 768px`）改為單列橫向 `scroll-snap` 滑動列。
    - **強化本月交易流水（`MonthlyActivityPanel`）**：擴充為 5 欄（日期／摘要／科目／水箱／金額），並將日期／科目／水箱／金額鎖定緊湊不換行寬度讓摘要吃掉剩餘空間；內建「全部／支出／收入／投資」分頁篩選（含 `role="tablist"` / `role="tabpanel"` 與方向鍵切換）。
    - **右側精簡次欄**：上方為本月 Top 5 支出分類（以 `分類 - 科目` 呈現）＋「剩餘」水平佔比條（重用 `affectsMonthProjection`、`monthStatsExcludedCategoryIds`、`toTWD`），下方為精簡共享卡並強制標註 `不進水箱` 徽章。

@@ -8,6 +8,7 @@
   "netWorth": {
     "label": "個人純資産",
     "breakdown": "タンク {{tanks}} + 保有資産 {{portfolio}}",
+    "breakdownWithShared": "タンク {{tanks}} + 保有資産 {{portfolio}} + 共有持分 {{sharedBooks}}",
     "excludesNote": "共有帳簿・ローンを除く"
   },
   "record": "記録",

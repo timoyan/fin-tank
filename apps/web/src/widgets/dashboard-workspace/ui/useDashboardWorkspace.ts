@@ -1,3 +1,4 @@
+import currency from "currency.js";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
@@ -36,7 +37,10 @@ import {
   toTWD,
 } from "@/shared/model/finance/projections";
 import { useFinanceStore } from "@/shared/model/finance/store";
-import { mergeTankTypesWithDefaults } from "@/shared/model/finance/tankTypes";
+import {
+  isAssetClassification,
+  mergeTankTypesWithDefaults,
+} from "@/shared/model/finance/tankTypes";
 import {
   isLedgerStatusClosed,
   type SystemState,
@@ -326,26 +330,32 @@ export function useDashboardWorkspace() {
 
   const localTanksTotalTwd = useMemo(
     () =>
-      tanks.reduce(
-        (sum, tank) => sum + toTWD(tank.balance, tank.currency, ratesMap),
-        0,
-      ),
-    [tanks, ratesMap],
+      tanks
+        .filter((tank) => isAssetClassification(tank, tankTypes))
+        .reduce(
+          (sum, tank) => sum + toTWD(tank.balance, tank.currency, ratesMap),
+          0,
+        ),
+    [tanks, tankTypes, ratesMap],
   );
 
   const personalNetWorth = useMemo(() => {
     const apiTanks = Number(netWorthParts?.tanks) || 0;
     const apiPortfolio = Number(netWorthParts?.portfolio) || 0;
+    const apiSharedBooks = Number(netWorthParts?.sharedBooks) || 0;
     const useLocalFallback =
       (netWorthError != null || netWorthLoading) &&
       apiTanks === 0 &&
       apiPortfolio === 0 &&
+      apiSharedBooks === 0 &&
       localTanksTotalTwd !== 0;
     const tanksTotal = useLocalFallback ? localTanksTotalTwd : apiTanks;
     return {
       tanks: tanksTotal,
       portfolio: apiPortfolio,
-      personalTotal: tanksTotal + apiPortfolio,
+      sharedBooks: apiSharedBooks,
+      personalTotal: currency(tanksTotal).add(apiPortfolio).add(apiSharedBooks)
+        .value,
     };
   }, [netWorthParts, netWorthError, netWorthLoading, localTanksTotalTwd]);
 
