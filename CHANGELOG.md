@@ -15,7 +15,7 @@
 
 ### Added
 
-- 新增站內「聊聊」模型 Profile 抽象與 5xx 自動備援（Spec `172-chat-model-profile-fallback`）：抽出 `apps/web/functions/lib/chatModel.ts`（`#fn/chatModel`）集中管理模型能力與專屬參數（避免主模型 `chat_template_kwargs` 外洩、保護不支援工具模型不帶 `tools`/`tool_choice`），支援 `CHAT_MODEL_PRIMARY`／`CHAT_MODEL_FALLBACK_TEXT`／`CHAT_MODEL_FALLBACK_VISION` 選用環境變數覆寫；`POST /api/chat` 三個推論點於主力失敗時依當次 `messages` 是否含 `image_url` 自動降級至對應文字或視覺備援模型，並補齊單元與路由測試（不改動前端 UI 與 SSE 契約）。
+- 新增站內「聊聊」模型 Profile 抽象與 5xx 自動備援（Spec `172-chat-model-profile-fallback`）：抽出 `apps/web/functions/lib/chatModel.ts`（`#fn/chatModel`）集中管理模型能力與專屬參數（避免主模型 `chat_template_kwargs` 外洩、保護不支援工具模型不帶 `tools`/`tool_choice`），支援 `CHAT_MODEL_PRIMARY`／`CHAT_MODEL_FALLBACK_TEXT`／`CHAT_MODEL_FALLBACK_VISION` 選用環境變數覆寫；`POST /api/chat` 三個推論點於主力失敗時依當次 `messages` 是否含 `image_url` 自動降級至對應文字或視覺備援模型，並補齊單元與路由測試（不改動前端 UI 與 SSE 契約）（[#21](https://github.com/timoyan/fin-tank/pull/21)）。
 
 ## [1.4.3] - 2026-12-30
 
