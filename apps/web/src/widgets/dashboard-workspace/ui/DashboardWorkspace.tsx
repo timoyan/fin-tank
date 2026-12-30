@@ -140,6 +140,7 @@ export default function DashboardWorkspace({
             activeLedgers={ws.activeLedgers}
             activeSharedBooks={ws.activeSharedBooks}
             sharedLoadError={ws.sharedLoadError}
+            loading={ws.sharedLoading}
           />
         </div>
       </div>

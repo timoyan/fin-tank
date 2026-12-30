@@ -34,6 +34,13 @@ export type MonthlyActivityPanelProps = {
  * with All / Expense / Income / Investment filter tabs and View all link.
  */
 const ACTIVITY_PANEL_ID = "ft-overview-activity-panel";
+const ACTIVITY_SKELETON_KEYS = [
+  "sk-1",
+  "sk-2",
+  "sk-3",
+  "sk-4",
+  "sk-5",
+] as const;
 
 function activityTabId(option: ActivityFilter): string {
   return `ft-overview-activity-tab-${option}`;
@@ -148,8 +155,37 @@ export function MonthlyActivityPanel({
               <th scope="col">{t("cash.columns.amount")}</th>
             </tr>
           </thead>
-          <tbody>
-            {rows.length === 0 ? (
+          <tbody
+            data-testid={
+              loading && rows.length === 0 ? "activity-skeleton" : undefined
+            }
+          >
+            {loading && rows.length === 0 ? (
+              ACTIVITY_SKELETON_KEYS.map((key) => (
+                // biome-ignore lint/a11y/noAriaHiddenOnFocusable: skeleton row is non-interactive placeholder
+                <tr
+                  key={key}
+                  className="ft-overview-skeleton-item"
+                  aria-hidden="true"
+                >
+                  <td className="ft-overview-table-skeleton-cell">
+                    <div className="ft-overview-skeleton-line" data-size="sm" />
+                  </td>
+                  <td className="ft-overview-table-skeleton-cell">
+                    <div className="ft-overview-skeleton-line" data-size="lg" />
+                  </td>
+                  <td className="ft-overview-col-category ft-overview-table-skeleton-cell">
+                    <div className="ft-overview-skeleton-line" data-size="sm" />
+                  </td>
+                  <td className="ft-overview-col-tank ft-overview-table-skeleton-cell">
+                    <div className="ft-overview-skeleton-line" data-size="sm" />
+                  </td>
+                  <td className="ft-overview-table-skeleton-cell">
+                    <div className="ft-overview-skeleton-line" data-size="sm" />
+                  </td>
+                </tr>
+              ))
+            ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={5} className="ft-overview-table-empty">
                   {t(`cash.emptyByFilter.${filter}`)}

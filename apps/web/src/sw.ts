@@ -17,6 +17,20 @@ self.addEventListener("message", (event) => {
 });
 clientsClaim();
 
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      if (self.registration.navigationPreload) {
+        try {
+          await self.registration.navigationPreload.enable();
+        } catch {
+          // ignore browser/WebView navigationPreload quirks so activation succeeds
+        }
+      }
+    })(),
+  );
+});
+
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 

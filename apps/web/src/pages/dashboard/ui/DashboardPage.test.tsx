@@ -326,9 +326,9 @@ describe("DashboardPage", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows empty shared copy when there are no books", () => {
+  it("shows empty shared copy when there are no books", async () => {
     renderDashboard();
-    expect(screen.getByText("尚無進行中的共享")).toBeInTheDocument();
+    expect(await screen.findByText("尚無進行中的共享")).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "共享投資" }),
     ).not.toBeInTheDocument();

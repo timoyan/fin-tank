@@ -11,7 +11,10 @@ export type SharedCompactCardProps = {
   activeLedgers: readonly DashboardActiveLedgerRow[];
   activeSharedBooks: readonly DashboardSharedBookRow[];
   sharedLoadError: string | null;
+  loading?: boolean;
 };
+
+const SHARED_SKELETON_KEYS = ["sk-1", "sk-2"] as const;
 
 /**
  * Compact Shared card with explicit "Excluded from tanks" ("不進水箱") badge.
@@ -21,12 +24,17 @@ export function SharedCompactCard({
   activeLedgers,
   activeSharedBooks,
   sharedLoadError,
+  loading = false,
 }: SharedCompactCardProps) {
   const { t } = useTranslation("dashboard");
   const hasShared = activeLedgers.length > 0 || activeSharedBooks.length > 0;
 
   return (
-    <aside className="ft-overview-shared" aria-label={t("shared.title")}>
+    <aside
+      className="ft-overview-shared"
+      aria-busy={loading || undefined}
+      aria-label={t("shared.title")}
+    >
       <div className="ft-overview-section-head">
         <h2 className="ft-overview-panel-title">{t("shared.title")}</h2>
         <span className="ft-overview-excluded-badge">
@@ -44,7 +52,23 @@ export function SharedCompactCard({
         </p>
       ) : null}
 
-      {hasShared ? (
+      {loading && !hasShared ? (
+        <div
+          className="ft-overview-shared-skeleton"
+          data-testid="shared-skeleton"
+          aria-hidden="true"
+        >
+          {SHARED_SKELETON_KEYS.map((key) => (
+            <div
+              key={key}
+              className="ft-overview-skeleton-item ft-overview-shared-skeleton-row"
+            >
+              <div className="ft-overview-skeleton-line" data-size="sm" />
+              <div className="ft-overview-skeleton-line" data-size="xs" />
+            </div>
+          ))}
+        </div>
+      ) : hasShared ? (
         <div className="ft-overview-shared-body">
           {activeLedgers.length > 0 ? (
             <div className="ft-overview-shared-block">
