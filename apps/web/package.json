@@ -36,21 +36,21 @@
     "test:coverage": "vitest run --coverage --passWithNoTests",
     "test:workers": "vitest run functions/**/*.api.test.ts",
     "test:e2e": "playwright test",
-    "fallow:boundaries": "fallow architecture --only-rules boundaries --fail-on-issues --production",
-    "fallow:list-boundaries": "fallow list --boundaries"
+    "fallow:boundaries": "fallow architecture --only-rules boundaries --fail-on-findings --production",
+    "fallow:list-boundaries": "fallow project boundaries"
   },
   "dependencies": {
     "@ark-ui/react": "^5.40.3",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@simplewebauthn/browser": "^14.2.0",
     "@simplewebauthn/server": "^14.2.1",
-    "@tanstack/query-sync-storage-persister": "^5.108.8",
-    "@tanstack/react-query": "^5.108.8",
-    "@tanstack/react-query-persist-client": "^5.108.8",
+    "@tanstack/query-sync-storage-persister": "^5.109.0",
+    "@tanstack/react-query": "^5.109.0",
+    "@tanstack/react-query-persist-client": "^5.109.0",
     "currency.js": "^2.0.4",
     "i18next": "^27.2.17",
     "ky": "^2.3.0",
-    "lucide-react": "^1.94.0",
+    "lucide-react": "^1.96.0",
     "nuqs": "^2.10.3",
     "openid-client": "^6.9.1",
     "react": "^19.3.1",
@@ -62,11 +62,11 @@
     "valibot": "^1.6.0",
     "web-vitals": "^6.2.3",
     "zod": "^4.6.7",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261217.1",
-    "@pandacss/dev": "^2.7.0",
+    "@cloudflare/workers-types": "^5.20261225.1",
+    "@pandacss/dev": "^2.8.0",
     "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
@@ -75,14 +75,14 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "fallow": "^3.59.0",
+    "fallow": "^4.1.0",
     "jsdom": "^31.3.0",
     "typescript": "~7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   }
 }
