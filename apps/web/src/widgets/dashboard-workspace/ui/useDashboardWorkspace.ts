@@ -200,10 +200,9 @@ export function useDashboardWorkspace() {
     slice.storeCategories,
     readsReady,
   );
-  const { value: mergedFundingLocations } = useMergedFundingLocations(
-    slice.fundingLocations,
-    readsReady,
-  );
+  const { value: mergedFundingLocations, loading: fundingLoading } =
+    useMergedFundingLocations(slice.fundingLocations, readsReady);
+  const tanksLoading = !readsReady || fundingLoading;
   const { value: banks } = useMergedBanks(slice.banks, readsReady);
   const { value: mergedTankTypes } = useMergedTankTypes(
     slice.tankTypes,
@@ -409,6 +408,8 @@ export function useDashboardWorkspace() {
   }, [categories]);
 
   return {
+    readsReady,
+    tanksLoading,
     netWorth,
     netWorthParts,
     personalNetWorth,

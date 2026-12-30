@@ -30,8 +30,8 @@
 - **Request JSON**：`{ text?: string, image?: { dataUrl: string } | null, prior?: Turn[] }`。
   - `text` 與 `image` 皆空 → `400 { "error": "請輸入內容或附上圖片" }`。
   - 圖片格式／MIME／base64／大小（> 1.5 MB）不合規 → `400` 繁體中文錯誤，不呼叫 AI。
-- **Model Payload**：有圖時以 `[{ type: "text", text: text || DEFAULT_IMAGE_PROMPT }, { type: "image_url", image_url: { url } }]` 傳給 `@cf/google/gemma-4-26b-a4b-it`；無圖時維持字串 `content`。
-- **Intent, Follow-up & Fast Path**：`queryOnly = text ? chatLooksLikeQuery(text) : parsedImage.image !== null`、`writeLike = text ? chatLooksLikeWrite(text) || followupImageWrite : false`。無工具呼叫且非寫入意圖時直接以單次 SSE 回傳第一輪回覆；當上一回合為無工具 `context`（含空 `[]`）的圖片分析時，`chatPrior` 保留助理回覆為 `圖片摘要：...`（最多 1200 字元），使用者於下一回合回覆「要／好／可以／建立草稿」等確認詞即觸發 `propose_finance_event` 產出 `ChatDraftCard`。
+- **Model Payload**：有圖時以 `[{ type: "text", text: text || defaultImagePromptForLocale(locale) }, { type: "image_url", image_url: { url } }]` 傳給 `@cf/google/gemma-4-26b-a4b-it`；無圖時維持字串 `content`。多輪推論時，僅於本輪已有助手非空文字回覆（Round 2）或已產生草稿／非空助手文字（最終串流）時剝離重複傳送的 Base64 `image_url`，避免空內容工具呼叫遺失圖片資訊同時降低 Neurons 消耗。
+- **Intent, Follow-up & Fast Path**：`queryOnly = text ? chatLooksLikeQuery(text) : parsedImage.image !== null`、`writeLike = text ? chatLooksLikeWrite(text) || followupImageWrite : false`。無工具呼叫且非寫入意圖時直接以單次 SSE 回傳第一輪回覆；當上一回合為無工具 `context`（含空 `[]`）的圖片分析時，`chatPrior` 依語系保留助理回覆為 `圖片摘要：` / `Image summary:` / `画像要約：` / `이미지 요약:`（最多 1200 字元），使用者於下一回合以 4 語系確認詞回覆即觸發 `propose_finance_event` 產出 `ChatDraftCard`。
 
 ## 4. Architecture & Key Files
 

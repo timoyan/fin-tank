@@ -6,7 +6,9 @@ import {
   CHAT_IMAGE_MAX_BYTES,
   chatLooksLikeImageFollowupConfirm,
   DEFAULT_IMAGE_PROMPT,
+  defaultImagePromptForLocale,
   parseChatImage,
+  stripImageDataUrlsForFollowup,
 } from "./chatImage";
 
 const ONE_PIXEL_PNG =
@@ -147,6 +149,36 @@ describe("chatImage", () => {
       { type: "text", text: DEFAULT_IMAGE_PROMPT },
       { type: "image_url", image_url: { url: img.dataUrl } },
     ]);
+    expect(buildChatUserContent("   ", img, "en")).toEqual([
+      { type: "text", text: defaultImagePromptForLocale("en") },
+      { type: "image_url", image_url: { url: img.dataUrl } },
+    ]);
+    expect(defaultImagePromptForLocale("ja")).toContain("要約");
+    expect(defaultImagePromptForLocale("ko")).toContain("요약");
+  });
+
+  it("strips image_url data URLs from follow-up messages without mutating originals", () => {
+    const dataUrl = `data:image/png;base64,${ONE_PIXEL_PNG}`;
+    const original: Record<string, unknown>[] = [
+      { role: "system", content: "sys" },
+      {
+        role: "user",
+        content: [
+          { type: "text", text: "Receipt" },
+          { type: "image_url", image_url: { url: dataUrl } },
+        ],
+      },
+    ];
+    const stripped = stripImageDataUrlsForFollowup(original);
+    expect(JSON.stringify(stripped)).not.toContain("data:image/");
+    expect(stripped[1]).toEqual({
+      role: "user",
+      content: [
+        { type: "text", text: "Receipt" },
+        { type: "text", text: "[image already processed in round 1]" },
+      ],
+    });
+    expect(JSON.stringify(original)).toContain(dataUrl);
   });
 
   it("matches short affirmative follow-ups after image summaries and rejects negatives/questions", () => {
@@ -169,6 +201,22 @@ describe("chatImage", () => {
       "記一下",
       "記這筆",
       "  好的。  ",
+      "sure",
+      "go ahead",
+      "please",
+      "record it",
+      "create draft",
+      "log it",
+      "save it",
+      "はい",
+      "お願いします",
+      "記録して",
+      "下書き作成",
+      "네",
+      "좋아요",
+      "기록해줘",
+      "초안 만들어줘",
+      "오케이",
     ];
     for (const msg of positives) {
       expect(chatLooksLikeImageFollowupConfirm(msg), msg).toBe(true);

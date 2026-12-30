@@ -231,7 +231,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 | `get_year_cashflow` | 該年每個月的那些合計，或 `from`／`to` 一段月份 | `year`／`from`／`to` |
 | `get_invest_year` | 該年個人標的的買入、賣出、淨投入 | `year` |
 | `list_spend_calendar` | 該月流水**摘要**（科目合計＋金額最大 12 筆；可編輯個人現金列帶 `id`） | `month` |
-| `get_balances` | 台幣淨資產（`net_worth_twd`）與各資產水箱（不含信用卡）原幣餘額（不同幣別不可相加） | 無 |
+| `get_balances` | 台幣淨資產（`net_worth_twd`，含資產水箱＋個人投資持倉＋共享投資簿個人份額 `shared_books_twd`）與各資產水箱（不含信用卡）原幣餘額（不同幣別不可相加） | 無 |
 | `find_personal_transaction` | 用日期、金額、科目或水箱對個人現金流水（最多 5 筆，皆帶可編輯 `id`） | `date`／`amount`／`category`／`tank` |
 | `get_ledger_settlement` | 傳選中的帳名。正好一本時回該本支出／收入／淨額（收入−支出）與各人結算。對不上時列出看得到的帳的名稱與起始日；多本對上時只列那幾本。都不要補金額。讀取失敗時同一列帶 `error` | `name` |
 | `get_ledger_expenses` | 傳選中的帳名。正好一本時回該本明細（日期、類型、金額、說明、付款人顯示名，最近 20 筆；有下一頁時 `more: true`）。空白／零本／多本只有 `name` 與 `start_date`，不讀明細 | `name` |

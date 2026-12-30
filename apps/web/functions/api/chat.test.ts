@@ -934,10 +934,13 @@ describe("POST /api/chat image analysis (157-chat-image-analysis)", () => {
       choices: [{ message: { content: "這是 250 元的咖啡收據" } }],
     });
 
-    const res = await post({
-      text: "",
-      image: { dataUrl: validDataUrl },
-    });
+    const res = await post(
+      {
+        text: "",
+        image: { dataUrl: validDataUrl },
+      },
+      { "Accept-Language": "zh-TW" },
+    );
     expect(res.status).toBe(200);
     const text = await res.text();
     expect(text).toContain("這是 250 元的咖啡收據");
@@ -1352,5 +1355,200 @@ describe("POST /api/chat image analysis (157-chat-image-analysis)", () => {
     expect(koFinalMsgs[koFinalMsgs.length - 1]?.content).toContain(
       "이번 턴에는 확인 대기 초안이 생성되지 않았습니다",
     );
+  });
+
+  it("strips Base64 image_url from Round 2 and final stream calls when Round 1 processed the image", async () => {
+    const imgUrl =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    run.mockReset();
+    run.mockResolvedValueOnce({
+      choices: [
+        {
+          message: {
+            content: "I see a Starbucks receipt for 150.",
+            tool_calls: [
+              {
+                id: "c1",
+                type: "function",
+                function: { name: "list_chat_catalog", arguments: "{}" },
+              },
+            ],
+          },
+        },
+      ],
+    });
+    run.mockResolvedValueOnce({
+      choices: [{ message: { content: "No draft needed." } }],
+    });
+    run.mockResolvedValueOnce(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            new TextEncoder().encode(
+              'data: {"choices":[{"delta":{"content":"done"}}]}\n\ndata: [DONE]\n\n',
+            ),
+          );
+          controller.close();
+        },
+      }),
+    );
+
+    const res = await post(
+      {
+        text: "Record this lunch 150",
+        image: { dataUrl: imgUrl },
+      },
+      { "Accept-Language": "en" },
+    );
+    expect(res.status).toBe(200);
+    await res.text();
+    expect(run).toHaveBeenCalledTimes(3);
+    expect(JSON.stringify(run.mock.calls[0][1])).toContain(imgUrl);
+    expect(JSON.stringify(run.mock.calls[1][1])).not.toContain("data:image/");
+    expect(JSON.stringify(run.mock.calls[2][1])).not.toContain("data:image/");
+  });
+
+  it("keeps image for Round 2 when Round 1 returned no tool calls and empty text, then strips for final stream", async () => {
+    const imgUrl =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    run.mockReset();
+    run.mockResolvedValueOnce({
+      choices: [{ message: { content: "" } }],
+    });
+    run.mockResolvedValueOnce({
+      choices: [{ message: { content: "Still checking." } }],
+    });
+    run.mockResolvedValueOnce(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            new TextEncoder().encode(
+              'data: {"choices":[{"delta":{"content":"done"}}]}\n\ndata: [DONE]\n\n',
+            ),
+          );
+          controller.close();
+        },
+      }),
+    );
+
+    const res = await post(
+      {
+        text: "Record this lunch 150",
+        image: { dataUrl: imgUrl },
+      },
+      { "Accept-Language": "en" },
+    );
+    expect(res.status).toBe(200);
+    await res.text();
+    expect(run).toHaveBeenCalledTimes(3);
+    expect(JSON.stringify(run.mock.calls[0][1])).toContain(imgUrl);
+    expect(JSON.stringify(run.mock.calls[1][1])).toContain(imgUrl);
+    expect(JSON.stringify(run.mock.calls[2][1])).not.toContain("data:image/");
+  });
+
+  it("keeps image_url for Round 2 when Round 1 returned empty content with a tool call, then strips after Round 2 text", async () => {
+    const imgUrl =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    run.mockReset();
+    run.mockResolvedValueOnce({
+      choices: [
+        {
+          message: {
+            content: "",
+            tool_calls: [
+              {
+                id: "c1",
+                type: "function",
+                function: { name: "list_chat_catalog", arguments: "{}" },
+              },
+            ],
+          },
+        },
+      ],
+    });
+    run.mockResolvedValueOnce({
+      choices: [{ message: { content: "Receipt shows lunch 150 TWD." } }],
+    });
+    run.mockResolvedValueOnce(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            new TextEncoder().encode(
+              'data: {"choices":[{"delta":{"content":"done"}}]}\n\ndata: [DONE]\n\n',
+            ),
+          );
+          controller.close();
+        },
+      }),
+    );
+
+    const res = await post(
+      {
+        text: "Record this lunch 150",
+        image: { dataUrl: imgUrl },
+      },
+      { "Accept-Language": "en" },
+    );
+    expect(res.status).toBe(200);
+    await res.text();
+    expect(run).toHaveBeenCalledTimes(3);
+    expect(JSON.stringify(run.mock.calls[0][1])).toContain(imgUrl);
+    expect(JSON.stringify(run.mock.calls[1][1])).toContain(imgUrl);
+    expect(JSON.stringify(run.mock.calls[2][1])).not.toContain("data:image/");
+  });
+
+  it("preserves image_url for final stream on multi-turn chat when prior has assistant text but current-turn Round 1/2 returned empty content", async () => {
+    const imgUrl =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    run.mockReset();
+    run.mockResolvedValueOnce({
+      choices: [
+        {
+          message: {
+            content: "",
+            tool_calls: [
+              {
+                id: "c1",
+                type: "function",
+                function: { name: "list_chat_catalog", arguments: "{}" },
+              },
+            ],
+          },
+        },
+      ],
+    });
+    run.mockResolvedValueOnce({
+      choices: [{ message: { content: "" } }],
+    });
+    run.mockResolvedValueOnce(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            new TextEncoder().encode(
+              'data: {"choices":[{"delta":{"content":"done"}}]}\n\ndata: [DONE]\n\n',
+            ),
+          );
+          controller.close();
+        },
+      }),
+    );
+
+    const res = await post(
+      {
+        text: "Record this lunch 150",
+        image: { dataUrl: imgUrl },
+        prior: [
+          { role: "user", text: "Hi" },
+          { role: "assistant", text: "Hello! How can I help?" },
+        ],
+      },
+      { "Accept-Language": "en" },
+    );
+    expect(res.status).toBe(200);
+    await res.text();
+    expect(run).toHaveBeenCalledTimes(3);
+    expect(JSON.stringify(run.mock.calls[0][1])).toContain(imgUrl);
+    expect(JSON.stringify(run.mock.calls[1][1])).toContain(imgUrl);
+    expect(JSON.stringify(run.mock.calls[2][1])).toContain(imgUrl);
   });
 });

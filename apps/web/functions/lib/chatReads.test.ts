@@ -29,6 +29,7 @@ const mocks = vi.hoisted(() => ({
   readLoans: vi.fn(),
   readRetirementSummary: vi.fn(),
   readNetWorthHistory: vi.fn(),
+  sharedEquityForUser: vi.fn(),
 }));
 
 vi.mock("./mcp/projections", async (importOriginal) => ({
@@ -61,6 +62,10 @@ vi.mock("./chatReadDomains", async (importOriginal) => ({
   readLoans: mocks.readLoans,
   readRetirementSummary: mocks.readRetirementSummary,
   readNetWorthHistory: mocks.readNetWorthHistory,
+}));
+vi.mock("./sharedEquity", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./sharedEquity")>()),
+  sharedEquityForUser: mocks.sharedEquityForUser,
 }));
 
 const db = {} as D1Database;
@@ -278,6 +283,42 @@ describe("chatPrior", () => {
     });
     expect(withText[1].content).toBe("圖片摘要：星巴克 150 元");
     expect(priorEndedWithImageSummary(withText)).toBe(true);
+
+    const enPrior = chatPrior(
+      {
+        prior: [
+          { role: "user", text: "Check receipt", hasImage: true },
+          { role: "assistant", text: "image summary: Starbucks 150" },
+        ],
+      },
+      "en",
+    );
+    expect(enPrior[1].content).toBe("Image summary: Starbucks 150");
+    expect(priorEndedWithImageSummary(enPrior)).toBe(true);
+
+    const jaPrior = chatPrior(
+      {
+        prior: [
+          { role: "user", text: "レシート確認", hasImage: true },
+          { role: "assistant", text: "画像要約：スタバ 500円" },
+        ],
+      },
+      "ja",
+    );
+    expect(jaPrior[1].content).toBe("画像要約：スタバ 500円");
+    expect(priorEndedWithImageSummary(jaPrior)).toBe(true);
+
+    const koPrior = chatPrior(
+      {
+        prior: [
+          { role: "user", text: "영수증 확인", hasImage: true },
+          { role: "assistant", text: "이미지 요약: 스타벅스 5000원" },
+        ],
+      },
+      "ko",
+    );
+    expect(koPrior[1].content).toBe("이미지 요약: 스타벅스 5000원");
+    expect(priorEndedWithImageSummary(koPrior)).toBe(true);
 
     const placeholderOnly = chatPrior({
       prior: [
@@ -769,10 +810,11 @@ describe("runChatRead", () => {
 });
 
 describe("get_balances", () => {
-  it("computes net worth without the personal snapshot", async () => {
+  it("computes net worth without the personal snapshot and includes shared books equity", async () => {
     const rates = { USD: 0.03 };
     mocks.loadExchangeRates.mockResolvedValue(rates);
     mocks.personalPositionsMarketTwd.mockResolvedValue(345);
+    mocks.sharedEquityForUser.mockResolvedValue(1000);
     mocks.listFundingLocations.mockResolvedValue([
       {
         name: "現金",
@@ -807,8 +849,10 @@ describe("get_balances", () => {
       "u1",
       rates,
     );
+    expect(mocks.sharedEquityForUser).toHaveBeenCalledWith(db, "u1", rates);
     const d = JSON.parse(out);
-    expect(d.net_worth_twd).toBe(12345);
+    expect(d.shared_books_twd).toBe(1000);
+    expect(d.net_worth_twd).toBe(13345);
     expect(d.tanks).toEqual([
       { name: "現金", currency: "TWD", balance: 0 },
       { name: "美金", currency: "USD", balance: 10 },

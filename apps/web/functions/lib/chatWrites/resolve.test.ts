@@ -69,6 +69,28 @@ describe("chat draft matching and query split", () => {
     expect(chatLooksLikeQuery("買進成本怎麼算")).toBe(true);
     expect(chatLooksLikeQuery("賣出後稅怎麼處理")).toBe(true);
   });
+
+  it("handles multilingual write/query classification for en, ja, and ko", () => {
+    // English
+    expect(chatLooksLikeWrite("record lunch 150")).toBe(true);
+    expect(chatLooksLikeWrite("I spent 12 dollars on coffee")).toBe(true);
+    expect(chatLooksLikeWrite("show my spending record")).toBe(false);
+    expect(chatLooksLikeQuery("show my spending record")).toBe(true);
+    expect(chatLooksLikeWrite("find my coffee record 150")).toBe(false);
+    expect(chatLooksLikeWrite("how to record an expense")).toBe(false);
+    expect(chatLooksLikeQuery("how to record an expense")).toBe(true);
+    expect(chatLooksLikeQuery("what's my balance")).toBe(true);
+    expect(chatLooksLikeQuery("how much did I spend")).toBe(true);
+    expect(chatLooksLikeWrite("how much did I spend")).toBe(false);
+    // Japanese
+    expect(chatLooksLikeWrite("ランチ 800円 記録して")).toBe(true);
+    expect(chatLooksLikeWrite("どうやって記帳するの")).toBe(false);
+    expect(chatLooksLikeQuery("残高はいくら")).toBe(true);
+    // Korean
+    expect(chatLooksLikeWrite("점심 9000원 기록해")).toBe(true);
+    expect(chatLooksLikeWrite("어떻게 기록해")).toBe(false);
+    expect(chatLooksLikeQuery("잔액 얼마 남았어")).toBe(true);
+  });
 });
 
 describe("chat draft dates and tank names", () => {

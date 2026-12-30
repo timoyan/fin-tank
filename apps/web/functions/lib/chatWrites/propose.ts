@@ -192,10 +192,16 @@ function withKindDefaults(
 }
 
 const STRONG_WRITE_HINT =
-  /幫我記|記一筆|記帳|入帳|幫我繳|提前清償|買進|賣出|買了|賣了|增資|減資/;
-const WEAK_WRITE_HINT = /記錄|紀錄|轉|繳|配息|花了/;
+  /幫我記|記一筆|記帳|入帳|幫我繳|提前清償|買進|賣出|買了|賣了|增資|減資|(?:^|[,;.!?]\s*|\b(?:please|want\s+to|help\s+me)\s+)record\b|\b(?:add\s+expense|add\s+income|create\s+draft|log\s+(?:an?\s+|this\s+|the\s+|my\s+)?(?:expense|income|transaction|entry|spend|payment)|pay\s+off)\b|記録して|記帳|登録して|買った|売った|返済|기록해|적어줘|추가해|샀어|팔았어|상환/i;
+const WEAK_WRITE_HINT =
+  /記錄|紀錄|轉|繳|配息|花了|\b(?:log|bought|sold|paid|spent|transferred|dividend)\b|払った|使った|振替|配当|入金|出金|냈어|썼어|이체|배당|입금|출금/i;
 const DATE_TOKEN =
-  /\d+\s*(?:個月|月|號|日|年)|[一二三四五六七八九十]+(?:個月|月|號|日|年)/g;
+  /\b\d{4}[-/.]\d{1,2}(?:[-/.]\d{1,2})?\b|\b\d+\s*(?:months?|days?|years?)\b|\d+\s*(?:個月|月|號|日|年|か月|ヶ月|週間|개월|년|월|일)|[一二三四五六七八九十]+(?:個月|月|號|日|年)/gi;
+const ENGLISH_READ_VERB_RE = /^(?:show|find|list|view|check|get|search)\b/i;
+const QUESTION_GUARD_RE =
+  /怎麼|如何|\b(?:how\s+to|how\s+do\s+i|what\s+is|what's|how\s+much|how\s+is)\b|どうやって|方法|いくら|어떻게|얼마/i;
+const QUERY_HINT_RE =
+  /多少|比較兇|還剩|進度|餘額|如何|怎樣|怎麼|花多少|^(?:show|find|list|view|check|get|search)\b|\b(?:how\s+to|how\s+do\s+i|how\s+much|how\s+is|what\s+is|what's|balance|remaining|spent|total|summary)\b|いくら|残高|残り|合計|どうやって|どう|進捗|얼마|잔액|남은|합계|어떻게|어때|진행/i;
 
 function hasRecordAmount(text: string): boolean {
   const stripped = text.replace(DATE_TOKEN, " ");
@@ -211,8 +217,9 @@ function hasRecordAmount(text: string): boolean {
 
 export function chatLooksLikeWrite(text: string): boolean {
   const t = text.trim();
+  if (ENGLISH_READ_VERB_RE.test(t)) return false;
   // 沒有金額的教學或查詢句即使出現記帳／買進／賣出，也不當寫入。
-  if (/怎麼|如何/.test(t) && !hasRecordAmount(t)) return false;
+  if (QUESTION_GUARD_RE.test(t) && !hasRecordAmount(t)) return false;
   if (STRONG_WRITE_HINT.test(t)) return true;
   return WEAK_WRITE_HINT.test(t) && hasRecordAmount(t);
 }
@@ -220,7 +227,7 @@ export function chatLooksLikeWrite(text: string): boolean {
 export function chatLooksLikeQuery(text: string): boolean {
   const t = text.trim();
   if (chatLooksLikeWrite(t)) return false;
-  return /多少|比較兇|還剩|進度|餘額|如何|怎樣|怎麼|花多少/.test(t);
+  return QUERY_HINT_RE.test(t);
 }
 
 export function chatWriteTools() {

@@ -7,7 +7,10 @@ export type TankWaterLevelStripProps = {
   model: DashboardTankStripModel;
   expanded: boolean;
   onToggleExpand: () => void;
+  loading?: boolean;
 };
+
+const TANK_SKELETON_KEYS = ["sk-1", "sk-2", "sk-3", "sk-4"] as const;
 
 /**
  * Tank Water-Level strip:
@@ -19,6 +22,7 @@ export function TankWaterLevelStrip({
   model,
   expanded,
   onToggleExpand,
+  loading = false,
 }: TankWaterLevelStripProps) {
   const { t } = useTranslation("dashboard");
   const hasOverflow = model.hiddenCount > 0;
@@ -51,7 +55,25 @@ export function TankWaterLevelStrip({
         </div>
       </div>
 
-      {model.all.length === 0 ? (
+      {loading && model.all.length === 0 ? (
+        <div
+          className="ft-overview-tanks-grid"
+          aria-busy="true"
+          data-testid="tanks-skeleton"
+        >
+          {TANK_SKELETON_KEYS.map((key) => (
+            <div
+              key={key}
+              className="ft-overview-skeleton-card"
+              aria-hidden="true"
+            >
+              <div className="ft-overview-skeleton-line" data-size="sm" />
+              <div className="ft-overview-skeleton-line" data-size="lg" />
+              <div className="ft-overview-skeleton-bar" />
+            </div>
+          ))}
+        </div>
+      ) : model.all.length === 0 ? (
         <div className="ft-overview-tanks-empty">
           <span>{t("tanks.empty")}</span>
           <Link to="/personal" className="ft-overview-section-link">
