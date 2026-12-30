@@ -4,6 +4,7 @@
   "close": "Close",
   "back": "Back",
   "language": "Language",
+  "languageSystem": "System ({{locale}})",
   "dismissNotice": "Dismiss notification",
   "actions": {
     "cancel": "Cancel",

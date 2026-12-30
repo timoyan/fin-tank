@@ -1,4 +1,5 @@
 export type SupportedLocale = "en" | "zh-TW" | "ja" | "ko";
+export type LocalePreference = "system" | SupportedLocale;
 export type I18nNamespace =
   | "common"
   | "auth"
@@ -111,12 +112,41 @@ export function safeWriteStoredLocale(locale: SupportedLocale): void {
   }
 }
 
+export function safeClearStoredLocale(): void {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    window.localStorage.removeItem(LOCALE_STORAGE_KEY);
+  } catch {
+    // Ignore storage quota / privacy-mode errors
+  }
+}
+
+export function getLocalePreference(): LocalePreference {
+  const stored = normalizeLocale(safeReadStoredLocale());
+  return stored ?? "system";
+}
+
 function readNavigatorLanguages(): readonly string[] {
   if (typeof navigator === "undefined") return [];
   if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
     return navigator.languages;
   }
   return navigator.language ? [navigator.language] : [];
+}
+
+/**
+ * Detect the browser's preferred supported locale from `navigator.languages` /
+ * `navigator.language`, falling back to `DEFAULT_LOCALE`.
+ */
+export function detectBrowserLocale(
+  navigatorLanguages?: readonly string[],
+): SupportedLocale {
+  const navTags = navigatorLanguages ?? readNavigatorLanguages();
+  for (const tag of navTags) {
+    const normalized = normalizeLocale(tag);
+    if (normalized) return normalized;
+  }
+  return DEFAULT_LOCALE;
 }
 
 /**
@@ -134,11 +164,5 @@ export function detectInitialLocale(opts?: {
   const fromStorage = normalizeLocale(storedRaw);
   if (fromStorage) return fromStorage;
 
-  const navTags = opts?.navigatorLanguages ?? readNavigatorLanguages();
-  for (const tag of navTags) {
-    const normalized = normalizeLocale(tag);
-    if (normalized) return normalized;
-  }
-
-  return DEFAULT_LOCALE;
+  return detectBrowserLocale(opts?.navigatorLanguages);
 }

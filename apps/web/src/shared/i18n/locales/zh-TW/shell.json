@@ -19,7 +19,7 @@
     "quickSearch": "快速搜尋",
     "quickSearchWithShortcut": "快速搜尋 ({{shortcut}})",
     "shareChildTitle": "共享 · {{label}}",
-    "switchLanguage": "切換語言（{{next}}）",
+    "language": "語言",
     "logout": "登出"
   },
   "pwa": {

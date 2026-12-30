@@ -13,6 +13,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 語系切換器升級為下拉選單並支援系統預設：桌機側欄由單擊輪換改為 `LanguageSwitcher`（`variant="rail"`，展開與收合皆支援 portal 下拉選單），所有語系切換入口新增「系統預設（跟隨瀏覽器語系）」為預設選項並即時監聽 `window` `languagechange` 事件，選擇系統預設時清除 `ft-locale` 偏好設定，並同步重新擷取全部 6 張中英文 README 示範截圖（[#13](https://github.com/timoyan/fin-tank/pull/13)）。
+
 ### Added
 
 - 多國語言擴充：新增日文（`ja`）與韓文（`ko`）完整支援（Spec `169`），補齊全站 16 組按需載入語言包（32 份新 JSON 檔、4 語系共 64 個獨立 Vite chunk）、`LanguageSwitcher` 四語原生選項（`English` / `繁體中文` / `日本語` / `한국어`）、4 語系圖表萬／億（`万`/`億`、`만`/`억`）刻度與日期／排序格式化，以及後端 `Accept-Language`、4 封帳號交易信範本與 AI 聊聊日／韓 System Prompt 與工具提示（[#12](https://github.com/timoyan/fin-tank/pull/12)）。

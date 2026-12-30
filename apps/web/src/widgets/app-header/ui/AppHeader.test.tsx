@@ -9,7 +9,7 @@ import { NuqsAdapter } from "nuqs/adapters/react-router/v7";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setLocale } from "@/shared/i18n";
+import { LOCALE_STORAGE_KEY, setLocale } from "@/shared/i18n";
 import { setNeedRefresh, setUpdateSwFn } from "@/shared/lib/pwa/pwaUpdate";
 import { DEFAULT_STATE } from "@/shared/model/finance/persistMerge";
 import { useFinanceStore } from "@/shared/model/finance/store";
@@ -228,6 +228,7 @@ describe("AppHeader collapsible rail", () => {
 
   afterEach(() => {
     cleanup();
+    window.localStorage.removeItem(LOCALE_STORAGE_KEY);
     Object.defineProperty(window, "matchMedia", {
       configurable: true,
       writable: true,
@@ -415,7 +416,7 @@ describe("AppHeader collapsible rail", () => {
     expect(screen.getByRole("button", { name: "Sign out" })).toBeDefined();
   });
 
-  it("toggles locale via rail-language-toggle in the desktop footer", async () => {
+  it("switches locale via rail-language-switcher dropdown in the desktop footer", async () => {
     mockSyncStatus = "synced";
     mockMatchMedia(false);
     await setLocale("zh-TW");
@@ -429,32 +430,63 @@ describe("AppHeader collapsible rail", () => {
       </MemoryRouter>,
     );
 
-    const toggle = screen.getByTestId("rail-language-toggle");
-    expect(toggle).toHaveTextContent("繁體中文");
+    const switcher = screen.getByTestId("rail-language-switcher");
+    expect(switcher).toHaveTextContent("繁體中文");
     expect(screen.getByRole("link", { name: "總覽" })).toBeDefined();
 
-    await user.click(toggle);
+    await user.click(switcher);
+    await user.click(screen.getByRole("option", { name: "日本語" }));
 
     expect(
       await screen.findByRole("link", { name: "ダッシュボード" }),
     ).toBeDefined();
-    expect(toggle).toHaveTextContent("日本語");
+    expect(switcher).toHaveTextContent("日本語");
 
-    await user.click(toggle);
+    await user.click(switcher);
+    await user.click(screen.getByRole("option", { name: "한국어" }));
 
     expect(await screen.findByRole("link", { name: "대시보드" })).toBeDefined();
-    expect(toggle).toHaveTextContent("한국어");
+    expect(switcher).toHaveTextContent("한국어");
 
-    await user.click(toggle);
+    await user.click(switcher);
+    await user.click(screen.getByRole("option", { name: "English" }));
 
     expect(
       await screen.findByRole("link", { name: "Dashboard" }),
     ).toBeDefined();
-    expect(toggle).toHaveTextContent("English");
+    expect(switcher).toHaveTextContent("English");
 
-    await user.click(toggle);
+    await user.click(switcher);
+    await user.click(screen.getByRole("option", { name: "繁體中文" }));
 
     expect(await screen.findByRole("link", { name: "總覽" })).toBeDefined();
-    expect(toggle).toHaveTextContent("繁體中文");
+    expect(switcher).toHaveTextContent("繁體中文");
+  });
+
+  it("opens rail-language-switcher dropdown when collapsed", async () => {
+    mockSyncStatus = "synced";
+    mockMatchMedia(true);
+    await setLocale("zh-TW");
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <NuqsAdapter>
+          <AppHeader onOpenCommandPalette={vi.fn()} />
+        </NuqsAdapter>
+      </MemoryRouter>,
+    );
+
+    const switcher = screen.getByTestId("rail-language-switcher");
+    expect(switcher).toHaveAttribute("aria-label", "語言");
+    expect(switcher).toHaveAttribute("title", "語言");
+
+    await user.click(switcher);
+    await user.click(screen.getByRole("option", { name: "English" }));
+
+    expect(
+      await screen.findByRole("link", { name: "Dashboard" }),
+    ).toBeDefined();
+    expect(switcher).toHaveAttribute("aria-label", "Language");
   });
 });

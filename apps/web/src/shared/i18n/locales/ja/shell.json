@@ -19,7 +19,7 @@
     "quickSearch": "クイック検索",
     "quickSearchWithShortcut": "クイック検索（{{shortcut}}）",
     "shareChildTitle": "共有 · {{label}}",
-    "switchLanguage": "言語を切り替え（{{next}}）",
+    "language": "言語",
     "logout": "ログアウト"
   },
   "pwa": {

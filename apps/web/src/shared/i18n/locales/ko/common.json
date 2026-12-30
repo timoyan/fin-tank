@@ -4,6 +4,7 @@
   "close": "닫기",
   "back": "뒤로",
   "language": "언어",
+  "languageSystem": "시스템 설정 ({{locale}})",
   "dismissNotice": "알림 닫기",
   "actions": {
     "cancel": "취소",

@@ -3,11 +3,15 @@ import { initReactI18next } from "react-i18next";
 import {
   DEFAULT_LOCALE,
   DEFAULT_NAMESPACE,
+  detectBrowserLocale,
   detectInitialLocale,
+  getLocalePreference,
   I18N_NAMESPACES,
   type I18nNamespace,
+  type LocalePreference,
   normalizeLocale,
   type SupportedLocale,
+  safeClearStoredLocale,
   safeWriteStoredLocale,
 } from "./config";
 
@@ -150,12 +154,31 @@ export function getActiveLocale(): SupportedLocale {
 }
 
 let initPromise: Promise<SupportedLocale> | null = null;
+let browserLanguageListenerAttached = false;
+
+function attachBrowserLanguageListener(): void {
+  if (
+    browserLanguageListenerAttached ||
+    typeof window === "undefined" ||
+    typeof window.addEventListener !== "function"
+  ) {
+    return;
+  }
+  browserLanguageListenerAttached = true;
+  window.addEventListener("languagechange", () => {
+    if (getLocalePreference() === "system") {
+      void setLocale("system");
+    }
+  });
+}
 
 /**
  * Initialize the i18next instance once, detect the initial locale, load the
  * `common` namespace for the active locale, and sync `document.documentElement.lang`.
  */
 export function initI18n(): Promise<SupportedLocale> {
+  attachBrowserLanguageListener();
+
   if (i18n.isInitialized) {
     const active = getActiveLocale();
     syncDocumentLang(active);
@@ -197,17 +220,18 @@ export function initI18n(): Promise<SupportedLocale> {
 }
 
 /**
- * Switch the active UI locale.
- * Preloads all currently loaded namespaces for `next` before changing language.
+ * Switch the active UI locale or revert to following the browser system locale (`"system"`).
+ * Preloads all currently loaded namespaces for the target locale before changing language.
  * If any chunk load fails, the current language is preserved and `false` is returned.
  */
-export async function setLocale(next: SupportedLocale): Promise<boolean> {
+export async function setLocale(next: LocalePreference): Promise<boolean> {
   if (!i18n.isInitialized) {
     await initI18n();
   }
 
-  const normalized = normalizeLocale(next);
-  if (!normalized) return false;
+  const isSystem = next === "system";
+  const target = isSystem ? detectBrowserLocale() : normalizeLocale(next);
+  if (!target) return false;
 
   const loadedNamespaces = new Set<I18nNamespace>([DEFAULT_NAMESPACE]);
   const optionsNs = i18n.options.ns;
@@ -226,18 +250,22 @@ export async function setLocale(next: SupportedLocale): Promise<boolean> {
 
   try {
     const missingNamespaces = Array.from(loadedNamespaces).filter(
-      (ns) => !i18n.hasResourceBundle(normalized, ns),
+      (ns) => !i18n.hasResourceBundle(target, ns),
     );
     await Promise.all(
       missingNamespaces.map(async (ns) => {
-        const bundle = await loadCatalog(normalized, ns);
-        i18n.addResourceBundle(normalized, ns, bundle, true, true);
+        const bundle = await loadCatalog(target, ns);
+        i18n.addResourceBundle(target, ns, bundle, true, true);
       }),
     );
 
-    await i18n.changeLanguage(normalized);
-    safeWriteStoredLocale(normalized);
-    syncDocumentLang(normalized);
+    if (isSystem) {
+      safeClearStoredLocale();
+    } else {
+      safeWriteStoredLocale(target);
+    }
+    await i18n.changeLanguage(target);
+    syncDocumentLang(target);
     return true;
   } catch {
     return false;

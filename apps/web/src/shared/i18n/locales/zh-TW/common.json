@@ -4,6 +4,7 @@
   "close": "關閉",
   "back": "返回",
   "language": "語言",
+  "languageSystem": "系統預設（{{locale}}）",
   "dismissNotice": "關閉通知",
   "actions": {
     "cancel": "取消",

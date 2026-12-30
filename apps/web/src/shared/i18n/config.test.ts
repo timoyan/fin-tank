@@ -1,5 +1,13 @@
-import { describe, expect, it } from "vitest";
-import { DEFAULT_LOCALE, detectInitialLocale, normalizeLocale } from "./config";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  DEFAULT_LOCALE,
+  detectBrowserLocale,
+  detectInitialLocale,
+  getLocalePreference,
+  LOCALE_STORAGE_KEY,
+  normalizeLocale,
+  safeClearStoredLocale,
+} from "./config";
 
 describe("normalizeLocale", () => {
   it("normalizes Traditional Chinese variants to zh-TW", () => {
@@ -38,6 +46,19 @@ describe("normalizeLocale", () => {
     expect(normalizeLocale("   ")).toBeNull();
     expect(normalizeLocale(null)).toBeNull();
     expect(normalizeLocale(undefined)).toBeNull();
+  });
+});
+
+describe("detectBrowserLocale", () => {
+  it("returns first supported normalized tag", () => {
+    expect(detectBrowserLocale(["fr-FR", "ja-JP", "zh-TW"])).toBe("ja");
+    expect(detectBrowserLocale(["zh-HK", "en-US"])).toBe("zh-TW");
+    expect(detectBrowserLocale(["ko-KR"])).toBe("ko");
+  });
+
+  it("falls back to DEFAULT_LOCALE when no supported tag matches", () => {
+    expect(detectBrowserLocale(["fr-FR", "de-DE"])).toBe(DEFAULT_LOCALE);
+    expect(detectBrowserLocale([])).toBe(DEFAULT_LOCALE);
   });
 });
 
@@ -103,5 +124,32 @@ describe("detectInitialLocale", () => {
         navigatorLanguages: [],
       }),
     ).toBe("en");
+  });
+});
+
+describe("getLocalePreference and safeClearStoredLocale", () => {
+  afterEach(() => {
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.removeItem(LOCALE_STORAGE_KEY);
+    }
+  });
+
+  it("returns 'system' when nothing or invalid value is stored", () => {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    window.localStorage.removeItem(LOCALE_STORAGE_KEY);
+    expect(getLocalePreference()).toBe("system");
+
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, "invalid-tag");
+    expect(getLocalePreference()).toBe("system");
+  });
+
+  it("returns normalized explicit locale and clears cleanly", () => {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, "ja-JP");
+    expect(getLocalePreference()).toBe("ja");
+
+    safeClearStoredLocale();
+    expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBeNull();
+    expect(getLocalePreference()).toBe("system");
   });
 });
