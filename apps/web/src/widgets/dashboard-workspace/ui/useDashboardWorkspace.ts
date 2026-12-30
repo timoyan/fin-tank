@@ -216,10 +216,16 @@ export function useDashboardWorkspace() {
   // 活躍共享 strip: books from shared GET; capital events for the strip's
   // top books from per-book capital-events GET (P4 no longer fills the store).
   const sharedReadsEnabled = useSharedReadsEnabled(user != null);
-  const { value: sharedLedgers, error: sharedLedgersError } =
-    useMergedSharedLedgers(slice.ledgers, sharedReadsEnabled);
-  const { value: sharedPortfolioBooks, error: sharedBooksError } =
-    useMergedSharedPortfolioBooks(slice.portfolioBooks, sharedReadsEnabled);
+  const {
+    value: sharedLedgers,
+    loading: sharedLedgersLoading,
+    error: sharedLedgersError,
+  } = useMergedSharedLedgers(slice.ledgers, sharedReadsEnabled);
+  const {
+    value: sharedPortfolioBooks,
+    loading: sharedBooksLoading,
+    error: sharedBooksError,
+  } = useMergedSharedPortfolioBooks(slice.portfolioBooks, sharedReadsEnabled);
   const sharedLoadError = sharedLedgersError ?? sharedBooksError;
 
   const stripBookIds = useMemo(() => {
@@ -407,6 +413,12 @@ export function useDashboardWorkspace() {
     return map;
   }, [categories]);
 
+  const sharedLoading =
+    user != null &&
+    (sharedReadsEnabled
+      ? sharedLedgersLoading || sharedBooksLoading || stripMembersLoading
+      : syncStatus === "syncing");
+
   return {
     readsReady,
     tanksLoading,
@@ -434,6 +446,7 @@ export function useDashboardWorkspace() {
     categoryName,
     activeLedgers,
     activeSharedBooks,
+    sharedLoading,
     sharedLoadError: sharedStripError,
   };
 }

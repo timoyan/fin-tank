@@ -13,10 +13,43 @@ const mockMonthStats = vi.fn();
 const mockNetWorth = vi.fn();
 const mockRecent = vi.fn();
 const mockFundingLoading = vi.fn(() => false);
+const mockUseApp = vi.fn(() => ({
+  user: null as { id: string } | null,
+  syncStatus: "idle",
+}));
+const mockSharedReadsEnabled = vi.fn(() => false);
+const mockSharedLedgersLoading = vi.fn(() => false);
+const mockSharedBooksLoading = vi.fn(() => false);
 
 vi.mock("@/shared/model/appContext", () => ({
-  useApp: () => ({ user: null, syncStatus: "idle" }),
+  useApp: () => mockUseApp(),
 }));
+
+vi.mock("@/shared/lib/useSharedReadQuery", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/shared/lib/useSharedReadQuery")>();
+  return {
+    ...actual,
+    useSharedReadsEnabled: (hasUser: boolean) => {
+      const enabled = actual.useSharedReadsEnabled(hasUser);
+      return mockSharedReadsEnabled() ? hasUser : enabled;
+    },
+    useMergedSharedLedgers: (
+      fallback: Parameters<typeof actual.useMergedSharedLedgers>[0],
+      enabled: Parameters<typeof actual.useMergedSharedLedgers>[1],
+    ) => {
+      const res = actual.useMergedSharedLedgers(fallback, enabled);
+      return mockSharedLedgersLoading() ? { ...res, loading: true } : res;
+    },
+    useMergedSharedPortfolioBooks: (
+      fallback: Parameters<typeof actual.useMergedSharedPortfolioBooks>[0],
+      enabled: Parameters<typeof actual.useMergedSharedPortfolioBooks>[1],
+    ) => {
+      const res = actual.useMergedSharedPortfolioBooks(fallback, enabled);
+      return mockSharedBooksLoading() ? { ...res, loading: true } : res;
+    },
+  };
+});
 
 vi.mock("@/shared/lib/useYearStatsQuery", () => ({
   useYearStatsQuery: () => mockMonthStats(),
@@ -94,6 +127,10 @@ describe("DashboardWorkspace", () => {
       error: null,
     });
     mockFundingLoading.mockReturnValue(false);
+    mockUseApp.mockReturnValue({ user: null, syncStatus: "idle" });
+    mockSharedReadsEnabled.mockReturnValue(false);
+    mockSharedLedgersLoading.mockReturnValue(false);
+    mockSharedBooksLoading.mockReturnValue(false);
 
     useFinanceStore.getState().importState({
       ...DEFAULT_STATE,
@@ -120,6 +157,7 @@ describe("DashboardWorkspace", () => {
     });
     const { rerender } = renderWorkspace();
     expect(screen.getByTestId("tanks-skeleton")).toBeInTheDocument();
+    expect(screen.getByTestId("activity-skeleton")).toBeInTheDocument();
     expect(screen.getByTestId("breakdown-skeleton")).toBeInTheDocument();
     expect(screen.queryByText("No active tanks yet")).not.toBeInTheDocument();
 
@@ -144,8 +182,92 @@ describe("DashboardWorkspace", () => {
       </QueryClientProvider>,
     );
     expect(screen.queryByTestId("tanks-skeleton")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("activity-skeleton")).not.toBeInTheDocument();
     expect(screen.queryByTestId("breakdown-skeleton")).not.toBeInTheDocument();
     expect(screen.getByText("No active tanks yet")).toBeInTheDocument();
+  });
+
+  it("renders shared skeleton only when user is present and shared reads are loading or syncing", () => {
+    const { rerender } = renderWorkspace();
+    expect(screen.queryByTestId("shared-skeleton")).not.toBeInTheDocument();
+    expect(screen.getByText("No active shared items")).toBeInTheDocument();
+
+    // Cold boot: user present, sharedReadsEnabled false, syncStatus syncing -> skeleton
+    act(() => {
+      setPersonalReadsReady(false);
+    });
+    mockUseApp.mockReturnValue({ user: { id: "u1" }, syncStatus: "syncing" });
+    mockSharedReadsEnabled.mockReturnValue(false);
+    rerender(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <MemoryRouter>
+          <DashboardWorkspace onRecord={vi.fn()} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByTestId("shared-skeleton")).toBeInTheDocument();
+    expect(
+      screen.queryByText("No active shared items"),
+    ).not.toBeInTheDocument();
+
+    // Synced store-only render (sharedReadsEnabled false) -> empty copy immediately
+    mockUseApp.mockReturnValue({ user: { id: "u1" }, syncStatus: "synced" });
+    rerender(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <MemoryRouter>
+          <DashboardWorkspace onRecord={vi.fn()} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByTestId("shared-skeleton")).not.toBeInTheDocument();
+    expect(screen.getByText("No active shared items")).toBeInTheDocument();
+
+    // Active fetch: sharedReadsEnabled true and query loading -> skeleton
+    act(() => {
+      setPersonalReadsReady(true);
+    });
+    mockUseApp.mockReturnValue({ user: { id: "u1" }, syncStatus: "idle" });
+    mockSharedReadsEnabled.mockReturnValue(true);
+    mockSharedLedgersLoading.mockReturnValue(true);
+    rerender(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <MemoryRouter>
+          <DashboardWorkspace onRecord={vi.fn()} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByTestId("shared-skeleton")).toBeInTheDocument();
+    expect(
+      screen.queryByText("No active shared items"),
+    ).not.toBeInTheDocument();
+
+    mockSharedLedgersLoading.mockReturnValue(false);
+    mockSharedBooksLoading.mockReturnValue(false);
+    rerender(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <MemoryRouter>
+          <DashboardWorkspace onRecord={vi.fn()} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByTestId("shared-skeleton")).not.toBeInTheDocument();
+    expect(screen.getByText("No active shared items")).toBeInTheDocument();
   });
 
   it("keeps tanks skeleton visible while readsReady is true and funding query is still loading", () => {
