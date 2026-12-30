@@ -5,20 +5,60 @@
     "expense": "支出",
     "balance": "収支差額"
   },
+  "netWorth": {
+    "label": "個人純資産",
+    "breakdown": "タンク {{tanks}} + 保有資産 {{portfolio}}",
+    "excludesNote": "共有帳簿・ローンを除く"
+  },
   "record": "記録",
+  "tanks": {
+    "title": "タンク残高",
+    "manageLink": "タンクを管理",
+    "showAll": "すべて表示（{{count}}）",
+    "collapse": "折りたたむ",
+    "empty": "有効なタンクはありません",
+    "addFirst": "最初のタンクを追加",
+    "sharePercent": "{{percent}}%",
+    "cardAria": "{{name}}、{{type}}、{{balance}}",
+    "twdEquivalent": "≈ {{twd}}"
+  },
   "cash": {
     "title": "今月の取引",
-    "caption": "今月の現金取引一覧",
+    "caption": "今月の現金・投資取引一覧",
+    "viewAll": "すべて見る",
+    "tabsAria": "今月の取引を絞り込む",
+    "tabs": {
+      "all": "すべて",
+      "expense": "支出",
+      "income": "収入",
+      "invest": "投資"
+    },
     "columns": {
       "date": "日付",
       "summary": "摘要",
+      "category": "カテゴリ",
+      "tank": "タンク",
       "amount": "金額"
     },
     "empty": "今月の取引はありません",
+    "emptyByFilter": {
+      "all": "今月の取引はありません",
+      "expense": "今月の支出はありません",
+      "income": "今月の収入はありません",
+      "invest": "今月の投資取引はありません"
+    },
+    "investLabel": "投資",
     "editLinkAria": "{{summary}}、取引を編集"
+  },
+  "breakdown": {
+    "title": "今月の支出内訳",
+    "totalLabel": "合計",
+    "other": "その他",
+    "empty": "今月の支出はありません"
   },
   "shared": {
     "title": "共有",
+    "excludedBadge": "タンク対象外",
     "ledgers": "共有帳簿",
     "books": "共有投資ブック",
     "empty": "進行中の共有項目はありません"
@@ -30,6 +70,7 @@
   },
   "errors": {
     "monthStats": "月次収支を読み込めませんでした",
-    "recentStats": "最近の取引を読み込めませんでした"
+    "recentStats": "最近の取引を読み込めませんでした",
+    "netWorth": "純資産を読み込めませんでした"
   }
 }

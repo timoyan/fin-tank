@@ -5,20 +5,60 @@
     "expense": "Expenses",
     "balance": "Balance"
   },
+  "netWorth": {
+    "label": "Personal Net Worth",
+    "breakdown": "Tanks {{tanks}} + Holdings {{portfolio}}",
+    "excludesNote": "Excludes shared books & loans"
+  },
   "record": "Record",
+  "tanks": {
+    "title": "Tanks",
+    "manageLink": "Manage tanks",
+    "showAll": "Show all ({{count}})",
+    "collapse": "Show less",
+    "empty": "No active tanks yet",
+    "addFirst": "Add your first tank",
+    "sharePercent": "{{percent}}%",
+    "cardAria": "{{name}}, {{type}}, {{balance}}",
+    "twdEquivalent": "≈ {{twd}}"
+  },
   "cash": {
     "title": "Monthly Activity",
-    "caption": "Monthly cash transactions",
+    "caption": "Monthly cash and investment transactions",
+    "viewAll": "View all",
+    "tabsAria": "Filter monthly activity",
+    "tabs": {
+      "all": "All",
+      "expense": "Expense",
+      "income": "Income",
+      "invest": "Investment"
+    },
     "columns": {
       "date": "Date",
       "summary": "Summary",
+      "category": "Category",
+      "tank": "Tank",
       "amount": "Amount"
     },
     "empty": "No transactions this month",
+    "emptyByFilter": {
+      "all": "No transactions this month",
+      "expense": "No expenses this month",
+      "income": "No income this month",
+      "invest": "No investment activity this month"
+    },
+    "investLabel": "Investment",
     "editLinkAria": "{{summary}}, edit transaction"
+  },
+  "breakdown": {
+    "title": "Monthly Expense Breakdown",
+    "totalLabel": "Total",
+    "other": "Other",
+    "empty": "No expenses this month"
   },
   "shared": {
     "title": "Shared",
+    "excludedBadge": "Excluded from tanks",
     "ledgers": "Shared Ledgers",
     "books": "Shared Portfolios",
     "empty": "No active shared items"
@@ -30,6 +70,7 @@
   },
   "errors": {
     "monthStats": "Unable to load monthly income and expenses",
-    "recentStats": "Unable to load recent transactions"
+    "recentStats": "Unable to load recent transactions",
+    "netWorth": "Unable to load net worth"
   }
 }

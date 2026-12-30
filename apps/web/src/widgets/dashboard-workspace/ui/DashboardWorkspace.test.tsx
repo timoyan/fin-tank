@@ -1,0 +1,351 @@
+// @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/shared/i18n";
+import { DEFAULT_STATE } from "@/shared/model/finance/persistMerge";
+import { useFinanceStore } from "@/shared/model/finance/store";
+import DashboardWorkspace from "./DashboardWorkspace";
+
+const mockMonthStats = vi.fn();
+const mockNetWorth = vi.fn();
+const mockRecent = vi.fn();
+
+vi.mock("@/shared/model/appContext", () => ({
+  useApp: () => ({ user: null, syncStatus: "idle" }),
+}));
+
+vi.mock("@/shared/lib/useYearStatsQuery", () => ({
+  useYearStatsQuery: () => mockMonthStats(),
+}));
+
+vi.mock("@/shared/lib/useNetWorthQuery", () => ({
+  useNetWorthQuery: () => mockNetWorth(),
+}));
+
+vi.mock("@/shared/lib/usePersonalGetQuery", () => ({
+  usePersonalGetQuery: () => mockRecent(),
+}));
+
+function todayMonthKey(): string {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function renderWorkspace(onRecord = vi.fn()) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return {
+    onRecord,
+    ...render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <DashboardWorkspace onRecord={onRecord} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    ),
+  };
+}
+
+describe("DashboardWorkspace", () => {
+  beforeEach(async () => {
+    await act(async () => {
+      await i18n.changeLanguage("en");
+    });
+
+    mockMonthStats.mockReturnValue({
+      value: { monthIncome: 80000, monthExpense: -25000 },
+      loading: false,
+      error: null,
+    });
+    mockNetWorth.mockReturnValue({
+      value: {
+        tanks: 150000,
+        portfolio: 50000,
+        sharedBooks: 999999,
+        total: 200000,
+      },
+      loading: false,
+      error: null,
+    });
+    mockRecent.mockReturnValue({
+      value: { recentCashTx: [], recentInvestTx: [] },
+      loading: false,
+      error: null,
+    });
+
+    useFinanceStore.getState().importState({
+      ...DEFAULT_STATE,
+      fundingLocations: [],
+      categories: [],
+      groups: [],
+      transactions: [],
+    });
+  });
+
+  afterEach(async () => {
+    await act(async () => {
+      await i18n.changeLanguage("zh-TW");
+    });
+  });
+
+  it("renders pulse KPIs, personal net worth excluding shared books, and triggers Record", () => {
+    const { onRecord } = renderWorkspace();
+
+    expect(screen.getByText("Personal Net Worth")).toBeInTheDocument();
+    expect(screen.getByText("NT$ 200,000")).toBeInTheDocument();
+    expect(
+      screen.getByText("Tanks NT$ 150,000 + Holdings NT$ 50,000"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Excludes shared books & loans"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/999,999/)).not.toBeInTheDocument();
+
+    expect(screen.getByText("Excluded from tanks")).toBeInTheDocument();
+    expect(screen.getByText("No active tanks yet")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Record" }));
+    expect(onRecord).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows 4 prioritized tanks by default and toggles expand/collapse when > 4 tanks", () => {
+    useFinanceStore.getState().importState({
+      ...DEFAULT_STATE,
+      fundingLocations: [
+        {
+          id: "a1",
+          name: "Main Checking",
+          kind: "bank_account",
+          bank_id: null,
+          currency: "TWD",
+          balance: 100000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "a2",
+          name: "Savings",
+          kind: "bank_account",
+          bank_id: null,
+          currency: "TWD",
+          balance: 50000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "a3",
+          name: "Wallet",
+          kind: "cash",
+          bank_id: null,
+          currency: "TWD",
+          balance: 10000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "a4",
+          name: "Pocket",
+          kind: "cash",
+          bank_id: null,
+          currency: "TWD",
+          balance: 3000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "a5",
+          name: "Spare",
+          kind: "cash",
+          bank_id: null,
+          currency: "TWD",
+          balance: 2000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "cc1",
+          name: "Cube Card",
+          kind: "credit_card",
+          bank_id: null,
+          currency: "TWD",
+          balance: -8000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+    });
+
+    renderWorkspace();
+
+    const strip = screen.getByRole("region", { name: "Tanks" });
+    expect(within(strip).getByText("Cube Card")).toBeInTheDocument();
+    expect(within(strip).getByText("Main Checking")).toBeInTheDocument();
+    expect(within(strip).getByText("Savings")).toBeInTheDocument();
+    expect(within(strip).getByText("Wallet")).toBeInTheDocument();
+    expect(within(strip).queryByText("Pocket")).not.toBeInTheDocument();
+    expect(within(strip).queryByText("Spare")).not.toBeInTheDocument();
+
+    const toggle = within(strip).getByRole("button", {
+      name: "Show all (6)",
+    });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(toggle);
+    expect(within(strip).getByText("Pocket")).toBeInTheDocument();
+    expect(within(strip).getByText("Spare")).toBeInTheDocument();
+
+    const collapse = within(strip).getByRole("button", { name: "Show less" });
+    expect(collapse).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(collapse);
+    expect(within(strip).queryByText("Spare")).not.toBeInTheDocument();
+  });
+
+  it("filters monthly activity across All, Expense, Income, and Investment tabs and renders expense breakdown", () => {
+    const ym = todayMonthKey();
+    useFinanceStore.getState().importState({
+      ...DEFAULT_STATE,
+      fundingLocations: [
+        {
+          id: "cash-1",
+          name: "Main Cash",
+          kind: "cash",
+          bank_id: null,
+          currency: "TWD",
+          balance: 50000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+      groups: [{ id: "g1", name: "Daily", updated_at: 1, is_deleted: 0 }],
+      categories: [
+        {
+          id: "c-food",
+          name: "Dining",
+          type: "expense",
+          group_id: "g1",
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "c-salary",
+          name: "Salary",
+          type: "income",
+          group_id: "g1",
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+      transactions: [
+        {
+          id: "tx-exp",
+          date: `${ym}-05`,
+          category_id: "c-food",
+          amount: -1200,
+          source_funding_id: "cash-1",
+          dest_funding_id: null,
+          description: "Team Lunch",
+          currency: "TWD",
+          exchange_rate: 1,
+          updated_at: 1,
+          is_deleted: 0,
+          kind: "cash",
+        },
+        {
+          id: "tx-inc",
+          date: `${ym}-01`,
+          category_id: "c-salary",
+          amount: 80000,
+          source_funding_id: "cash-1",
+          dest_funding_id: null,
+          description: "Monthly Pay",
+          currency: "TWD",
+          exchange_rate: 1,
+          updated_at: 1,
+          is_deleted: 0,
+          kind: "cash",
+        },
+      ],
+    });
+    mockRecent.mockReturnValue({
+      value: {
+        recentCashTx: [],
+        recentInvestTx: [
+          {
+            id: "tx-inv",
+            date: `${ym}-08`,
+            kindLabel: "Buy",
+            instrumentLabel: "0050",
+            quantity: 5,
+            amount: -10000,
+            currency: "TWD",
+          },
+        ],
+      },
+      loading: false,
+      error: null,
+    });
+
+    renderWorkspace();
+
+    const activity = screen.getByRole("region", { name: "Monthly Activity" });
+    expect(within(activity).getByText("Team Lunch")).toBeInTheDocument();
+    expect(within(activity).getByText("Monthly Pay")).toBeInTheDocument();
+    expect(within(activity).getByText("Buy 0050")).toBeInTheDocument();
+    expect(within(activity).getAllByText("Main Cash").length).toBeGreaterThan(
+      0,
+    );
+
+    // Filter: Expense
+    fireEvent.click(within(activity).getByRole("tab", { name: "Expense" }));
+    expect(within(activity).getByText("Team Lunch")).toBeInTheDocument();
+    expect(within(activity).queryByText("Monthly Pay")).not.toBeInTheDocument();
+    expect(within(activity).queryByText("Buy 0050")).not.toBeInTheDocument();
+
+    // Filter: Income
+    fireEvent.click(within(activity).getByRole("tab", { name: "Income" }));
+    expect(within(activity).getByText("Monthly Pay")).toBeInTheDocument();
+    expect(within(activity).queryByText("Team Lunch")).not.toBeInTheDocument();
+
+    // Filter: Investment
+    fireEvent.click(within(activity).getByRole("tab", { name: "Investment" }));
+    expect(within(activity).getByText("Buy 0050")).toBeInTheDocument();
+    expect(within(activity).queryByText("Team Lunch")).not.toBeInTheDocument();
+
+    // Expense breakdown card
+    const breakdown = screen.getByRole("region", {
+      name: "Monthly Expense Breakdown",
+    });
+    expect(within(breakdown).getByText("Dining")).toBeInTheDocument();
+    expect(within(breakdown).getByText("100%")).toBeInTheDocument();
+  });
+
+  it("displays inline error alerts when stats or net worth queries fail", () => {
+    mockMonthStats.mockReturnValue({
+      value: { monthIncome: 0, monthExpense: 0 },
+      loading: false,
+      error: "Unable to load monthly income and expenses",
+    });
+    mockNetWorth.mockReturnValue({
+      value: { tanks: 0, portfolio: 0, sharedBooks: 0, total: 0 },
+      loading: false,
+      error: "Unable to load net worth",
+    });
+
+    renderWorkspace();
+    const alerts = screen.getAllByRole("alert");
+    expect(alerts.map((el) => el.textContent)).toContain(
+      "Unable to load monthly income and expenses",
+    );
+    expect(alerts.map((el) => el.textContent)).toContain(
+      "Unable to load net worth",
+    );
+  });
+});

@@ -124,6 +124,8 @@ export type DashboardInvestTxRow = {
   quantity: number | null;
   amount: number;
   currency: Transaction["currency"];
+  source_funding_id?: string | null;
+  funding_name?: string | null;
 };
 
 export function listRecentDashboardInvestRows(
