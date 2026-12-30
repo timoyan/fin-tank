@@ -15,6 +15,7 @@ database_name = "fin-tank-db"
 database_id = "00000000-0000-0000-0000-000000000000"
 
 # Workers AI（站內「聊聊」AI 財務助理、收據圖片分析與草稿提案使用）
+# Optional env overrides: CHAT_MODEL_PRIMARY, CHAT_MODEL_FALLBACK_TEXT, CHAT_MODEL_FALLBACK_VISION
 [ai]
 binding = "AI"
 

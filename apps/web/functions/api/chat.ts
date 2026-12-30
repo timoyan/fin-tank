@@ -8,6 +8,11 @@ import {
   stripImageDataUrlsForFollowup,
 } from "#fn/chatImage";
 import {
+  type ChatModelEnv,
+  resolveChatModelRouting,
+  runChatModelWithFallback,
+} from "#fn/chatModel";
+import {
   chatPrior,
   chatReadTools,
   chatSystemPrompt,
@@ -29,12 +34,10 @@ import {
 } from "#fn/chatWrites";
 import { resolveRequestLocale, type SupportedLocale } from "#fn/locale";
 
-interface Env {
+interface Env extends ChatModelEnv {
   DB: D1Database;
   AI: Ai;
 }
-
-const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 
 type ToolCall = {
   id?: string;
@@ -248,19 +251,15 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     ...priorMessages,
     { role: "user", content: userContent },
   ];
-  const base = {
-    tools: [...chatReadTools(), ...chatWriteTools()],
-    // Platform default is 256. There is no unlimited switch.
-    max_completion_tokens: 8192,
-    chat_template_kwargs: { enable_thinking: false },
-  };
+  const modelRouting = resolveChatModelRouting(env);
+  const tools = [...chatReadTools(), ...chatWriteTools()];
 
   let first: ModelMessage;
   try {
-    first = (await env.AI.run(MODEL, {
-      ...base,
+    first = await runChatModelWithFallback<ModelMessage>(env.AI, modelRouting, {
       messages,
-    } as never)) as ModelMessage;
+      tools,
+    });
   } catch (error) {
     const detail = error instanceof Error ? error.message : "模型呼叫失敗";
     return jsonError(detail, 500, "chat_model_error");
@@ -339,10 +338,14 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       : conversation;
     let second: ModelMessage;
     try {
-      second = (await env.AI.run(MODEL, {
-        ...base,
-        messages: secondMessages,
-      } as never)) as ModelMessage;
+      second = await runChatModelWithFallback<ModelMessage>(
+        env.AI,
+        modelRouting,
+        {
+          messages: secondMessages,
+          tools,
+        },
+      );
     } catch (error) {
       const detail = error instanceof Error ? error.message : "模型呼叫失敗";
       return jsonError(detail, 500, "chat_model_error");
@@ -386,27 +389,31 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       : conversation;
   let stream: ReadableStream;
   try {
-    stream = (await env.AI.run(MODEL, {
-      ...base,
-      messages: [
-        ...finalBaseMessages,
-        ...(draft
-          ? [
-              {
-                role: "system",
-                content: localizedNote(locale, "postTurnDraft"),
-              },
-            ]
-          : [
-              {
-                role: "system",
-                content: localizedNote(locale, "postTurnNoDraft"),
-              },
-            ]),
-      ],
-      tool_choice: "none",
-      stream: true,
-    } as never)) as ReadableStream;
+    stream = await runChatModelWithFallback<ReadableStream>(
+      env.AI,
+      modelRouting,
+      {
+        messages: [
+          ...finalBaseMessages,
+          ...(draft
+            ? [
+                {
+                  role: "system",
+                  content: localizedNote(locale, "postTurnDraft"),
+                },
+              ]
+            : [
+                {
+                  role: "system",
+                  content: localizedNote(locale, "postTurnNoDraft"),
+                },
+              ]),
+        ],
+        tools,
+        toolChoice: "none",
+        stream: true,
+      },
+    );
   } catch (error) {
     const detail = error instanceof Error ? error.message : "模型呼叫失敗";
     return jsonError(detail, 500, "chat_model_error");

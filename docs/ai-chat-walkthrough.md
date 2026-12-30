@@ -39,7 +39,9 @@
 
 | 檔案 | 做什麼 |
 |---|---|
-| `apps/web/functions/api/chat.ts` | 唯一的 HTTP 入口。登入、兩次模型呼叫、SSE |
+| `apps/web/functions/api/chat.ts` | 唯一的 HTTP 入口。登入、模型路由與自動備援呼叫、SSE |
+| `apps/web/functions/lib/chatModel.ts` | 模型 Profile 註冊表、環境變數覆寫（`CHAT_MODEL_PRIMARY`／`CHAT_MODEL_FALLBACK_TEXT`／`CHAT_MODEL_FALLBACK_VISION`）、payload 組裝與依模態自動 5xx 備援 |
+| `apps/web/functions/lib/chatModel.test.ts` | 模型 Profile、環境變數覆寫、模態偵測、payload 隔離與備援純函式測試 |
 | `apps/web/functions/lib/chatReads.ts` | 薄公開 barrel 與 `runChatRead` 路由分派（實作拆至 `functions/lib/chatReads/{tools,history,personal,ledgers}.ts`） |
 | `apps/web/functions/lib/chatReadDomains.ts` | 薄公開 barrel（5 項唯讀領域聚合實作拆至 `functions/lib/chatReads/domains/{shared,portfolio,loansAndNetWorth,retirement}.ts`） |
 | `apps/web/functions/lib/chatReads.test.ts` | 上面那些純函式、參數驗證、現金 `id` 暴露與工具路由分支 |
@@ -72,6 +74,11 @@ Pages 看到 `functions/api/chat.ts` 的 `onRequestPost`，就把它掛在 `POST
 ```ts
 import { isAuthUser, jsonError, requireUser } from "#fn/auth";
 import {
+  type ChatModelEnv,
+  resolveChatModelRouting,
+  runChatModelWithFallback,
+} from "#fn/chatModel";
+import {
   chatReadTools,
   chatSystemPrompt,
   chatToolArgs,
@@ -83,12 +90,10 @@ import {
 `#fn` 是 `apps/web` 的 import map，指向 `functions/lib`。`requireUser` 讀 session cookie。`jsonError` 回 `{ error: 訊息 }` 和指定的 HTTP 狀態。後面五個函式都在 `chatReads.ts`。
 
 ```ts
-interface Env {
+interface Env extends ChatModelEnv {
   DB: D1Database;
   AI: Ai;
 }
-
-const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 
 type ToolCall = {
   id?: string;
@@ -99,8 +104,8 @@ type ToolCall = {
 const SSE = { "content-type": "text/event-stream" };
 ```
 
-- `Env` 只宣告這支函式用到的 binding。`DB` 是 D1，`AI` 是 Workers AI。Wrangler 的 `[ai] binding = "AI"` 就是這個名字。
-- `MODEL` 寫死。`llama-3.2-1b-instruct` 已在 2026-11-20 下架，不要換回去。
+- `Env` 宣告這支函式用到的 binding（`DB` 是 D1、`AI` 是 Workers AI，Wrangler 的 `[ai] binding = "AI"` 就是這個名字），並繼承 `ChatModelEnv` 支援選填環境變數覆寫（`CHAT_MODEL_PRIMARY`、`CHAT_MODEL_FALLBACK_TEXT`、`CHAT_MODEL_FALLBACK_VISION`）。
+- 預設模型與能力宣告集中於 `apps/web/functions/lib/chatModel.ts`：主模型 `@cf/google/gemma-4-26b-a4b-it`（支援圖片與工具，含 `chat_template_kwargs.enable_thinking: false`）、文字備援 `@cf/zai-org/glm-4.7-flash`、圖片備援 `@cf/meta/llama-4-scout-17b-16e-instruct`。主模型呼叫失敗時，會依該次 `messages` 是否仍含 `image_url` 自動切換對應備援，且不把主模型的專屬參數漏給備援。`llama-3.2-1b-instruct` 已在 2026-11-20 下架，不要換回去。
 - `ToolCall.arguments` 的型別是 `unknown`，因為 Gemma 有時給字串、有時給物件。後面一定先經過 `chatToolArgs`。
 - `SSE` 讓瀏覽器把 body 當事件流，而不是等整個 JSON。
 
@@ -128,25 +133,23 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     { role: "system", content: chatSystemPrompt() },
     { role: "user", content: text },
   ];
-  const base = {
-    tools: chatReadTools(),
-    // Platform default is 256. There is no unlimited switch.
-    max_completion_tokens: 8192,
-    chat_template_kwargs: { enable_thinking: false },
-  };
+  const modelRouting = resolveChatModelRouting(env);
+  const tools = [...chatReadTools(), ...chatWriteTools()];
 ```
 
 - `messages` 用寬鬆的物件陣列，是因為第二次呼叫要再塞 `assistant` 和 `tool`，角色欄位不完全一樣。
-- `base` 兩次呼叫共用。`tools` 是帶有「本月是 YYYY-MM」的那份描述，不是檔案頂部那份靜態描述。
-- 註解那行是給下一個讀的人：不要刪掉 8192，否則回答會在 256 token 被截斷。也沒有「無上限」這個開關。
+- `modelRouting` 透過 `resolveChatModelRouting(env)` 解析主模型與文字／圖片備援。預設 `max_completion_tokens: 8192` 與主模型專屬 `chat_template_kwargs: { enable_thinking: false }` 集中定義在 `apps/web/functions/lib/chatModel.ts`，不會洩漏到未宣告的備援模型。
 
 ```ts
   let first: { choices?: { message?: { content?: string | null; tool_calls?: ToolCall[] } }[] };
   try {
-    first = (await env.AI.run(MODEL, { ...base, messages } as never)) as typeof first;
+    first = await runChatModelWithFallback<typeof first>(env.AI, modelRouting, {
+      messages,
+      tools,
+    });
   } catch (error) {
     const detail = error instanceof Error ? error.message : "模型呼叫失敗";
-    return jsonError(detail, 500);
+    return jsonError(detail, 500, "chat_model_error");
   }
   const message = first.choices?.[0]?.message;
   const calls = (message?.tool_calls ?? [])
@@ -191,16 +194,20 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     })),
   );
   // ...
-  stream = (await env.AI.run(MODEL, {
-    ...base,
-    messages: [
-      ...messages,
-      { role: "assistant", content: message?.content ?? "", tool_calls: calls },
-      ...toolMessages,
-    ],
-    tool_choice: "none",
-    stream: true,
-  } as never)) as ReadableStream;
+  stream = await runChatModelWithFallback<ReadableStream>(
+    env.AI,
+    modelRouting,
+    {
+      messages: [
+        ...messages,
+        { role: "assistant", content: message?.content ?? "", tool_calls: calls },
+        ...toolMessages,
+      ],
+      tools,
+      toolChoice: "none",
+      stream: true,
+    },
+  );
   return new Response(stream, { headers: SSE });
 ```
 
