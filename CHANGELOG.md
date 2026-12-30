@@ -13,6 +13,10 @@
 
 ## [Unreleased]
 
+### Docs
+
+- 修正 `docs/task.md` 下一份 Spec Kit 編號為 `173`。
+
 ## [1.4.4] - 2026-12-31
 
 ### Added
