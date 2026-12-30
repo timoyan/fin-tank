@@ -29,6 +29,7 @@
     "db:local:migrate:funding": "yarn workspace @fin-tank/web db:local:migrate:funding",
     "db:backfill:net-worth-tanks": "npx tsx scripts/backfill-net-worth-tanks.ts",
     "db:check:drop-tanks-gate": "node scripts/check-tanks-drop-gate.mjs",
+    "check:bundle": "node scripts/check-bundle-budget.mjs",
     "check:colors": "node scripts/check-no-hardcoded-colors.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "db:local:seed": "yarn workspace @fin-tank/web db:local:seed",

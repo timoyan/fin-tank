@@ -60,6 +60,7 @@
     "react-router-dom": "^7.18.8",
     "remark-gfm": "^4.0.1",
     "valibot": "^1.6.0",
+    "web-vitals": "^6.2.3",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },

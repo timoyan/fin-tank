@@ -22,6 +22,7 @@ npx yarn test:coverage     # 覆蓋率（text + coverage/index.html + lcov）
 npx yarn test:e2e          # Playwright（baseURL = wrangler pages :8788，非 Vite :5173）
 npx yarn test:harness      # lint + format check + vitest + aux-workers（shard 1／未分片）+ 4 workspace tsc
 npx yarn test:harness --related=origin/main  # 同上，但 Vitest 改 related
+npx yarn check:bundle      # 檢查 dist 入口 JS/CSS、初始總量、最大 chunk gzip 預算與 web-vitals 延遲拆包（需先 yarn build）
 ```
 
 **本地 smoke 資料**：`npx yarn db:local:smoke:reset`（或 `db:local:seed:demo`）→ 登入 `test@example.com`／`password123`。見根目錄 README §快速開始。
@@ -34,6 +35,7 @@ npx yarn test:harness --related=origin/main  # 同上，但 Vitest 改 related
   - `full` → 雙 shard 全量 `yarn test:harness`（含全數 12 支 Workers API `*.api.test.ts`；觸及 `sql/`、lockfile、`wrangler*.toml`、vitest config、或檔數過多）
 - **push → `main`**：全量 `yarn test:harness`，雙 job matrix `--shard=1/2`／`--shard=2/2`（已含全數 `*.api.test.ts`；`paths-ignore` 排除純 Markdown／文件目錄）
 - **schedule / workflow_dispatch**：每日 UTC 19:00（台北 03:00）夜間排程與手動觸發皆執行 `verify-workers`（`yarn run test:workers`）
+- **bundle 預算檢查（`check-bundle`）**：於 `pull_request`、`push`（`main`）與 `workflow_dispatch` 執行 `yarn build && yarn check:bundle`，守住入口 JS/CSS、初始載入總量、最大單一 chunk 的 gzip 上限與 `web-vitals` 延遲拆包不外洩至首屏
 
 ```mermaid
 flowchart TD

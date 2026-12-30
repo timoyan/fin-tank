@@ -133,3 +133,27 @@ jobs:
 
     - name: Run Workers API tests
       run: yarn run test:workers
+
+  # Bundle-size budget gate + lazy web-vitals split verification.
+  check-bundle:
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Set up Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: 22
+        cache: 'yarn'
+
+    - name: Install dependencies
+      run: yarn install --immutable
+
+    - name: Build web app
+      run: yarn build
+
+    - name: Check bundle budget
+      run: yarn check:bundle
