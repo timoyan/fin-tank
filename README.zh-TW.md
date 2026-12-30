@@ -48,6 +48,24 @@
 
 ---
 
+## 🌐 瀏覽器支援 (Browser Support)
+
+`fin-tank` 以 **Baseline Widely Available** 現代常青瀏覽器為目標（對應 Vite 8 預設建置目標）：
+
+| 瀏覽器 | 最低版本 | 說明 |
+| --- | --- | --- |
+| **Chrome**（桌機與 Android） | `111+` | 完整支援，包含 PWA 安裝、App Shortcuts 與 Passkey |
+| **Edge**（Chromium） | `111+` | 完整支援，包含 PWA 安裝與 Passkey |
+| **Firefox** | `114+` | 完整支援網頁與 Passkey（桌機版 Firefox 原生不支援 PWA 安裝） |
+| **Safari**（macOS） | `16.4+` | 完整支援，包含 Passkey 與 macOS Sonoma+ 網頁 App |
+| **Safari（iOS / iPadOS）** | `16.4+` | 支援響應式 PWA（透過「分享 → 加入主畫面」安裝，支援 `100dvh`、安全區與 Passkey） |
+
+* **手機與 PWA 備註**：iOS 第三方瀏覽器（Chrome、Edge、Firefox for iOS）採用 WebKit 引擎，最低版本同樣對齊 **iOS `16.4+`**；安裝 PWA（加入主畫面）建議使用原生 Safari。社群內建 WebView（如 LINE、Instagram、Facebook）可能阻擋 **Passkey（WebAuthn）**、**Google OIDC 登入**與 PWA 安裝，請改以系統瀏覽器（Safari／Chrome）開啟。
+* **必要瀏覽器能力**：ES Modules、CSS Cascade Layers（`@layer`）、動態視窗單位（`dvh`）、`localStorage`、`WebSocket`（共享帳本即時推送）、`Service Worker`（PWA 離線殼層）與 `WebAuthn`（Passkey 登入，需 HTTPS 或 `localhost`）。
+* **不支援**：Internet Explorer 與舊版非 Chromium Edge。
+
+---
+
 ## 🚀 本機快速開始
 
 ### 1. 安裝依賴

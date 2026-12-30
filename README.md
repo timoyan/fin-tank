@@ -51,6 +51,24 @@ Documentation index: [docs/README.md](docs/README.md) · Onboarding: [docs/onboa
 
 ---
 
+## 🌐 Browser Support
+
+`fin-tank` targets **Baseline Widely Available** modern evergreen browsers (matching Vite 8's default build target):
+
+| Browser | Minimum Version | Notes |
+| --- | --- | --- |
+| **Chrome** (Desktop & Android) | `111+` | Full support including PWA install, App Shortcuts, and Passkeys |
+| **Edge** (Chromium) | `111+` | Full support including PWA install and Passkeys |
+| **Firefox** | `114+` | Full web app & Passkeys support (desktop PWA install is not natively supported by Firefox) |
+| **Safari** (macOS) | `16.4+` | Full support including Passkeys and macOS Sonoma+ Web Apps |
+| **Safari on iOS / iPadOS** | `16.4+` | Full responsive PWA support via *Share → Add to Home Screen* (`100dvh`, safe-area insets, Passkeys) |
+
+- **Mobile & PWA notes**: Third-party iOS browsers (Chrome, Edge, Firefox on iOS) use WebKit and follow the **iOS `16.4+`** baseline; use Safari for installing the PWA via *Add to Home Screen*. Social in-app WebViews (e.g., LINE, Instagram, Facebook) may block **Passkeys (WebAuthn)**, **Google OIDC**, and PWA installation—open in your system browser (Safari / Chrome) instead.
+- **Required browser capabilities**: ES Modules, CSS Cascade Layers (`@layer`), dynamic viewport units (`dvh`), `localStorage`, `WebSocket` (shared ledger live updates), `Service Worker` (PWA offline shell), and `WebAuthn` (Passkey login; requires HTTPS or `localhost`).
+- **Unsupported**: Internet Explorer and legacy pre-Chromium Edge.
+
+---
+
 ## 🚀 Local Quick Start
 
 ### 1. Install Dependencies
