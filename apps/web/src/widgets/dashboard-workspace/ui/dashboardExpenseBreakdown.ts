@@ -12,7 +12,7 @@ import type { RecentCashDisplay } from "./RecentTxList";
 
 export const UNCATEGORIZED_BUCKET_ID = "__uncategorized__";
 export const OTHER_BUCKET_ID = "__other__";
-export const DEFAULT_MAX_BREAKDOWN_ITEMS = 4;
+export const DEFAULT_MAX_BREAKDOWN_ITEMS = 5;
 
 export type ExpenseBreakdownItem = {
   id: string;
@@ -64,8 +64,9 @@ function allocatePercentages(amounts: number[], total: number): number[] {
 
 /**
  * Aggregate current-month expenses by category using the same projection and
- * exclusion rules as `getMonthProjection`. Returns Top 4 categories plus an
- * optional aggregated "Other" bucket when more than 4 categories exist.
+ * exclusion rules as `getMonthProjection`. Returns Top 5 categories plus an
+ * optional aggregated "Remaining" bucket when more than 5 categories exist.
+ * Category labels include active group prefix as `Group - Category`.
  */
 export function buildDashboardExpenseBreakdown(
   input: BuildExpenseBreakdownInput,
@@ -92,16 +93,30 @@ export function buildDashboardExpenseBreakdown(
     input.otherLabel ??
     i18n.t("breakdown.other", {
       ns: "dashboard",
-      defaultValue: "其他",
+      defaultValue: "剩餘",
     });
 
   const excluded = monthStatsExcludedCategoryIds({
     categories: [...categories],
     groups: [...groups],
   });
+  const activeGroupNames = new Map<string, string>();
+  for (const g of groups) {
+    if (g.is_deleted === 1) continue;
+    const trimmed = g.name?.trim();
+    if (trimmed) activeGroupNames.set(g.id, trimmed);
+  }
   const catNames = new Map<string, string>();
   for (const c of categories) {
-    if (c.is_deleted !== 1) catNames.set(c.id, c.name);
+    if (c.is_deleted === 1) continue;
+    const groupName = c.group_id
+      ? (activeGroupNames.get(c.group_id) ?? null)
+      : null;
+    const catName = c.name?.trim();
+    catNames.set(
+      c.id,
+      groupName && catName ? `${groupName} - ${catName}` : c.name,
+    );
   }
 
   const targetMonth = monthKey.replace(".", "-");

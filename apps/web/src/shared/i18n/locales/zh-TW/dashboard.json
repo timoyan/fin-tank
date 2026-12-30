@@ -53,7 +53,7 @@
   "breakdown": {
     "title": "本月支出分類",
     "totalLabel": "總支出",
-    "other": "其他",
+    "other": "剩餘",
     "empty": "本月尚無支出紀錄"
   },
   "shared": {

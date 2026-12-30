@@ -361,7 +361,7 @@ describe("DashboardWorkspace", () => {
     const breakdown = screen.getByRole("region", {
       name: "Monthly Expense Breakdown",
     });
-    expect(within(breakdown).getByText("Dining")).toBeInTheDocument();
+    expect(within(breakdown).getByText("Daily - Dining")).toBeInTheDocument();
     expect(within(breakdown).getByText("100%")).toBeInTheDocument();
   });
 

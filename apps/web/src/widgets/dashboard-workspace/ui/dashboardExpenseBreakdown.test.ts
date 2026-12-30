@@ -104,7 +104,7 @@ describe("buildDashboardExpenseBreakdown", () => {
     expect(result.items).toEqual([]);
   });
 
-  it("groups top 4 categories and rolls remaining into Other summing to 100%", () => {
+  it("groups top 5 categories and rolls remaining into Remaining summing to 100%", () => {
     const result = buildDashboardExpenseBreakdown({
       monthKey: "2026-12",
       transactions: [
@@ -127,25 +127,101 @@ describe("buildDashboardExpenseBreakdown", () => {
       categories,
       groups,
       ratesMap: { TWD: 1 },
-      otherLabel: "Other",
+      otherLabel: "Remaining",
       uncategorizedLabel: "Uncategorized",
     });
 
     expect(result.totalTwd).toBe(1000);
-    expect(result.items).toHaveLength(5);
-    expect(result.items.slice(0, 4).map((i) => i.id)).toEqual([
+    expect(result.items).toHaveLength(6);
+    expect(result.items.slice(0, 5).map((i) => i.id)).toEqual([
       "c1",
       "c2",
       "c3",
       "c4",
+      "c5",
     ]);
-    const other = result.items[4];
+    const other = result.items[5];
     expect(other?.id).toBe(OTHER_BUCKET_ID);
-    expect(other?.label).toBe("Other");
+    expect(other?.label).toBe("Remaining");
     expect(other?.isOther).toBe(true);
-    expect(other?.amountTwd).toBe(70);
+    expect(other?.amountTwd).toBe(30);
     const pctSum = result.items.reduce((sum, i) => sum + i.percent, 0);
     expect(pctSum).toBe(100);
+  });
+
+  it("shows all 5 categories without a Remaining bucket when exactly 5 categories exist", () => {
+    const result = buildDashboardExpenseBreakdown({
+      monthKey: "2026-12",
+      transactions: [
+        makeTx({ id: "t1", category_id: "c1", amount: -300 }),
+        makeTx({ id: "t2", category_id: "c2", amount: -250 }),
+        makeTx({ id: "t3", category_id: "c3", amount: -200 }),
+        makeTx({ id: "t4", category_id: "c4", amount: -150 }),
+        makeTx({ id: "t5", category_id: "c5", amount: -100 }),
+      ],
+      categories,
+      groups,
+      ratesMap: { TWD: 1 },
+      otherLabel: "Remaining",
+    });
+
+    expect(result.totalTwd).toBe(1000);
+    expect(result.items).toHaveLength(5);
+    expect(result.items.some((i) => i.isOther)).toBe(false);
+    expect(result.items.reduce((sum, i) => sum + i.percent, 0)).toBe(100);
+  });
+
+  it("formats active group labels as Group - Category, keeps plain name when group missing or deleted, and uses uncategorizedLabel", () => {
+    const localGroups: CategoryGroup[] = [
+      { id: "g-active", name: "生活", updated_at: 1, is_deleted: 0 },
+      { id: "g-del", name: "已刪分類", updated_at: 1, is_deleted: 1 },
+    ];
+    const localCats: CategoryItem[] = [
+      {
+        id: "c-grouped",
+        name: "餐飲",
+        type: "expense",
+        group_id: "g-active",
+        updated_at: 1,
+        is_deleted: 0,
+      },
+      {
+        id: "c-missing-group",
+        name: "雜支",
+        type: "expense",
+        group_id: "g-missing",
+        updated_at: 1,
+        is_deleted: 0,
+      },
+      {
+        id: "c-deleted-group",
+        name: "舊科目",
+        type: "expense",
+        group_id: "g-del",
+        updated_at: 1,
+        is_deleted: 0,
+      },
+    ];
+    const result = buildDashboardExpenseBreakdown({
+      monthKey: "2026-12",
+      transactions: [
+        makeTx({ id: "t1", category_id: "c-grouped", amount: -500 }),
+        makeTx({ id: "t2", category_id: "c-missing-group", amount: -300 }),
+        makeTx({ id: "t3", category_id: "c-deleted-group", amount: -150 }),
+        makeTx({ id: "t4", category_id: "", amount: -50 }),
+      ],
+      categories: localCats,
+      groups: localGroups,
+      ratesMap: { TWD: 1 },
+      uncategorizedLabel: "未分類",
+    });
+
+    expect(result.items.map((i) => i.label)).toEqual([
+      "生活 - 餐飲",
+      "雜支",
+      "舊科目",
+      "未分類",
+    ]);
   });
 
   it("handles rounding so percentages sum to exactly 100% for uneven 3-way split", () => {
@@ -231,7 +307,7 @@ describe("buildDashboardExpenseBreakdown", () => {
       result.items.map((i) => ({ label: i.label, pct: i.percent })),
     ).toEqual([
       { label: "旅遊", pct: 70 },
-      { label: "餐飲", pct: 30 },
+      { label: "生活 - 餐飲", pct: 30 },
     ]);
   });
 });

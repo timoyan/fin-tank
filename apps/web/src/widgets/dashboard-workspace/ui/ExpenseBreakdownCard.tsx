@@ -7,7 +7,7 @@ export type ExpenseBreakdownCardProps = {
 };
 
 /**
- * Monthly Expense Breakdown card (Top 4 categories + aggregated Other)
+ * Monthly Expense Breakdown card (Top 5 categories + aggregated Remaining)
  * with horizontal proportional bars and TWD amounts.
  */
 export function ExpenseBreakdownCard({ breakdown }: ExpenseBreakdownCardProps) {
@@ -34,7 +34,10 @@ export function ExpenseBreakdownCard({ breakdown }: ExpenseBreakdownCardProps) {
           {breakdown.items.map((item) => (
             <li key={item.id} className="ft-overview-breakdown-item">
               <div className="ft-overview-breakdown-row">
-                <span className="ft-overview-breakdown-label">
+                <span
+                  className="ft-overview-breakdown-label"
+                  title={item.label}
+                >
                   {item.label}
                 </span>
                 <span className="ft-overview-breakdown-meta">

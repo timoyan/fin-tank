@@ -14,7 +14,7 @@
    - **頂部全寬脈搏帶（`.ft-overview-pulse`）**：背景與底線採 full-bleed 橫跨主畫面，內層對齊 `max-width: 1440px`；並排呈現當月收入／支出／結餘、個人總淨資產（`tanks + portfolio`，嚴格排除共享帳本／共享投資簿與個人貸款）與 44px 主記帳鈕。
    - **水箱水位列（`TankWaterLevelStrip`）**：僅顯示活躍資產類水箱（排除信用卡等 `classification === 'liability'` 負債類水箱，不影響總淨資產與 `/personal`），掛接活躍銀行時以 `銀行名 · 水箱名` 顯示以區分跨銀行同名帳戶；桌機預設單列最多 4 張（非零資產依絕對 TWD 餘額降冪，零餘額殿後），超過 4 個提供原地展開／收合切換鈕（僅顯示總數如「顯示全部 (N)」）；手機（`< 768px`）改為單列橫向 `scroll-snap` 滑動列。
    - **強化本月交易流水（`MonthlyActivityPanel`）**：擴充為 5 欄（日期／摘要／科目／水箱／金額），並將日期／科目／水箱／金額鎖定緊湊不換行寬度讓摘要吃掉剩餘空間；內建「全部／支出／收入／投資」分頁篩選（含 `role="tablist"` / `role="tabpanel"` 與方向鍵切換）。
-   - **右側精簡次欄**：上方為本月 Top 4 支出分類＋「其他」水平佔比條（重用 `affectsMonthProjection`、`monthStatsExcludedCategoryIds`、`toTWD`），下方為精簡共享卡並強制標註 `不進水箱` 徽章。
+   - **右側精簡次欄**：上方為本月 Top 5 支出分類（以 `分類 - 科目` 呈現）＋「剩餘」水平佔比條（重用 `affectsMonthProjection`、`monthStatsExcludedCategoryIds`、`toTWD`），下方為精簡共享卡並強制標註 `不進水箱` 徽章。
 2. **補齊冷啟動／無本地快取時的水箱與支出資料來源**
    - `GET /api/stats/recent`（`apps/web/functions/lib/mcp/dashboardRecent.ts`）於現金與投資查詢補上租戶隔離的 `LEFT JOIN funding_locations`（回傳可選 `source_funding_id` 與 `funding_name`），向後相容既有消費者。
    - `buildDashboardExpenseBreakdown` 合併本機 `transactions` 與 `recentCashTx`（以 `id` 去重），且 `useDashboardWorkspace` 接上既有 `useMergedFundingLocations`、`useMergedTankTypes` 與 `useMergedBanks`，確保剛登入總覽即刻顯示完整水箱（含銀行前綴）與支出分布。

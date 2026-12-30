@@ -53,7 +53,7 @@
   "breakdown": {
     "title": "이번 달 지출 분류",
     "totalLabel": "총지출",
-    "other": "기타",
+    "other": "나머지",
     "empty": "이번 달 지출 내역이 없습니다"
   },
   "shared": {

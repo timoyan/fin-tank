@@ -62,7 +62,7 @@ Converge 後從 feature plan／research 抽出的**決策庫**（唯讀）。細
 | [168](./168-i18n-ai-oauth-backend.md) | 多國語言 Phase 5（`chat`/`oauth` 按需語言包、`common:chatDock.*`/`apiErrors.*`、後端 `#fn/locale` 與 `#fn/emailTemplates`、雙語 AI System Prompt 與向後相容 `{ error, code? }` 錯誤碼映射） |
 | [169](./169-i18n-ja-ko.md) | 多國語言擴充：`ja` 日文與 `ko` 韓文（兩碼語系標籤正規化、CJK 萬／億圖表刻度、模組層 `LOCALIZED_NOTES`、4 語系交易信與 AI 聊聊提示詞對齊） |
 | [170](./170-theme-presets.md) | 多主題外觀預設與跨裝置同步（修訂憲章原則 VI、單一來源 `[data-theme]` Panda tokens、`ThemeSwitcher` token 縮圖、零閃爍首繪與 `users.theme` + `GET`/`PATCH /api/auth/me`） |
-| [171](./171-dashboard-redesign.md) | 總覽水箱水位重設計（方向 A1：全寬月脈搏＋個人淨資產、水箱水位列桌機 4 格展開／手機橫向滑動、5 欄交易流水與篩選分頁、Top 4 支出分類＋「其他」、精簡 `不進水箱` 共享卡與 `/api/stats/recent` 水箱關聯） |
+| [171](./171-dashboard-redesign.md) | 總覽水箱水位重設計（方向 A1：全寬月脈搏＋個人淨資產、水箱水位列桌機 4 格展開／手機橫向滑動、5 欄交易流水與篩選分頁、Top 5 支出分類＋「剩餘」、精簡 `不進水箱` 共享卡與 `/api/stats/recent` 水箱關聯） |
 
 現況架構總覽：[../react-query-read-model.md](../react-query-read-model.md)、[../store.md](../store.md)。結構下一刀：[../codebase-health.md](../codebase-health.md)。
 
