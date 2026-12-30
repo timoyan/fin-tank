@@ -8,6 +8,8 @@ export type RecentCashDisplay = {
   currency: string;
   category_id?: string | null;
   category_name?: string | null;
+  source_funding_id?: string | null;
+  funding_name?: string | null;
   description?: string | null;
   kind?: string | null;
 };

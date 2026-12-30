@@ -5,20 +5,60 @@
     "expense": "支出",
     "balance": "結餘"
   },
+  "netWorth": {
+    "label": "個人淨資產",
+    "breakdown": "水箱 {{tanks}} + 持倉 {{portfolio}}",
+    "excludesNote": "不含共享帳本與貸款"
+  },
   "record": "記帳",
+  "tanks": {
+    "title": "水箱水位",
+    "manageLink": "管理水箱",
+    "showAll": "顯示全部（{{count}}）",
+    "collapse": "收合",
+    "empty": "尚無使用中的水箱",
+    "addFirst": "新增第一個水箱",
+    "sharePercent": "{{percent}}%",
+    "cardAria": "{{name}}，{{type}}，{{balance}}",
+    "twdEquivalent": "≈ {{twd}}"
+  },
   "cash": {
-    "title": "本月流水",
-    "caption": "本月交易流水",
+    "title": "本月交易流水",
+    "caption": "本月交易流水與投資活動",
+    "viewAll": "查看全部",
+    "tabsAria": "篩選本月交易",
+    "tabs": {
+      "all": "全部",
+      "expense": "支出",
+      "income": "收入",
+      "invest": "投資"
+    },
     "columns": {
       "date": "日期",
       "summary": "摘要",
+      "category": "科目",
+      "tank": "水箱",
       "amount": "金額"
     },
     "empty": "本月尚無交易",
+    "emptyByFilter": {
+      "all": "本月尚無交易",
+      "expense": "本月尚無支出",
+      "income": "本月尚無收入",
+      "invest": "本月尚無投資紀錄"
+    },
+    "investLabel": "投資",
     "editLinkAria": "{{summary}}，編輯流水"
+  },
+  "breakdown": {
+    "title": "本月支出分類",
+    "totalLabel": "總支出",
+    "other": "其他",
+    "empty": "本月尚無支出紀錄"
   },
   "shared": {
     "title": "共享",
+    "excludedBadge": "不進水箱",
     "ledgers": "共享帳本",
     "books": "共享投資",
     "empty": "尚無進行中的共享"
@@ -30,6 +70,7 @@
   },
   "errors": {
     "monthStats": "無法載入本月收支",
-    "recentStats": "無法載入近期流水"
+    "recentStats": "無法載入近期流水",
+    "netWorth": "無法載入淨資產"
   }
 }

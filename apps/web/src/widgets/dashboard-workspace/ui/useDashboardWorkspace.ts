@@ -6,7 +6,11 @@ import { i18n } from "@/shared/i18n";
 import { formatMoney } from "@/shared/lib/formatMoney";
 import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
 import { useNetWorthQuery } from "@/shared/lib/useNetWorthQuery";
-import { useMergedCategoryCatalog } from "@/shared/lib/usePersonalCatalogQuery";
+import {
+  useMergedCategoryCatalog,
+  useMergedFundingLocations,
+  useMergedTankTypes,
+} from "@/shared/lib/usePersonalCatalogQuery";
 import { usePersonalGetQuery } from "@/shared/lib/usePersonalGetQuery";
 import {
   MAX_LEDGER_EXPENSE_BATCH,
@@ -25,9 +29,17 @@ import {
 import { useApp } from "@/shared/model/appContext";
 import type { DashboardInvestTxRow } from "@/shared/model/finance/portfolio";
 import { listActiveSharedBooksForDashboard } from "@/shared/model/finance/portfolioBooks";
-import { getLedgerTotals } from "@/shared/model/finance/projections";
+import {
+  getLedgerTotals,
+  getTanksWithBalances,
+  toTWD,
+} from "@/shared/model/finance/projections";
 import { useFinanceStore } from "@/shared/model/finance/store";
-import { isLedgerStatusClosed } from "@/shared/model/finance/types";
+import { mergeTankTypesWithDefaults } from "@/shared/model/finance/tankTypes";
+import {
+  isLedgerStatusClosed,
+  type SystemState,
+} from "@/shared/model/finance/types";
 import type { RecentCashDisplay } from "./RecentTxList";
 
 /** GET /api/stats/recent body. */
@@ -39,6 +51,8 @@ export type DashboardRecentResponse = {
     currency: string;
     category_id: string | null;
     category_name: string | null;
+    source_funding_id?: string | null;
+    funding_name?: string | null;
     description: string | null;
     kind: string;
   }>;
@@ -51,6 +65,8 @@ export type DashboardRecentResponse = {
     kind_label: string;
     instrument_label: string | null;
     quantity: number | null;
+    source_funding_id?: string | null;
+    funding_name?: string | null;
   }>;
 };
 
@@ -66,6 +82,8 @@ export function recentFromApi(data: DashboardRecentResponse): {
       currency: r.currency || "TWD",
       category_id: r.category_id,
       category_name: r.category_name,
+      source_funding_id: r.source_funding_id ?? null,
+      funding_name: r.funding_name ?? null,
       description: r.description,
       kind: r.kind,
     })),
@@ -77,6 +95,8 @@ export function recentFromApi(data: DashboardRecentResponse): {
       quantity: r.quantity,
       amount: r.amount,
       currency: (r.currency || "TWD") as DashboardInvestTxRow["currency"],
+      source_funding_id: r.source_funding_id ?? null,
+      funding_name: r.funding_name ?? null,
     })),
   };
 }
@@ -143,6 +163,7 @@ export function useDashboardWorkspace() {
   const slice = useFinanceStore(
     useShallow((s) => ({
       fundingLocations: s.fundingLocations || [],
+      tankTypes: s.tankTypes || [],
       transactions: s.transactions,
       rates: s.rates,
       storeCategories: s.categories,
@@ -163,11 +184,23 @@ export function useDashboardWorkspace() {
 
   const readsReady = usePersonalReadsEnabled();
   const {
-    value: { categories },
+    value: { categories, groups },
   } = useMergedCategoryCatalog(
     slice.storeGroups,
     slice.storeCategories,
     readsReady,
+  );
+  const { value: mergedFundingLocations } = useMergedFundingLocations(
+    slice.fundingLocations,
+    readsReady,
+  );
+  const { value: mergedTankTypes } = useMergedTankTypes(
+    slice.tankTypes,
+    readsReady,
+  );
+  const tankTypes = useMemo(
+    () => mergeTankTypesWithDefaults(mergedTankTypes),
+    [mergedTankTypes],
   );
 
   // 活躍共享 strip: books from shared GET; capital events for the strip's
@@ -266,6 +299,47 @@ export function useDashboardWorkspace() {
   } = useNetWorthQuery(null, syncStatus);
   const netWorth = netWorthParts.total;
 
+  const tanks = useMemo(
+    () =>
+      getTanksWithBalances({
+        fundingLocations: mergedFundingLocations,
+      } as SystemState),
+    [mergedFundingLocations],
+  );
+
+  const tankNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const tank of tanks) {
+      map.set(tank.id, tank.name);
+    }
+    return map;
+  }, [tanks]);
+
+  const localTanksTotalTwd = useMemo(
+    () =>
+      tanks.reduce(
+        (sum, tank) => sum + toTWD(tank.balance, tank.currency, ratesMap),
+        0,
+      ),
+    [tanks, ratesMap],
+  );
+
+  const personalNetWorth = useMemo(() => {
+    const apiTanks = Number(netWorthParts?.tanks) || 0;
+    const apiPortfolio = Number(netWorthParts?.portfolio) || 0;
+    const useLocalFallback =
+      (netWorthError != null || netWorthLoading) &&
+      apiTanks === 0 &&
+      apiPortfolio === 0 &&
+      localTanksTotalTwd !== 0;
+    const tanksTotal = useLocalFallback ? localTanksTotalTwd : apiTanks;
+    return {
+      tanks: tanksTotal,
+      portfolio: apiPortfolio,
+      personalTotal: tanksTotal + apiPortfolio,
+    };
+  }, [netWorthParts, netWorthError, netWorthLoading, localTanksTotalTwd]);
+
   const activeLedgers = useMemo((): DashboardActiveLedgerRow[] => {
     return stripLedgerIds.map((id) => {
       const ledger = sharedLedgers.find((t) => t.id === id);
@@ -318,6 +392,7 @@ export function useDashboardWorkspace() {
   return {
     netWorth,
     netWorthParts,
+    personalNetWorth,
     netWorthLoading,
     netWorthError,
     monthKey,
@@ -329,6 +404,12 @@ export function useDashboardWorkspace() {
     recentInvestTx,
     recentStatsLoading,
     recentStatsError,
+    tanks,
+    tankTypes,
+    tankNameMap,
+    ratesMap,
+    categories,
+    groups,
     categoryName,
     activeLedgers,
     activeSharedBooks,

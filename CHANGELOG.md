@@ -13,6 +13,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 總覽水箱水位重設計（Spec `171-dashboard-redesign`）：重新設計 `/dashboard` 為「方向 A1：水箱水位總覽」，頂部全寬脈搏帶並排呈現當月收支結餘與個人總淨資產（水箱＋投資，排除共享與貸款）；新增水箱水位列（桌機預設單列 4 張優先水箱＋原地展開／收合，手機橫向 `scroll-snap` 滑動）；本月交易流水升級為 5 欄（日期／摘要／科目／水箱／金額）並支援全部／支出／收入／投資篩選分頁；右側改為本月 Top 4 支出分類＋「其他」佔比條與精簡共享卡（`不進水箱`）；同步於 `GET /api/stats/recent` 補回 `funding_name` 並完整支援 4 語系與 3 套主題。
+
 ### Chore
 
 - 將 `impeccable` 設計技能更新至 `v4.13.22`（原 `v4.7.0`），並同步更新 `.agents/skills/impeccable` 與 `.cursor/`、`.github/agents/`、`.claude/agents/`、`.codex/`、`.gemini/settings.json` 相關 agent／hook 設定。

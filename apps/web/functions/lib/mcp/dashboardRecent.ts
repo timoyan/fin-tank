@@ -21,6 +21,8 @@ export type RecentCashRow = {
   currency: string;
   category_id: string | null;
   category_name: string | null;
+  source_funding_id?: string | null;
+  funding_name?: string | null;
   description: string | null;
   kind: string;
 };
@@ -34,6 +36,8 @@ export type RecentInvestRow = {
   kind_label: string;
   instrument_label: string | null;
   quantity: number | null;
+  source_funding_id?: string | null;
+  funding_name?: string | null;
 };
 
 export type DashboardRecent = {
@@ -67,6 +71,8 @@ type CashDbRow = {
   currency: string;
   category_id: string | null;
   category_name: string | null;
+  source_funding_id?: string | null;
+  funding_name?: string | null;
   description: string | null;
   kind: string | null;
 };
@@ -78,6 +84,8 @@ type InvestDbRow = {
   currency: string;
   kind: string | null;
   quantity: number | null;
+  source_funding_id?: string | null;
+  funding_name?: string | null;
   instrument_symbol: string | null;
   instrument_name: string | null;
   instrument_deleted: number | null;
@@ -92,6 +100,8 @@ export function mapCashRows(rows: ReadonlyArray<CashDbRow>): RecentCashRow[] {
     currency: r.currency || "TWD",
     category_id: r.category_id,
     category_name: r.category_name,
+    source_funding_id: r.source_funding_id ?? null,
+    funding_name: r.funding_name ?? null,
     description: r.description,
     kind: r.kind || "cash",
   }));
@@ -120,6 +130,8 @@ export function mapInvestRows(
       kind_label: investKindLabel(kind),
       instrument_label: label || null,
       quantity: qty,
+      source_funding_id: r.source_funding_id ?? null,
+      funding_name: r.funding_name ?? null,
     };
   });
 }
@@ -137,10 +149,14 @@ export async function listDashboardRecent(
   const cashPromise = db
     .prepare(
       `SELECT t.id, t.date, t.amount, t.currency, t.category_id, t.description, t.kind,
-              c.name AS category_name
+              t.source_funding_id,
+              c.name AS category_name,
+              f.name AS funding_name
        FROM transactions t
        LEFT JOIN categories c
          ON c.user_id = t.user_id AND c.id = t.category_id
+       LEFT JOIN funding_locations f
+         ON f.user_id = t.user_id AND f.id = t.source_funding_id AND f.is_deleted = 0
        WHERE t.user_id = ?
          AND t.is_deleted = 0
          AND (t.kind IS NULL OR t.kind NOT IN ('buy','sell','dividend','fee','realized'))
@@ -153,10 +169,14 @@ export async function listDashboardRecent(
   const investPromise = db
     .prepare(
       `SELECT t.id, t.date, t.amount, t.currency, t.kind, t.quantity,
+              t.source_funding_id,
+              f.name AS funding_name,
               i.symbol AS instrument_symbol,
               i.name AS instrument_name,
               i.is_deleted AS instrument_deleted
        FROM transactions t
+       LEFT JOIN funding_locations f
+         ON f.user_id = t.user_id AND f.id = t.source_funding_id AND f.is_deleted = 0
        LEFT JOIN positions p
          ON p.user_id = t.user_id AND p.id = t.position_id
        LEFT JOIN instruments i

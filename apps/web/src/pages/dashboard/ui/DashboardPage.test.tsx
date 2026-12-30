@@ -119,7 +119,7 @@ describe("DashboardPage", () => {
     cleanup();
   });
 
-  it("shows recent cash in the month table and leaves invest off the overview", async () => {
+  it("shows recent cash and current-month invest in the unified activity table with filter tabs", async () => {
     const now = new Date();
     const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     mockDashboardApis({
@@ -138,7 +138,7 @@ describe("DashboardPage", () => {
       invest: [
         {
           id: "buy1",
-          date: "2026-08-09",
+          date: `${month}-09`,
           amount: -1000,
           currency: "TWD",
           kind: "buy",
@@ -176,24 +176,20 @@ describe("DashboardPage", () => {
     });
     renderDashboard();
 
-    const table = screen.getByRole("table", { name: "本月交易流水" });
+    const table = screen.getByRole("table", { name: "本月交易流水與投資活動" });
 
     await waitFor(() => {
       expect(within(table).getByText(/午餐支出/)).toBeInTheDocument();
+      expect(within(table).getByText(/買入 0050/)).toBeInTheDocument();
     });
-    expect(within(table).queryByText(/買入/)).toBeNull();
-    expect(screen.queryByText(/配息/)).toBeNull();
+    expect(within(table).queryByText(/配息/)).toBeNull();
+    expect(screen.getByRole("tab", { name: "全部" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "投資" })).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "近期交易流水" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "近期投資流水" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: /全部交易流水/ }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: /前往個人投資/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -341,7 +337,7 @@ describe("DashboardPage", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("lists this month newest first and omits the tank column", () => {
+  it("lists this month newest first and shows category and tank columns", () => {
     const now = new Date();
     const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     const tx = (id: string, day: string, description: string) => ({
@@ -365,39 +361,40 @@ describe("DashboardPage", () => {
       ],
     });
     renderDashboard();
-    const table = screen.getByRole("table", { name: "本月交易流水" });
+    const table = screen.getByRole("table", { name: "本月交易流水與投資活動" });
     const body = within(table).getAllByRole("row").slice(1);
     expect(body[0]).toHaveTextContent("較近的一筆");
     expect(body[1]).toHaveTextContent("較早的一筆");
     expect(
-      within(table).queryByRole("columnheader", { name: "水箱" }),
-    ).not.toBeInTheDocument();
+      within(table).getByRole("columnheader", { name: "科目" }),
+    ).toBeInTheDocument();
+    expect(
+      within(table).getByRole("columnheader", { name: "水箱" }),
+    ).toBeInTheDocument();
   });
 
-  it("shows month KPIs and opens record", async () => {
+  it("shows month KPIs, personal net worth, and opens record", async () => {
     renderDashboard();
     const kpis = screen.getByRole("group", { name: "本月統計" });
+    expect(within(kpis).getByText("個人淨資產")).toBeInTheDocument();
     expect(within(kpis).getByText("收入")).toBeInTheDocument();
     expect(within(kpis).getByText("支出")).toBeInTheDocument();
     expect(within(kpis).getByText("結餘")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "本月流水" }),
+      screen.getByRole("heading", { name: "本月交易流水" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("columnheader", { name: "日期" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("columnheader", { name: "水箱" }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("columnheader", { name: "科目" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: "水箱" }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("已同步")).not.toBeInTheDocument();
-    expect(screen.queryByText("淨資產 (TWD)")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "本月收支" }),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText("個人持倉")).not.toBeInTheDocument();
-    expect(screen.queryByText("共享持有")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: /前往個人工作區/ }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: /查看匯率表/ }),
@@ -453,7 +450,7 @@ describe("DashboardPage", () => {
       ],
     });
     renderDashboard();
-    const table = screen.getByRole("table", { name: "本月交易流水" });
+    const table = screen.getByRole("table", { name: "本月交易流水與投資活動" });
     await waitFor(() => {
       expect(within(table).getByText("午餐支出")).toBeInTheDocument();
     });

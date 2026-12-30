@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/shared/i18n";
+import { DEFAULT_STATE } from "@/shared/model/finance/persistMerge";
+import { useFinanceStore } from "@/shared/model/finance/store";
 import DashboardWorkspace from "./DashboardWorkspace";
 import { RecentTxList } from "./RecentTxList";
 
@@ -21,7 +23,7 @@ vi.mock("@/shared/lib/useYearStatsQuery", () => ({
 
 vi.mock("@/shared/lib/useNetWorthQuery", () => ({
   useNetWorthQuery: () => ({
-    value: { total: 100000, tanks: 100000, invest: 0 },
+    value: { total: 100000, tanks: 100000, portfolio: 0, sharedBooks: 0 },
     loading: false,
     error: null,
   }),
@@ -52,31 +54,64 @@ describe("Dashboard i18n", () => {
   });
 
   it("renders DashboardWorkspace in English and switches live to zh-TW", async () => {
+    useFinanceStore.getState().importState({
+      ...DEFAULT_STATE,
+      fundingLocations: [
+        {
+          id: "cash-1",
+          name: "Wallet",
+          kind: "cash",
+          bank_id: null,
+          currency: "TWD",
+          balance: 50000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+    });
+
     await act(async () => {
       await i18n.changeLanguage("en");
     });
 
     renderWithProviders(<DashboardWorkspace onRecord={() => {}} />);
 
-    expect(screen.getByText("Income")).toBeInTheDocument();
-    expect(screen.getByText("Expenses")).toBeInTheDocument();
-    expect(screen.getByText("Balance")).toBeInTheDocument();
+    const enHeader = screen.getByRole("banner");
+    expect(
+      within(enHeader).getByText("Personal Net Worth"),
+    ).toBeInTheDocument();
+    expect(within(enHeader).getByText("Income")).toBeInTheDocument();
+    expect(within(enHeader).getByText("Expenses")).toBeInTheDocument();
+    expect(within(enHeader).getByText("Balance")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Record" })).toBeInTheDocument();
+    expect(screen.getByText("Tanks")).toBeInTheDocument();
+    const enStrip = screen.getByRole("region", { name: "Tanks" });
+    expect(within(enStrip).getByText("Cash")).toBeInTheDocument();
     expect(screen.getByText("Monthly Activity")).toBeInTheDocument();
     expect(screen.getByText("No transactions this month")).toBeInTheDocument();
+    expect(screen.getByText("Monthly Expense Breakdown")).toBeInTheDocument();
     expect(screen.getByText("Shared")).toBeInTheDocument();
+    expect(screen.getByText("Excluded from tanks")).toBeInTheDocument();
     expect(screen.getByText("No active shared items")).toBeInTheDocument();
 
     await act(async () => {
       await i18n.changeLanguage("zh-TW");
     });
 
-    expect(screen.getByText("收入")).toBeInTheDocument();
-    expect(screen.getByText("支出")).toBeInTheDocument();
-    expect(screen.getByText("結餘")).toBeInTheDocument();
+    const zhHeader = screen.getByRole("banner");
+    expect(within(zhHeader).getByText("個人淨資產")).toBeInTheDocument();
+    expect(within(zhHeader).getByText("收入")).toBeInTheDocument();
+    expect(within(zhHeader).getByText("支出")).toBeInTheDocument();
+    expect(within(zhHeader).getByText("結餘")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "記帳" })).toBeInTheDocument();
-    expect(screen.getByText("本月流水")).toBeInTheDocument();
+    expect(screen.getByText("水箱水位")).toBeInTheDocument();
+    const zhStrip = screen.getByRole("region", { name: "水箱水位" });
+    expect(within(zhStrip).getByText("現金")).toBeInTheDocument();
+    expect(screen.getByText("本月交易流水")).toBeInTheDocument();
     expect(screen.getByText("本月尚無交易")).toBeInTheDocument();
+    expect(screen.getByText("本月支出分類")).toBeInTheDocument();
+    expect(screen.getByText("不進水箱")).toBeInTheDocument();
     expect(screen.getByText("尚無進行中的共享")).toBeInTheDocument();
   });
 
