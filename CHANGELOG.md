@@ -15,7 +15,7 @@
 
 ### Chore
 
-- 升級全 workspace 依賴套件（`@tanstack/react-query` 系列 `^5.109.0`、`lucide-react` `^1.96.0`、`zustand` `^5.1.1`、`vite` `^8.4.6`、`@vitejs/plugin-react` `^6.4.0`、`wrangler` `^4.177.0`、`@cloudflare/workers-types` `^5.20261225.1`、`@pandacss/dev` `^2.8.0`、`@biomejs/biome` `^2.6.12`、`lint-staged` `^17.7.1`、`tsx` `^4.23.18`）並將架構邊界檢查工具 `fallow` 升至 `^4.1.0`（同步更新 `apps/web/package.json` 的 Fallow v4 CLI 參數 `--fail-on-findings` 與 `fallow project boundaries`）。
+- 升級全 workspace 依賴套件（`@tanstack/react-query` 系列 `^5.109.0`、`lucide-react` `^1.96.0`、`zustand` `^5.1.1`、`vite` `^8.4.6`、`@vitejs/plugin-react` `^6.4.0`、`wrangler` `^4.177.0`、`@cloudflare/workers-types` `^5.20261225.1`、`@pandacss/dev` `^2.8.0`、`@biomejs/biome` `^2.6.12`、`lint-staged` `^17.7.1`、`tsx` `^4.23.18`）並將架構邊界檢查工具 `fallow` 升至 `^4.1.0`（同步更新 `apps/web/package.json` 的 Fallow v4 CLI 參數 `--fail-on-findings` 與 `fallow project boundaries`）（[#22](https://github.com/timoyan/fin-tank/pull/22)）。
 
 ### Docs
 
