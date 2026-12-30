@@ -16,9 +16,11 @@ import {
   clearStaleAssetRecoverAttempt,
   installStaleAssetRecovery,
 } from "@/shared/lib/pwa/staleAssetRecovery";
+import { applyTheme, getStoredTheme } from "@/shared/theme";
 import "styled-system/styles.css";
 import "@/index.css";
 
+applyTheme(getStoredTheme(), { persistLocal: false });
 installStaleAssetRecovery();
 installIosKeyboardViewportFix();
 /** App 模組已執行＝入口 JS 可用；清掉內聯復原旗標 */

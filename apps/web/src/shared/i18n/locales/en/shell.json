@@ -83,6 +83,25 @@
     "general": {
       "heading": "Language",
       "description": "Choose your preferred display language. Changes apply immediately and are saved on this device."
+    },
+    "appearance": {
+      "heading": "Appearance",
+      "description": "Choose a theme palette for Fin Tank. Changes apply immediately and sync across your signed-in devices.",
+      "syncError": "Theme updated on this device, but syncing to your account failed. Please try again later.",
+      "presets": {
+        "water-drop": {
+          "label": "Water Drop",
+          "description": "Crisp misty blue with deep ocean rail and clear cerulean accent."
+        },
+        "deep-reservoir": {
+          "label": "Deep Reservoir",
+          "description": "Calm slate blue with cool ivory cards and muted ocean-teal accent."
+        },
+        "warm-paper": {
+          "label": "Warm Paper",
+          "description": "Classic warm stone canvas, cream paper cards, and dark espresso rail."
+        }
+      }
     }
   }
 }

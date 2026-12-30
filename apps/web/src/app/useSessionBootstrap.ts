@@ -12,6 +12,11 @@ import {
   resetFinanceStoreForLogout,
 } from "@/shared/auth/sessionStore";
 import { i18n } from "@/shared/i18n";
+import {
+  applyTheme,
+  getLocalThemeSelectionVersion,
+  isThemePreset,
+} from "@/shared/theme";
 
 export const SESSION_EXPIRED_NOTICE =
   "此裝置的登入階段已失效或已由其他裝置登出，請重新登入。";
@@ -71,12 +76,19 @@ export function useSessionBootstrap() {
 
   useEffect(() => {
     let cancelled = false;
+    const themeVersionAtStart = getLocalThemeSelectionVersion();
     (async () => {
       try {
         const me = await fetchMe();
         lastAuthCheckRef.current = Date.now();
         if (cancelled) return;
         if (me) {
+          if (
+            isThemePreset(me.theme) &&
+            getLocalThemeSelectionVersion() === themeVersionAtStart
+          ) {
+            applyTheme(me.theme);
+          }
           await bindStoreToUser(me.id);
           if (!cancelled) {
             userRef.current = me;
@@ -98,6 +110,7 @@ export function useSessionBootstrap() {
 
   useEffect(() => {
     if (!user) return;
+    let cancelled = false;
     const handleVisibilityChange = () => {
       if (document.visibilityState !== "visible") return;
       if (!userRef.current) return;
@@ -106,15 +119,27 @@ export function useSessionBootstrap() {
         return;
       }
       lastAuthCheckRef.current = now;
+      const themeVersionAtStart = getLocalThemeSelectionVersion();
       void api
         .get("auth/me")
-        .json()
+        .json<{ user?: { theme?: unknown } }>()
+        .then((payload) => {
+          if (cancelled || !userRef.current) return;
+          const remoteTheme = payload?.user?.theme;
+          if (
+            isThemePreset(remoteTheme) &&
+            getLocalThemeSelectionVersion() === themeVersionAtStart
+          ) {
+            applyTheme(remoteTheme);
+          }
+        })
         .catch(() => {
           // Ignore transient network/5xx errors; 401 is handled by Plan A hook.
         });
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
+      cancelled = true;
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [user]);
@@ -126,14 +151,48 @@ export function useSessionBootstrap() {
     userRef.current = next;
     setSessionNotice(null);
     setUser(next);
+
+    if (isThemePreset(next.theme)) {
+      applyTheme(next.theme);
+      return;
+    }
+
+    const themeVersionAtStart = getLocalThemeSelectionVersion();
+    try {
+      const me = await fetchMe();
+      if (
+        !me ||
+        loggingOutRef.current ||
+        !userRef.current ||
+        userRef.current.id !== next.id
+      ) {
+        return;
+      }
+      if (
+        isThemePreset(me.theme) &&
+        getLocalThemeSelectionVersion() === themeVersionAtStart
+      ) {
+        applyTheme(me.theme);
+      }
+    } catch {
+      // Leave current theme unchanged if profile fetch fails after auth.
+    }
   }, []);
 
   const refreshUser = useCallback(async () => {
+    const themeVersionAtStart = getLocalThemeSelectionVersion();
     try {
       const me = await fetchMe();
       lastAuthCheckRef.current = Date.now();
       userRef.current = me;
       setUser(me);
+      if (
+        me &&
+        isThemePreset(me.theme) &&
+        getLocalThemeSelectionVersion() === themeVersionAtStart
+      ) {
+        applyTheme(me.theme);
+      }
     } catch {
       // Leave current session state unchanged on transient network failure.
     }

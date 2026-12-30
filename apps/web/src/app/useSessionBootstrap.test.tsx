@@ -18,6 +18,7 @@ import {
   notifySessionExpired,
   onSessionLogout,
 } from "@/shared/auth/sessionEvents";
+import { applyTheme, THEME_STORAGE_KEY } from "@/shared/theme";
 
 const fetchMe = vi.fn();
 const bindStoreToUser = vi.fn();
@@ -121,6 +122,104 @@ describe("useSessionBootstrap", () => {
       email: "a@b.com",
       nickname: "N",
     });
+  });
+
+  it("hydrates server theme preference on boot and visibility revalidation", async () => {
+    window.localStorage.clear();
+    applyTheme("water-drop", { persistLocal: false });
+
+    let now = 1_000_000;
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      value: "visible",
+    });
+
+    fetchMe.mockResolvedValue({
+      id: "u1",
+      email: "a@b.com",
+      nickname: "N",
+      theme: "deep-reservoir",
+    });
+
+    const { result } = renderHook(() => useSessionBootstrap());
+    await waitFor(() => expect(result.current.user?.id).toBe("u1"));
+
+    expect(document.documentElement.dataset.theme).toBe("deep-reservoir");
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe(
+      "deep-reservoir",
+    );
+
+    apiGetJson.mockResolvedValueOnce({
+      user: {
+        id: "u1",
+        email: "a@b.com",
+        nickname: "N",
+        theme: "warm-paper",
+      },
+    });
+    now += VISIBILITY_REVALIDATE_INTERVAL_MS + 1_000;
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(document.documentElement.dataset.theme).toBe("warm-paper");
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("warm-paper");
+  });
+
+  it("hydrates theme on onAuthenticated (direct and fetchMe fallback) and refreshUser", async () => {
+    window.localStorage.clear();
+    applyTheme("water-drop", { persistLocal: false });
+
+    fetchMe.mockResolvedValue(null);
+    const { result } = renderHook(() => useSessionBootstrap());
+    await waitFor(() => expect(result.current.authReady).toBe(true));
+
+    // Direct theme on AuthUser from login/register response
+    await act(async () => {
+      await result.current.onAuthenticated({
+        id: "u1",
+        email: "a@b.com",
+        nickname: "N",
+        theme: "deep-reservoir",
+      });
+    });
+    expect(document.documentElement.dataset.theme).toBe("deep-reservoir");
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe(
+      "deep-reservoir",
+    );
+
+    // Fallback fetchMe when AuthUser omits theme
+    fetchMe.mockResolvedValueOnce({
+      id: "u1",
+      email: "a@b.com",
+      nickname: "N",
+      theme: "warm-paper",
+    });
+    await act(async () => {
+      await result.current.onAuthenticated({
+        id: "u1",
+        email: "a@b.com",
+        nickname: "N",
+      });
+    });
+    expect(document.documentElement.dataset.theme).toBe("warm-paper");
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("warm-paper");
+
+    // refreshUser hydrates updated remote theme
+    fetchMe.mockResolvedValueOnce({
+      id: "u1",
+      email: "a@b.com",
+      nickname: "N",
+      theme: "water-drop",
+    });
+    await act(async () => {
+      await result.current.refreshUser();
+    });
+    expect(document.documentElement.dataset.theme).toBe("water-drop");
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("water-drop");
   });
 
   it("clears store, queryClient, and sets notice once on concurrent 401 while logged in", async () => {

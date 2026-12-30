@@ -25,8 +25,8 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,ico,svg,png,webmanifest}"],
       },
       manifest: {
-        name: "fin - Finance Tank",
-        short_name: "fin",
+        name: "Fin Tank",
+        short_name: "Fin Tank",
         description: "Personal finance water tank manager",
         theme_color: ftTokenValues.colors.rail,
         background_color: ftTokenValues.colors.pageBg,

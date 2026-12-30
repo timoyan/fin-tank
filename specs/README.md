@@ -61,6 +61,7 @@ Spec Kit 執行期產出在 `specs/<feature>/`（`spec.md`／`plan.md`／`tasks.
 | [167-i18n-shared-ledgers-portfolio-books.md](./167-i18n-shared-ledgers-portfolio-books.md) | 多國語言支援 Phase 4（Shared Ledgers & Portfolio Books：`share`/`portfolioBooks` 按需語言包、`common:inviteAccept.*` 冷啟動邀請提示、`/share` 共享帳本／收據／邀請／共享投資簿與共享殼層雙語化） |
 | [168-i18n-ai-oauth-backend.md](./168-i18n-ai-oauth-backend.md) | 多國語言支援 Phase 5（AI Chat, OAuth/MCP & Backend：`chat`/`oauth` 按需語言包、`common:chatDock.*` 與 `common:apiErrors.*`、`Accept-Language` 傳遞與解析、聊聊 UI＋雙語 System Prompt、OAuth 授權同意頁／Agent 稽核紀錄、4 封雙語交易信與向後相容 API 錯誤碼映射） |
 | [169-i18n-ja-ko.md](./169-i18n-ja-ko.md) | 多國語言擴充：日文（`ja`）與韓文（`ko`）（4 語系 × 16 namespaces 共 64 份按需語言包、4 語系圖表萬／億刻度與日期／排序格式化、`Accept-Language`、4 封多語交易信與 AI 聊聊日／韓 System Prompt 與工具提示） |
+| [170-theme-presets.md](./170-theme-presets.md) | 多主題外觀預設（`water-drop` 預設、`deep-reservoir`、`warm-paper` 單一來源 `[data-theme]` token、零閃爍首繪、`Settings → General` 4 語系色票切換器、`GET`/`PATCH /api/auth/me` 與 D1 `users.theme` 跨裝置同步、水滴 favicon 與 PWA 圖示） |
 | [080-native-login.md](./080-native-login.md)–[084-native-transfer-payoff.md](./084-native-transfer-payoff.md) | Expo 登入／記帳／調撥繳卡 |
 
 ## 審查稿／總覽稿（尚未進 Spec Kit 或總覽索引）

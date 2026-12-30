@@ -1,6 +1,7 @@
 import { HTTPError } from "ky";
 import { api } from "@/shared/api/apiClient";
 import { readHttpErrorJson } from "@/shared/api/apiErr";
+import type { ThemePreset } from "@/shared/theme";
 import {
   AuthChangePasswordBodySchema,
   AuthForgotPasswordBodySchema,
@@ -10,7 +11,12 @@ import {
 } from "@/shared/validation/schemas/auth";
 import { safeParseSchema } from "@/shared/validation/schemas/parse";
 
-export type AuthUser = { id: string; email: string; nickname: string };
+export type AuthUser = {
+  id: string;
+  email: string;
+  nickname: string;
+  theme?: ThemePreset;
+};
 
 export class AuthValidationError extends Error {
   constructor(message: string) {
@@ -46,6 +52,15 @@ export async function fetchMe(): Promise<AuthUser | null> {
   } catch {
     return null;
   }
+}
+
+export async function updateThemePreference(
+  theme: ThemePreset,
+): Promise<AuthUser> {
+  const data = await api
+    .patch("auth/me", { json: { theme } })
+    .json<{ user: AuthUser }>();
+  return data.user;
 }
 
 export async function fetchRegisterConfig(): Promise<RegisterConfig> {

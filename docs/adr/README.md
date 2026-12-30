@@ -61,6 +61,7 @@ Converge 後從 feature plan／research 抽出的**決策庫**（唯讀）。細
 | [167](./167-i18n-shared-ledgers-portfolio-books.md) | 多國語言 Phase 4（`share`/`portfolioBooks` 按需語言包、`common:inviteAccept.*` 冷啟動邀請提示、共享殼層與收據 helper 雙語化及動態 getter API fallback） |
 | [168](./168-i18n-ai-oauth-backend.md) | 多國語言 Phase 5（`chat`/`oauth` 按需語言包、`common:chatDock.*`/`apiErrors.*`、後端 `#fn/locale` 與 `#fn/emailTemplates`、雙語 AI System Prompt 與向後相容 `{ error, code? }` 錯誤碼映射） |
 | [169](./169-i18n-ja-ko.md) | 多國語言擴充：`ja` 日文與 `ko` 韓文（兩碼語系標籤正規化、CJK 萬／億圖表刻度、模組層 `LOCALIZED_NOTES`、4 語系交易信與 AI 聊聊提示詞對齊） |
+| [170](./170-theme-presets.md) | 多主題外觀預設與跨裝置同步（修訂憲章原則 VI、單一來源 `[data-theme]` Panda tokens、`ThemeSwitcher` token 縮圖、零閃爍首繪與 `users.theme` + `GET`/`PATCH /api/auth/me`） |
 
 現況架構總覽：[../react-query-read-model.md](../react-query-read-model.md)、[../store.md](../store.md)。結構下一刀：[../codebase-health.md](../codebase-health.md)。
 

@@ -15,6 +15,7 @@
 |------|------|------|
 | 下拉選單 | `AppSelect` | `@/shared/ui/AppSelect` |
 | 語系切換器（系統預設＋`en` / `zh-TW` / `ja` / `ko`） | `LanguageSwitcher` | `@/shared/ui/LanguageSwitcher`（`compact` / `default` / `rail` 三版，預設跟隨瀏覽器語系；供登入頁、桌機側欄、設定一般分頁與手機更多帳號面板共用） |
+| 外觀主題切換器（`water-drop` / `deep-reservoir` / `warm-paper`） | `ThemeSwitcher` | `@/shared/ui/ThemeSwitcher`（搭配 `@/shared/theme` runtime；預覽色票以 `data-theme={preset}` + `--ft-*` 驅動，無硬編碼色碼，並同步至 `users.theme`） |
 | 日期欄（桌機自訂彈窗／手機原生） | `DateField` | `@/shared/ui/DateField`（`.ft-dp-*`／`.date-field`；`pointer: fine` 展開自訂日曆） |
 | 月份欄（桌機自訂彈窗／手機原生） | `MonthField` | `@/shared/ui/MonthField`（`.ft-dp-*`／`.date-field`；`pointer: fine` 展開自訂月曆） |
 | Email 與網域後綴下拉提示 | `EmailInput` | `@/shared/ui/EmailInput`（`.ft-email-dropdown`／`.ft-email-option`，支援鍵盤導覽；helpers：`@/shared/lib/emailSuggestions`） |
@@ -60,7 +61,7 @@
 
 ## 3. Design token（`apps/web/theme/ft-token-values.ts` → `--ft-*`）
 
-值只改 `apps/web/theme/ft-token-values.ts`；Panda 在 `apps/web/styled-system/styles.css` 的 `:root` 發出 `--ft-*`（並註冊 `colors.ft.*` 等 theme tokens）。**已關閉** `@pandacss` 預設 preset（無 pink／Tailwind 色板）。`yarn panda`（codegen + cssgen）於 `prepare`／`build` 會重產。
+值只改 `apps/web/theme/ft-token-values.ts`；Panda 在 `apps/web/styled-system/styles.css` 的 `:root`（預設 `water-drop`）與 `[data-theme="water-drop"]`、`[data-theme="deep-reservoir"]`、`[data-theme="warm-paper"]` 發出 `--ft-*`（並將 `colors.ft.*` 映射至 `var(--ft-*)`）。`localStorage["ft-theme"]` 由 `apps/web/index.html` 內聯腳本於首繪前套用，避免閃爍；已登入帳號透過 `GET` / `PATCH /api/auth/me` 跨裝置同步。**已關閉** `@pandacss` 預設 preset（無 pink／Tailwind 色板）。`yarn panda`（codegen + cssgen）於 `prepare`／`build` 會重產。
 
 ### Color
 
