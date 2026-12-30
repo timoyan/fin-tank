@@ -13,6 +13,8 @@
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-30
+
 ### Fixed
 
 - 補齊站內「聊聊」4 語系（`zh-TW` / `en` / `ja` / `ko`）後端一致性：`history.ts` 圖片摘要前綴支援 4 語系、`chatImage.ts` 補齊多語預設圖片提示與跟進確認正則、`propose.ts` 補齊多語記帳／查詢啟發式並避免英文 `record` 名詞誤判；同時讓 `chatReads` 的 `getBalances` 納入共享投資簿個人份額（`shared_books_twd`），與 `/dashboard`、`/personal` 及 `/api/stats/net-worth` 口徑完全一致（[#19](https://github.com/timoyan/fin-tank/pull/19)）。
