@@ -8,7 +8,27 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <meta name="description" content="Fin Tank - Personal finance water tank manager" />
+    <meta name="theme-color" content="#0f2438" />
     <title>Fin Tank - 財務管理器</title>
+    <script>
+      (() => {
+        const RAIL = {
+          "water-drop": "#0f2438",
+          "deep-reservoir": "#122933",
+          "warm-paper": "#2c241e",
+        };
+        let preset = "water-drop";
+        try {
+          const saved = localStorage.getItem("ft-theme");
+          if (saved && Object.hasOwn(RAIL, saved)) {
+            preset = saved;
+          }
+        } catch (_e) {}
+        document.documentElement.dataset.theme = preset;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", RAIL[preset]);
+      })();
+    </script>
     <!--
       過期 PWA／錯誤快取常讓 hashed JS 變成 text/html → 白屏。
       本站 /assets/* 載入失敗時清 SW＋Cache 後重整一次；成功啟動後清掉復原旗標。

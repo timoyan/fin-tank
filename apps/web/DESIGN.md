@@ -384,3 +384,17 @@ The right-hand pane, 320px from 1280px up and stacked below that. Paper, hairlin
 - **Don't** present 共享帳本 or 共享投資簿 as personal tanks.
 - **Don't** put a hard offset shadow on resting paper. Resting surfaces stay flat.
 - **Don't** hide resting content behind an entrance animation. The inspector settle starts from opacity 0.72.
+
+## Theme Presets (`170-theme-presets`)
+
+Fin Tank supports three curated token-driven appearance presets defined solely in `apps/web/theme/ft-token-values.ts` and emitted as `:root` plus `[data-theme="..."]` CSS custom-property blocks by Panda CSS. The warm-paper palette documented above is preserved verbatim as the `warm-paper` preset.
+
+| Preset ID | Display Name | Character | Rail (`theme-color`) | Canvas (`--ft-page-bg`) | Surface (`--ft-surface`) | Accent (`--ft-accent`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `water-drop` *(default)* | Water Drop / 澄澈水滴 | Crisp misty-blue canvas, clean white surfaces, deep ocean rail, cerulean accent | `#0f2438` | `#e6f0f7` | `#ffffff` | `#0369a1` |
+| `deep-reservoir` | Deep Reservoir / 靜謐蓄水池 | Calm slate-blue canvas, cool-ivory cards, deep slate-teal rail, muted ocean-teal accent | `#122933` | `#d8e4e8` | `#f3f7f8` | `#0f766e` |
+| `warm-paper` | Warm Paper / 暖紙本 | Classic warm stone canvas, cream paper cards, dark espresso rail | `#2c241e` | `#d7c3ab` | `#f1e6d8` | `#2c241e` |
+
+- **Pre-paint cache:** `apps/web/index.html` reads `localStorage["ft-theme"]` synchronously before React mounts and updates `<html data-theme="...">` and `<meta name="theme-color">`.
+- **Cross-device sync:** Authenticated users persist `users.theme` in D1 via `GET /api/auth/me` and `PATCH /api/auth/me`.
+- **Brand icons:** `favicon.svg`, `pwa-192x192.png`, `pwa-512x512.png`, and `shortcut-record-192x192.png` use the cohesive Fin Tank water-drop emblem on `#0f2438`.

@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
     email TEXT NOT NULL UNIQUE,
     nickname TEXT NOT NULL DEFAULT '',
+    theme TEXT NOT NULL DEFAULT 'water-drop' CHECK (theme IN ('water-drop', 'deep-reservoir', 'warm-paper')),
     email_verified INTEGER NOT NULL DEFAULT 0,
     status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'disabled')),
     created_at INTEGER NOT NULL

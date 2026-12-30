@@ -1,14 +1,14 @@
 <!--
 Sync Impact Report:
-- Version change: 1.4.2 → 2.0.0
-- Modified principles: VI Design System & Visual Truth (redefine fixed visual theme from dark ocean glass / ocean cyan to warm stone / warm paper / rail ink "The Daily Desk" per apps/web/DESIGN.md & ft-token-values.ts)
+- Version change: 2.0.0 → 2.1.0
+- Modified principles: VI Design System & Visual Truth (expand from single fixed warm-paper theme to 3 curated token presets — Water Drop default, Deep Reservoir, and Warm Paper — emitted from single source of truth apps/web/theme/ft-token-values.ts via Panda CSS [data-theme] custom properties)
 - Added principles: n/a
 - Added sections: n/a
 - Removed sections: n/a
 - Templates: unchanged
-- Living docs: docs/ui-kit.md ✅, apps/web/DESIGN.md (already aligned)
-- Agent rules: .cursor/rules/ui-reuse.mdc ✅
-- Changelog: CHANGELOG.md (Unreleased) ✅
+- Living docs: docs/ui-kit.md (updated in 170-theme-presets), apps/web/DESIGN.md (updated in 170-theme-presets)
+- Agent rules: .cursor/rules/ui-reuse.mdc (single-token-source rules unchanged)
+- Changelog: CHANGELOG.md (Unreleased — recorded in 170-theme-presets)
 -->
 
 # fin-tank Constitution
@@ -34,8 +34,8 @@ Cloudflare Pages Functions + D1 with Last-Write-Wins sync are the remote source 
 Visual source of truth is **`apps/web/theme/ft-token-values.ts`** (raw values) → Panda codegen (`apps/web/panda.config.ts` / `apps/web/styled-system/styles.css`) which emits **`--ft-*`** aliases plus recipes / legacy BEM classes. Visual spec: [`apps/web/DESIGN.md`](../../apps/web/DESIGN.md); index: [`docs/ui-kit.md`](../../docs/ui-kit.md); narrow UI: [`docs/mobile-ui.md`](../../docs/mobile-ui.md); agent rule: [`.cursor/rules/ui-reuse.mdc`](../../.cursor/rules/ui-reuse.mdc).
 
 - New UI MUST reuse tokens / recipes / shared primitives (`@/shared/ui/panda`, `@/shared/ui/*`). MUST NOT hard-code hex / rgba in feature code or copy near-duplicate `*Styles.ts` button / input skins.
-- Product theme for `apps/web` SPA is fixed light warm desk (**"The Daily Desk"**, see [`apps/web/DESIGN.md`](../../apps/web/DESIGN.md); `apps/mobile` keeps its own native palette): warm stone ground (`--ft-page-bg`), warm paper surfaces (`--ft-surface` / `--ft-glass-bg`), dark brown rail (`--ft-rail` / `--ft-on-rail`), and solid resting surfaces with hairline borders (no nocturnal translucent dark glass, no backdrop blur, no glow). Primary accent is **rail ink** (`--ft-accent`); **brick** (`--ft-danger` family) is reserved for outflows, negative amounts, the solid 記帳 button, and cancel/error states. MUST NOT invent pink / purple / neon / bright teal / glow as primary chrome.
-- MUST NOT introduce a parallel design stack (Tailwind utilities as the main path, a second select / button skin, or a runtime light/dark ThemeProvider toggle) unless a Spec Kit change amends this principle.
+- Product themes for `apps/web` SPA are a closed set of three curated light presets defined solely in `apps/web/theme/ft-token-values.ts` and switched via `[data-theme="..."]` CSS custom properties (no React ThemeProvider context bloat, no parallel CSS stack; `apps/mobile` keeps its own native palette): **`water-drop`** (default: crisp misty-blue canvas, clean white surfaces, deep ocean rail, cerulean water-blue accent), **`deep-reservoir`** (calm cool slate-blue canvas, cool-ivory surfaces, deep slate-teal rail, muted ocean-teal accent), and **`warm-paper`** (classic "The Daily Desk" warm stone canvas, warm paper surfaces, dark espresso rail). All three presets keep solid resting surfaces with hairline borders (no nocturnal translucent dark glass, no backdrop blur, no neon glow) and clear separation between primary accent and green/red income/expense semantics. MUST NOT invent pink / purple / neon / glow as primary chrome.
+- MUST NOT introduce a parallel design stack (Tailwind utilities as the main path, a second select / button skin, or ad-hoc per-component color overrides) unless a Spec Kit change amends this principle.
 - **Tailwind is not a dependency.** `panda.config.ts` uses `presets: []` (no utility layer). Class names like `hidden md:flex` in TSX are **not** Tailwind JIT: they are a closed, hand-written set in `apps/web/src/index.css` (`.hidden`, `.md:flex`, `.md:block`, `.md:hidden` at 768px). MUST NOT add Tailwind-like utilities (`flex`, `flex-col`, `grid`, `md:grid`, `md:grid-cols-2`, `order-*`, arbitrary `md:grid-rows-[…]`, …) as if a scanner will emit CSS. New layout MUST use a named class in `index.css`, inline `display` / `gridTemplate*`, or Panda `css()` / recipes.
 - Panda CSS **is** the design-system codegen path: change token values only in `theme/ft-token-values.ts`; prefer `css` / recipes from `@/shared/ui/panda`. Legacy BEM classes (`.ft-btn`, `.ark-input`, …) remain supported via the same style objects.
 - When inline styles are unavoidable, use `var(--ft-*)` or `@/shared/ui/tokens` (`ft.*`) — never raw color literals.
@@ -70,4 +70,4 @@ Visual source of truth is **`apps/web/theme/ft-token-values.ts`** (raw values) �
 
 This constitution supersedes conflicting ad-hoc instructions for Spec Kit workflows. Amendments require updating this file, noting the change in `CHANGELOG.md`, and aligning AGENTS / living docs links if paths or rules shift. PRs and agent runs MUST pass a Constitution Check when producing `plan.md`. Complexity that violates a principle needs explicit justification in the plan's Complexity Tracking section.
 
-**Version**: 2.0.0 | **Ratified**: 2026-08-08 | **Last Amended**: 2026-11-25
+**Version**: 2.1.0 | **Ratified**: 2026-08-08 | **Last Amended**: 2026-12-30

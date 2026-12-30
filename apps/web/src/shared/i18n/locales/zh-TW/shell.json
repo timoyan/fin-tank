@@ -83,6 +83,25 @@
     "general": {
       "heading": "語言",
       "description": "選擇顯示語言。切換後會立即生效，並儲存在此裝置。"
+    },
+    "appearance": {
+      "heading": "外觀主題",
+      "description": "選擇 Fin Tank 的配色風格。切換後立即生效，並自動同步至您登入的其他裝置。",
+      "syncError": "已在此裝置套用主題，但同步至帳號失敗，請稍後再試。",
+      "presets": {
+        "water-drop": {
+          "label": "澄澈水滴",
+          "description": "清爽霧藍底色、深海藍側欄與澄澈天藍重點色。"
+        },
+        "deep-reservoir": {
+          "label": "靜謐蓄水池",
+          "description": "沉穩灰藍畫布、柔白卡片與低飽和深海青重點色。"
+        },
+        "warm-paper": {
+          "label": "暖紙本",
+          "description": "經典暖石底色、米白紙張卡片與深濃縮咖啡側欄。"
+        }
+      }
     }
   }
 }

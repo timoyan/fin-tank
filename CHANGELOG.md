@@ -13,6 +13,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 多主題外觀預設（Spec `170-theme-presets`）：於 `apps/web/theme/ft-token-values.ts` 與 Panda CSS `[data-theme="..."]` 單一來源提供 `water-drop`（澄澈水滴，預設）、`deep-reservoir`（靜謐蓄水池）與保留既有配色的 `warm-paper`（暖紙本）三組 WCAG AA 主題；支援首繪前零閃爍載入與動態 `theme-color`、`Settings → General` 四語系（`en` / `zh-TW` / `ja` / `ko`）`ThemeSwitcher` 預覽切換器、`GET`/`PATCH /api/auth/me` 與 D1 `users.theme` 跨裝置同步，並更新 Fin Tank 水滴品牌圖示（`favicon.svg` 與 PWA 圖示）。
+
 ### Docs
 
 - 將 [`README.md`](README.md) 與 [`README.zh-TW.md`](README.zh-TW.md) 中的產品顯示名稱由 `fin-tank` 更新為 **Fin Tank**（保留 package 與 Cloudflare 資源識別名）。

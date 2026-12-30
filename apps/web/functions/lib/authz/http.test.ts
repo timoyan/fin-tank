@@ -241,18 +241,29 @@ describe("representative migrated HTTP handlers", () => {
 
   it("GET /api/auth/me returns user profile shape for valid session and 401 otherwise", async () => {
     const { onRequestGet } = await import("../../api/auth/me");
+    const envWithThemeDb = {
+      ...ENV,
+      DB: {
+        prepare: vi.fn(() => ({
+          bind: vi.fn(() => ({
+            first: vi.fn().mockResolvedValue({ theme: "water-drop" }),
+          })),
+        })),
+      },
+    };
 
     mockAuthenticate.mockResolvedValueOnce(ALICE);
     const okRes = await onRequestGet({
       request: makeRequest("/api/auth/me"),
-      env: ENV,
-    } as Parameters<typeof onRequestGet>[0]);
+      env: envWithThemeDb,
+    } as unknown as Parameters<typeof onRequestGet>[0]);
     expect(okRes.status).toBe(200);
     expect(await okRes.json()).toEqual({
       user: {
         id: ALICE.userId,
         email: ALICE.email,
         nickname: ALICE.nickname,
+        theme: "water-drop",
       },
     });
   });
