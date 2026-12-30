@@ -62,8 +62,8 @@ describe("DashboardWorkspace", () => {
       value: {
         tanks: 150000,
         portfolio: 50000,
-        sharedBooks: 999999,
-        total: 200000,
+        sharedBooks: 30000,
+        total: 230000,
       },
       loading: false,
       error: null,
@@ -89,24 +89,47 @@ describe("DashboardWorkspace", () => {
     });
   });
 
-  it("renders pulse KPIs, personal net worth excluding shared books, and triggers Record", () => {
+  it("renders pulse KPIs, personal net worth including shared portfolio equity, and triggers Record", () => {
     const { onRecord } = renderWorkspace();
 
     expect(screen.getByText("Personal Net Worth")).toBeInTheDocument();
-    expect(screen.getByText("NT$ 200,000")).toBeInTheDocument();
+    expect(screen.getByText("NT$ 230,000")).toBeInTheDocument();
     expect(
-      screen.getByText("Tanks NT$ 150,000 + Holdings NT$ 50,000"),
+      screen.getByText(
+        "Tanks NT$ 150,000 + Holdings NT$ 50,000 + Shared NT$ 30,000",
+      ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Excludes shared books & loans"),
+      screen.getByText("Excludes shared ledgers & loans"),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/999,999/)).not.toBeInTheDocument();
 
     expect(screen.getByText("Excluded from tanks")).toBeInTheDocument();
     expect(screen.getByText("No active tanks yet")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Record" }));
     expect(onRecord).toHaveBeenCalledTimes(1);
+  });
+
+  it("omits shared portfolio equity from breakdown when sharedBooks is zero", () => {
+    mockNetWorth.mockReturnValue({
+      value: {
+        tanks: 150000,
+        portfolio: 50000,
+        sharedBooks: 0,
+        total: 200000,
+      },
+      loading: false,
+      error: null,
+    });
+
+    renderWorkspace();
+
+    expect(screen.getByText("Personal Net Worth")).toBeInTheDocument();
+    expect(screen.getByText("NT$ 200,000")).toBeInTheDocument();
+    expect(
+      screen.getByText("Tanks NT$ 150,000 + Holdings NT$ 50,000"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/\+ Shared/)).not.toBeInTheDocument();
   });
 
   it("excludes credit_card tanks and shows 4 asset tanks by default with expand/collapse when > 4", () => {

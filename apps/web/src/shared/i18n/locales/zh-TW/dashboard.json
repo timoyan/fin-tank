@@ -8,6 +8,7 @@
   "netWorth": {
     "label": "個人淨資產",
     "breakdown": "水箱 {{tanks}} + 持倉 {{portfolio}}",
+    "breakdownWithShared": "水箱 {{tanks}} + 持倉 {{portfolio}} + 共享持有 {{sharedBooks}}",
     "excludesNote": "不含共享帳本與貸款"
   },
   "record": "記帳",

@@ -8,7 +8,8 @@
   "netWorth": {
     "label": "Personal Net Worth",
     "breakdown": "Tanks {{tanks}} + Holdings {{portfolio}}",
-    "excludesNote": "Excludes shared books & loans"
+    "breakdownWithShared": "Tanks {{tanks}} + Holdings {{portfolio}} + Shared {{sharedBooks}}",
+    "excludesNote": "Excludes shared ledgers & loans"
   },
   "record": "Record",
   "tanks": {

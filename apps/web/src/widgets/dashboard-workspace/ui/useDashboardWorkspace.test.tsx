@@ -726,4 +726,91 @@ describe("useDashboardWorkspace", () => {
     expect(get).toHaveBeenCalledWith("portfolio-books/B-server/capital-events");
     setPersonalReadsReady(false);
   });
+
+  it("includes sharedBooks in personalNetWorth with exact currency.js addition", async () => {
+    const y = new Date().getFullYear();
+    mockDashboardApis(yearStatsPayload(y, todayDashMonth(), 0, 0), undefined, {
+      tanks: 0.1,
+      portfolio: 0.2,
+      shared_books: 0.3,
+      total: 0.6,
+    });
+
+    const { result } = renderHook(() => useDashboardWorkspace(), {
+      wrapper: withQueryClient(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.netWorthLoading).toBe(false);
+      expect(result.current.personalNetWorth.sharedBooks).toBe(0.3);
+    });
+    expect(result.current.personalNetWorth).toEqual({
+      tanks: 0.1,
+      portfolio: 0.2,
+      sharedBooks: 0.3,
+      personalTotal: 0.6,
+    });
+  });
+
+  it("falls back to asset-only local tanks only when api tanks, portfolio, and sharedBooks are all zero", async () => {
+    const y = new Date().getFullYear();
+    useFinanceStore.getState().importState({
+      ...useFinanceStore.getState(),
+      fundingLocations: [
+        {
+          id: "cash-1",
+          name: "現金",
+          kind: "cash",
+          bank_id: null,
+          currency: "TWD",
+          balance: 10000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "cc-1",
+          name: "信用卡",
+          kind: "credit_card",
+          bank_id: null,
+          currency: "TWD",
+          balance: -3000,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+    });
+
+    get.mockImplementation((path: unknown) => {
+      const p = String(path);
+      if (p.includes("stats/net-worth")) {
+        return {
+          json: vi.fn().mockRejectedValue(new Error("network fail")),
+        };
+      }
+      if (p.includes("stats/recent")) return jsonChain(recentPayload());
+      if (p === "ledgers" || p === "portfolio-books") {
+        return jsonChain({ ledgers: [], portfolioBooks: [] });
+      }
+      if (p.includes("categories") || p === "categories") {
+        return jsonChain({ groups: [], categories: [], ledgerCategories: [] });
+      }
+      return jsonChain(yearStatsPayload(y, todayDashMonth(), 0, 0));
+    });
+
+    const { result } = renderHook(() => useDashboardWorkspace(), {
+      wrapper: withQueryClient(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.netWorthError).not.toBeNull();
+    });
+    expect(result.current.personalNetWorth).toEqual({
+      tanks: 10000,
+      portfolio: 0,
+      sharedBooks: 0,
+      personalTotal: 10000,
+    });
+  });
 });

@@ -8,6 +8,7 @@
   "netWorth": {
     "label": "개인 순자산",
     "breakdown": "탱크 {{tanks}} + 보유 자산 {{portfolio}}",
+    "breakdownWithShared": "탱크 {{tanks}} + 보유 자산 {{portfolio}} + 공유 지분 {{sharedBooks}}",
     "excludesNote": "공유 장부·대출 제외"
   },
   "record": "기록",

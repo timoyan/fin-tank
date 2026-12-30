@@ -2,10 +2,11 @@ import { expect, test } from "@playwright/test";
 import { DESKTOP, MOBILE, registerFreshUser } from "./helpers";
 
 test.describe("PWA App Shortcuts — Quick Record Entry", () => {
-  test("serves warm-desk PWA and shortcut PNG icons with HTTP 200", async ({
+  test("serves PWA, Apple Touch, and shortcut PNG icons with HTTP 200", async ({
     request,
   }) => {
     for (const iconPath of [
+      "/apple-touch-icon.png",
       "/pwa-192x192.png",
       "/pwa-512x512.png",
       "/shortcut-record-192x192.png",
