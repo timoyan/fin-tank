@@ -15,6 +15,7 @@
 
 ### Docs
 
+- 將 [`README.md`](README.md) 與 [`README.zh-TW.md`](README.zh-TW.md) 中的產品顯示名稱由 `fin-tank` 更新為 **Fin Tank**（保留 package 與 Cloudflare 資源識別名）。
 - 新增瀏覽器支援（Browser Support）說明至 [`README.md`](README.md) 與 [`README.zh-TW.md`](README.zh-TW.md)，列出對應 Vite 8 Baseline Widely Available 目標版本（Chrome/Edge 111+、Firefox 114+、Safari/iOS 16.4+）與必要瀏覽器能力。
 
 ## [1.2.0] - 2026-12-30

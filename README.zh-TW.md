@@ -1,10 +1,10 @@
-# 💧 fin-tank ── 個人財務水箱、多幣別帳本與 AI 助理
+# 💧 Fin Tank ── 個人財務水箱、多幣別帳本與 AI 助理
 
 [English](README.md) | **繁體中文**
 
 **新人從這裡開始 → [docs/onboarding.md](docs/onboarding.md)**（約 60 分鐘：概念、資料流、目錄、本機、第一個改動）。
 
-`fin-tank` 是一款可自架於 **Cloudflare Pages + D1** 的個人與共享財務工作區。核心將傳統流水帳升級為以 **「水箱 (Tanks)」** 為核心的資金流向管理，結合交易流水、月度統計、投資持倉、貸款、排程補登、退休試算、共享帳本／投資簿、站內 AI「聊聊」助理，以及 OAuth 2.1 + MCP 外部 AI 整合。
+**Fin Tank** 是一款可自架於 **Cloudflare Pages + D1** 的個人與共享財務工作區。核心將傳統流水帳升級為以 **「水箱 (Tanks)」** 為核心的資金流向管理，結合交易流水、月度統計、投資持倉、貸款、排程補登、退休試算、共享帳本／投資簿、站內 AI「聊聊」助理，以及 OAuth 2.1 + MCP 外部 AI 整合。
 
 變更紀錄見 [CHANGELOG.md](CHANGELOG.md)；文件索引見 [docs/README.md](docs/README.md)；**產品用語**見 [docs/glossary.md](docs/glossary.md)；**設計模式**見 [docs/patterns.md](docs/patterns.md)；產品路線見 [docs/roadmap.md](docs/roadmap.md)；測試策略見 [docs/testing.md](docs/testing.md)；手機 UI 規範見 [docs/mobile-ui.md](docs/mobile-ui.md)；**前端目錄（FSD／Fallow）**見 [docs/fsd.md](docs/fsd.md)。新功能走 **Spec Kit**（[`.specify/memory/constitution.md`](.specify/memory/constitution.md)、`specs/`）。
 
@@ -50,7 +50,7 @@
 
 ## 🌐 瀏覽器支援 (Browser Support)
 
-`fin-tank` 以 **Baseline Widely Available** 現代常青瀏覽器為目標（對應 Vite 8 預設建置目標）：
+**Fin Tank** 以 **Baseline Widely Available** 現代常青瀏覽器為目標（對應 Vite 8 預設建置目標）：
 
 | 瀏覽器 | 最低版本 | 說明 |
 | --- | --- | --- |
@@ -119,7 +119,7 @@ npx yarn dev
 
 > 🤖 **交給 AI Agent 一鍵協助部署**：完整步驟、CLI 指令、選填 Worker 與部署後驗證腳本已整理為 AI 可讀手冊 **[docs/cloudflare-setup.md](docs/cloudflare-setup.md)**。你可以直接請 Claude Code / Cursor / Codex / Antigravity：
 > ```text
-> 請閱讀 docs/cloudflare-setup.md，幫我把 fin-tank 部署到我的 Cloudflare 帳號。
+> 請閱讀 docs/cloudflare-setup.md，幫我把 Fin Tank 部署到我的 Cloudflare 帳號。
 > ```
 
 本倉庫追蹤的 `wrangler.toml` 皆使用安全佔位符（`00000000-0000-0000-0000-000000000000` 與 `example.com`），**不包含任何私人帳號資訊**。部署前請複製為已 gitignore 的 `wrangler.local.toml` 並填入你自己的設定：
@@ -221,4 +221,4 @@ npx yarn check:colors --strict         # Design tokens 檢查（禁止硬編碼�
 
 ## 📄 License
 
-[MIT](LICENSE) © 2025-2026 fin-tank contributors
+[MIT](LICENSE) © 2025-2026 Fin Tank contributors

@@ -1,12 +1,12 @@
-# 💧 fin-tank — Personal Finance Water-Tank, Multi-Currency Ledger & AI Assistant
+# 💧 Fin Tank — Personal Finance Water-Tank, Multi-Currency Ledger & AI Assistant
 
 **English** | [繁體中文](README.zh-TW.md)
 
-`fin-tank` is a self-hosted personal and shared finance workspace built on **Cloudflare Pages + D1**. It models your money around **Water Tanks (Funding Locations)** instead of flat spreadsheets—combining multi-currency transactions, monthly category projections, personal investment portfolios, loans, scheduled auto-backfill, retirement planning, shared ledgers & portfolio books, an in-app Workers AI financial assistant, and an OAuth 2.1 + MCP server for external AI agents.
+**Fin Tank** is a self-hosted personal and shared finance workspace built on **Cloudflare Pages + D1**. It models your money around **Water Tanks (Funding Locations)** instead of flat spreadsheets—combining multi-currency transactions, monthly category projections, personal investment portfolios, loans, scheduled auto-backfill, retirement planning, shared ledgers & portfolio books, an in-app Workers AI financial assistant, and an OAuth 2.1 + MCP server for external AI agents.
 
 > 🤖 **Deploy to Cloudflare with an AI coding agent**: Hand **[docs/cloudflare-setup.md](docs/cloudflare-setup.md)** directly to Claude Code, Cursor, Codex, or Antigravity:
 > ```text
-> Read docs/cloudflare-setup.md and help me provision and deploy fin-tank to my Cloudflare account.
+> Read docs/cloudflare-setup.md and help me provision and deploy Fin Tank to my Cloudflare account.
 > ```
 
 Documentation index: [docs/README.md](docs/README.md) · Onboarding: [docs/onboarding.md](docs/onboarding.md) · Changelog: [CHANGELOG.md](CHANGELOG.md) · Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Security: [SECURITY.md](SECURITY.md)
@@ -53,7 +53,7 @@ Documentation index: [docs/README.md](docs/README.md) · Onboarding: [docs/onboa
 
 ## 🌐 Browser Support
 
-`fin-tank` targets **Baseline Widely Available** modern evergreen browsers (matching Vite 8's default build target):
+**Fin Tank** targets **Baseline Widely Available** modern evergreen browsers (matching Vite 8's default build target):
 
 | Browser | Minimum Version | Notes |
 | --- | --- | --- |
@@ -177,4 +177,4 @@ See [docs/roadmap.md](docs/roadmap.md) and [docs/task.md](docs/task.md) (next pl
 
 ## 📄 License
 
-[MIT](LICENSE) © 2025-2026 fin-tank contributors
+[MIT](LICENSE) © 2025-2026 Fin Tank contributors
