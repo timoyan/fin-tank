@@ -41,7 +41,21 @@ describe("buildDashboardTankSnapshots", () => {
     expect(model.all[2]?.barPercent).toBe(0);
   });
 
-  it("prioritizes non-zero liability tanks ahead of asset and zero-balance tanks when > 4", () => {
+  it("excludes credit_card and custom liability tanks (non-zero and zero balance) and prioritizes > 4 asset tanks", () => {
+    const customTypes = [
+      ...DEFAULT_TANK_TYPES,
+      {
+        id: "custom_debt",
+        name: "Custom Debt",
+        classification: "liability" as const,
+        can_payoff: 1,
+        can_use_for_investment: 0,
+        sort_order: 99,
+        is_system: 0,
+        updated_at: 1,
+        is_deleted: 0 as const,
+      },
+    ];
     const tanks = [
       makeTank({ id: "a1", name: "A-Big", balance: 100000 }),
       makeTank({ id: "a2", name: "A-Mid", balance: 50000 }),
@@ -54,28 +68,79 @@ describe("buildDashboardTankSnapshots", () => {
         type: "credit_card",
         balance: -8000,
       }),
+      makeTank({
+        id: "cc2",
+        name: "Zero Card",
+        type: "credit_card",
+        balance: 0,
+      }),
+      makeTank({
+        id: "debt1",
+        name: "Custom Liability",
+        type: "custom_debt",
+        balance: -15000,
+      }),
     ];
 
-    const model = buildDashboardTankSnapshots(tanks, DEFAULT_TANK_TYPES, {
+    const model = buildDashboardTankSnapshots(tanks, customTypes, {
       TWD: 1,
     });
 
     expect(DEFAULT_VISIBLE_TANKS).toBe(4);
+    expect(model.all.map((t) => t.id)).toEqual(["a1", "a2", "a3", "a4", "z1"]);
     expect(model.visibleDefault.map((t) => t.id)).toEqual([
-      "cc1",
       "a1",
       "a2",
       "a3",
+      "a4",
     ]);
-    expect(model.hiddenCount).toBe(2);
-    expect(model.hiddenSubtotalTwd).toBe(5000);
-    const cc = model.visibleDefault[0];
-    expect(cc?.classification).toBe("liability");
-    expect(cc?.sharePercent).toBeNull();
-    expect(cc?.barPercent).toBeCloseTo(8, 2);
+    expect(model.hiddenCount).toBe(1);
+    expect(model.hiddenSubtotalTwd).toBe(0);
   });
 
-  it("handles all-zero balances safely without NaN", () => {
+  it("returns an empty strip model when only liability tanks exist", () => {
+    const customTypes = [
+      ...DEFAULT_TANK_TYPES,
+      {
+        id: "custom_debt",
+        name: "Custom Debt",
+        classification: "liability" as const,
+        can_payoff: 1,
+        can_use_for_investment: 0,
+        sort_order: 99,
+        is_system: 0,
+        updated_at: 1,
+        is_deleted: 0 as const,
+      },
+    ];
+    const tanks = [
+      makeTank({
+        id: "cc1",
+        name: "Credit Card",
+        type: "credit_card",
+        balance: -8000,
+      }),
+      makeTank({
+        id: "debt1",
+        name: "Custom Liability",
+        type: "custom_debt",
+        balance: -15000,
+      }),
+    ];
+
+    const model = buildDashboardTankSnapshots(tanks, customTypes, {
+      TWD: 1,
+    });
+
+    expect(model).toEqual({
+      all: [],
+      visibleDefault: [],
+      hiddenCount: 0,
+      hiddenSubtotalTwd: 0,
+    });
+  });
+
+  it("handles all-zero balances safely without NaN and excludes zero-balance liability tanks", () => {
     const tanks = [
       makeTank({ id: "t1", name: "Alpha", balance: 0 }),
       makeTank({ id: "t2", name: "Beta", type: "credit_card", balance: 0 }),
@@ -85,6 +150,7 @@ describe("buildDashboardTankSnapshots", () => {
       TWD: 1,
     });
 
+    expect(model.all.map((t) => t.id)).toEqual(["t1"]);
     for (const snap of model.all) {
       expect(Number.isNaN(snap.barPercent)).toBe(false);
       expect(snap.barPercent).toBe(0);

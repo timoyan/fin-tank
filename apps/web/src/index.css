@@ -685,11 +685,6 @@ body {
   flex-shrink: 0;
 }
 
-.ft-overview-tank-type[data-liability="true"] {
-  color: var(--ft-danger-text);
-  background: var(--ft-danger-soft);
-}
-
 .ft-overview-tank-balance-row {
   display: flex;
   align-items: baseline;
@@ -730,19 +725,11 @@ body {
   margin-top: 2px;
 }
 
-.ft-overview-water-track[data-liability="true"] {
-  background: var(--ft-danger-soft);
-}
-
 .ft-overview-water-fill {
   height: 100%;
   background: var(--ft-accent);
   border-radius: 999px;
   transition: width 160ms ease;
-}
-
-.ft-overview-water-fill[data-liability="true"] {
-  background: var(--ft-danger);
 }
 
 .ft-overview-tanks-empty {

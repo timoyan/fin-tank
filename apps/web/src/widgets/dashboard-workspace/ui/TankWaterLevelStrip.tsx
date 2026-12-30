@@ -61,14 +61,12 @@ export function TankWaterLevelStrip({
       ) : (
         <div className="ft-overview-tanks-grid">
           {displayed.map((tank) => {
-            const isLiability = tank.classification === "liability";
             const showTwdSub = tank.currency !== "TWD";
             return (
               <Link
                 key={tank.id}
                 to="/personal"
                 className="ft-overview-tank-card"
-                data-classification={tank.classification}
                 aria-label={t("tanks.cardAria", {
                   name: tank.name,
                   type: tank.typeLabel,
@@ -77,10 +75,7 @@ export function TankWaterLevelStrip({
               >
                 <div className="ft-overview-tank-head">
                   <span className="ft-overview-tank-name">{tank.name}</span>
-                  <span
-                    className="ft-overview-tank-type"
-                    data-liability={isLiability ? "true" : undefined}
-                  >
+                  <span className="ft-overview-tank-type">
                     {tank.typeLabel}
                   </span>
                 </div>
@@ -107,14 +102,9 @@ export function TankWaterLevelStrip({
                   </span>
                 ) : null}
 
-                <div
-                  className="ft-overview-water-track"
-                  data-liability={isLiability ? "true" : undefined}
-                  aria-hidden="true"
-                >
+                <div className="ft-overview-water-track" aria-hidden="true">
                   <div
                     className="ft-overview-water-fill"
-                    data-liability={isLiability ? "true" : undefined}
                     style={{ width: `${tank.barPercent}%` }}
                   />
                 </div>

@@ -3,11 +3,7 @@ import {
   getTankTypeDisplayName,
   resolveTankTypeDef,
 } from "@/shared/model/finance/tankTypes";
-import type {
-  Tank,
-  TankClassification,
-  TankTypeDefinition,
-} from "@/shared/model/finance/types";
+import type { Tank, TankTypeDefinition } from "@/shared/model/finance/types";
 
 export const DEFAULT_VISIBLE_TANKS = 4;
 
@@ -16,7 +12,6 @@ export type DashboardTankSnapshot = {
   name: string;
   typeId: string;
   typeLabel: string;
-  classification: TankClassification;
   currency: string;
   balance: number;
   twdBalance: number;
@@ -37,22 +32,20 @@ function clampPercent(value: number): number {
 }
 
 function priorityGroup(
-  snapshot: Pick<DashboardTankSnapshot, "classification" | "twdBalance">,
+  snapshot: Pick<DashboardTankSnapshot, "twdBalance">,
 ): number {
-  const isNonZero = Math.abs(snapshot.twdBalance) > 0;
-  if (isNonZero && snapshot.classification === "liability") return 0;
-  if (isNonZero) return 1;
-  return 2;
+  return Math.abs(snapshot.twdBalance) > 0 ? 0 : 1;
 }
 
 /**
- * Derive prioritized personal tank snapshots with proportional water-level bars
- * for the Dashboard Tank Water-Level Strip.
+ * Derive prioritized personal asset tank snapshots with proportional
+ * water-level bars for the Dashboard Tank Water-Level Strip.
+ *
+ * Liability tanks (e.g. credit cards and custom liability types) are excluded.
  *
  * Ordering:
- * 1. Non-zero liability tanks by `Math.abs(twdBalance)` desc
- * 2. Non-zero asset tanks by `Math.abs(twdBalance)` desc
- * 3. Remaining zero-balance tanks by name asc
+ * 1. Non-zero asset tanks by `Math.abs(twdBalance)` desc
+ * 2. Zero-balance asset tanks by name asc
  */
 export function buildDashboardTankSnapshots(
   tanks: readonly Tank[],
@@ -63,50 +56,35 @@ export function buildDashboardTankSnapshots(
   const active = tanks.filter((tank) => tank.is_deleted !== 1);
   const typeList = [...tankTypes];
 
-  const base = active.map((tank) => {
+  const base = active.flatMap((tank) => {
     const typeDef = resolveTankTypeDef(tank.type, typeList);
+    if (typeDef.classification === "liability") {
+      return [];
+    }
     const currency = (tank.currency || "TWD").toUpperCase();
     const balance = Number.isFinite(tank.balance) ? tank.balance : 0;
     const rawTwd = toTWD(balance, currency, ratesMap);
     const twdBalance = Number.isFinite(rawTwd) ? rawTwd : 0;
-    return {
-      id: tank.id,
-      name: tank.name,
-      typeId: typeDef.id,
-      typeLabel: getTankTypeDisplayName(typeDef, { short: true }),
-      classification: typeDef.classification,
-      currency,
-      balance,
-      twdBalance,
-    };
+    return [
+      {
+        id: tank.id,
+        name: tank.name,
+        typeId: typeDef.id,
+        typeLabel: getTankTypeDisplayName(typeDef, { short: true }),
+        currency,
+        balance,
+        twdBalance,
+      },
+    ];
   });
 
   const positiveAssetTotalTwd = base.reduce(
-    (sum, t) =>
-      t.classification === "asset" && t.twdBalance > 0
-        ? sum + t.twdBalance
-        : sum,
-    0,
-  );
-  const maxAbsBalanceTwd = base.reduce(
-    (max, t) => Math.max(max, Math.abs(t.twdBalance)),
+    (sum, t) => (t.twdBalance > 0 ? sum + t.twdBalance : sum),
     0,
   );
 
   const all: DashboardTankSnapshot[] = base
     .map((t) => {
-      if (t.classification === "liability") {
-        const barPercent =
-          maxAbsBalanceTwd > 0
-            ? clampPercent((Math.abs(t.twdBalance) / maxAbsBalanceTwd) * 100)
-            : 0;
-        return {
-          ...t,
-          barPercent,
-          sharePercent: null,
-        };
-      }
-
       const positiveVal = Math.max(0, t.twdBalance);
       const barPercent =
         positiveAssetTotalTwd > 0
