@@ -11,6 +11,12 @@
 
 ---
 
+## [Unreleased]
+
+### Chore
+
+- 將 `impeccable` 設計技能更新至 `v4.13.22`（原 `v4.7.0`），並同步更新 `.agents/skills/impeccable` 與 `.cursor/`、`.github/agents/`、`.claude/agents/`、`.codex/`、`.gemini/settings.json` 相關 agent／hook 設定。
+
 ## [1.3.0] - 2026-12-30
 
 ### Added
