@@ -35,7 +35,7 @@
 6. **💬 站內「聊聊」AI 財務助理**：基於 Cloudflare **Workers AI**（`AI` binding），支援口語查帳、收據圖片分析與記帳提案草稿卡（人工確認後才寫入 D1）。浮動聊天面板採按需 lazy-load，不影響首屏載入。
 7. **🔐 現代認證與安全**：Email 密碼登入、**Passkey (WebAuthn)**、**Google OIDC**（選填）、敏感操作 **Step-Up 步進驗證**、裝置工作階段管理與稽核日誌。
 8. **🤖 外部 AI Agent 整合（OAuth 2.1 + MCP）**：內建 OAuth 2.1 與 MCP Server，支援細粒度 scope、水箱／帳本資源限縮、授權管理與稽核紀錄。
-9. **📱 桌機 + 手機響應式 PWA**：桌機為可收合左側欄（`/dashboard`／`/personal`／`/share`／`/schedule`／`/retirement`／`/settings`），窄螢幕（`< 768px`）為底部導覽列 PWA（`總覽`／`個人`／`共享`／`更多`）。
+9. **📱 桌機 + 手機響應式 PWA 與多主題外觀**：桌機為可收合左側欄（`/dashboard`／`/personal`／`/share`／`/schedule`／`/retirement`／`/settings`），窄螢幕（`< 768px`）為底部導覽列 PWA（`總覽`／`個人`／`共享`／`更多`）；內建三組 WCAG AA 主題預設（**澄澈水滴**預設、**靜謐蓄水池**與**暖紙本**），支援首繪前零閃爍載入與跨裝置帳號同步。
 10. **🌐 多國語言支援（`en`／`zh-TW`／`ja`／`ko`）**：雙層按需載入 `i18next` 語言包（16 組 namespace × 4 語系共 64 個獨立 Vite chunk）、登入頁／側欄／設定即時語系切換、`Accept-Language` 驅動 AI 聊聊 System Prompt 與多語交易信，以及向後相容的 API 錯誤碼映射。
 
 ---
