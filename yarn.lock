@@ -1987,6 +1987,10 @@ __metadata:
     vite-plugin-pwa: "npm:^2.0.0"
     vitest: "npm:^5.1.2"
     web-vitals: "npm:^6.2.3"
+    workbox-core: "npm:^7.4.1"
+    workbox-precaching: "npm:^7.4.1"
+    workbox-routing: "npm:^7.4.1"
+    workbox-strategies: "npm:^7.4.1"
     wrangler: "npm:^4.177.0"
     zod: "npm:^4.6.7"
     zustand: "npm:^5.1.1"
@@ -10921,7 +10925,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"workbox-core@npm:7.4.1":
+"workbox-core@npm:7.4.1, workbox-core@npm:^7.4.1":
   version: 7.4.1
   resolution: "workbox-core@npm:7.4.1"
   checksum: 10c0/953c3bcec2c04cef44ac779ac6b525f639fade17c594cfa601d7892090da6e18abd3eda22d2d592d8b4df6aa6856c947770f8b960f70c1ac1c989f722d0e7f67
@@ -10959,7 +10963,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"workbox-precaching@npm:7.4.1":
+"workbox-precaching@npm:7.4.1, workbox-precaching@npm:^7.4.1":
   version: 7.4.1
   resolution: "workbox-precaching@npm:7.4.1"
   dependencies:
@@ -10993,7 +10997,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"workbox-routing@npm:7.4.1":
+"workbox-routing@npm:7.4.1, workbox-routing@npm:^7.4.1":
   version: 7.4.1
   resolution: "workbox-routing@npm:7.4.1"
   dependencies:
@@ -11002,7 +11006,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"workbox-strategies@npm:7.4.1":
+"workbox-strategies@npm:7.4.1, workbox-strategies@npm:^7.4.1":
   version: 7.4.1
   resolution: "workbox-strategies@npm:7.4.1"
   dependencies:

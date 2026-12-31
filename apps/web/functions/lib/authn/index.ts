@@ -20,6 +20,7 @@ export {
   hasSessionCookie,
   verifyCsrfOrigin,
 } from "./csrf";
+export { normalizeEmail, normalizeNickname } from "./normalize";
 export {
   type OidcSignInResolution,
   resolveOidcSignIn,

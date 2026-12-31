@@ -1,6 +1,6 @@
 /** Shared invite token crypto for ledger + registration invites. */
 
-import { hashToken } from "./auth";
+import { hashToken } from "#fn/authn/session";
 
 /** High-entropy invite token (≥128 bit); returned once on create. */
 export function generateInviteToken(): string {

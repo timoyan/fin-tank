@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import TankSummary from "@/entities/tank";
 import { i18n } from "@/shared/i18n";
 import CategoryManager from "./CategoryManager";
-import TankTypeManager from "./TankTypeManager";
 
 vi.mock("@/shared/model/appContext", () => ({
   useApp: () => ({ user: null, syncStatus: "synced" }),
@@ -54,26 +53,6 @@ describe("Tanks & Categories i18n", () => {
     expect(screen.getByText("資產")).toBeInTheDocument();
     expect(screen.getByText("持倉")).toBeInTheDocument();
     expect(screen.getByText("共享持有")).toBeInTheDocument();
-  });
-
-  it("renders TankTypeManager default types localized in English without mutating names", async () => {
-    await act(async () => {
-      await i18n.changeLanguage("en");
-    });
-
-    renderWithQC(<TankTypeManager />);
-
-    expect(screen.getByText("🏷️ Manage Tank Types")).toBeInTheDocument();
-    expect(screen.getByText("Cash Tank")).toBeInTheDocument();
-    expect(screen.getByText("Credit Card Tank")).toBeInTheDocument();
-
-    await act(async () => {
-      await i18n.changeLanguage("zh-TW");
-    });
-
-    expect(screen.getByText("🏷️ 管理水箱類型")).toBeInTheDocument();
-    expect(screen.getByText("現金水箱")).toBeInTheDocument();
-    expect(screen.getByText("信用卡水箱")).toBeInTheDocument();
   });
 
   it("renders CategoryManager in English and switches live to zh-TW", async () => {

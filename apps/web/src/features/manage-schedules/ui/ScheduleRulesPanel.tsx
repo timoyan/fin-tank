@@ -18,7 +18,6 @@ type ScheduleRulesPanelProps = {
   /** 外層已有頁面標題時隱藏本列標題／說明 */
   hideTitle?: boolean;
   onSelect?: (id: string) => void;
-  onCreateNew?: () => void;
   onSelectLegacy?: (id: string) => void;
   /** 忽略舊規則後（已寫入 dismissed）通知父層清除重建選取 */
   onDismissLegacy?: (id: string) => void;
