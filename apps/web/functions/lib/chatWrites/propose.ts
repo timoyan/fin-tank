@@ -1,20 +1,25 @@
 /** Propose a finance event as a pending draft. Never inserts into finance tables. */
 import { isPlainObject, parseArgs } from "../chatReads/tools";
 import { countPendingDrafts, createDraft } from "./drafts";
+import { resolveBankBillPay } from "./propose/bankBillPay";
+import { num, type ResolveContext, type ResolveOut } from "./propose/helpers";
+import { resolveLedgerEntry } from "./propose/ledger";
+import { resolveLoanPayoff } from "./propose/loanPayoff";
 import {
-  type ChatTankMatchRow,
-  choicesOf,
+  resolvePersonalCash,
+  resolvePersonalTransfer,
+} from "./propose/personalCash";
+import { resolvePersonalInvest } from "./propose/personalInvest";
+import {
+  resolvePortfolioCapital,
+  resolvePortfolioInvestUnsupported,
+} from "./propose/portfolio";
+import {
   clampDescription,
-  formatChatTankLabel,
   loadPersonalCatalog,
-  matchByName,
-  matchTank,
-  matchTankFromUtterance,
-  parsePnlAmount,
   parseSpokenAmount,
   payableTanks,
   resolveDate,
-  tankChoices,
 } from "./resolve";
 import {
   type ChatDraftKind,
@@ -270,102 +275,6 @@ export function chatWriteTools() {
   ];
 }
 
-function str(args: Record<string, unknown>, key: string): string | undefined {
-  const v = args[key];
-  return typeof v === "string" && v.trim() ? v.trim() : undefined;
-}
-
-function num(args: Record<string, unknown>, key: string): number | null {
-  const parsed = parseSpokenAmount(args[key] ?? args[`${key}_text`]);
-  return parsed;
-}
-
-type ResolveOut = {
-  fields: Record<string, unknown>;
-  missing: string[];
-  choices: ChatDraftPayload["choices"];
-};
-
-function pickNamed(
-  label: string,
-  rows: { id: string; name: string }[],
-  raw: unknown,
-  fields: Record<string, unknown>,
-  missing: string[],
-  choices: ChatDraftPayload["choices"],
-  idKey: string,
-  nameKey: string,
-  fallbackSingle: boolean,
-): void {
-  const matched = matchByName(rows, raw);
-  if (matched.status === "unique") {
-    fields[idKey] = matched.row.id;
-    fields[nameKey] = matched.row.name;
-    // 唯一對上後仍帶出完整可選清單，讓使用者確認前能改正。
-    if (rows.length > 0) choices[label] = choicesOf(rows);
-    return;
-  }
-  if (matched.status === "many") {
-    missing.push(label);
-    choices[label] = choicesOf(matched.rows);
-    return;
-  }
-  if (fallbackSingle && rows.length === 1) {
-    fields[idKey] = rows[0].id;
-    fields[nameKey] = rows[0].name;
-    fields[`${label}_suggested`] = true;
-    choices[label] = choicesOf(rows);
-    return;
-  }
-  missing.push(label);
-  if (rows.length > 0) choices[label] = choicesOf(rows);
-}
-
-function pickTank(
-  label: string,
-  tanks: ChatTankMatchRow[],
-  raw: unknown,
-  userText: unknown,
-  fields: Record<string, unknown>,
-  missing: string[],
-  choices: ChatDraftPayload["choices"],
-  idKey: string,
-  nameKey: string,
-  fallbackSingle: boolean,
-): void {
-  let matched = matchTank(tanks, raw);
-  if (matched.status === "none") {
-    matched = matchTankFromUtterance(tanks, userText);
-  }
-  if (matched.status === "unique") {
-    fields[idKey] = matched.row.id;
-    fields[nameKey] = matched.row.name;
-    if (tanks.length > 0) choices[label] = tankChoices(tanks);
-    return;
-  }
-  if (matched.status === "many") {
-    missing.push(label);
-    choices[label] = matched.rows;
-    return;
-  }
-  if (fallbackSingle && tanks.length === 1) {
-    fields[idKey] = tanks[0].id;
-    fields[nameKey] = formatChatTankLabel(tanks[0]);
-    fields[`${label}_suggested`] = true;
-    choices[label] = tankChoices(tanks);
-    return;
-  }
-  missing.push(label);
-  if (tanks.length > 0) choices[label] = tankChoices(tanks);
-}
-
-function matchPreferredCategory(
-  rows: { id: string; name: string }[],
-  preferred: RegExp,
-): { id: string; name: string } | null {
-  return rows.find((row) => preferred.test(row.name)) ?? null;
-}
-
 export async function resolveProposal(
   db: D1Database,
   userId: string,
@@ -377,386 +286,46 @@ export async function resolveProposal(
 ): Promise<ResolveOut> {
   const catalog =
     preloadedCatalog ?? (await loadPersonalCatalog(db, userId, kind));
-  const fields: Record<string, unknown> = {
-    date: resolveDate(args.date, nowMs, userText),
-    description: clampDescription(args.description),
+  const ctx: ResolveContext = {
+    db,
+    userId,
+    kind,
+    args,
+    catalog,
+    fields: {
+      date: resolveDate(args.date, nowMs, userText),
+      description: clampDescription(args.description),
+    },
+    missing: [],
+    choices: {},
+    amount: num(args, "amount") ?? parseSpokenAmount(args.amount_text),
+    userText,
   };
-  const missing: string[] = [];
-  const choices: ChatDraftPayload["choices"] = {};
-  const amount = num(args, "amount") ?? parseSpokenAmount(args.amount_text);
-  const cashPayable = payableTanks(catalog.tanks, { allowCreditCard: true });
-  const cashIncomePayable = payableTanks(catalog.tanks);
-  const transferPayable = payableTanks(catalog.tanks);
-  // 與 UI listInvestmentFunding 相同：現金／銀行帳戶，不含信用卡。另排除非 TWD，避免以台幣金額扣外幣水箱。
-  const investable = catalog.tanks.filter(
-    (t) =>
-      payableTanks([t]).length === 1 &&
-      (t.kind === "cash" || t.kind === "bank_account"),
-  );
-
-  if (kind === "personal_cash") {
-    const namedCategory = matchByName(
-      catalog.categories.map((c) => ({ id: c.id, name: c.name })),
-      args.category ?? args.category_name,
-    );
-    const explicitFlow = str(args, "cash_flow");
-    let cashFlow: "income" | "expense" =
-      explicitFlow === "income" || explicitFlow === "expense"
-        ? explicitFlow
-        : "expense";
-    if (
-      namedCategory.status === "unique" &&
-      explicitFlow !== "income" &&
-      explicitFlow !== "expense"
-    ) {
-      const cat = catalog.categories.find((c) => c.id === namedCategory.row.id);
-      if (cat?.type === "income" || cat?.type === "expense") {
-        cashFlow = cat.type;
-      }
-    }
-    fields.cash_flow = cashFlow;
-    if (amount == null) missing.push("amount");
-    else fields.amount = amount;
-    const payable = cashFlow === "income" ? cashIncomePayable : cashPayable;
-    const tankNeedle = args.tank ?? args.tank_name;
-    let tankMatch = matchTank(payable, tankNeedle);
-    if (tankMatch.status === "none") {
-      tankMatch = matchTankFromUtterance(payable, userText);
-    }
-    const askedForeign =
-      typeof tankNeedle === "string" && /usd|eur|jpy|外幣/i.test(tankNeedle);
-    if (tankMatch.status === "many" && !askedForeign) {
-      const twdHits = tankMatch.rows.filter((row) => {
-        const tank = payable.find((item) => item.id === row.id);
-        return (tank?.currency || "TWD").toUpperCase() === "TWD";
-      });
-      if (twdHits.length === 1) {
-        fields.source_funding_id = twdHits[0].id;
-        fields.tank_name = twdHits[0].name;
-        choices.tank = tankChoices(payable);
-      } else {
-        pickTank(
-          "tank",
-          payable,
-          tankNeedle,
-          userText,
-          fields,
-          missing,
-          choices,
-          "source_funding_id",
-          "tank_name",
-          true,
-        );
-      }
-    } else {
-      pickTank(
-        "tank",
-        payable,
-        tankNeedle,
-        userText,
-        fields,
-        missing,
-        choices,
-        "source_funding_id",
-        "tank_name",
-        true,
-      );
-    }
-    const cats = catalog.categories.filter((c) => c.type === cashFlow);
-    pickNamed(
-      "category",
-      cats.map((c) => ({ id: c.id, name: c.name })),
-      args.category ?? args.category_name ?? args.description,
-      fields,
-      missing,
-      choices,
-      "category_id",
-      "category_name",
-      false,
-    );
-    if (
-      typeof fields.category_id === "string" &&
-      catalog.categories.find((c) => c.id === fields.category_id)?.type !==
-        cashFlow
-    ) {
-      delete fields.category_id;
-      delete fields.category_name;
-      if (!missing.includes("category")) missing.push("category");
-    }
-    if (payable.length === 0) {
-      missing.push("tank");
-      fields.no_payable_tank = true;
-    }
-    return { fields, missing, choices };
+  switch (kind) {
+    case "personal_cash":
+      return resolvePersonalCash(ctx);
+    case "personal_transfer":
+      return resolvePersonalTransfer(ctx);
+    case "bank_bill_pay":
+      return resolveBankBillPay(ctx);
+    case "personal_invest_buy":
+    case "personal_invest_sell":
+    case "personal_dividend_cash":
+    case "personal_dividend_drip":
+      return resolvePersonalInvest(ctx);
+    case "ledger_expense":
+    case "ledger_income":
+      return resolveLedgerEntry(ctx);
+    case "portfolio_capital":
+      return resolvePortfolioCapital(ctx);
+    case "portfolio_invest_buy":
+    case "portfolio_invest_sell":
+      return resolvePortfolioInvestUnsupported(ctx);
+    case "loan_payoff":
+      return resolveLoanPayoff(ctx);
+    default:
+      return { fields: ctx.fields, missing: ctx.missing, choices: ctx.choices };
   }
-
-  if (kind === "personal_transfer") {
-    if (amount == null) missing.push("amount");
-    else fields.amount = amount;
-    pickTank(
-      "source",
-      transferPayable,
-      args.tank ?? args.tank_name,
-      userText,
-      fields,
-      missing,
-      choices,
-      "source_funding_id",
-      "tank_name",
-      false,
-    );
-    pickTank(
-      "dest",
-      transferPayable,
-      args.dest_tank ?? args.dest_tank_name,
-      null,
-      fields,
-      missing,
-      choices,
-      "dest_funding_id",
-      "dest_tank_name",
-      false,
-    );
-    return { fields, missing, choices };
-  }
-
-  if (kind === "bank_bill_pay") {
-    if (amount == null) missing.push("amount");
-    else fields.amount = amount;
-    pickNamed(
-      "bank",
-      catalog.banks,
-      args.bank,
-      fields,
-      missing,
-      choices,
-      "bank_id",
-      "bank_name",
-      catalog.banks.length === 1,
-    );
-    pickTank(
-      "tank",
-      transferPayable,
-      args.tank ?? args.tank_name,
-      userText,
-      fields,
-      missing,
-      choices,
-      "debit_funding_id",
-      "tank_name",
-      true,
-    );
-    const ym = str(args, "bill_year_month");
-    fields.bill_year_month =
-      ym && /^\d{4}-\d{2}$/.test(ym) ? ym : String(fields.date).slice(0, 7);
-    return { fields, missing, choices };
-  }
-
-  if (
-    kind === "personal_invest_buy" ||
-    kind === "personal_invest_sell" ||
-    kind === "personal_dividend_cash" ||
-    kind === "personal_dividend_drip"
-  ) {
-    const instRows = catalog.instruments.map((i) => ({
-      id: i.id,
-      name: i.symbol ? `${i.name} ${i.symbol}` : i.name,
-    }));
-    const instMatch = matchByName(
-      catalog.instruments.flatMap((i) => [
-        { id: i.id, name: i.name },
-        { id: i.id, name: i.symbol },
-      ]),
-      args.instrument,
-    );
-    if (instMatch.status === "unique") {
-      fields.instrument_id = instMatch.row.id;
-      const found = catalog.instruments.find((i) => i.id === instMatch.row.id);
-      fields.instrument_name = found?.name ?? instMatch.row.name;
-      if (instRows.length) choices.instrument = choicesOf(instRows);
-    } else if (instMatch.status === "many") {
-      missing.push("instrument");
-      choices.instrument = choicesOf(instRows);
-    } else {
-      missing.push("instrument");
-      if (instRows.length) choices.instrument = choicesOf(instRows);
-    }
-    pickTank(
-      "tank",
-      investable,
-      args.tank ?? args.tank_name,
-      userText,
-      fields,
-      missing,
-      choices,
-      "cash_funding_id",
-      "tank_name",
-      investable.length === 1,
-    );
-    if (kind === "personal_invest_buy" || kind === "personal_invest_sell") {
-      const qty =
-        typeof args.quantity === "number" && args.quantity > 0
-          ? args.quantity
-          : parseSpokenAmount(args.quantity);
-      if (qty == null) missing.push("quantity");
-      else fields.quantity = qty;
-      if (amount == null) missing.push("amount");
-      else fields.amount = amount;
-      const fee =
-        typeof args.fee === "number" && args.fee > 0
-          ? args.fee
-          : parseSpokenAmount(args.fee);
-      if (fee != null && fee > 0) fields.fee = fee;
-      if (kind === "personal_invest_sell") {
-        const realizedRows = catalog.categories.map((c) => ({
-          id: c.id,
-          name: c.name,
-        }));
-        if (realizedRows.length > 0) {
-          choices.realized_category = choicesOf(realizedRows);
-        }
-        pickNamed(
-          "realized_category",
-          realizedRows,
-          args.realized_category ?? args.category,
-          fields,
-          missing,
-          choices,
-          "realized_category_id",
-          "realized_category_name",
-          false,
-        );
-        if (!fields.realized_category_id) {
-          const fallback = matchPreferredCategory(
-            realizedRows,
-            /已實現|投資損益|資本利得/,
-          );
-          if (fallback) {
-            fields.realized_category_id = fallback.id;
-            fields.realized_category_name = fallback.name;
-            const idx = missing.indexOf("realized_category");
-            if (idx >= 0) missing.splice(idx, 1);
-          }
-        }
-      }
-    } else {
-      if (amount == null) missing.push("amount");
-      else fields.amount = amount;
-      if (kind === "personal_dividend_drip") {
-        const rq =
-          typeof args.reinvest_quantity === "number" &&
-          args.reinvest_quantity > 0
-            ? args.reinvest_quantity
-            : parseSpokenAmount(args.reinvest_quantity);
-        if (rq == null) missing.push("reinvest_quantity");
-        else fields.reinvest_quantity = rq;
-      }
-    }
-    return { fields, missing, choices };
-  }
-
-  if (kind === "ledger_expense" || kind === "ledger_income") {
-    if (amount == null) missing.push("amount");
-    else fields.amount = amount;
-    pickNamed(
-      "ledger",
-      catalog.ledgers.map((l) => ({ id: l.id, name: l.name })),
-      args.ledger,
-      fields,
-      missing,
-      choices,
-      "ledger_id",
-      "ledger_name",
-      catalog.ledgers.length === 1,
-    );
-    if (typeof fields.ledger_id === "string") {
-      const cats = await db
-        .prepare(
-          `SELECT id, name FROM ledger_categories
-            WHERE ledger_id = ? AND is_deleted = 0`,
-        )
-        .bind(fields.ledger_id)
-        .all<{ id: string; name: string }>();
-      pickNamed(
-        "category",
-        cats.results || [],
-        args.category ?? args.category_name ?? args.description,
-        fields,
-        missing,
-        choices,
-        "category_id",
-        "category_name",
-        (cats.results || []).length === 1,
-      );
-      const ledger = catalog.ledgers.find((l) => l.id === fields.ledger_id);
-      if (ledger && ledger.role === "viewer") {
-        fields.permission_denied = true;
-      }
-    }
-    return { fields, missing, choices };
-  }
-
-  if (kind === "portfolio_capital") {
-    const capitalKindRaw = str(args, "capital_kind") || "contribute";
-    const capitalKind = ["contribute", "withdraw", "pnl"].includes(
-      capitalKindRaw,
-    )
-      ? capitalKindRaw
-      : "contribute";
-    fields.capital_kind = capitalKind;
-    const capitalAmount =
-      capitalKind === "pnl"
-        ? (parsePnlAmount(args.amount) ?? parsePnlAmount(args.amount_text))
-        : amount;
-    if (capitalAmount == null) missing.push("amount");
-    else fields.amount = capitalAmount;
-    pickNamed(
-      "book",
-      catalog.books.map((b) => ({ id: b.id, name: b.name })),
-      args.book,
-      fields,
-      missing,
-      choices,
-      "book_id",
-      "book_name",
-      catalog.books.length === 1,
-    );
-    fields.member_user_id = userId;
-    return { fields, missing, choices };
-  }
-
-  if (kind === "portfolio_invest_buy" || kind === "portfolio_invest_sell") {
-    fields.unsupported =
-      "共享投資簿目前只能新增資本異動（增資／減資／損益），沒有簿內標的買賣。請改提資本異動，或到個人持倉處理買賣。";
-    missing.push("unsupported");
-    return { fields, missing, choices };
-  }
-
-  if (kind === "loan_payoff") {
-    const openLoans = catalog.loans.filter((l) => l.status === "open");
-    pickNamed(
-      "loan",
-      openLoans.map((l) => ({ id: l.id, name: l.name })),
-      args.loan,
-      fields,
-      missing,
-      choices,
-      "loan_id",
-      "loan_name",
-      openLoans.length === 1,
-    );
-    const loan = openLoans.find((l) => l.id === fields.loan_id);
-    const principal =
-      typeof args.principal === "number" && args.principal > 0
-        ? args.principal
-        : (amount ?? (loan ? Number(loan.balance) : null));
-    if (principal == null || !(principal > 0)) missing.push("amount");
-    else fields.principal = principal;
-    if (typeof args.fee === "number" && args.fee > 0) fields.fee = args.fee;
-    return { fields, missing, choices };
-  }
-
-  return { fields, missing, choices };
 }
 
 export async function proposeFinanceEvent(

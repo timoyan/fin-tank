@@ -15,6 +15,7 @@
 
 ### Refactor
 
+- 拆分 `apps/web/functions/lib/chatWrites/confirm.ts`（`writeConfirmed` 原 CC 99）與 `propose.ts`（`resolveProposal` 原 CC 97）為依寫入類型區分的子模組（`confirm/{helpers,personalCash,bankBillPay,personalInvest,ledger,portfolio,loanPayoff}.ts`、`propose/` 同構），維持完全相同的分支順序、錯誤訊息、批次寫入與冪等處理，並以共享 kind 排除清單維持 `personal.tx.write` 授權 fail-closed 語意（零行為變更）（[#26](https://github.com/timoyan/fin-tank/pull/26)）。
 - 拆分 `apps/web/functions/lib/syncPush/personal.ts`（`applyPersonalExtendedSyncPush` 原 CC 168、`applyPersonalCoreSyncPush` 原 CC 48）與 `apps/web/functions/lib/syncPush/ledgers.ts`（`applyLedgerSyncPush` 原 CC 101）為同級實體子模組（`personal/{core,extended,instruments,retirement}.ts`、`ledgers/{helpers,pushLedgers,pushLedgerCategories,pushLedgerExpenses}.ts`），維持完全相同的 SQL、順序、錯誤處理與回傳結構，並保留原匯出函式作為精簡編排器（零行為變更）（[#25](https://github.com/timoyan/fin-tank/pull/25)）。
 - 清理 `apps/web` 架構與依賴健康度：抽出 `functions/lib/authn/normalize.ts`（`normalizeEmail`、`normalizeNickname`）並改由 leaf 模組 `#fn/authn/session` 匯入 `hashToken`／`newId`，消除 `functions/lib/auth.ts` 全部 3 條循環相依；移除 4 個無 production 引用的死檔與對應死檔測試（`TankTypeManager`、`TankTypeForm`、前端 `spendCalendar`、`dashboardMonthCashRows`）及 `ScheduleRulesPanel` 未使用的 `onCreateNew` prop；移除 `queryPersist.ts` 對 `@tanstack/query-persist-client-core` 的隱式型別依賴，並於 `apps/web/package.json` 顯式補齊 4 個 `workbox-*` 相依（[#24](https://github.com/timoyan/fin-tank/pull/24)）。
 
