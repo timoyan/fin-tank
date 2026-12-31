@@ -15,7 +15,7 @@
 
 ### Refactor
 
-- 拆分 `apps/web/src/widgets/ai-chat/ui/ChatDraftCard.tsx`（`ChatDraftCardInner` 原 818 行）為精簡門面與 6 個同級子模組（`chatDraftCard/{helpers,draftApi,useChatDraftState,ChatDraftSummary,ChatDraftChoiceFields,ChatDraftInputs}.ts(x)`），移除未使用的 `MISSING_LABEL` 匯出並保留原有匯出介面、匯入路徑與完全相同的草稿編輯／佇列送出／確認取消行為（零行為變更）。
+- 拆分 `apps/web/src/widgets/ai-chat/ui/ChatDraftCard.tsx`（`ChatDraftCardInner` 原 818 行）為精簡門面與 6 個同級子模組（`chatDraftCard/{helpers,draftApi,useChatDraftState,ChatDraftSummary,ChatDraftChoiceFields,ChatDraftInputs}.ts(x)`），移除未使用的 `MISSING_LABEL` 匯出並保留原有匯出介面、匯入路徑與完全相同的草稿編輯／佇列送出／確認取消行為（零行為變更）（[#28](https://github.com/timoyan/fin-tank/pull/28)）。
 - 拆分 `apps/web/src/shared/sync/runClientSync.ts`（`runClientSync` 原 CC 116）為精簡編排器與同級子模組（`runClientSync/{types,applyDueSchedules,pullPhase,collectChanges,pushPhase}.ts`），保留原有匯出介面、匯入路徑與完全相同的執行／錯誤／watermark 語意（零行為變更）（[#27](https://github.com/timoyan/fin-tank/pull/27)）。
 - 拆分 `apps/web/functions/lib/chatWrites/confirm.ts`（`writeConfirmed` 原 CC 99）與 `propose.ts`（`resolveProposal` 原 CC 97）為依寫入類型區分的子模組（`confirm/{helpers,personalCash,bankBillPay,personalInvest,ledger,portfolio,loanPayoff}.ts`、`propose/` 同構），維持完全相同的分支順序、錯誤訊息、批次寫入與冪等處理，並以共享 kind 排除清單維持 `personal.tx.write` 授權 fail-closed 語意（零行為變更）（[#26](https://github.com/timoyan/fin-tank/pull/26)）。
 - 拆分 `apps/web/functions/lib/syncPush/personal.ts`（`applyPersonalExtendedSyncPush` 原 CC 168、`applyPersonalCoreSyncPush` 原 CC 48）與 `apps/web/functions/lib/syncPush/ledgers.ts`（`applyLedgerSyncPush` 原 CC 101）為同級實體子模組（`personal/{core,extended,instruments,retirement}.ts`、`ledgers/{helpers,pushLedgers,pushLedgerCategories,pushLedgerExpenses}.ts`），維持完全相同的 SQL、順序、錯誤處理與回傳結構，並保留原匯出函式作為精簡編排器（零行為變更）（[#25](https://github.com/timoyan/fin-tank/pull/25)）。
