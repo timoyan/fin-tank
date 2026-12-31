@@ -61,7 +61,6 @@ export default function ScheduleLayout({
         setRebuildFromId(null);
         setSelectedId(id);
       }}
-      onCreateNew={handleCreateNew}
       onSelectLegacy={(id) => {
         setSelectedId(null);
         setCreating(false);

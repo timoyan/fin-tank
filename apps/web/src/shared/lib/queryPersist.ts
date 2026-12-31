@@ -3,7 +3,6 @@
  * Write path stays Zustand dirty buffer + sync push — not a second write-queue.
  */
 
-import type { Persister } from "@tanstack/query-persist-client-core";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import type { Query } from "@tanstack/react-query";
 
@@ -22,9 +21,7 @@ export function shouldDehydrateFinanceQuery(query: Query): boolean {
   return root === "personal" || root === "shared";
 }
 
-export function createFinanceQueryPersister(
-  userId: string | null | undefined,
-): Persister {
+export function createFinanceQueryPersister(userId: string | null | undefined) {
   return createSyncStoragePersister({
     storage: typeof window !== "undefined" ? window.localStorage : undefined,
     key: rqPersistStorageKey(userId),

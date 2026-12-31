@@ -9,7 +9,6 @@
  *     create passwordless verified user + federated identity + default tank_types.
  */
 
-import { normalizeNickname } from "#fn/auth";
 import {
   checkRegistrationInviteHashIsValid,
   consumeRegistrationInviteByHash,
@@ -17,6 +16,7 @@ import {
   isBootstrapOpen,
   parseRegisterMode,
 } from "#fn/registrationInvites";
+import { normalizeNickname } from "../normalize";
 import { newId } from "../session";
 import { purgeExpiredUnverifiedUserByEmail } from "../unverifiedExpiry";
 import type { OidcVerifiedIdentity } from "./client";

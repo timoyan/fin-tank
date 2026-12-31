@@ -1,6 +1,6 @@
 /** One-time registration invites (separate from ledger_invites). */
 
-import { newId } from "./auth";
+import { newId } from "#fn/authn/session";
 import { generateInviteToken, hashInviteToken } from "./inviteTokens";
 
 export type RegisterMode = "invite" | "closed" | "open";
