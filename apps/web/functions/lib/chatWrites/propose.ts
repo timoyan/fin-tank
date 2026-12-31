@@ -105,26 +105,37 @@ function hasArg(args: Record<string, unknown>, key: string): boolean {
   return value != null;
 }
 
+const AMOUNT_KEYS = ["amount", "amount_text"] as const;
+const CASH_CONTEXT_KEYS = ["description", "tank", "tank_name"] as const;
+const DEST_TANK_KEYS = ["dest_tank", "dest_tank_name"] as const;
+const INSTRUMENT_KEYS = ["instrument", "instrument_name"] as const;
+const LEDGER_KEYS = ["ledger", "ledger_name"] as const;
+const BOOK_KEYS = ["book", "book_name"] as const;
+const LOAN_KEYS = ["loan", "loan_name"] as const;
+const NON_CASH_KEYS = [
+  ...DEST_TANK_KEYS,
+  ...INSTRUMENT_KEYS,
+  ...LEDGER_KEYS,
+  ...BOOK_KEYS,
+  ...LOAN_KEYS,
+] as const;
+
+function hasAnyArg(
+  args: Record<string, unknown>,
+  keys: readonly string[],
+): boolean {
+  return keys.some((key) => hasArg(args, key));
+}
+
+function hasAmountArg(args: Record<string, unknown>): boolean {
+  return hasAnyArg(args, AMOUNT_KEYS);
+}
+
 function looksLikePersonalCash(args: Record<string, unknown>): boolean {
-  if (!hasArg(args, "amount") && !hasArg(args, "amount_text")) return false;
-  if (
-    !hasArg(args, "description") &&
-    !hasArg(args, "tank") &&
-    !hasArg(args, "tank_name")
-  ) {
-    return false;
-  }
-  return !(
-    hasArg(args, "dest_tank") ||
-    hasArg(args, "dest_tank_name") ||
-    hasArg(args, "instrument") ||
-    hasArg(args, "instrument_name") ||
-    hasArg(args, "ledger") ||
-    hasArg(args, "ledger_name") ||
-    hasArg(args, "book") ||
-    hasArg(args, "book_name") ||
-    hasArg(args, "loan") ||
-    hasArg(args, "loan_name")
+  return (
+    hasAmountArg(args) &&
+    hasAnyArg(args, CASH_CONTEXT_KEYS) &&
+    !hasAnyArg(args, NON_CASH_KEYS)
   );
 }
 
@@ -132,37 +143,30 @@ function inferChatDraftKind(
   args: Record<string, unknown>,
 ): ChatDraftKind | null {
   if (looksLikePersonalCash(args)) return "personal_cash";
+  if (!hasAmountArg(args)) {
+    return hasAnyArg(args, LOAN_KEYS) ? "loan_payoff" : null;
+  }
   if (
-    (hasArg(args, "dest_tank") || hasArg(args, "dest_tank_name")) &&
-    (hasArg(args, "amount") || hasArg(args, "amount_text")) &&
-    !hasArg(args, "instrument") &&
-    !hasArg(args, "instrument_name") &&
-    !hasArg(args, "ledger") &&
-    !hasArg(args, "ledger_name") &&
-    !hasArg(args, "book") &&
-    !hasArg(args, "book_name") &&
-    !hasArg(args, "loan") &&
-    !hasArg(args, "loan_name")
+    hasAnyArg(args, DEST_TANK_KEYS) &&
+    !hasAnyArg(args, [
+      ...INSTRUMENT_KEYS,
+      ...LEDGER_KEYS,
+      ...BOOK_KEYS,
+      ...LOAN_KEYS,
+    ])
   ) {
     return "personal_transfer";
   }
   if (
-    (hasArg(args, "ledger") || hasArg(args, "ledger_name")) &&
-    (hasArg(args, "amount") || hasArg(args, "amount_text")) &&
-    !hasArg(args, "instrument") &&
-    !hasArg(args, "book") &&
-    !hasArg(args, "loan")
+    hasAnyArg(args, LEDGER_KEYS) &&
+    !hasAnyArg(args, ["instrument", "book", "loan"])
   ) {
     return args.cash_flow === "income" ? "ledger_income" : "ledger_expense";
   }
-  if (
-    (hasArg(args, "book") || hasArg(args, "book_name")) &&
-    (hasArg(args, "amount") || hasArg(args, "amount_text")) &&
-    !hasArg(args, "instrument")
-  ) {
+  if (hasAnyArg(args, BOOK_KEYS) && !hasArg(args, "instrument")) {
     return "portfolio_capital";
   }
-  if (hasArg(args, "loan") || hasArg(args, "loan_name")) return "loan_payoff";
+  if (hasAnyArg(args, LOAN_KEYS)) return "loan_payoff";
   return null;
 }
 

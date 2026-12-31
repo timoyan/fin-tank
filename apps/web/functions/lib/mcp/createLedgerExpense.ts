@@ -127,7 +127,7 @@ type ExpenseRow = {
   cost_shares_json: string | null;
 };
 
-function fail(message: string): McpToolResult<never> {
+function fail(message: string): ToolFail {
   return toolError("invalid_input", message);
 }
 
@@ -226,32 +226,33 @@ async function partyIds(
   return ids;
 }
 
-export async function createLedgerExpense(
-  db: D1Database,
-  auth: CreateLedgerExpenseAuth,
-  input: CreateLedgerExpenseInput,
-  opts?: { todayYmd?: string; nowMs?: number; notifyEnv?: LedgerNotifyEnv },
-): Promise<McpToolResult<CreatedLedgerExpense>> {
-  for (const key of REJECTED_FIELDS) {
-    if (input[key] !== undefined) {
-      return fail("此欄位不接受");
-    }
-  }
-  const principal = toPrincipal(auth);
-  const scopeDecision = authorize(principal, "ledger.expense.write", {
-    kind: "capability_only",
-  });
-  if (!scopeDecision.allow) {
-    return toolError("forbidden", "insufficient_scope");
-  }
+type LedgerAccessOk = Extract<
+  Awaited<ReturnType<typeof resolveLedgerAccess>>,
+  { ok: true }
+>;
 
+type ParsedLedgerExpenseInput = {
+  ledgerId: string;
+  date: string;
+  entryType: "expense" | "income";
+  categoryId: string;
+  description: string | null;
+  paySplits: MoneySplit[];
+  shareSplits: MoneySplit[];
+};
+
+type ToolFail = Extract<McpToolResult<never>, { ok: false }>;
+
+function parseCreateLedgerExpenseInput(
+  input: CreateLedgerExpenseInput,
+  today: string,
+): { ok: true; data: ParsedLedgerExpenseInput } | ToolFail {
   const ledgerId =
     typeof input.ledger_id === "string" ? input.ledger_id.trim() : "";
   if (!ledgerId) return fail("ledger_id 必填");
 
   const date = typeof input.date === "string" ? input.date.trim() : "";
   if (!date || !DATE_RE.test(date)) return fail("date 必填且須為 YYYY-MM-DD");
-  const today = opts?.todayYmd ?? todayTaipeiYmd();
   if (date > today) return fail("不可建立未來日期的交易");
 
   const entryType =
@@ -268,10 +269,10 @@ export async function createLedgerExpense(
 
   let description: string | null = null;
   if (input.description != null) {
-    if (typeof input.description !== "string")
+    if (typeof input.description !== "string") {
       return fail("description 格式不正確");
-    const trimmed = input.description.trim();
-    description = trimmed || null;
+    }
+    description = input.description.trim() || null;
   }
 
   const payParsed = readSplits(input.pay_splits, "pay_splits");
@@ -281,9 +282,26 @@ export async function createLedgerExpense(
   if (entryType === "income" && shareParsed.splits.length > 0) {
     return fail("income must not have cost_shares");
   }
+  return {
+    ok: true,
+    data: {
+      ledgerId,
+      date,
+      entryType,
+      categoryId,
+      description,
+      paySplits: payParsed.splits,
+      shareSplits: shareParsed.splits,
+    },
+  };
+}
 
-  const access = await resolveLedgerAccess(db, ledgerId, auth.userId);
-  if (!access.ok) return access;
+async function authorizeLedgerExpenseWrite(
+  db: D1Database,
+  principal: Principal,
+  authUserId: string,
+  access: LedgerAccessOk,
+): Promise<McpToolResult<never> | null> {
   const writeDecision = authorize(principal, "ledger.expense.write", {
     kind: "shared_container",
     containerKind: "ledger",
@@ -293,71 +311,174 @@ export async function createLedgerExpense(
     sharingPaused: access.data.ledger.sharing_paused,
     allowExternalAgent: access.data.ledger.allow_mcp_access !== 0,
   });
-  if (!writeDecision.allow) {
-    await recordAuthzAuditEvent(db, {
-      userId:
-        principal.kind === "oauth_grant" || principal.kind === "user_session"
-          ? principal.userId
-          : auth.userId,
-      principalKind: principal.kind,
-      grantId: principal.kind === "oauth_grant" ? principal.grantId : null,
-      capability: "ledger.expense.write",
-      resourceType: "ledger",
-      resourceId: access.data.ledger.id,
-      decision: "deny",
-      reason: writeDecision.reason,
-    });
-    if (writeDecision.reason === "external_agent_disabled") {
-      return toolError("forbidden", "此共享帳本未開放外部 Agent 存取");
-    }
-    if (writeDecision.reason === "resource_constrained") {
-      return toolError("not_found", LEDGER_NOT_FOUND_MESSAGE);
-    }
-    return toolError("forbidden", "目前不能在這本共享帳本記帳");
+  if (writeDecision.allow) return null;
+  await recordAuthzAuditEvent(db, {
+    userId:
+      principal.kind === "oauth_grant" || principal.kind === "user_session"
+        ? principal.userId
+        : authUserId,
+    principalKind: principal.kind,
+    grantId: principal.kind === "oauth_grant" ? principal.grantId : null,
+    capability: "ledger.expense.write",
+    resourceType: "ledger",
+    resourceId: access.data.ledger.id,
+    decision: "deny",
+    reason: writeDecision.reason,
+  });
+  if (writeDecision.reason === "external_agent_disabled") {
+    return toolError("forbidden", "此共享帳本未開放外部 Agent 存取");
   }
+  if (writeDecision.reason === "resource_constrained") {
+    return toolError("not_found", LEDGER_NOT_FOUND_MESSAGE);
+  }
+  return toolError("forbidden", "目前不能在這本共享帳本記帳");
+}
 
-  const nowMs = opts?.nowMs ?? Date.now();
+async function checkExpenseIdempotency(
+  db: D1Database,
+  auth: CreateLedgerExpenseAuth,
+  ledgerId: string,
+  parsed: ParsedLedgerExpenseInput,
+  input: CreateLedgerExpenseInput,
+  nowMs: number,
+): Promise<
+  | { ok: true; idemKey: string | null; requestHash: string }
+  | { ok: false; result: McpToolResult<CreatedLedgerExpense> }
+> {
   const idemKey =
     typeof input.idempotency_key === "string" && input.idempotency_key.trim()
       ? input.idempotency_key.trim()
       : null;
-  let requestHash = "";
-  if (idemKey) {
-    requestHash = await hashIdempotencyPayload({
-      ledger_id: access.data.ledger.id,
-      date,
-      entry_type: entryType,
-      amount_twd: input.amount_twd ?? null,
-      amount_foreign: input.amount_foreign ?? null,
-      foreign_currency:
-        typeof input.foreign_currency === "string"
-          ? input.foreign_currency.trim().toUpperCase()
-          : null,
-      fee_twd: input.fee_twd ?? null,
-      category_id: categoryId,
-      description,
-      pay_splits:
-        input.pay_splits == null ? null : stableSplits(payParsed.splits),
-      cost_shares:
-        input.cost_shares == null ? null : stableSplits(shareParsed.splits),
-    });
-    const looked = await lookupIdempotency(
-      db,
-      auth.userId,
-      auth.grantId,
-      idemKey,
-      requestHash,
-      nowMs,
-    );
-    if (looked.status === "conflict") {
-      return toolError("conflict", "冪等鍵衝突：內容與先前請求不同");
+  if (!idemKey) return { ok: true, idemKey: null, requestHash: "" };
+  const requestHash = await hashIdempotencyPayload({
+    ledger_id: ledgerId,
+    date: parsed.date,
+    entry_type: parsed.entryType,
+    amount_twd: input.amount_twd ?? null,
+    amount_foreign: input.amount_foreign ?? null,
+    foreign_currency:
+      typeof input.foreign_currency === "string"
+        ? input.foreign_currency.trim().toUpperCase()
+        : null,
+    fee_twd: input.fee_twd ?? null,
+    category_id: parsed.categoryId,
+    description: parsed.description,
+    pay_splits:
+      input.pay_splits == null ? null : stableSplits(parsed.paySplits),
+    cost_shares:
+      input.cost_shares == null ? null : stableSplits(parsed.shareSplits),
+  });
+  const looked = await lookupIdempotency(
+    db,
+    auth.userId,
+    auth.grantId,
+    idemKey,
+    requestHash,
+    nowMs,
+  );
+  if (looked.status === "conflict") {
+    return {
+      ok: false,
+      result: toolError("conflict", "冪等鍵衝突：內容與先前請求不同"),
+    };
+  }
+  if (looked.status === "hit") {
+    const existing = await loadExpense(db, looked.transaction_id);
+    if (existing) return { ok: false, result: { ok: true, data: existing } };
+    return {
+      ok: false,
+      result: toolError("conflict", "冪等鍵指向的紀錄不存在"),
+    };
+  }
+  return { ok: true, idemKey, requestHash };
+}
+
+async function resolveAndValidateSplits(
+  db: D1Database,
+  access: LedgerAccessOk,
+  authUserId: string,
+  entryType: "expense" | "income",
+  cost: number,
+  paySplits: MoneySplit[],
+  shareSplits: MoneySplit[],
+  input: CreateLedgerExpenseInput,
+): Promise<{ ok: true; pay: MoneySplit[]; shares: MoneySplit[] } | ToolFail> {
+  const parties = await partyIds(
+    db,
+    access.data.ledger.id,
+    access.data.ledger.user_id,
+  );
+  let pay = paySplits;
+  let shares = entryType === "income" ? [] : shareSplits;
+  if (pay.length === 0) {
+    if (input.pay_splits != null) return fail("pay_splits required");
+    if (!parties.has(authUserId)) {
+      return fail("實付或分攤對象不是這本帳本的成員");
     }
-    if (looked.status === "hit") {
-      const existing = await loadExpense(db, looked.transaction_id);
-      if (existing) return { ok: true, data: existing };
-      return toolError("conflict", "冪等鍵指向的紀錄不存在");
+    pay = [{ user_id: authUserId, amount_twd: cost }];
+  }
+  if (entryType !== "income" && shares.length === 0) {
+    if (input.cost_shares != null || pay.length !== 1) {
+      return fail("cost_shares required");
+    }
+    const payer = pay[0];
+    if (payer) {
+      shares = [{ user_id: payer.user_id, amount_twd: payer.amount_twd }];
     }
   }
+  const splitErr = validateSplits(entryType, pay, shares, cost);
+  if (splitErr) return fail(splitErr);
+  for (const row of [...pay, ...shares]) {
+    if (!parties.has(row.user_id)) {
+      return fail("實付或分攤對象不是這本帳本的成員");
+    }
+  }
+  return { ok: true, pay, shares };
+}
+
+export async function createLedgerExpense(
+  db: D1Database,
+  auth: CreateLedgerExpenseAuth,
+  input: CreateLedgerExpenseInput,
+  opts?: { todayYmd?: string; nowMs?: number; notifyEnv?: LedgerNotifyEnv },
+): Promise<McpToolResult<CreatedLedgerExpense>> {
+  for (const key of REJECTED_FIELDS) {
+    if (input[key] !== undefined) return fail("此欄位不接受");
+  }
+  const principal = toPrincipal(auth);
+  const scopeDecision = authorize(principal, "ledger.expense.write", {
+    kind: "capability_only",
+  });
+  if (!scopeDecision.allow) {
+    return toolError("forbidden", "insufficient_scope");
+  }
+  const parsed = parseCreateLedgerExpenseInput(
+    input,
+    opts?.todayYmd ?? todayTaipeiYmd(),
+  );
+  if (!parsed.ok) return parsed;
+
+  const { ledgerId, date, entryType, categoryId, description } = parsed.data;
+  const access = await resolveLedgerAccess(db, ledgerId, auth.userId);
+  if (!access.ok) return access;
+  const authError = await authorizeLedgerExpenseWrite(
+    db,
+    principal,
+    auth.userId,
+    access,
+  );
+  if (authError) return authError;
+
+  const nowMs = opts?.nowMs ?? Date.now();
+  const idem = await checkExpenseIdempotency(
+    db,
+    auth,
+    access.data.ledger.id,
+    parsed.data,
+    input,
+    nowMs,
+  );
+  if (!idem.ok) return idem.result;
 
   const amounts = await resolveAmounts(db, input, entryType);
   if (!amounts.ok) return amounts;
@@ -373,45 +494,20 @@ export async function createLedgerExpense(
     .first<{ id: string }>();
   if (!category) return toolError("not_found", "科目不存在");
 
-  const cost = expenseCostTwd(entryType, amountTwd, feeTwd);
-  const parties = await partyIds(
+  const resolvedSplits = await resolveAndValidateSplits(
     db,
-    access.data.ledger.id,
-    access.data.ledger.user_id,
+    access,
+    auth.userId,
+    entryType,
+    expenseCostTwd(entryType, amountTwd, feeTwd),
+    parsed.data.paySplits,
+    parsed.data.shareSplits,
+    input,
   );
-  let pay = payParsed.splits;
-  let shares = entryType === "income" ? [] : shareParsed.splits;
-  if (pay.length === 0) {
-    if (input.pay_splits != null) return fail("pay_splits required");
-    if (!parties.has(auth.userId)) {
-      return fail("實付或分攤對象不是這本帳本的成員");
-    }
-    pay = [{ user_id: auth.userId, amount_twd: cost }];
-  }
-  if (entryType !== "income" && shares.length === 0) {
-    if (input.cost_shares != null || pay.length !== 1) {
-      return fail("cost_shares required");
-    }
-    const payer = pay[0];
-    if (payer)
-      shares = [{ user_id: payer.user_id, amount_twd: payer.amount_twd }];
-  }
+  if (!resolvedSplits.ok) return resolvedSplits;
 
-  const splitErr = validateSplits(entryType, pay, shares, cost);
-  if (splitErr) return fail(splitErr);
-
-  for (const row of [...pay, ...shares]) {
-    if (!parties.has(row.user_id)) {
-      return fail("實付或分攤對象不是這本帳本的成員");
-    }
-  }
-
+  const { pay, shares } = resolvedSplits;
   const id = crypto.randomUUID();
-  const payerUserId = primaryPayerUserId(pay);
-  const payJson = serializeMoneySplits(pay);
-  const shareJson =
-    entryType === "income" ? null : serializeMoneySplits(shares);
-
   await db
     .prepare(
       `INSERT INTO ledger_expenses (
@@ -433,7 +529,7 @@ export async function createLedgerExpense(
       feeTwd,
       description,
       null,
-      payerUserId,
+      primaryPayerUserId(pay),
       auth.userId,
       null,
       null,
@@ -441,24 +537,23 @@ export async function createLedgerExpense(
       "manual",
       null,
       entryType,
-      payJson,
-      shareJson,
+      serializeMoneySplits(pay),
+      entryType === "income" ? null : serializeMoneySplits(shares),
       nowMs,
       0,
     )
     .run();
 
-  if (idemKey) {
+  if (idem.idemKey) {
     await storeIdempotency(db, {
       userId: auth.userId,
       grantId: auth.grantId,
-      idempotencyKey: idemKey,
-      requestHash,
+      idempotencyKey: idem.idemKey,
+      requestHash: idem.requestHash,
       transactionId: id,
       nowMs,
     });
   }
-
   await notifyLedgerDirty(
     opts?.notifyEnv ?? { DB: db },
     access.data.ledger.id,
