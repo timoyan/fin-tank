@@ -32,7 +32,12 @@ import {
   descriptionTooLong,
   loadPersonalCatalog,
 } from "./resolve";
-import type { ChatDraftKind, ConfirmedRef } from "./types";
+import type {
+  ChatDraftKind,
+  ChatDraftPayload,
+  ChatDraftView,
+  ConfirmedRef,
+} from "./types";
 
 export { ensureChatGrant };
 
@@ -129,6 +134,162 @@ function tankFilled(
   return Boolean(fields.source_funding_id);
 }
 
+type OwnedDraftRow = NonNullable<Awaited<ReturnType<typeof loadOwnedDraft>>>;
+type PersonalCatalog = Awaited<ReturnType<typeof loadPersonalCatalog>>;
+
+const PATCH_ID_KEYS = [
+  "source_funding_id",
+  "dest_funding_id",
+  "category_id",
+  "instrument_id",
+  "cash_funding_id",
+  "ledger_id",
+  "book_id",
+  "loan_id",
+  "bank_id",
+  "debit_funding_id",
+  "realized_category_id",
+] as const;
+
+const MISSING_LABEL_RESOLVERS: Record<
+  string,
+  (kind: ChatDraftKind, fields: Record<string, unknown>) => boolean
+> = {
+  tank: tankFilled,
+  category: (_kind, fields) => Boolean(fields.category_id),
+  realized_category: (_kind, fields) => Boolean(fields.realized_category_id),
+  instrument: (_kind, fields) => Boolean(fields.instrument_id),
+  ledger: (_kind, fields) => Boolean(fields.ledger_id),
+  book: (_kind, fields) => Boolean(fields.book_id),
+  loan: (_kind, fields) => Boolean(fields.loan_id),
+  bank: (_kind, fields) => Boolean(fields.bank_id),
+  source: (_kind, fields) => Boolean(fields.source_funding_id),
+  dest: (_kind, fields) => Boolean(fields.dest_funding_id),
+  quantity: (_kind, fields) => Number(fields.quantity) > 0,
+  reinvest_quantity: (_kind, fields) => Number(fields.reinvest_quantity) > 0,
+  amount: (_kind, fields) => Boolean(fields.amount || fields.principal),
+};
+
+function validatePatchRequest(
+  fields: Record<string, unknown>,
+): Response | null {
+  for (const key of Object.keys(fields)) {
+    if (RESTRICTED_PATCH_KEYS.has(key)) {
+      return fail("不可改正這個欄位", 400);
+    }
+  }
+  if (descriptionTooLong(fields.description)) {
+    return fail("說明不可超過 200 字", 400);
+  }
+  return null;
+}
+
+function applyOwnedIds(
+  resolvedFields: Record<string, unknown>,
+  patchFields: Record<string, unknown>,
+  catalog: PersonalCatalog,
+  ledgerKind: boolean,
+): void {
+  const tankIds = catalog.tanks.map((t) => t.id);
+  const owned = {
+    source_funding_id: tankIds,
+    dest_funding_id: tankIds,
+    cash_funding_id: tankIds,
+    debit_funding_id: tankIds,
+    category_id: ledgerKind
+      ? []
+      : [...catalog.categories.map((c) => c.id), "system-transfer"],
+    instrument_id: catalog.instruments.map((i) => i.id),
+    ledger_id: catalog.ledgers.map((l) => l.id),
+    book_id: catalog.books.map((b) => b.id),
+    loan_id: catalog.loans.map((l) => l.id),
+    bank_id: catalog.banks.map((b) => b.id),
+    realized_category_id: catalog.categories.map((c) => c.id),
+  } as const;
+  for (const key of PATCH_ID_KEYS) {
+    const value = patchFields[key];
+    if (typeof value === "string" && value && owned[key].includes(value)) {
+      resolvedFields[key] = value;
+    }
+  }
+}
+
+async function reconcileLedgerCategory(
+  db: D1Database,
+  resolved: ChatDraftPayload,
+  currentFields: Record<string, unknown>,
+  patchFields: Record<string, unknown>,
+): Promise<Response | null> {
+  if (typeof patchFields.category_id === "string" && patchFields.category_id) {
+    const ledgerId =
+      typeof resolved.fields.ledger_id === "string"
+        ? resolved.fields.ledger_id
+        : typeof currentFields.ledger_id === "string"
+          ? currentFields.ledger_id
+          : "";
+    const ledgerCat = ledgerId
+      ? await db
+          .prepare(
+            `SELECT id, name FROM ledger_categories
+              WHERE ledger_id = ? AND id = ? AND is_deleted = 0`,
+          )
+          .bind(ledgerId, patchFields.category_id)
+          .first<{ id: string; name: string }>()
+      : null;
+    if (!ledgerCat) return fail("科目不屬於這本帳本", 400);
+    resolved.fields.category_id = ledgerCat.id;
+    resolved.fields.category_name = ledgerCat.name;
+  }
+  if (
+    typeof resolved.fields.ledger_id === "string" &&
+    resolved.fields.category_id
+  ) {
+    const ledgerCat = await db
+      .prepare(
+        `SELECT id FROM ledger_categories
+          WHERE ledger_id = ? AND id = ? AND is_deleted = 0`,
+      )
+      .bind(resolved.fields.ledger_id, resolved.fields.category_id)
+      .first<{ id: string }>();
+    if (!ledgerCat) {
+      delete resolved.fields.category_id;
+      if (!resolved.missing.includes("category")) {
+        resolved.missing.push("category");
+      }
+    }
+  }
+  return null;
+}
+
+function reconcilePersonalCashCategory(
+  resolved: ChatDraftPayload,
+  catalog: PersonalCatalog,
+): void {
+  if (!resolved.fields.category_id) return;
+  const cashFlow =
+    resolved.fields.cash_flow === "income" ? "income" : "expense";
+  const category = catalog.categories.find(
+    (item) => item.id === resolved.fields.category_id,
+  );
+  if (!category || category.type !== cashFlow) {
+    delete resolved.fields.category_id;
+    delete resolved.fields.category_name;
+    if (!resolved.missing.includes("category")) {
+      resolved.missing.push("category");
+    }
+  }
+}
+
+function pruneResolvedMissing(
+  kind: ChatDraftKind,
+  missing: string[],
+  fields: Record<string, unknown>,
+): string[] {
+  return missing.filter(
+    (label) => !MISSING_LABEL_RESOLVERS[label]?.(kind, fields),
+  );
+}
+
 export async function patchOwnedDraft(
   db: D1Database,
   userId: string,
@@ -148,14 +309,9 @@ export async function patchOwnedDraft(
       row.status === "cancelled" ? "chat_draft_cancelled" : undefined,
     );
   }
-  for (const key of Object.keys(fields)) {
-    if (RESTRICTED_PATCH_KEYS.has(key)) {
-      return fail("不可改正這個欄位", 400);
-    }
-  }
-  if (descriptionTooLong(fields.description)) {
-    return fail("說明不可超過 200 字", 400);
-  }
+  const requestError = validatePatchRequest(fields);
+  if (requestError) return requestError;
+
   const current = toDraftView(row);
   const merged = { ...current.fields, ...fields };
   const catalog = await loadPersonalCatalog(db, userId, row.kind);
@@ -167,123 +323,27 @@ export async function patchOwnedDraft(
     nowMs,
     catalog,
   );
-  const idKeys = [
-    "source_funding_id",
-    "dest_funding_id",
-    "category_id",
-    "instrument_id",
-    "cash_funding_id",
-    "ledger_id",
-    "book_id",
-    "loan_id",
-    "bank_id",
-    "debit_funding_id",
-    "realized_category_id",
-  ] as const;
   const ledgerKind =
     row.kind === "ledger_expense" || row.kind === "ledger_income";
-  const owned = {
-    source_funding_id: catalog.tanks.map((t) => t.id),
-    dest_funding_id: catalog.tanks.map((t) => t.id),
-    cash_funding_id: catalog.tanks.map((t) => t.id),
-    debit_funding_id: catalog.tanks.map((t) => t.id),
-    category_id: ledgerKind
-      ? []
-      : [...catalog.categories.map((c) => c.id), "system-transfer"],
-    instrument_id: catalog.instruments.map((i) => i.id),
-    ledger_id: catalog.ledgers.map((l) => l.id),
-    book_id: catalog.books.map((b) => b.id),
-    loan_id: catalog.loans.map((l) => l.id),
-    bank_id: catalog.banks.map((b) => b.id),
-    realized_category_id: catalog.categories.map((c) => c.id),
-  } as const;
-  for (const key of idKeys) {
-    const value = fields[key];
-    if (typeof value === "string" && value && owned[key].includes(value)) {
-      resolved.fields[key] = value;
-    }
-  }
-  if (
-    ledgerKind &&
-    typeof fields.category_id === "string" &&
-    fields.category_id
-  ) {
-    const ledgerId =
-      typeof resolved.fields.ledger_id === "string"
-        ? resolved.fields.ledger_id
-        : typeof current.fields.ledger_id === "string"
-          ? current.fields.ledger_id
-          : "";
-    const ledgerCat = ledgerId
-      ? await db
-          .prepare(
-            `SELECT id, name FROM ledger_categories
-              WHERE ledger_id = ? AND id = ? AND is_deleted = 0`,
-          )
-          .bind(ledgerId, fields.category_id)
-          .first<{ id: string; name: string }>()
-      : null;
-    if (!ledgerCat) return fail("科目不屬於這本帳本", 400);
-    resolved.fields.category_id = ledgerCat.id;
-    resolved.fields.category_name = ledgerCat.name;
-  }
-  if (
-    ledgerKind &&
-    typeof resolved.fields.ledger_id === "string" &&
-    resolved.fields.category_id
-  ) {
-    const ledgerCat = await db
-      .prepare(
-        `SELECT id FROM ledger_categories
-          WHERE ledger_id = ? AND id = ? AND is_deleted = 0`,
-      )
-      .bind(resolved.fields.ledger_id, resolved.fields.category_id)
-      .first<{ id: string }>();
-    if (!ledgerCat) {
-      delete resolved.fields.category_id;
-      if (!resolved.missing.includes("category"))
-        resolved.missing.push("category");
-    }
-  }
-  if (row.kind === "personal_cash" && resolved.fields.category_id) {
-    const cashFlow =
-      resolved.fields.cash_flow === "income" ? "income" : "expense";
-    const category = catalog.categories.find(
-      (item) => item.id === resolved.fields.category_id,
+  applyOwnedIds(resolved.fields, fields, catalog, ledgerKind);
+
+  if (ledgerKind) {
+    const ledgerError = await reconcileLedgerCategory(
+      db,
+      resolved,
+      current.fields,
+      fields,
     );
-    if (!category || category.type !== cashFlow) {
-      delete resolved.fields.category_id;
-      delete resolved.fields.category_name;
-      if (!resolved.missing.includes("category"))
-        resolved.missing.push("category");
-    }
+    if (ledgerError) return ledgerError;
   }
-  resolved.missing = resolved.missing.filter((label) => {
-    if (label === "tank" && tankFilled(row.kind, resolved.fields)) return false;
-    if (label === "category" && resolved.fields.category_id) return false;
-    if (label === "realized_category" && resolved.fields.realized_category_id)
-      return false;
-    if (label === "instrument" && resolved.fields.instrument_id) return false;
-    if (label === "ledger" && resolved.fields.ledger_id) return false;
-    if (label === "book" && resolved.fields.book_id) return false;
-    if (label === "loan" && resolved.fields.loan_id) return false;
-    if (label === "bank" && resolved.fields.bank_id) return false;
-    if (label === "source" && resolved.fields.source_funding_id) return false;
-    if (label === "dest" && resolved.fields.dest_funding_id) return false;
-    if (label === "quantity" && Number(resolved.fields.quantity) > 0)
-      return false;
-    if (
-      label === "reinvest_quantity" &&
-      Number(resolved.fields.reinvest_quantity) > 0
-    )
-      return false;
-    if (
-      label === "amount" &&
-      (resolved.fields.amount || resolved.fields.principal)
-    )
-      return false;
-    return true;
-  });
+  if (row.kind === "personal_cash") {
+    reconcilePersonalCashCategory(resolved, catalog);
+  }
+  resolved.missing = pruneResolvedMissing(
+    row.kind,
+    resolved.missing,
+    resolved.fields,
+  );
   const next = await updateDraftPayload(db, userId, draftId, resolved, nowMs);
   if (!next) return fail("草稿已無法改正", 409);
   return jsonOk({ draft: next });
@@ -406,6 +466,103 @@ async function replayConfirmedDraft(
   return fail("草稿確認尚未完成", 409);
 }
 
+async function validateConfirmableDraft(
+  env: EnvBits,
+  userId: string,
+  draftId: string,
+  nowMs: number,
+): Promise<
+  | { kind: "done"; response: Response }
+  | { kind: "ready"; row: OwnedDraftRow; view: ChatDraftView }
+> {
+  const row = await loadOwnedDraft(env.DB, userId, draftId, nowMs);
+  if (!row) {
+    return {
+      kind: "done",
+      response: fail("找不到草稿", 404, "chat_draft_not_found"),
+    };
+  }
+  if (row.status === "confirmed") {
+    return {
+      kind: "done",
+      response: await replayConfirmedDraft(env, userId, draftId, row, nowMs),
+    };
+  }
+  if (row.status === "cancelled" || row.status === "expired") {
+    const expired = row.status === "expired";
+    return {
+      kind: "done",
+      response: fail(
+        expired ? "草稿已過期" : "草稿已取消",
+        409,
+        expired ? "chat_draft_expired" : "chat_draft_cancelled",
+      ),
+    };
+  }
+  if (!isMutableDraft(row, nowMs)) {
+    return {
+      kind: "done",
+      response: fail("草稿已過期", 409, "chat_draft_expired"),
+    };
+  }
+  const view = toDraftView(row);
+  if (view.missing.length > 0) {
+    return {
+      kind: "done",
+      response: fail("草稿還缺必要欄位，請先改正", 400),
+    };
+  }
+  if (descriptionTooLong(view.fields.description)) {
+    return {
+      kind: "done",
+      response: fail("說明不可超過 200 字", 400),
+    };
+  }
+  return { kind: "ready", row, view };
+}
+
+async function executeConfirmedWrite(
+  env: EnvBits,
+  userId: string,
+  draftId: string,
+  kind: ChatDraftKind,
+  fields: Record<string, unknown>,
+  nowMs: number,
+  actor: Principal,
+): Promise<Response> {
+  let written: ConfirmWriteResult;
+  try {
+    written = await writeConfirmed(
+      env,
+      userId,
+      kind,
+      fields,
+      nowMs,
+      draftId,
+      actor,
+    );
+  } catch {
+    const recovered = await recoverLandedRef(env, userId, draftId, kind);
+    if (recovered) {
+      return finalizeConfirmedDraft(env, userId, draftId, recovered, nowMs);
+    }
+    const rolledBack = await rollbackConfirmedDraft(env.DB, userId, draftId);
+    return fail(
+      rolledBack ? "確認寫入失敗" : "確認寫入失敗，草稿狀態未能還原",
+      500,
+    );
+  }
+  if (!written.ok) {
+    const recovered = await recoverLandedRef(env, userId, draftId, kind);
+    if (recovered) {
+      return finalizeConfirmedDraft(env, userId, draftId, recovered, nowMs);
+    }
+    await rollbackConfirmedDraft(env.DB, userId, draftId);
+    return fail(written.message, written.status);
+  }
+  return finalizeConfirmedDraft(env, userId, draftId, written.ref, nowMs);
+}
+
 export async function confirmOwnedDraft(
   env: EnvBits,
   userId: string,
@@ -416,28 +573,9 @@ export async function confirmOwnedDraft(
   const actor =
     principal ??
     userSessionFromAuthUser({ id: userId, email: "", nickname: "" });
-  const row = await loadOwnedDraft(env.DB, userId, draftId, nowMs);
-  if (!row) return fail("找不到草稿", 404, "chat_draft_not_found");
-  if (row.status === "confirmed") {
-    return replayConfirmedDraft(env, userId, draftId, row, nowMs);
-  }
-  if (row.status === "cancelled" || row.status === "expired") {
-    return fail(
-      row.status === "expired" ? "草稿已過期" : "草稿已取消",
-      409,
-      row.status === "expired" ? "chat_draft_expired" : "chat_draft_cancelled",
-    );
-  }
-  if (!isMutableDraft(row, nowMs)) {
-    return fail("草稿已過期", 409, "chat_draft_expired");
-  }
-  const view = toDraftView(row);
-  if (view.missing.length > 0) {
-    return fail("草稿還缺必要欄位，請先改正", 400);
-  }
-  if (descriptionTooLong(view.fields.description)) {
-    return fail("說明不可超過 200 字", 400);
-  }
+  const checked = await validateConfirmableDraft(env, userId, draftId, nowMs);
+  if (checked.kind === "done") return checked.response;
+
   const claimed = await env.DB.prepare(
     `UPDATE chat_event_drafts SET status = 'confirmed'
       WHERE id = ? AND user_id = ? AND status = 'pending'`,
@@ -451,35 +589,13 @@ export async function confirmOwnedDraft(
     }
     return fail("草稿已無法確認", 409);
   }
-  let written: ConfirmWriteResult;
-  try {
-    written = await writeConfirmed(
-      env,
-      userId,
-      row.kind,
-      view.fields,
-      nowMs,
-      draftId,
-      actor,
-    );
-  } catch {
-    const recovered = await recoverLandedRef(env, userId, draftId, row.kind);
-    if (recovered) {
-      return finalizeConfirmedDraft(env, userId, draftId, recovered, nowMs);
-    }
-    const rolledBack = await rollbackConfirmedDraft(env.DB, userId, draftId);
-    return fail(
-      rolledBack ? "確認寫入失敗" : "確認寫入失敗，草稿狀態未能還原",
-      500,
-    );
-  }
-  if (!written.ok) {
-    const recovered = await recoverLandedRef(env, userId, draftId, row.kind);
-    if (recovered) {
-      return finalizeConfirmedDraft(env, userId, draftId, recovered, nowMs);
-    }
-    await rollbackConfirmedDraft(env.DB, userId, draftId);
-    return fail(written.message, written.status);
-  }
-  return finalizeConfirmedDraft(env, userId, draftId, written.ref, nowMs);
+  return executeConfirmedWrite(
+    env,
+    userId,
+    draftId,
+    checked.row.kind,
+    checked.view.fields,
+    nowMs,
+    actor,
+  );
 }
