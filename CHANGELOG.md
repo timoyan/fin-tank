@@ -15,7 +15,7 @@
 
 ### Refactor
 
-- 清理 `apps/web` 架構與依賴健康度：抽出 `functions/lib/authn/normalize.ts`（`normalizeEmail`、`normalizeNickname`）並改由 leaf 模組 `#fn/authn/session` 匯入 `hashToken`／`newId`，消除 `functions/lib/auth.ts` 全部 3 條循環相依；移除 4 個無 production 引用的死檔與對應死檔測試（`TankTypeManager`、`TankTypeForm`、前端 `spendCalendar`、`dashboardMonthCashRows`）及 `ScheduleRulesPanel` 未使用的 `onCreateNew` prop；移除 `queryPersist.ts` 對 `@tanstack/query-persist-client-core` 的隱式型別依賴，並於 `apps/web/package.json` 顯式補齊 4 個 `workbox-*` 相依。
+- 清理 `apps/web` 架構與依賴健康度：抽出 `functions/lib/authn/normalize.ts`（`normalizeEmail`、`normalizeNickname`）並改由 leaf 模組 `#fn/authn/session` 匯入 `hashToken`／`newId`，消除 `functions/lib/auth.ts` 全部 3 條循環相依；移除 4 個無 production 引用的死檔與對應死檔測試（`TankTypeManager`、`TankTypeForm`、前端 `spendCalendar`、`dashboardMonthCashRows`）及 `ScheduleRulesPanel` 未使用的 `onCreateNew` prop；移除 `queryPersist.ts` 對 `@tanstack/query-persist-client-core` 的隱式型別依賴，並於 `apps/web/package.json` 顯式補齊 4 個 `workbox-*` 相依（[#24](https://github.com/timoyan/fin-tank/pull/24)）。
 
 ## [1.4.6] - 2026-12-31
 
