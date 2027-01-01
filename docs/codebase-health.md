@@ -144,7 +144,7 @@ Inline `style={{` 海 vs Panda：碰檔再改；**不要**全庫搬家。
 
 供對照，不是待辦：
 
-- `shared/model/finance/financeActions/personalPortfolio.ts` ~825L
+- `shared/model/finance/financeActions/personalPortfolio.ts`（薄編排器）~46L（已拆出 `personalPortfolio{Instruments,Trades,Edits,Rows}.ts`）
 - `functions/lib/syncPush/personal.ts` ~824L
 - `features/portfolio-actions/ui/PositionDetailDialog.tsx` ~771L
 - `features/retirement-plan/ui/ParamsAndEventsSection.tsx` ~760L
