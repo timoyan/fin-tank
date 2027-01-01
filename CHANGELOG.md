@@ -13,6 +13,8 @@
 
 ## [Unreleased]
 
+## [1.4.7] - 2027-01-02
+
 ### Refactor
 
 - 拆分高複雜度模組（純重構、零行為變更）：將 `apps/web/src/shared/model/finance/scheduleEngine.ts` 的 `enumerateOccurrences` 依頻率拆為獨立內部 helper；將 `apps/web/src/features/portfolio-actions/ui/PersonalPortfolioPanel.tsx` 拆為精簡容器與 `PersonalPortfolio{Header,Row,Dialogs}.tsx`；將 `apps/web/src/shared/model/finance/financeActions/personalPortfolio.ts` 拆為精簡編排器與 `personalPortfolio{Instruments,Trades,Edits,Rows}.ts`，保留原有匯出介面、匯入路徑與所有既有行為（[#30](https://github.com/timoyan/fin-tank/pull/30)）。
