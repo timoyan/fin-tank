@@ -175,5 +175,55 @@
       "expense": "支出",
       "income": "收入"
     }
+  },
+  "readWidgets": {
+    "moreTanks": "另有 {{count}} 個水箱",
+    "moreHoldings": "另有 {{count}} 檔持倉",
+    "monthCashflow": {
+      "ariaLabel": "本月收支摘要卡片",
+      "title": "{{month}} 收支",
+      "income": "收入",
+      "expense": "支出",
+      "net": "結餘",
+      "emptyCategories": "本月尚無支出分類統計",
+      "shortcut": "前往總覽"
+    },
+    "netWorth": {
+      "ariaLabel": "淨資產與水箱摘要卡片",
+      "title": "淨資產與水箱",
+      "netWorth": "淨資產",
+      "tanksSubtotal": "水箱小計",
+      "investmentsSubtotal": "個人投資市值",
+      "shortcut": "前往個人帳"
+    },
+    "portfolio": {
+      "ariaLabel": "個人投資持倉摘要卡片",
+      "title": "個人投資持倉",
+      "totalMarket": "市值合計",
+      "unrealizedPnl": "未實現損益",
+      "empty": "目前沒有作用中持倉",
+      "shortcut": "前往個人帳"
+    },
+    "retirement": {
+      "ariaLabel": "退休規劃進度卡片",
+      "title": "退休進度",
+      "progress": "達成率",
+      "surplus": "盈餘",
+      "gap": "缺口",
+      "ageHorizon": "年齡區間",
+      "ageRange": "{{current}} 歲 → {{target}} 歲",
+      "shortcut": "前往退休規劃",
+      "status": {
+        "unconfigured": "尚未設定",
+        "empty": "尚無資產",
+        "on_track": "達標",
+        "near": "接近",
+        "gap": "仍有差距"
+      },
+      "setup": {
+        "unconfigured": "尚未建立退休規劃，可先設定目標年齡與資產池。",
+        "empty": "規劃已建立但可動用資產仍為零，請先連結水箱或標的。"
+      }
+    }
   }
 }

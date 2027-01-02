@@ -2,9 +2,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({ authenticate: vi.fn() }));
-const reads = vi.hoisted(() => ({
-  runChatRead: vi.fn(async () => '{"ledgers":[]}'),
-}));
+const reads = vi.hoisted(() => {
+  const runChatRead = vi.fn(async () => '{"ledgers":[]}');
+  return {
+    runChatRead,
+    runChatReadWithWidget: vi.fn(async (...args: unknown[]) => ({
+      content: await runChatRead(...(args as Parameters<typeof runChatRead>)),
+      widget: null,
+    })),
+  };
+});
 const writes = vi.hoisted(() => ({
   proposeFinanceEvent: vi.fn(),
   expireStaleDrafts: vi.fn(async () => undefined),
@@ -18,6 +25,7 @@ vi.mock("#fn/authn", async (importOriginal) => ({
 vi.mock("#fn/chatReads", async (importOriginal) => ({
   ...(await importOriginal<typeof import("#fn/chatReads")>()),
   runChatRead: reads.runChatRead,
+  runChatReadWithWidget: reads.runChatReadWithWidget,
 }));
 
 vi.mock("#fn/chatWrites", async (importOriginal) => ({

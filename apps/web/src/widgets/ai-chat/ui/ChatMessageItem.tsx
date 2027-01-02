@@ -13,6 +13,7 @@ import {
   showMarkdown,
   type Turn,
 } from "./chatHelpers";
+import { ChatReadWidgetList } from "./readWidgets/ChatReadWidgetList";
 
 export interface ChatMessageItemProps {
   turn: Turn;
@@ -119,6 +120,13 @@ export const ChatMessageItem = memo(function ChatMessageItem({
         alignItems: turn.role === "user" ? "flex-end" : "flex-start",
       }}
     >
+      {turn.role === "assistant" && turn.widgets && turn.widgets.length > 0 ? (
+        <ChatReadWidgetList
+          widgets={turn.widgets}
+          dock={dock}
+          onNavigate={onNavigateTx}
+        />
+      ) : null}
       <div
         style={{
           ...(turn.role === "user"

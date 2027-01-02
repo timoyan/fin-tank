@@ -13,6 +13,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 聊聊新增 4 種伺服器決定性唯讀資料卡片（Spec `175-chat-read-widgets`，A2UI 方案 B1）：由後端 `chatReads` 工具於 SSE `context` preamble 直接輸出最多 2 張去重卡片（月度收支摘要、水箱與淨資產快照、個人投資持倉含每檔未實現損益、退休試算進度），零額外 LLM token、零 D1 異動、零新外部依賴，支援 `sessionStorage` 持久、三主題、`--ft-*` tokens、4 語系與手機窄螢幕導頁收合，既有 `ChatDraftCard` 寫入流程維持不變。
+
 ## [1.6.0] - 2027-01-03
 
 ### Added

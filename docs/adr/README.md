@@ -65,6 +65,8 @@ Converge 後從 feature plan／research 抽出的**決策庫**（唯讀）。細
 | [171](./171-dashboard-redesign.md) | 總覽水箱水位重設計（方向 A1：全寬月脈搏＋個人淨資產、水箱水位列桌機 4 格展開／手機橫向滑動、5 欄交易流水與篩選分頁、Top 5 支出分類＋「剩餘」、精簡 `不進水箱` 共享卡與 `/api/stats/recent` 水箱關聯） |
 | [172](./172-chat-model-profile-fallback.md) | 聊聊模型 Profile 抽象與 5xx 模態備援（`#fn/chatModel`、選用 `CHAT_MODEL_*` 覆寫、依當次 `messages` 是否含 `image_url` 自動降級文字／圖片備援與 `extraParams`/`supportsTools` 隔離） |
 | [173](./173-retirement-simplification.md) | 退休試算介面簡化（方案 A：單頁核心 4 輸入＋一句話結論＋4 個預設收合進階區、`ParamsAndEventsSection`/`TaiwanPensionsSection` 拆分與零 D1 異動） |
+| [174](./174-shared-portfolio-holdings.md) | 共享投資簿獨立「持倉」頁籤（方案 1A：`portfolio_instruments`/`portfolio_positions`/`portfolio_trades`、移動平均重播、複用台美股／基金報價同步與嚴格隔離個人淨資產） |
+| [175](./175-chat-read-widgets.md) | 聊聊唯讀資料卡片（A2UI 方案 B1：後端 `chatReads` 於 SSE preamble 決定性輸出 4 種封閉白名單卡片、零額外 LLM token、零 D1 異動與零新依賴） |
 
 現況架構總覽：[../react-query-read-model.md](../react-query-read-model.md)、[../store.md](../store.md)。結構下一刀：[../codebase-health.md](../codebase-health.md)。
 

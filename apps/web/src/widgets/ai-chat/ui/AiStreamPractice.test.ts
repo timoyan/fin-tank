@@ -24,6 +24,7 @@ import {
   stickToBottom,
   type Turn,
   threadKey,
+  widgetsFromContext,
 } from "./AiStreamPractice";
 
 describe("chat thread", () => {
@@ -479,6 +480,75 @@ describe("turn image metadata helpers (157-chat-image-analysis)", () => {
       { role: "user", text: "幫我分類", hasImage: true },
     ]);
     expect(JSON.stringify(payload)).not.toContain("imagePreviewUrl");
+  });
+});
+
+describe("read widgets (175-chat-read-widgets)", () => {
+  const sampleWidget = {
+    kind: "month_cashflow_summary" as const,
+    month: "2026-01",
+    income_twd: 1,
+    expense_twd: 2,
+    net_twd: -1,
+    top_categories: [] as {
+      name: string;
+      amount_twd: number;
+      share_pct: number;
+    }[],
+  };
+
+  it("widgetsFromContext reads widgets from context object", () => {
+    const ctx = JSON.stringify({ tools: [], widgets: [sampleWidget] });
+    expect(widgetsFromContext(ctx)?.[0]?.kind).toBe("month_cashflow_summary");
+  });
+
+  it("setLastContext persists widgets on the latest assistant turn", () => {
+    const turns: Turn[] = [
+      { role: "user", text: "Q" },
+      { role: "assistant", text: "" },
+    ];
+    const ctx = JSON.stringify({ tools: [{}], widgets: [sampleWidget] });
+    const next = setLastContext(turns, ctx);
+    expect(next[1]?.widgets).toEqual([sampleWidget]);
+  });
+
+  it("priorPayload does not send widgets back to the API", () => {
+    const turns: Turn[] = [
+      { role: "user", text: "Q" },
+      {
+        role: "assistant",
+        text: "A",
+        widgets: [sampleWidget],
+        context: JSON.stringify({ tools: [], widgets: [sampleWidget] }),
+      },
+    ];
+    const payload = priorPayload(turns);
+    expect(payload[1]?.widgets).toBeUndefined();
+  });
+
+  it("parseTurns silently drops unknown widget kinds", () => {
+    const raw = JSON.stringify([
+      {
+        role: "assistant",
+        text: "hi",
+        widgets: [{ kind: "not_allowed", month: "2026-01" }],
+      },
+    ]);
+    expect(parseTurns(raw)[0]?.widgets).toBeUndefined();
+  });
+
+  it("serializeTurns round-trips widgets on historical assistant turns", () => {
+    const turns: Turn[] = [
+      { role: "user", text: "Q" },
+      {
+        role: "assistant",
+        text: "A",
+        widgets: [sampleWidget],
+        context: JSON.stringify({ tools: [], widgets: [sampleWidget] }),
+      },
+    ];
+    const restored = parseTurns(serializeTurns(turns));
+    expect(restored[1]?.widgets).toEqual([sampleWidget]);
   });
 });
 
