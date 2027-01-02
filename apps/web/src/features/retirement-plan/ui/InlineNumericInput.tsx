@@ -44,7 +44,7 @@ export function InlineNumericInput({
 
   return (
     <label style={retirementFieldLabelStyle}>
-      <span>{label}</span>
+      <span style={{ whiteSpace: "pre-line" }}>{label}</span>
       <input
         type="number"
         min={min}

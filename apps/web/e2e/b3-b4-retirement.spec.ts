@@ -306,17 +306,25 @@ test.describe("fin-tank /retirement desktop and mobile smoke", () => {
       .click();
     await expect(page).toHaveURL(/\/retirement/);
 
+    await expect(
+      page.getByRole("region", { name: "退休試算一句話結論" }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(
+      page.getByRole("region", { name: "核心 4 項設定" }),
+    ).toBeVisible();
     await expect(page.getByText("目前退休池總值")).toBeVisible({
       timeout: 15_000,
     });
     await expect(page.getByText("FIRE 目標金額與達成率")).toBeVisible();
     await expect(page.locator(".ft-retirement-body svg").first()).toBeVisible();
 
+    await page.getByRole("button", { name: /目標策略與計算假設/ }).click();
     await page
       .getByRole("button", { name: "每月被動收入", exact: true })
       .click();
     await expect(page.getByText("被動收入目標本金與達成率")).toBeVisible();
 
+    await page.getByRole("button", { name: /資產池與外部資產/ }).click();
     await page.getByRole("button", { name: "＋ 新增外部資產" }).click();
     await page.getByLabel("資產名稱").fill("E2E 儲蓄險");
     await page.getByLabel("目前保單／帳戶價值（約當 TWD）").fill("600000");
@@ -329,6 +337,7 @@ test.describe("fin-tank /retirement desktop and mobile smoke", () => {
     await triggerAndWaitSync(page);
     await page.reload();
     await expect(page).toHaveURL(/\/retirement/);
+    await page.getByRole("button", { name: /資產池與外部資產/ }).click();
     await expect(page.getByText("E2E 儲蓄險").first()).toBeVisible({
       timeout: 15_000,
     });
@@ -340,6 +349,10 @@ test.describe("fin-tank /retirement desktop and mobile smoke", () => {
         .locator(".ft-subnav")
         .getByRole("button", { name: "退休", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("region", { name: "退休試算一句話結論" }),
+    ).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: /資產池與外部資產/ }).click();
     await expect(page.getByText("E2E 儲蓄險").first()).toBeVisible({
       timeout: 15_000,
     });

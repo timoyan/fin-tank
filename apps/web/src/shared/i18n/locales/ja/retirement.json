@@ -201,14 +201,17 @@
     "manualOverrideLp": "手動上書き（空欄＝試算値）",
     "npAccumulatedYears": "累計国民年金年数",
     "npFutureYears": "今後の見込み加入年数",
-    "npBase": "国民年金基準額（2026年基準 21,103）",
-    "npSupplement": "A式保証加算額（2026年基準 4,049）",
+    "npBase": "国民年金基準額\n(2026年基準 21,103)",
+    "npSupplement": "A式保証加算額\n(2026年基準 4,049)",
     "formulaModeLabel": "計算式",
     "formulaModeAria": "国民年金計算式",
     "formulaAuto": "自動（A／B式の高い方）",
     "formulaA": "A式（×0.65%＋加算）",
     "formulaB": "B式（×1.3%）",
-    "npClaimAge": "受給年齢（≥65）"
+    "npClaimAge": "受給年齢（≥65）",
+    "liHint": "計算式：平均月間保険給与 × 加入年数 × 1.55%（受給年齢により調整）。",
+    "lpHint": "受給年齢まで複利運用した残高から月額年金または一時金を選択できます。",
+    "npHint": "労働保険年金を有効にすると、法令により自動でB式に固定されます。"
   },
   "params": {
     "formAria": "基本パラメータ設定",
@@ -290,5 +293,54 @@
     "errAmount": "金額は 0 より大きくしてください",
     "errStartAge": "開始年齢は 0〜120 の範囲で入力してください",
     "errEndAge": "終了年齢は開始年齢以上で入力してください"
+  },
+  "verdict": {
+    "sectionAria": "退職試算の一言サマリー",
+    "badgePositive": "順調",
+    "badgeWarning": "要注意",
+    "badgeNeutral": "不足あり",
+    "alreadyRetired": "目標退職年齢（{{retireAge}}歳）に到達しています。現在の設定では{{lifeAge}}歳まで維持でき、期末残高は{{ending}}の見込みです。",
+    "pensionCovered": "現在の設定では、推定月額年金{{pension}}で退職後の月間生活費を全額カバーでき、追加の不足元本はありません。",
+    "livingOnTrack": "現在の設定では{{achievableAge}}歳で目標を達成し、{{lifeAge}}歳まで維持できます（期末残高見込み{{ending}}）。",
+    "livingDepletes": "{{retireAge}}歳で退職した場合、{{depletionAge}}歳頃に資金が枯渇する見込みです。積立額・生活費の見直しや詳細設定の確認をおすすめします。",
+    "livingShortfall": "現在の設定では{{retireAge}}歳までに目標ラインに届かず、必要元本まで約{{gap}}不足しています。",
+    "passiveMet": "現在の推定月間不労所得は{{monthly}}で、目標{{target}}を達成しています。",
+    "passiveGap": "現在の推定月間不労所得は{{monthly}}で、目標{{target}}まであと{{gap}}/月不足しています。",
+    "finalMet": "{{checkpoint}}の推定資産は{{projected}}で、目標を{{surplus}}上回っています。",
+    "finalGap": "{{checkpoint}}の推定資産は{{projected}}で、目標まで{{gap}}不足しています。",
+    "quickStartAria": "クイックスタート手順",
+    "quickStartTitle": "3ステップで開始",
+    "quickStartStep1": "まず下の基本4項目（生年・退職年齢・月間生活費・毎月の積立額）を確認します。",
+    "quickStartStep2": "「資産プールと外部資産」を開き、連携口座や保有銘柄、外部保険の現在価値を追加します。",
+    "quickStartStep3": "必要に応じて「キャッシュフローイベント」や「台湾の公的年金（任意）」を追加します。"
+  },
+  "core": {
+    "sectionAria": "基本4項目",
+    "title": "基本4項目",
+    "subtitle": "入力を変更すると、上の結論・KPI・資産推移グラフに即座に反映されます。",
+    "currentAgeHint": "現在の推定年齢：{{age}}歳"
+  },
+  "collapsible": {
+    "assumptionsTitle": "目標戦略と計算前提",
+    "assumptionsSummary": "{{mode}} · SWR {{swr}}% · インフレ {{inflation}}% · 退職前利回り {{investPre}}%",
+    "assumptionsSummaryFinal": "{{mode}} · インフレ {{inflation}}% · 退職前利回り {{investPre}}%",
+    "poolTitle": "資産プールと外部資産",
+    "poolSummary": "連携 {{total}} · 外部資産 {{externalCount}}件",
+    "eventsTitle": "キャッシュフローイベント",
+    "eventsSummary": "将来の収支イベント {{count}}件",
+    "pensionsTitle": "台湾の公的年金",
+    "pensionsOptionalBadge": "任意（台湾制度）",
+    "pensionsSummary": "{{count}}件有効 · 推定合計 {{amount}}/月"
+  },
+  "advanced": {
+    "assumptionsTitle": "想定寿命・インフレ・利回りの前提",
+    "recommendedHint": "推奨デフォルト：{{value}}"
+  },
+  "glossary": {
+    "displayMode": "「実質金額」はインフレ調整後の現在の購買力、「名目金額」は将来の額面金額です。",
+    "targetMode": "目標達成の基準（生活費倍率・月間不労所得・最終資産目標）を切り替えます。",
+    "swr": "SWR（安全引き出し率）：退職資産から毎年取り崩す割合（例：4%は年間生活費の約25倍の元本）。",
+    "externalVsEvent": "ヒント：「外部資産」は現在保有するアプリ外資産の現価、「キャッシュフローイベント」は将来の特定年齢に発生する単発・定期収支を入力します。",
+    "taiwanPensions": "任意（台湾制度向け）：該当しない場合はオフのままで主要試算に影響しません。"
   }
 }

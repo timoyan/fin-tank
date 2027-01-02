@@ -3,12 +3,15 @@ import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { i18n } from "@/shared/i18n";
 import { createDefaultRetirementPlan } from "@/shared/model/finance/types";
+import { RetirementCollapsibleSection } from "./RetirementCollapsibleSection";
+import { RetirementCoreInputsCard } from "./RetirementCoreInputsCard";
 import { RetirementTrajectoryChart } from "./RetirementTrajectoryChart";
+import { RetirementVerdictBanner } from "./RetirementVerdictBanner";
 import { RetirementYearTable } from "./RetirementYearTable";
 import { TaiwanPensionsSection } from "./TaiwanPensionsSection";
 
 describe("Retirement i18n", () => {
-  it("renders TaiwanPensionsSection, RetirementTrajectoryChart, and RetirementYearTable in en and zh-TW", async () => {
+  it("renders verdict, core inputs, collapsible, pensions, chart, and table in en and zh-TW", async () => {
     const plan = createDefaultRetirementPlan(0);
     plan.labor_insurance.enabled = true;
     plan.national_pension.enabled = true;
@@ -71,9 +74,40 @@ describe("Retirement i18n", () => {
       isOverridden: false,
     };
 
+    const verdict = {
+      tone: "positive" as const,
+      variant: "living_on_track" as const,
+      params: {
+        retireAge: 60,
+        lifeExpectancyAge: 90,
+        achievableAge: 55,
+        endingTwd: 9000000,
+      },
+      showQuickStartGuide: true,
+    };
+
     await i18n.changeLanguage("en");
     render(
       <>
+        <RetirementVerdictBanner verdict={verdict} />
+        <RetirementCoreInputsCard
+          plan={plan}
+          currentAge={36}
+          currentYear={2026}
+          onUpdatePlan={vi.fn()}
+          onComputeSuggestedExpense={() => ({
+            monthlyAverageTwd: 0,
+            monthCount: 0,
+            excludedLoanTotalTwd: 0,
+          })}
+        />
+        <RetirementCollapsibleSection
+          title="Taiwan Pensions"
+          badge="Optional (Taiwan)"
+          summary="2 enabled"
+        >
+          <div>inner</div>
+        </RetirementCollapsibleSection>
         <TaiwanPensionsSection
           plan={plan}
           laborInsuranceResult={liResult}
@@ -90,6 +124,9 @@ describe("Retirement i18n", () => {
       </>,
     );
 
+    expect(screen.getByText("On Track")).toBeVisible();
+    expect(screen.getByText("Core 4 Inputs")).toBeVisible();
+    expect(screen.getByText("Optional (Taiwan)")).toBeVisible();
     expect(
       screen.getByText(
         "Labor Insurance Pension (Formula B: Salary × Years × 1.55%)",
@@ -107,6 +144,8 @@ describe("Retirement i18n", () => {
       await i18n.changeLanguage("zh-TW");
     });
 
+    expect(screen.getByText("進度良好")).toBeVisible();
+    expect(screen.getByText("核心 4 項設定")).toBeVisible();
     expect(
       screen.getByText("勞保老年年金（B 式：薪資 × 年資 × 1.55%）"),
     ).toBeVisible();

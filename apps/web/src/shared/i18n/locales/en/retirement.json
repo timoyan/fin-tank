@@ -201,14 +201,17 @@
     "manualOverrideLp": "Manual Override (blank = projected)",
     "npAccumulatedYears": "Accumulated NP Years",
     "npFutureYears": "Projected Future NP Years",
-    "npBase": "NP Insured Base (2026 baseline 21,103)",
-    "npSupplement": "Formula A Guarantee Add-on (2026 baseline 4,049)",
+    "npBase": "NP Insured Base\n(2026 baseline 21,103)",
+    "npSupplement": "Formula A Guarantee Add-on\n(2026 baseline 4,049)",
     "formulaModeLabel": "Calculation Formula",
     "formulaModeAria": "National Pension formula",
     "formulaAuto": "Auto (higher of A / B)",
     "formulaA": "Formula A (×0.65% + add-on)",
     "formulaB": "Formula B (×1.3%)",
-    "npClaimAge": "Claim Age (≥65)"
+    "npClaimAge": "Claim Age (≥65)",
+    "liHint": "Formula: Average monthly insured salary × total years × 1.55% (adjusted by claim age).",
+    "lpHint": "Personal DC account compounded until claim age; choose monthly annuity or lump sum.",
+    "npHint": "Automatically switches to Formula B if Labor Insurance pension is also enabled."
   },
   "params": {
     "formAria": "Core parameter settings",
@@ -290,5 +293,54 @@
     "errAmount": "Amount must be greater than 0",
     "errStartAge": "Start age must be between 0 and 120",
     "errEndAge": "End age cannot be earlier than start age"
+  },
+  "verdict": {
+    "sectionAria": "One-line retirement conclusion",
+    "badgePositive": "On Track",
+    "badgeWarning": "Needs Attention",
+    "badgeNeutral": "Gap Remaining",
+    "alreadyRetired": "You have reached your target retirement age ({{retireAge}}). Funds last through age {{lifeAge}} with an estimated ending balance of {{ending}}.",
+    "pensionCovered": "With current settings, projected monthly pensions ({{pension}}) fully cover your target living expense with no extra capital gap.",
+    "livingOnTrack": "Projected to hit your retirement target at age {{achievableAge}}, sustaining through age {{lifeAge}} (est. ending balance {{ending}}).",
+    "livingDepletes": "If retiring at age {{retireAge}}, funds are projected to deplete around age {{depletionAge}}. Consider saving more, lowering expenses, or reviewing advanced assumptions.",
+    "livingShortfall": "Current plan does not fully cross the target line before age {{retireAge}}, with a principal gap of about {{gap}}.",
+    "passiveMet": "Projected monthly passive income is {{monthly}}, meeting your {{target}} target.",
+    "passiveGap": "Projected monthly passive income is {{monthly}}, leaving a {{gap}}/mo gap to your {{target}} target.",
+    "finalMet": "{{checkpoint}} projected balance is {{projected}}, exceeding your target by {{surplus}}.",
+    "finalGap": "{{checkpoint}} projected balance is {{projected}}, {{gap}} below your target.",
+    "quickStartAria": "Quick-start steps",
+    "quickStartTitle": "3-step quick start",
+    "quickStartStep1": "Confirm the 4 core inputs below (birth year, retirement age, monthly expense, monthly contribution).",
+    "quickStartStep2": "Expand \"Asset Pool & External Assets\" to link tanks/holdings or add external policy values.",
+    "quickStartStep3": "Optionally expand \"Cashflow Events\" or \"Taiwan Pensions\" to add future milestones and pensions."
+  },
+  "core": {
+    "sectionAria": "Core 4 inputs",
+    "title": "Core 4 Inputs",
+    "subtitle": "Edits update the conclusion banner, KPIs, and trajectory chart immediately.",
+    "currentAgeHint": "Estimated current age: {{age}}"
+  },
+  "collapsible": {
+    "assumptionsTitle": "Target Strategy & Assumptions",
+    "assumptionsSummary": "{{mode}} · SWR {{swr}}% · Inflation {{inflation}}% · Pre-retire return {{investPre}}%",
+    "assumptionsSummaryFinal": "{{mode}} · Inflation {{inflation}}% · Pre-retire return {{investPre}}%",
+    "poolTitle": "Asset Pool & External Assets",
+    "poolSummary": "Linked {{total}} · {{externalCount}} external assets",
+    "eventsTitle": "Cashflow Events",
+    "eventsSummary": "{{count}} future cashflow events",
+    "pensionsTitle": "Taiwan Pensions",
+    "pensionsOptionalBadge": "Optional (Taiwan)",
+    "pensionsSummary": "{{count}} enabled · Est. {{amount}}/mo total"
+  },
+  "advanced": {
+    "assumptionsTitle": "Horizon, Inflation & Return Assumptions",
+    "recommendedHint": "Recommended default: {{value}}"
+  },
+  "glossary": {
+    "displayMode": "\"Real\" adjusts for inflation to show today's purchasing power; \"Nominal\" shows future face value.",
+    "targetMode": "Defines how retirement readiness is measured: expense multiple, passive income target, or final asset target.",
+    "swr": "SWR (Safe Withdrawal Rate): percentage withdrawn yearly from your portfolio (e.g., 4% equals 25× annual expenses).",
+    "externalVsEvent": "Tip: \"External Assets\" track current balances held outside fin-tank (e.g., policy cash value). \"Cashflow Events\" model future one-time or recurring inflows/outflows at specific ages.",
+    "taiwanPensions": "Optional (Taiwan system): leave disabled if not applicable; this does not affect the core projection."
   }
 }

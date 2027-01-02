@@ -16,7 +16,7 @@ The initial retirement planner (`124-retirement-plan`) derived the FIRE target e
    - **`passive_income`**: Uses `target_monthly_passive_income_twd * 12` as the goal benchmark (with optional monthly pension deduction), while exposing `currentPortfolioMonthlyPassiveTwd` from `liquidPoolTwd` (avoiding double counting Labor Pension `currentBalance`) and keeping simulation annual living outflows anchored to `post_retire_monthly_expense` (FR-006).
    - **`final_asset`**: Evaluates `target_final_asset_twd` against projected end-of-year wealth at either `target_retirement_age` or `life_expectancy_age` in the active `display_mode` (`real` vs `nominal`), reporting `checkpointProjectedTwd` and `checkpointSurplusTwd`.
    - When Labor Pension is configured as `lump_sum`, only ongoing monthly annuities (`Labor Insurance + National Pension`) count toward monthly pension deduction; the lump sum enters the asset pool at claim age.
-3. **Synchronized UX placement (`RetirementKpiStrip` + `ParamsAndEventsSection`)**:
+3. **Synchronized UX placement (`RetirementKpiStrip` + `ParamsAndEventsSection`)** *(UI placement superseded by [ADR 173](./173-retirement-simplification.md): moved into the collapsible `AdvancedAssumptionsSection`)*:
    - Expose quick mode switching, SWR presets/input, and pension deduction toggle directly in `RetirementKpiStrip` alongside synchronized full inputs in `ParamsAndEventsSection` so KPI/chart recalculation happens immediately without navigating tabs.
 
 ## Consequences
