@@ -23,13 +23,15 @@
       "txCreate": "個人取引／振替の作成（finance:transactions:create）",
       "categoriesCreate": "個人カテゴリおよびグループの作成（finance:categories:create）",
       "ledgersRead": "参加中の共有帳簿を読み取り",
-      "ledgerExpenses": "編集可能な共有帳簿に明細を追加"
+      "ledgerExpenses": "編集可能な共有帳簿に明細を追加",
+      "portfolioBooksRead": "参加中の共有投資簿を読み取る"
     },
     "summary": {
       "selectedScopes": "{{count}}件の権限を選択中",
       "restrictedFundings": "{{count}}件の口座に制限",
       "unrestrictedFundings": "すべての口座",
-      "restrictedLedgers": "{{count}}件の共有帳簿に制限"
+      "restrictedLedgers": "{{count}}件の共有帳簿に制限",
+      "restrictedPortfolioBooks": "{{count}}件の投資簿に制限"
     },
     "actions": {
       "deny": "拒否",
@@ -62,7 +64,15 @@
     "filterLedgersPlaceholder": "共有帳簿で絞り込み…",
     "filterLedgersAria": "共有帳簿で絞り込み",
     "noMatchingLedgers": "「{{query}}」に一致する共有帳簿はありません",
-    "emptyLedgersWarn": "共有帳簿が選択されていません（このエージェントはどの共有帳簿にもアクセスできません）"
+    "emptyLedgersWarn": "共有帳簿が選択されていません（このエージェントはどの共有帳簿にもアクセスできません）",
+    "portfolioBooksLegend": "共有投資簿",
+    "restrictPortfolioBooks": "指定した投資簿に制限（{{detail}}）",
+    "selectedCountPortfolioBooks": "{{count}}件選択",
+    "counterPortfolioBooks": "{{selected}} / {{total}} 件選択",
+    "filterPortfolioBooksPlaceholder": "共有投資簿を検索…",
+    "filterPortfolioBooksAria": "共有投資簿を検索",
+    "noMatchingPortfolioBooks": "「{{query}}」に一致する共有投資簿はありません",
+    "emptyPortfolioBooksWarn": "投資簿が選択されていません（このエージェントは共有投資簿にアクセスできません）"
   },
   "grants": {
     "intro": "認可済みの AI エージェント／MCP クライアント。取り消すとアクセスおよびリフレッシュトークンが即座に無効になります。",
@@ -72,6 +82,7 @@
     "noScope": "（スコープなし）",
     "tanksLabel": "口座：",
     "ledgersLabel": "共有帳簿：",
+    "portfolioBooksLabel": "共有投資簿：",
     "noneBlockedAll": "なし（すべてブロック）",
     "unrestricted": "アクセス範囲：利用可能な全リソース（無制限）",
     "revoke": "取り消す",

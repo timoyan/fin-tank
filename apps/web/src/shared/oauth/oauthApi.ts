@@ -3,11 +3,13 @@ import { api } from "@/shared/api/apiClient";
 export type GrantResourceConstraints = {
   ledgerIds?: string[];
   fundingIds?: string[];
+  portfolioBookIds?: string[];
 };
 
 export type OAuthConstraintLabels = {
   ledgers: Array<{ id: string; name: string }>;
   fundings: Array<{ id: string; name: string }>;
+  portfolio_books?: Array<{ id: string; name: string }>;
 };
 
 export type OAuthGrantListItem = {
@@ -29,6 +31,12 @@ export type OAuthAvailableResources = {
     bank_name?: string | null;
   }>;
   shared_ledgers: Array<{ id: string; name: string; role: string }>;
+  shared_portfolio_books?: Array<{
+    id: string;
+    name: string;
+    role: string;
+    allow_mcp_access: number;
+  }>;
 };
 
 export type OAuthClientInfo = {

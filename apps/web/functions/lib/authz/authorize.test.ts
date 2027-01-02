@@ -22,6 +22,7 @@ import {
   SCOPE_FINANCE_CATEGORIES_CREATE,
   SCOPE_FINANCE_LEDGER_EXPENSES_CREATE,
   SCOPE_FINANCE_LEDGERS_READ,
+  SCOPE_FINANCE_PORTFOLIO_BOOKS_READ,
   SCOPE_FINANCE_READ,
   SCOPE_FINANCE_TX_CREATE,
 } from "#fn/oauth/scopes";
@@ -78,7 +79,6 @@ const ALL_CAPABILITIES: Capability[] = [
 ];
 
 const NEVER_DELEGABLE: Capability[] = [
-  "portfolio.read",
   "shared.write",
   "shared.invite.manage",
   "account.session",
@@ -87,8 +87,8 @@ const NEVER_DELEGABLE: Capability[] = [
 ];
 
 describe("authz capability catalog", () => {
-  it("maps all 20 MCP tools and all 14 chat read tools", () => {
-    expect(Object.keys(MCP_TOOL_CAPABILITIES)).toHaveLength(20);
+  it("maps all 29 MCP tools and all 14 chat read tools", () => {
+    expect(Object.keys(MCP_TOOL_CAPABILITIES)).toHaveLength(29);
     expect(Object.keys(CHAT_READ_TOOL_CAPABILITIES)).toHaveLength(14);
     expect(requiredCapabilityForMcpTool("get_personal_snapshot")).toBe(
       "personal.read",
@@ -104,6 +104,12 @@ describe("authz capability catalog", () => {
     );
     expect(requiredScopeForMcpTool("create_ledger_expense")).toBe(
       SCOPE_FINANCE_LEDGER_EXPENSES_CREATE,
+    );
+    expect(requiredScopeForMcpTool("list_portfolio_books")).toBe(
+      SCOPE_FINANCE_PORTFOLIO_BOOKS_READ,
+    );
+    expect(requiredScopeForMcpTool("get_portfolio_holdings")).toBe(
+      SCOPE_FINANCE_READ,
     );
     expect(requiredScopeForMcpTool("unknown_tool")).toBeNull();
     expect(requiredCapabilityForChatReadTool("get_portfolio_holdings")).toBe(
@@ -411,6 +417,40 @@ describe("authorize() shared container role & lifecycle matrix", () => {
     expect(authorize(nullConstrained, "ledger.read", baseLedger)).toEqual({
       allow: true,
     });
+  });
+
+  it("intersects oauth_grant portfolioBookIds for portfolio_book containers", () => {
+    const baseBook: SharedContainerResource = {
+      kind: "shared_container",
+      containerKind: "portfolio_book",
+      containerId: "pb_1",
+      role: "owner",
+      status: "open",
+      sharingPaused: 0,
+      allowExternalAgent: true,
+    };
+    const grant = makeGrant([SCOPE_FINANCE_PORTFOLIO_BOOKS_READ], {
+      resourceConstraints: { portfolioBookIds: ["pb_allowed"] },
+    });
+    expect(
+      authorize(grant, "portfolio.read", {
+        ...baseBook,
+        containerId: "pb_allowed",
+      }),
+    ).toEqual({ allow: true });
+    expect(
+      authorize(grant, "portfolio.read", {
+        ...baseBook,
+        containerId: "pb_other",
+      }),
+    ).toEqual({ allow: false, reason: "resource_constrained" });
+    expect(
+      authorize(grant, "portfolio.read", {
+        ...baseBook,
+        containerId: "pb_other",
+        allowExternalAgent: false,
+      }),
+    ).toEqual({ allow: false, reason: "resource_constrained" });
   });
 
   it("canCallMcpTool reflects scope grants accurately", () => {

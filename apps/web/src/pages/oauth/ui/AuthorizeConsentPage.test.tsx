@@ -357,6 +357,44 @@ describe("AuthorizeConsentPage", () => {
     expect(screen.getByRole("link", { name: "前往登入" })).toBeInTheDocument();
   });
 
+  it("shows portfolio-books scope and submits portfolioBookIds constraints", async () => {
+    const user = userEvent.setup();
+    fetchOAuthClientPublic.mockResolvedValue({
+      client_id: "c1",
+      name: "Bot",
+      available_resources: {
+        funding_locations: [],
+        shared_ledgers: [],
+        shared_portfolio_books: [
+          { id: "pb1", name: "家庭簿", role: "owner", allow_mcp_access: 1 },
+        ],
+      },
+    });
+    submitOAuthConsent.mockResolvedValue({ redirect_to: "" });
+
+    renderConsent("finance:read finance:portfolio-books:read");
+
+    const scopeBox = await screen.findByRole("checkbox", {
+      name: "讀取我參與的共享投資簿",
+    });
+    expect(scopeBox).not.toBeChecked();
+    await user.click(scopeBox);
+
+    await user.click(screen.getByTestId("restrict-portfolio-books-toggle"));
+    await user.click(screen.getByRole("checkbox", { name: "家庭簿" }));
+    await user.click(screen.getByRole("button", { name: "同意" }));
+
+    await waitFor(() => {
+      expect(submitOAuthConsent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          approve: true,
+          scope: expect.stringContaining("finance:portfolio-books:read"),
+          resource_constraints: { portfolioBookIds: ["pb1"] },
+        }),
+      );
+    });
+  });
+
   it("renders consent page in English and reacts to live switch to zh-TW", async () => {
     const { act } = await import("@testing-library/react");
     const { i18n } = await import("@/shared/i18n");

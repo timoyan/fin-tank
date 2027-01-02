@@ -20,19 +20,25 @@ import {
   SCOPE_FINANCE_CATEGORIES_CREATE,
   SCOPE_FINANCE_LEDGER_EXPENSES_CREATE,
   SCOPE_FINANCE_LEDGERS_READ,
+  SCOPE_FINANCE_PORTFOLIO_BOOKS_READ,
   SCOPE_FINANCE_READ,
   SCOPE_FINANCE_TX_CREATE,
 } from "@/shared/oauth/scopes";
 import { ConsentResourceSelector } from "./ConsentResourceSelector";
 
 type ScopeToggleKey =
-  "txCreate" | "categoriesCreate" | "ledgersRead" | "ledgerExpenses";
+  | "txCreate"
+  | "categoriesCreate"
+  | "ledgersRead"
+  | "ledgerExpenses"
+  | "portfolioBooksRead";
 
 const EMPTY_TOGGLES: Record<ScopeToggleKey, boolean> = {
   txCreate: false,
   categoriesCreate: false,
   ledgersRead: false,
   ledgerExpenses: false,
+  portfolioBooksRead: false,
 };
 
 function ScopeBadge({ granted }: { granted: boolean }) {
@@ -78,6 +84,9 @@ export default function AuthorizeConsentPage() {
   const requestedLedgerExpenses = requestedScopes.has(
     SCOPE_FINANCE_LEDGER_EXPENSES_CREATE,
   );
+  const requestedPortfolioBooksRead = requestedScopes.has(
+    SCOPE_FINANCE_PORTFOLIO_BOOKS_READ,
+  );
 
   const existingGrant = clientInfo?.existing_grant ?? null;
   const existingScopes = useMemo(
@@ -89,7 +98,8 @@ export default function AuthorizeConsentPage() {
   const hasSelectableResources = Boolean(
     availableResources &&
       (availableResources.funding_locations.length > 0 ||
-        availableResources.shared_ledgers.length > 0),
+        availableResources.shared_ledgers.length > 0 ||
+        (availableResources.shared_portfolio_books?.length ?? 0) > 0),
   );
 
   const redirectHost = useMemo(() => {
@@ -137,7 +147,8 @@ export default function AuthorizeConsentPage() {
     (requestedWrite && toggles.txCreate ? 1 : 0) +
     (requestedCategoriesCreate && toggles.categoriesCreate ? 1 : 0) +
     (requestedLedgersRead && toggles.ledgersRead ? 1 : 0) +
-    (requestedLedgerExpenses && toggles.ledgerExpenses ? 1 : 0);
+    (requestedLedgerExpenses && toggles.ledgerExpenses ? 1 : 0) +
+    (requestedPortfolioBooksRead && toggles.portfolioBooksRead ? 1 : 0);
 
   const summaryParts = [
     t("consent.summary.selectedScopes", { count: selectedScopeCount }),
@@ -161,6 +172,13 @@ export default function AuthorizeConsentPage() {
       }),
     );
   }
+  if (resourceConstraints?.portfolioBookIds !== undefined) {
+    summaryParts.push(
+      t("consent.summary.restrictedPortfolioBooks", {
+        count: resourceConstraints.portfolioBookIds.length,
+      }),
+    );
+  }
 
   const [error, submitAction, isPending] = useActionState(
     async (_prevError: string | null, approve: boolean) => {
@@ -177,6 +195,13 @@ export default function AuthorizeConsentPage() {
         }
         if (approve && toggles.ledgerExpenses && requestedLedgerExpenses) {
           scopes.push(SCOPE_FINANCE_LEDGER_EXPENSES_CREATE);
+        }
+        if (
+          approve &&
+          toggles.portfolioBooksRead &&
+          requestedPortfolioBooksRead
+        ) {
+          scopes.push(SCOPE_FINANCE_PORTFOLIO_BOOKS_READ);
         }
         const res = await submitOAuthConsent({
           client_id: clientId,
@@ -447,6 +472,37 @@ export default function AuthorizeConsentPage() {
                       aria-hidden="true"
                     >
                       {SCOPE_FINANCE_LEDGER_EXPENSES_CREATE}
+                    </span>
+                  </span>
+                </label>
+              ) : null}
+
+              {requestedPortfolioBooksRead ? (
+                <label className="oauth-consent-scope-row">
+                  <input
+                    type="checkbox"
+                    className="oauth-consent-checkbox"
+                    checked={toggles.portfolioBooksRead}
+                    onChange={(e) =>
+                      setToggle("portfolioBooksRead", e.target.checked)
+                    }
+                  />
+                  <span className="oauth-consent-scope-content">
+                    <span className="oauth-consent-scope-main">
+                      <span>{t("consent.scopes.portfolioBooksRead")}</span>
+                      {existingGrant ? (
+                        <ScopeBadge
+                          granted={existingScopes.has(
+                            SCOPE_FINANCE_PORTFOLIO_BOOKS_READ,
+                          )}
+                        />
+                      ) : null}
+                    </span>
+                    <span
+                      className="oauth-consent-scope-code"
+                      aria-hidden="true"
+                    >
+                      {SCOPE_FINANCE_PORTFOLIO_BOOKS_READ}
                     </span>
                   </span>
                 </label>

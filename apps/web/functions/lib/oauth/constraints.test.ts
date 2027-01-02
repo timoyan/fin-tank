@@ -39,6 +39,10 @@ describe("oauth/constraints", () => {
       ok: true,
       value: { fundingIds: [], ledgerIds: ["l1"] },
     });
+    expect(normalizeResourceConstraints({ portfolioBookIds: [] })).toEqual({
+      ok: true,
+      value: { portfolioBookIds: [] },
+    });
   });
 
   it("trims and deduplicates IDs and rejects unknown keys or non-strings", () => {
@@ -50,6 +54,16 @@ describe("oauth/constraints", () => {
     ).toEqual({
       ok: true,
       value: { fundingIds: ["f1", "f2"], ledgerIds: ["l1"] },
+    });
+
+    expect(
+      normalizeResourceConstraints({
+        fundingIds: ["f1"],
+        portfolioBookIds: ["pb1"],
+      }),
+    ).toEqual({
+      ok: true,
+      value: { fundingIds: ["f1"], portfolioBookIds: ["pb1"] },
     });
 
     expect(normalizeResourceConstraints({ extra: ["x"] }).ok).toBe(false);
@@ -128,6 +142,24 @@ describe("oauth/constraints", () => {
       )
         .bind(NOW)
         .run();
+      await env.DB.prepare(
+        `INSERT INTO portfolio_books (user_id, id, name, currency, status, sharing_paused, allow_mcp_access, updated_at, is_deleted)
+         VALUES ('u_alice', 'pb_alice', '家庭簿', 'TWD', 'open', 0, 1, ?, 0)`,
+      )
+        .bind(NOW)
+        .run();
+      await env.DB.prepare(
+        `INSERT INTO portfolio_books (user_id, id, name, currency, status, sharing_paused, allow_mcp_access, updated_at, is_deleted)
+         VALUES ('u_bob', 'pb_bob', 'Bob 簿', 'TWD', 'open', 0, 1, ?, 0)`,
+      )
+        .bind(NOW)
+        .run();
+      await env.DB.prepare(
+        `INSERT INTO portfolio_members (book_id, user_id, role, updated_at)
+         VALUES ('pb_bob', 'u_alice', 'editor', ?)`,
+      )
+        .bind(NOW)
+        .run();
     });
 
     it("accepts owned tanks and member/owned shared ledgers", async () => {
@@ -139,6 +171,22 @@ describe("oauth/constraints", () => {
         ok: true,
         value: { fundingIds: ["f_alice"], ledgerIds: ["l_alice", "l_bob"] },
       });
+    });
+
+    it("accepts owned and member portfolio books and preserves empty portfolioBookIds", async () => {
+      const res = await validateResourceConstraintsForUser(env.DB, "u_alice", {
+        portfolioBookIds: ["pb_alice", "pb_bob"],
+      });
+      expect(res).toEqual({
+        ok: true,
+        value: { portfolioBookIds: ["pb_alice", "pb_bob"] },
+      });
+      const empty = await validateResourceConstraintsForUser(
+        env.DB,
+        "u_alice",
+        { portfolioBookIds: [] },
+      );
+      expect(empty).toEqual({ ok: true, value: { portfolioBookIds: [] } });
     });
 
     it("rejects foreign tanks and inaccessible ledgers", async () => {
@@ -155,6 +203,15 @@ describe("oauth/constraints", () => {
         { ledgerIds: ["l_alice"] },
       );
       expect(badLedger.ok).toBe(false);
+
+      const badBook = await validateResourceConstraintsForUser(
+        env.DB,
+        "u_bob",
+        {
+          portfolioBookIds: ["pb_alice"],
+        },
+      );
+      expect(badBook.ok).toBe(false);
     });
   });
 });

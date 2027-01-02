@@ -23,13 +23,15 @@
       "txCreate": "Create personal transactions / transfers (finance:transactions:create)",
       "categoriesCreate": "Create personal categories and groups (finance:categories:create)",
       "ledgersRead": "Read shared ledgers I participate in",
-      "ledgerExpenses": "Add an entry to shared ledgers I can edit"
+      "ledgerExpenses": "Add an entry to shared ledgers I can edit",
+      "portfolioBooksRead": "Read shared portfolio books I participate in"
     },
     "summary": {
       "selectedScopes": "{{count}} permission(s) selected",
       "restrictedFundings": "Restricted to {{count}} tank(s)",
       "unrestrictedFundings": "All tanks",
-      "restrictedLedgers": "Restricted to {{count}} ledger(s)"
+      "restrictedLedgers": "Restricted to {{count}} ledger(s)",
+      "restrictedPortfolioBooks": "Restricted to {{count}} portfolio book(s)"
     },
     "actions": {
       "deny": "Deny",
@@ -62,7 +64,15 @@
     "filterLedgersPlaceholder": "Filter shared ledgers…",
     "filterLedgersAria": "Filter shared ledgers",
     "noMatchingLedgers": "No shared ledgers match \"{{query}}\"",
-    "emptyLedgersWarn": "No ledgers selected (this agent will not be able to access any shared ledger)"
+    "emptyLedgersWarn": "No ledgers selected (this agent will not be able to access any shared ledger)",
+    "portfolioBooksLegend": "Shared portfolio books",
+    "restrictPortfolioBooks": "Restrict to specific portfolio books ({{detail}})",
+    "selectedCountPortfolioBooks": "{{count}} selected",
+    "counterPortfolioBooks": "{{selected}} / {{total}} selected",
+    "filterPortfolioBooksPlaceholder": "Filter portfolio books…",
+    "filterPortfolioBooksAria": "Filter portfolio books",
+    "noMatchingPortfolioBooks": "No portfolio books match \"{{query}}\"",
+    "emptyPortfolioBooksWarn": "No portfolio books selected (this agent will not access any shared portfolio book)"
   },
   "grants": {
     "intro": "Authorized AI agents / MCP clients. Revoking immediately invalidates their access and refresh tokens.",
@@ -72,6 +82,7 @@
     "noScope": "(no scope)",
     "tanksLabel": "Tanks: ",
     "ledgersLabel": "Shared ledgers: ",
+    "portfolioBooksLabel": "Portfolio books: ",
     "noneBlockedAll": "None (all blocked)",
     "unrestricted": "Resource scope: all available resources (unrestricted)",
     "revoke": "Revoke",

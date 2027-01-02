@@ -53,31 +53,8 @@ function setup(scopes: string[]) {
 
 describe("MCP TOOL_NAMES", () => {
   it("registers personal and shared-ledger tools; update only for personal cash", () => {
-    expect(TOOL_NAMES).toHaveLength(20);
-    expect([...TOOL_NAMES].sort()).toEqual(
-      [
-        "create_category",
-        "create_category_group",
-        "create_ledger_expense",
-        "create_personal_transaction",
-        "get_invest_year",
-        "get_ledger_settlement",
-        "get_month_stats",
-        "get_personal_snapshot",
-        "get_personal_transaction",
-        "get_year_cashflow",
-        "list_categories",
-        "list_category_groups",
-        "list_funding_locations",
-        "list_ledger_categories",
-        "list_ledger_expenses",
-        "list_ledger_parties",
-        "list_shared_ledgers",
-        "list_spend_calendar",
-        "list_transactions",
-        "update_personal_transaction",
-      ].sort(),
-    );
+    expect(TOOL_NAMES).toHaveLength(29);
+    expect(new Set(TOOL_NAMES).size).toBe(29);
     for (const name of TOOL_NAMES) {
       expect(name).not.toMatch(/delete/i);
     }

@@ -39,15 +39,24 @@ function authorizeSharedContainer(
   }
 
   if (principal.kind === "oauth_grant") {
-    if (resource.allowExternalAgent === false) {
-      return { allow: false, reason: "external_agent_disabled" };
-    }
     if (
       resource.containerKind === "ledger" &&
       principal.resourceConstraints?.ledgerIds !== undefined &&
       !principal.resourceConstraints.ledgerIds.includes(resource.containerId)
     ) {
       return { allow: false, reason: "resource_constrained" };
+    }
+    if (
+      resource.containerKind === "portfolio_book" &&
+      principal.resourceConstraints?.portfolioBookIds !== undefined &&
+      !principal.resourceConstraints.portfolioBookIds.includes(
+        resource.containerId,
+      )
+    ) {
+      return { allow: false, reason: "resource_constrained" };
+    }
+    if (resource.allowExternalAgent === false) {
+      return { allow: false, reason: "external_agent_disabled" };
     }
   }
 

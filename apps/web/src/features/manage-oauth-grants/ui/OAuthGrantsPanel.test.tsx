@@ -147,6 +147,29 @@ describe("OAuthGrantsPanel", () => {
     expect(scoped).toHaveTextContent("共享帳本：東京旅費");
   });
 
+  it("displays portfolio book constraint labels", async () => {
+    listOAuthGrants.mockResolvedValue([
+      {
+        ...grant,
+        id: "g_pb",
+        client_name: "Book Bot",
+        resource_constraints: {
+          portfolioBookIds: ["pb1"],
+        },
+        constraint_labels: {
+          fundings: [],
+          ledgers: [],
+          portfolio_books: [{ id: "pb1", name: "家庭簿" }],
+        },
+      },
+    ]);
+
+    render(<OAuthGrantsPanel />);
+
+    const scoped = await screen.findByTestId("grant-constraints-g_pb");
+    expect(scoped).toHaveTextContent("共享投資簿：家庭簿");
+  });
+
   it("renders grant panel in English and reacts to live locale switch", async () => {
     await act(async () => {
       await i18n.changeLanguage("en");

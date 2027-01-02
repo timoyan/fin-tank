@@ -25,13 +25,17 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 
   const ledgerIdSet = new Set<string>();
   const fundingIdSet = new Set<string>();
+  const portfolioBookIdSet = new Set<string>();
   for (const item of parsed) {
     for (const id of item.constraints?.ledgerIds ?? []) ledgerIdSet.add(id);
     for (const id of item.constraints?.fundingIds ?? []) fundingIdSet.add(id);
+    for (const id of item.constraints?.portfolioBookIds ?? [])
+      portfolioBookIdSet.add(id);
   }
 
   const ledgerNameMap = new Map<string, string>();
   const fundingNameMap = new Map<string, string>();
+  const portfolioBookNameMap = new Map<string, string>();
 
   const queries: Promise<void>[] = [];
   if (ledgerIdSet.size > 0) {
@@ -75,6 +79,31 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         }),
     );
   }
+  if (portfolioBookIdSet.size > 0) {
+    const ids = [...portfolioBookIdSet];
+    const placeholders = ids.map(() => "?").join(",");
+    queries.push(
+      env.DB.prepare(
+        `SELECT b.id, b.name FROM portfolio_books b
+         WHERE b.id IN (${placeholders})
+           AND b.is_deleted = 0
+           AND (
+             b.user_id = ?
+             OR EXISTS (
+               SELECT 1 FROM portfolio_members m
+               WHERE m.book_id = b.id AND m.user_id = ?
+             )
+           )`,
+      )
+        .bind(...ids, principal.userId, principal.userId)
+        .all<{ id: string; name: string }>()
+        .then((res) => {
+          for (const row of res.results ?? []) {
+            portfolioBookNameMap.set(row.id, row.name);
+          }
+        }),
+    );
+  }
   if (queries.length > 0) {
     await Promise.all(queries);
   }
@@ -95,6 +124,10 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
             fundings: (constraints.fundingIds ?? []).map((id) => ({
               id,
               name: fundingNameMap.get(id) ?? id,
+            })),
+            portfolio_books: (constraints.portfolioBookIds ?? []).map((id) => ({
+              id,
+              name: portfolioBookNameMap.get(id) ?? id,
             })),
           }
         : null,

@@ -27,7 +27,7 @@ function normalizeIdArray(raw: unknown): string[] | null {
  * - `null` / `undefined` → `null` (unrestricted).
  * - Unknown keys are rejected.
  * - Explicit empty arrays (`[]`) are preserved (zero resources permitted).
- * - If neither `ledgerIds` nor `fundingIds` is present, normalizes to `null`.
+ * - If no constraint keys are present, normalizes to `null`.
  */
 export function normalizeResourceConstraints(
   input: unknown,
@@ -41,12 +41,20 @@ export function normalizeResourceConstraints(
 
   const record = input as Record<string, unknown>;
   for (const key of Object.keys(record)) {
-    if (key !== "ledgerIds" && key !== "fundingIds") {
+    if (
+      key !== "ledgerIds" &&
+      key !== "fundingIds" &&
+      key !== "portfolioBookIds"
+    ) {
       return { ok: false, error: "Invalid resource_constraints" };
     }
   }
 
-  const out: { ledgerIds?: string[]; fundingIds?: string[] } = {};
+  const out: {
+    ledgerIds?: string[];
+    fundingIds?: string[];
+    portfolioBookIds?: string[];
+  } = {};
 
   if ("ledgerIds" in record && record.ledgerIds !== undefined) {
     const ledgerIds = normalizeIdArray(record.ledgerIds);
@@ -64,7 +72,19 @@ export function normalizeResourceConstraints(
     out.fundingIds = fundingIds;
   }
 
-  if (out.ledgerIds === undefined && out.fundingIds === undefined) {
+  if ("portfolioBookIds" in record && record.portfolioBookIds !== undefined) {
+    const portfolioBookIds = normalizeIdArray(record.portfolioBookIds);
+    if (portfolioBookIds === null) {
+      return { ok: false, error: "Invalid resource_constraints" };
+    }
+    out.portfolioBookIds = portfolioBookIds;
+  }
+
+  if (
+    out.ledgerIds === undefined &&
+    out.fundingIds === undefined &&
+    out.portfolioBookIds === undefined
+  ) {
     return { ok: true, value: null };
   }
 
@@ -107,7 +127,7 @@ export async function validateResourceConstraintsForUser(
   const normalized = normalizeResourceConstraints(raw);
   if (!normalized.ok || !normalized.value) return normalized;
 
-  const { fundingIds, ledgerIds } = normalized.value;
+  const { fundingIds, ledgerIds, portfolioBookIds } = normalized.value;
 
   if (fundingIds && fundingIds.length > 0) {
     const placeholders = fundingIds.map(() => "?").join(",");
@@ -144,6 +164,30 @@ export async function validateResourceConstraintsForUser(
       .all<{ id: string }>();
     const found = new Set((res.results ?? []).map((r) => r.id));
     if (found.size !== ledgerIds.length) {
+      return { ok: false, error: "Invalid resource_constraints" };
+    }
+  }
+
+  if (portfolioBookIds && portfolioBookIds.length > 0) {
+    const placeholders = portfolioBookIds.map(() => "?").join(",");
+    const res = await db
+      .prepare(
+        `SELECT DISTINCT b.id
+         FROM portfolio_books b
+         WHERE b.is_deleted = 0
+           AND b.id IN (${placeholders})
+           AND (
+             b.user_id = ?
+             OR EXISTS (
+               SELECT 1 FROM portfolio_members m
+               WHERE m.book_id = b.id AND m.user_id = ?
+             )
+           )`,
+      )
+      .bind(...portfolioBookIds, userId, userId)
+      .all<{ id: string }>();
+    const found = new Set((res.results ?? []).map((r) => r.id));
+    if (found.size !== portfolioBookIds.length) {
       return { ok: false, error: "Invalid resource_constraints" };
     }
   }

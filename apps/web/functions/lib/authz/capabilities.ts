@@ -7,6 +7,7 @@ import {
   SCOPE_FINANCE_CATEGORIES_CREATE,
   SCOPE_FINANCE_LEDGER_EXPENSES_CREATE,
   SCOPE_FINANCE_LEDGERS_READ,
+  SCOPE_FINANCE_PORTFOLIO_BOOKS_READ,
   SCOPE_FINANCE_READ,
   SCOPE_FINANCE_TX_CREATE,
 } from "#fn/oauth/scopes";
@@ -36,11 +37,12 @@ export const CAPABILITY_TO_OAUTH_SCOPE: Partial<Record<Capability, string>> = {
   "personal.categories.write": SCOPE_FINANCE_CATEGORIES_CREATE,
   "ledger.read": SCOPE_FINANCE_LEDGERS_READ,
   "ledger.expense.write": SCOPE_FINANCE_LEDGER_EXPENSES_CREATE,
+  "portfolio.read": SCOPE_FINANCE_PORTFOLIO_BOOKS_READ,
 };
 
-/** All 20 registered MCP tools mapped to their required internal capability. */
+/** All registered MCP tools mapped to their required internal capability. */
 export const MCP_TOOL_CAPABILITIES: Record<string, Capability> = {
-  // Personal read (10)
+  // Personal read (16)
   get_personal_snapshot: "personal.read",
   list_funding_locations: "personal.read",
   list_categories: "personal.read",
@@ -51,6 +53,12 @@ export const MCP_TOOL_CAPABILITIES: Record<string, Capability> = {
   get_year_cashflow: "personal.read",
   get_invest_year: "personal.read",
   list_spend_calendar: "personal.read",
+  get_portfolio_holdings: "personal.read",
+  get_dividend_year: "personal.read",
+  get_net_worth_history: "personal.read",
+  get_loans: "personal.read",
+  get_retirement_summary: "personal.read",
+  list_schedules: "personal.read",
   // Personal write (4)
   create_personal_transaction: "personal.tx.write",
   update_personal_transaction: "personal.tx.update",
@@ -64,6 +72,10 @@ export const MCP_TOOL_CAPABILITIES: Record<string, Capability> = {
   get_ledger_settlement: "ledger.read",
   // Shared ledger write (1)
   create_ledger_expense: "ledger.expense.write",
+  // Shared portfolio book read (3)
+  list_portfolio_books: "portfolio.read",
+  get_portfolio_book_holdings: "portfolio.read",
+  list_portfolio_book_trades: "portfolio.read",
 };
 
 /** All 14 in-app conversational assistant ("聊聊") read tools mapped to capabilities. */

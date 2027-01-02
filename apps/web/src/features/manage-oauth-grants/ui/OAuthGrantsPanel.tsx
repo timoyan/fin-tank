@@ -247,7 +247,7 @@ export default function OAuthGrantsPanel() {
                       </span>
                     ) : null}
                     {g.resource_constraints.ledgerIds !== undefined ? (
-                      <span>
+                      <span style={{ marginRight: 8 }}>
                         {t("grants.ledgersLabel")}
                         {g.resource_constraints.ledgerIds.length === 0
                           ? t("grants.noneBlockedAll")
@@ -255,6 +255,19 @@ export default function OAuthGrantsPanel() {
                               .map((l) => l.name)
                               .join(t("grants.listSeparator")) ??
                             g.resource_constraints.ledgerIds.join(
+                              t("grants.listSeparator"),
+                            ))}
+                      </span>
+                    ) : null}
+                    {g.resource_constraints.portfolioBookIds !== undefined ? (
+                      <span>
+                        {t("grants.portfolioBooksLabel")}
+                        {g.resource_constraints.portfolioBookIds.length === 0
+                          ? t("grants.noneBlockedAll")
+                          : (g.constraint_labels?.portfolio_books
+                              ?.map((b) => b.name)
+                              .join(t("grants.listSeparator")) ??
+                            g.resource_constraints.portfolioBookIds.join(
                               t("grants.listSeparator"),
                             ))}
                       </span>
