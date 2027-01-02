@@ -13,6 +13,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 最佳化前端首屏載入與 Mobile LCP：將 `AuthenticatedApp` 從 `App.tsx` 抽出並改為 `React.lazy`、`useInviteAcceptOnLoad` 改於 URL 含 `?invite=`／`?bookInvite=` 時動態載入 `manage-ledgers`／`manage-portfolio-books`、`useSessionBootstrap` 改為快取動態載入 `sessionStore`（含冷快取 `clearSession`／`logout` 失敗防呆與平行測試隔離），使未登入首屏 Entry JS 由 `37.64 KB` 降至 `11.77 KB` gzip（-68.7%）、Total initial JS 由 `285.69 KB`（28 chunks）腰斬至 `143.61 KB`（7 chunks）；並移除 `index.html` 的 Google Fonts `Noto Sans TC` 139 KB 外連與 `preconnect`，改用原生系統繁中字體棧（`PingFang TC`／`Microsoft JhengHei` 優先，保留本機 `Noto Sans TC` fallback）（[#37](https://github.com/timoyan/fin-tank/pull/37)）。
+
 ## [1.7.0] - 2027-01-03
 
 ### Added

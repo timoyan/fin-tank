@@ -78,7 +78,7 @@ export default function LoginPage({ onAuthenticated }: LoginPageProps) {
           "radial-gradient(ellipse at top, var(--ft-surface) 0%, var(--ft-surface) 55%, var(--ft-surface-raised) 100%)",
         color: "var(--ft-text-secondary)",
         fontFamily:
-          '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif',
+          '"PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif',
       }}
     >
       <title>{pageTitle}</title>

@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { initReactI18next } from "react-i18next";
 import { beforeEach } from "vitest";
+import { resetAuthSessionListenersForTests } from "@/shared/auth/sessionEvents";
 import { i18n } from "@/shared/i18n";
 import enAuth from "@/shared/i18n/locales/en/auth.json";
 import enChat from "@/shared/i18n/locales/en/chat.json";
@@ -107,6 +108,7 @@ if (!i18n.isInitialized) {
 }
 
 beforeEach(async () => {
+  resetAuthSessionListenersForTests();
   clearPersonalBootSyncArm();
   setPersonalReadsReady(true);
   if (i18n.language !== "zh-TW") {

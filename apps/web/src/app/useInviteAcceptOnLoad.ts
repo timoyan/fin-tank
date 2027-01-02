@@ -1,7 +1,5 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { acceptLedgerInvite } from "@/features/manage-ledgers";
-import { acceptPortfolioInvite } from "@/features/manage-portfolio-books";
 import { i18n } from "@/shared/i18n";
 import type { SyncScope } from "@/shared/sync/syncScope";
 
@@ -20,6 +18,9 @@ export function useInviteAcceptOnLoad(
     inviteHandledRef.current = true;
     (async () => {
       try {
+        const { acceptLedgerInvite } = await import(
+          "@/features/manage-ledgers"
+        );
         const res = await acceptLedgerInvite(token);
         params.delete("invite");
         const q = params.toString();
@@ -53,6 +54,9 @@ export function useInviteAcceptOnLoad(
     bookInviteHandledRef.current = true;
     (async () => {
       try {
+        const { acceptPortfolioInvite } = await import(
+          "@/features/manage-portfolio-books"
+        );
         const res = await acceptPortfolioInvite(token);
         params.delete("bookInvite");
         params.set("shareTab", "portfolio");

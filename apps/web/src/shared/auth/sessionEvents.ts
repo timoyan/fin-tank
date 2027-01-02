@@ -143,3 +143,10 @@ export function onSessionLogout(listener: SessionLogoutListener): () => void {
     maybeCloseChannel();
   };
 }
+
+/** Clears in-process listeners between Vitest cases (parallel app tests share this module). */
+export function resetAuthSessionListenersForTests(): void {
+  expiredListeners.clear();
+  logoutListeners.clear();
+  maybeCloseChannel();
+}

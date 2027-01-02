@@ -11,6 +11,7 @@ import { NuqsAdapter } from "nuqs/adapters/react-router/v7";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "@/app/App";
+import { resetSessionStoreLoaderForTests } from "@/app/useSessionBootstrap";
 import { notifySessionExpired } from "@/shared/auth/sessionEvents";
 
 const fetchMe = vi.fn();
@@ -58,8 +59,9 @@ describe("App mobile auth gate (M1)", () => {
   });
 
   beforeEach(() => {
-    fetchMe.mockReset();
-    bindStoreToUser.mockReset();
+    resetSessionStoreLoaderForTests();
+    fetchMe.mockClear();
+    bindStoreToUser.mockClear();
     Object.defineProperty(window, "innerWidth", {
       configurable: true,
       writable: true,
