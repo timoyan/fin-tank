@@ -21,6 +21,10 @@
 
 - 聊聊草稿卡（`ChatDraftCard`）改為對齊記帳抽屜的分組下拉選單：個人科目（`personal_cash` 科目與 `personal_invest_sell` 已實現損益科目）複用 `PersonalCategorySelect` 依科目群組分組顯示並依收支類型過濾，個人水箱（`tank`/`source`/`dest`）複用 `buildFundingSelectGroups` 依銀行／類型分組顯示（保留後端可支付與台幣限制，並在本地快取不完整時回退平鋪選單）；後端草稿候選同步在個人科目加上 `群組 · 科目` 標籤並支援無空白群組名稱拼接比對，解決多群組同名「其他」無法辨識的問題（[#35](https://github.com/timoyan/fin-tank/pull/35)）。
 
+### Chore
+
+- 調整 `agent-roles/project-implementer.md` 與 `scripts/start-orca-roles.mjs` 的 Cursor 預設模型為 `composer-2.5`，並支援在 Windows Grok Build host 下正確辨識 `cursor-agent` pane 就緒狀態。
+
 ## [1.5.2] - 2027-01-02
 
 ### Refactor

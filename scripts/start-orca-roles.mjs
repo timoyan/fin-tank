@@ -48,7 +48,7 @@ const DEFAULT_ROLE_MODELS_BY_KIND = {
     coordinator: "grok-4.7",
     checker: "auto",
     reviewer: "claude-sonnet-5-5-high",
-    implementer: "auto",
+    implementer: "composer-2.5",
   },
   claude: {
     coordinator: "opus",
@@ -439,7 +439,7 @@ function paneHitCliConfigRace(text) {
 }
 
 function paneLooksLikeCursorAgent(text) {
-  return /Cursor Agent/i.test(text);
+  return /Cursor Agent|Grok Build/i.test(text);
 }
 
 // Assumes default PowerShell (PS ...>) or cmd.exe (e.g. C:\...>) prompts.
@@ -454,7 +454,12 @@ function findTerminalByHandle(handle, worktree) {
 
 function paneHasLiveCursorAgent(handle, worktree, screenText) {
   const terminal = findTerminalByHandle(handle, worktree);
-  if (terminal?.agentIdentity === "cursor") return true;
+  if (
+    terminal?.agentIdentity === "cursor" ||
+    terminal?.agentIdentity === "grok"
+  ) {
+    return true;
+  }
   const text = screenText === undefined ? readPaneScreen(handle) : screenText;
   return paneLooksLikeCursorAgent(text) && !paneBackAtShell(text);
 }

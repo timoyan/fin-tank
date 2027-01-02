@@ -1,7 +1,7 @@
 ---
 model-agy: gemini-helium-medium
 model-grok: grok-4.7-build-fast
-model-cursor: auto
+model-cursor: composer-2.5
 model-claude: sonnet
 ---
 
