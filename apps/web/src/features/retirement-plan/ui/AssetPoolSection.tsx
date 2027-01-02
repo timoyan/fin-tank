@@ -124,7 +124,12 @@ export function AssetPoolSection({
                   }}
                 >
                   <span
-                    style={{ display: "flex", alignItems: "center", gap: 8 }}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      minWidth: 0,
+                    }}
                   >
                     <input
                       type="checkbox"
@@ -135,13 +140,16 @@ export function AssetPoolSection({
                       }
                     />
                     <span>
-                      {tank.name}
+                      {tank.bankName
+                        ? `${tank.bankName} · ${tank.name}`
+                        : tank.name}
                       {tank.currency !== "TWD" ? ` (${tank.currency})` : ""}
                     </span>
                   </span>
                   <span
                     style={{
                       ...tabularNumStyle,
+                      flexShrink: 0,
                       color:
                         tank.balanceTwd < 0 ? ft.dangerText : ft.textSecondary,
                     }}

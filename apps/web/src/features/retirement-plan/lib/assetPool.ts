@@ -21,6 +21,7 @@ import { isLedgerStatusClosed } from "@/shared/model/finance/types";
 export interface LinkedTankItem {
   id: string;
   name: string;
+  bankName: string | null;
   currency: string;
   balanceNative: number;
   balanceTwd: number;
@@ -120,6 +121,13 @@ export function resolveRetirementAssetPool(opts: {
     positions: [...positions],
   } as unknown as SystemState;
 
+  const bankNameById = new Map<string, string>();
+  for (const bank of banks) {
+    if (bank.is_deleted !== 1) {
+      bankNameById.set(bank.id, bank.name);
+    }
+  }
+
   const tankItems: LinkedTankItem[] = getTanksWithBalances(pseudoState)
     .filter((tank) => tank.kind !== "credit_card")
     .map((tank) => {
@@ -130,6 +138,9 @@ export function resolveRetirementAssetPool(opts: {
       return {
         id: tank.id,
         name: tank.name,
+        bankName: tank.bank_id
+          ? (bankNameById.get(tank.bank_id) ?? null)
+          : null,
         currency: ccy,
         balanceNative: tank.balance,
         balanceTwd: toTWD(tank.balance, ccy, rates),
