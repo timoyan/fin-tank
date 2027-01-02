@@ -6,6 +6,7 @@ import { chatLooksLikeQuery, chatLooksLikeWrite } from "./propose";
 import {
   extractChatDate,
   matchByName,
+  matchCategory,
   matchTank,
   matchTankFromUtterance,
   parseChatDate,
@@ -200,5 +201,31 @@ describe("chat draft dates and tank names", () => {
     );
     expect(fromText.status).toBe("unique");
     if (fromText.status === "unique") expect(fromText.row.id).toBe("cathay");
+  });
+
+  it("matches concatenated group+category names uniquely when category names collide", () => {
+    const categories = [
+      { id: "cat-food-other", name: "其他", group_name: "餐飲" },
+      { id: "cat-trans-other", name: "其他", group_name: "交通" },
+    ];
+    expect(matchCategory(categories, "其他").status).toBe("many");
+
+    const concat = matchCategory(categories, "餐飲其他");
+    expect(concat.status).toBe("unique");
+    if (concat.status === "unique") {
+      expect(concat.row).toEqual({
+        id: "cat-food-other",
+        name: "餐飲 · 其他",
+      });
+    }
+
+    const dotted = matchCategory(categories, "交通 · 其他");
+    expect(dotted.status).toBe("unique");
+    if (dotted.status === "unique") {
+      expect(dotted.row).toEqual({
+        id: "cat-trans-other",
+        name: "交通 · 其他",
+      });
+    }
   });
 });

@@ -1,9 +1,14 @@
 /** Proposal resolver for personal investment buy/sell/dividend drafts. */
-import { choicesOf, matchByName } from "#fn/chatWrites/resolve";
+import {
+  categoryChoices,
+  choicesOf,
+  formatChatCategoryLabel,
+  matchByName,
+} from "#fn/chatWrites/resolve";
 import {
   investableTanks,
   matchPreferredCategory,
-  pickNamed,
+  pickCategory,
   pickTank,
   positiveNum,
   type ResolveContext,
@@ -45,16 +50,13 @@ function resolveInvestBuySell(ctx: ResolveContext): void {
   if (fee != null && fee > 0) fields.fee = fee;
   if (kind !== "personal_invest_sell") return;
 
-  const realizedRows = catalog.categories.map((c) => ({
-    id: c.id,
-    name: c.name,
-  }));
-  if (realizedRows.length > 0) {
-    choices.realized_category = choicesOf(realizedRows);
+  const realizedCats = catalog.categories;
+  if (realizedCats.length > 0) {
+    choices.realized_category = categoryChoices(realizedCats);
   }
-  pickNamed(
+  pickCategory(
     "realized_category",
-    realizedRows,
+    realizedCats,
     args.realized_category ?? args.category,
     fields,
     missing,
@@ -65,12 +67,16 @@ function resolveInvestBuySell(ctx: ResolveContext): void {
   );
   if (!fields.realized_category_id) {
     const fallback = matchPreferredCategory(
-      realizedRows,
+      realizedCats.map((c) => ({ id: c.id, name: c.name })),
       /已實現|投資損益|資本利得/,
     );
     if (fallback) {
+      const cat = realizedCats.find((c) => c.id === fallback.id);
       fields.realized_category_id = fallback.id;
-      fields.realized_category_name = fallback.name;
+      fields.realized_category_name = cat
+        ? formatChatCategoryLabel(cat)
+        : fallback.name;
+      choices.realized_category = categoryChoices(realizedCats);
       const idx = missing.indexOf("realized_category");
       if (idx >= 0) missing.splice(idx, 1);
     }

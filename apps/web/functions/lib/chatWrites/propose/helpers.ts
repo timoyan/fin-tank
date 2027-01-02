@@ -1,10 +1,14 @@
 /** Shared helpers and types for chat proposal field resolution. */
 import {
+  type ChatCategoryMatchRow,
   type ChatTankMatchRow,
+  categoryChoices,
   choicesOf,
+  formatChatCategoryLabel,
   formatChatTankLabel,
   type loadPersonalCatalog,
   matchByName,
+  matchCategory,
   matchTank,
   matchTankFromUtterance,
   parseSpokenAmount,
@@ -84,6 +88,41 @@ export function pickNamed(
   }
   missing.push(label);
   if (rows.length > 0) choices[label] = choicesOf(rows);
+}
+
+export function pickCategory(
+  label: string,
+  categories: readonly ChatCategoryMatchRow[],
+  raw: unknown,
+  fields: Record<string, unknown>,
+  missing: string[],
+  choices: ChatDraftPayload["choices"],
+  idKey: string,
+  nameKey: string,
+  fallbackSingle: boolean,
+): void {
+  const matched = matchCategory(categories, raw);
+  if (matched.status === "unique") {
+    fields[idKey] = matched.row.id;
+    fields[nameKey] = matched.row.name;
+    // 唯一對上後仍帶出完整可選清單，讓使用者確認前能改正。
+    if (categories.length > 0) choices[label] = categoryChoices(categories);
+    return;
+  }
+  if (matched.status === "many") {
+    missing.push(label);
+    choices[label] = choicesOf(matched.rows);
+    return;
+  }
+  if (fallbackSingle && categories.length === 1) {
+    fields[idKey] = categories[0].id;
+    fields[nameKey] = formatChatCategoryLabel(categories[0]);
+    fields[`${label}_suggested`] = true;
+    choices[label] = categoryChoices(categories);
+    return;
+  }
+  missing.push(label);
+  if (categories.length > 0) choices[label] = categoryChoices(categories);
 }
 
 export function pickTank(
