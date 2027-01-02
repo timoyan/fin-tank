@@ -21,7 +21,7 @@
 | **科目** | `CategoryItem` | 個人 P&L 列（收支）；群組＝`CategoryGroup` | 「分類」有時指設定 tab，有時指群組——設定 tab 可叫「分類與科目」 |
 | **共享帳本** | `Ledger`／`ledger_*` | L2：獨立於個人總帳；**不扣水箱** | English **ledger** 拿去講個人總帳；中文「帳冊」 |
 | **帳本明細** | `LedgerExpense` | 帳本內支出／收入＋實付／分攤 | 與日常流水混稱「交易流水」 |
-| **共享投資簿** | `PortfolioBook`／`portfolio_*` | 共編資本／成員；**不扣水箱**；不與個人持倉鏡像 | 「共享水箱」「投資帳本」 |
+| **共享投資簿** | `PortfolioBook`／`portfolio_*` | 共編資本／成員＋獨立投資持倉與交易流水（`portfolio_instruments`／`portfolio_positions`／`portfolio_trades`，方案 1A）；**不扣水箱**；不與個人持倉鏡像 | 「共享水箱」「投資帳本」 |
 | **個人持倉** | `Instrument`＋`Position` | 個人頁投資；買賣**扣可投資水箱** | 與投資簿混成一個 portfolio |
 | **個人貸款** | `Loan`＋`LoanRatePeriod` | **不是**水箱；淨資產不扣餘額 | 做成負債水箱 |
 | **排程** | `ScheduleRule` | 週期自動寫入日常交易（決定性 id） | |
@@ -81,6 +81,7 @@
 | 資產類別 | `asset_class`：股票／ETF／基金 |
 | 持倉 | `Position`（個人投資） |
 | 資本帳戶 | `PortfolioCapitalEvent`（本金／增資／減資／區段獲利） |
+| 共享投資持倉 | `PortfolioBookInstrument`／`PortfolioBookPosition`／`PortfolioBookTrade`（簿內股票／ETF／基金與買賣配息流水，不自動改動資本權益） |
 
 ### 工作區／導覽
 

@@ -13,6 +13,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 共享投資簿新增「投資持倉」獨立頁籤（Spec `174-shared-portfolio-holdings`，方案 1A）：新增 book-scoped D1 表 `portfolio_instruments`、`portfolio_positions`、`portfolio_trades` 與 migration `sql/migrate_portfolio_holdings_174.sql`，支援股票／ETF／基金分類篩選、完整買賣與配息交易流水、時間順序移動平均重播（防賣超與已實現損益計算）、手動更新與自動價格同步（複用 `tw_stock`／`us_stock`／`sitca_fund`／`tdcc_fund`）、本位幣換算總覽與未投入現金參考值；透過 `ledgers` sync scope、`GET /api/portfolio-books/:bookId/holdings` 與 `portfolio` WS dirty invalidation 同步，嚴格隔離個人水箱、個人流水、資本帳戶權益、淨資產與退休計算，並補齊 4 語系（`zh-TW`/`en`/`ja`/`ko`）、API 與元件測試（[#34](https://github.com/timoyan/fin-tank/pull/34)）。
+
 ## [1.5.2] - 2027-01-02
 
 ### Refactor

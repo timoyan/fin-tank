@@ -125,6 +125,9 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
       portfolioMembers: [],
       portfolioParticipants: [],
       portfolioCapitalEvents: [],
+      portfolioInstruments: [],
+      portfolioPositions: [],
+      portfolioTrades: [],
     };
 
     let activeCursor = cursor;
@@ -289,6 +292,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         changes.portfolioInstruments.length > 0) ||
       (Array.isArray(changes.portfolioPositions) &&
         changes.portfolioPositions.length > 0) ||
+      (Array.isArray(changes.portfolioTrades) &&
+        changes.portfolioTrades.length > 0) ||
       (Array.isArray(changes.portfolioCapitalEvents) &&
         changes.portfolioCapitalEvents.length > 0);
     if (hasSharedChanges) {

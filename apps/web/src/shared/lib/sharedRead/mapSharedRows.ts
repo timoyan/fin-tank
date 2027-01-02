@@ -6,6 +6,11 @@ import {
   hydrateLedgerSplits,
   primaryPayerUserId,
 } from "@/shared/model/finance/ledgerSplits";
+import {
+  normalizePortfolioInstrument,
+  normalizePortfolioPosition,
+  normalizePortfolioTrade,
+} from "@/shared/model/finance/portfolioBookHoldings";
 import type {
   CurrencyCode,
   Ledger,
@@ -16,6 +21,9 @@ import type {
   LedgerParticipant,
   LedgerStatus,
   PortfolioBook,
+  PortfolioBookInstrument,
+  PortfolioBookPosition,
+  PortfolioBookTrade,
   PortfolioCapitalEvent,
   PortfolioMember,
   PortfolioParticipant,
@@ -33,6 +41,11 @@ export const EMPTY_LEDGER_CATEGORIES: LedgerCategory[] = [];
 export const EMPTY_LEDGER_EXPENSES: LedgerExpense[] = [];
 export const EMPTY_PORTFOLIO_BOOKS: PortfolioBook[] = [];
 export const EMPTY_CAPITAL_EVENTS: PortfolioCapitalEvent[] = [];
+export const EMPTY_PORTFOLIO_HOLDINGS: {
+  instruments: PortfolioBookInstrument[];
+  positions: PortfolioBookPosition[];
+  trades: PortfolioBookTrade[];
+} = { instruments: [], positions: [], trades: [] };
 export const EMPTY_LEDGER_MEMBERS: LedgerMember[] = [];
 export const EMPTY_LEDGER_PARTICIPANTS: LedgerParticipant[] = [];
 export const EMPTY_PORTFOLIO_MEMBERS: PortfolioMember[] = [];
@@ -196,6 +209,25 @@ export function capitalEventsFromApi(data: unknown): PortfolioCapitalEvent[] {
     updated_at: updatedAt(raw),
     is_deleted: deletedFlag(raw),
   }));
+}
+
+export function portfolioHoldingsFromApi(data: unknown): {
+  instruments: PortfolioBookInstrument[];
+  positions: PortfolioBookPosition[];
+  trades: PortfolioBookTrade[];
+} {
+  if (!data || typeof data !== "object") return EMPTY_PORTFOLIO_HOLDINGS;
+  const obj = data as Record<string, unknown>;
+  const instruments = Array.isArray(obj.instruments)
+    ? (obj.instruments as RawRow[]).map(normalizePortfolioInstrument)
+    : [];
+  const positions = Array.isArray(obj.positions)
+    ? (obj.positions as RawRow[]).map(normalizePortfolioPosition)
+    : [];
+  const trades = Array.isArray(obj.trades)
+    ? (obj.trades as RawRow[]).map(normalizePortfolioTrade)
+    : [];
+  return { instruments, positions, trades };
 }
 
 export function memberRole(value: unknown): LedgerMemberRole {

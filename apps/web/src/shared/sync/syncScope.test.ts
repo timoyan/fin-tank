@@ -33,6 +33,9 @@ describe("LEDGER_CHANGE_KEYS", () => {
       "ledgerExpenses",
       "portfolioBooks",
       "portfolioCapitalEvents",
+      "portfolioInstruments",
+      "portfolioPositions",
+      "portfolioTrades",
     ]);
   });
 });

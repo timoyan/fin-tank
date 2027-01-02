@@ -152,6 +152,15 @@ function collectLedgerChanges(
       storeState.portfolioCapitalEvents,
       pushSince,
     ),
+    portfolioInstruments: filterUpdatedSince(
+      storeState.portfolioInstruments,
+      pushSince,
+    ),
+    portfolioPositions: filterUpdatedSince(
+      storeState.portfolioPositions,
+      pushSince,
+    ),
+    portfolioTrades: filterUpdatedSince(storeState.portfolioTrades, pushSince),
   };
 }
 
@@ -180,6 +189,9 @@ const EMPTY_LEDGER_CHANGES: ReturnType<typeof collectLedgerChanges> = {
   ledgerExpenses: [],
   portfolioBooks: [],
   portfolioCapitalEvents: [],
+  portfolioInstruments: [],
+  portfolioPositions: [],
+  portfolioTrades: [],
 };
 
 export function collectLocalChanges(

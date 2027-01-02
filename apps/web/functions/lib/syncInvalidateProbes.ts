@@ -258,6 +258,39 @@ export async function probeCoveredInvalidate(opts: {
           ),
         );
       }
+      if (domainMax(probes, "portfolio") == null) {
+        pushMax(
+          probes,
+          "portfolio",
+          await maxUpdatedAt(
+            db,
+            `SELECT MAX(updated_at) AS m FROM portfolio_instruments WHERE book_id IN (${ph}) AND updated_at > ?`,
+            [...bookIds, since],
+          ),
+        );
+      }
+      if (domainMax(probes, "portfolio") == null) {
+        pushMax(
+          probes,
+          "portfolio",
+          await maxUpdatedAt(
+            db,
+            `SELECT MAX(updated_at) AS m FROM portfolio_positions WHERE book_id IN (${ph}) AND updated_at > ?`,
+            [...bookIds, since],
+          ),
+        );
+      }
+      if (domainMax(probes, "portfolio") == null) {
+        pushMax(
+          probes,
+          "portfolio",
+          await maxUpdatedAt(
+            db,
+            `SELECT MAX(updated_at) AS m FROM portfolio_trades WHERE book_id IN (${ph}) AND updated_at > ?`,
+            [...bookIds, since],
+          ),
+        );
+      }
     } else {
       pushMax(probes, "portfolio", null);
     }

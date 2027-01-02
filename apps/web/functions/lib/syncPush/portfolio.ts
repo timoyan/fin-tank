@@ -302,4 +302,152 @@ export async function applyPortfolioSyncPush(
       row.is_deleted ? 1 : 0,
     ],
   );
+
+  const VALID_PRICE_PROVIDERS = new Set([
+    "sitca_fund",
+    "tdcc_fund",
+    "tw_stock",
+    "us_stock",
+  ]);
+
+  await pushPortfolioChild(
+    "portfolioInstruments",
+    changes.portfolioInstruments as ChangeRow[] | undefined,
+    "portfolio_instruments",
+    [
+      "user_id",
+      "id",
+      "book_id",
+      "symbol",
+      "name",
+      "currency",
+      "asset_class",
+      "last_price",
+      "last_price_at",
+      "data_source_provider",
+      "data_source_code",
+      "last_synced_nav_date",
+      "updated_at",
+      "is_deleted",
+    ],
+    (row, ownerId) => {
+      const rawProvider = row.data_source_provider
+        ? String(row.data_source_provider).trim()
+        : "";
+      const rawCode = row.data_source_code
+        ? String(row.data_source_code).trim().toUpperCase()
+        : "";
+      const pairedValid =
+        rawProvider !== "" &&
+        rawCode !== "" &&
+        VALID_PRICE_PROVIDERS.has(rawProvider);
+      const rawPrice = Number(row.last_price);
+      const lastPrice =
+        Number.isFinite(rawPrice) && rawPrice >= 0 ? rawPrice : 0;
+      const rawPriceAt = Number(row.last_price_at);
+      const lastPriceAt =
+        Number.isFinite(rawPriceAt) && rawPriceAt >= 0 ? rawPriceAt : 0;
+      return [
+        ownerId,
+        String(row.id),
+        String(row.book_id),
+        String(row.symbol || "")
+          .trim()
+          .toUpperCase(),
+        String(row.name || "").trim(),
+        row.currency === "USD" ? "USD" : "TWD",
+        row.asset_class === "etf" || row.asset_class === "fund"
+          ? row.asset_class
+          : "stock",
+        lastPrice,
+        lastPriceAt,
+        pairedValid ? rawProvider : null,
+        pairedValid ? rawCode : null,
+        pairedValid && row.last_synced_nav_date
+          ? String(row.last_synced_nav_date)
+          : null,
+        Number(row.updated_at) || Date.now(),
+        row.is_deleted ? 1 : 0,
+      ];
+    },
+  );
+
+  await pushPortfolioChild(
+    "portfolioPositions",
+    changes.portfolioPositions as ChangeRow[] | undefined,
+    "portfolio_positions",
+    [
+      "user_id",
+      "id",
+      "book_id",
+      "instrument_id",
+      "quantity",
+      "cost_basis",
+      "updated_at",
+      "is_deleted",
+    ],
+    (row, ownerId) => [
+      ownerId,
+      String(row.id),
+      String(row.book_id),
+      String(row.instrument_id || ""),
+      Math.max(0, Number(row.quantity) || 0),
+      Math.max(0, Number(row.cost_basis) || 0),
+      Number(row.updated_at) || Date.now(),
+      row.is_deleted ? 1 : 0,
+    ],
+  );
+
+  await pushPortfolioChild(
+    "portfolioTrades",
+    changes.portfolioTrades as ChangeRow[] | undefined,
+    "portfolio_trades",
+    [
+      "user_id",
+      "id",
+      "book_id",
+      "instrument_id",
+      "kind",
+      "date",
+      "quantity",
+      "unit_price",
+      "amount",
+      "fee",
+      "realized_pnl",
+      "currency",
+      "note",
+      "created_by",
+      "updated_at",
+      "is_deleted",
+    ],
+    (row, ownerId) => {
+      const kind =
+        row.kind === "sell" || row.kind === "dividend" ? row.kind : "buy";
+      return [
+        ownerId,
+        String(row.id),
+        String(row.book_id),
+        String(row.instrument_id || ""),
+        kind,
+        String(row.date || ""),
+        kind === "dividend" ? 0 : Math.max(0, Number(row.quantity) || 0),
+        kind === "dividend" ? 0 : Math.max(0, Number(row.unit_price) || 0),
+        kind === "dividend"
+          ? Math.max(0, Number(row.amount) || 0)
+          : Number(row.amount) || 0,
+        Math.max(0, Number(row.fee) || 0),
+        kind === "sell" &&
+        row.realized_pnl !== null &&
+        row.realized_pnl !== undefined &&
+        Number.isFinite(Number(row.realized_pnl))
+          ? Number(row.realized_pnl)
+          : null,
+        row.currency === "USD" ? "USD" : "TWD",
+        row.note ? String(row.note) : null,
+        row.created_by ? String(row.created_by) : ctx.userId,
+        Number(row.updated_at) || Date.now(),
+        row.is_deleted ? 1 : 0,
+      ];
+    },
+  );
 }

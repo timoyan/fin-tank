@@ -17,7 +17,11 @@ import type {
   LedgerParticipant,
   Loan,
   LoanRatePeriod,
+  PortfolioAssetClass,
   PortfolioBook,
+  PortfolioBookInstrument,
+  PortfolioBookTrade,
+  PortfolioBookTradeKind,
   PortfolioCapitalEvent,
   PortfolioMember,
   PortfolioParticipant,
@@ -60,6 +64,9 @@ export type ServerSyncData = Record<string, unknown> & {
   ledgerParticipants?: unknown[];
   portfolioBooks?: unknown[];
   portfolioCapitalEvents?: unknown[];
+  portfolioInstruments?: unknown[];
+  portfolioPositions?: unknown[];
+  portfolioTrades?: unknown[];
   portfolioMembers?: unknown[];
   portfolioParticipants?: unknown[];
   next_cursor?: string | null;
@@ -471,6 +478,73 @@ export interface FinanceActions {
     id: string,
     seed?: RetirementCashflowEvent | null,
   ) => void;
+  /** 174: Shared portfolio book-scoped holdings actions (strictly isolated). */
+  addPortfolioInstrument: (input: {
+    id?: string;
+    bookId: string;
+    symbol: string;
+    name: string;
+    currency: "TWD" | "USD";
+    asset_class: PortfolioAssetClass;
+    last_price?: number;
+    instrumentsSeed?: readonly PortfolioBookInstrument[];
+  }) => string | null;
+  updatePortfolioInstrument: (input: {
+    id: string;
+    symbol?: string;
+    name?: string;
+    currency?: "TWD" | "USD";
+    asset_class?: PortfolioAssetClass;
+    instrumentsSeed?: readonly PortfolioBookInstrument[];
+    tradesSeed?: readonly PortfolioBookTrade[];
+  }) => string | null;
+  deletePortfolioInstrument: (input: {
+    id: string;
+    instrumentsSeed?: readonly PortfolioBookInstrument[];
+    tradesSeed?: readonly PortfolioBookTrade[];
+  }) => string | null;
+  updatePortfolioInstrumentPrice: (input: {
+    instrumentId: string;
+    price: number;
+    syncedNavDate?: string | null;
+    instrumentSeed?: PortfolioBookInstrument | null;
+  }) => void;
+  updatePortfolioInstrumentDataSource: (input: {
+    instrumentId: string;
+    provider: string | null;
+    code: string | null;
+    instrumentSeed?: PortfolioBookInstrument | null;
+  }) => string | null;
+  recordPortfolioTrade: (input: {
+    id?: string;
+    bookId: string;
+    instrumentId: string;
+    kind: PortfolioBookTradeKind;
+    date: string;
+    quantity?: number;
+    unit_price?: number;
+    amount?: number;
+    fee?: number;
+    note?: string | null;
+    created_by?: string | null;
+    instrumentsSeed?: readonly PortfolioBookInstrument[];
+    tradesSeed?: readonly PortfolioBookTrade[];
+  }) => string | null;
+  updatePortfolioTrade: (input: {
+    id: string;
+    kind?: PortfolioBookTradeKind;
+    date?: string;
+    quantity?: number;
+    unit_price?: number;
+    amount?: number;
+    fee?: number;
+    note?: string | null;
+    tradesSeed?: readonly PortfolioBookTrade[];
+  }) => string | null;
+  deletePortfolioTrade: (input: {
+    id: string;
+    tradesSeed?: readonly PortfolioBookTrade[];
+  }) => string | null;
 }
 
 export type FinanceStore = SystemState & FinanceActions;

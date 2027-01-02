@@ -90,6 +90,56 @@ export type SharedCapitalEvent = {
   is_deleted: 0 | 1;
 };
 
+export type SharedPortfolioInstrument = {
+  id: string;
+  book_id: string;
+  symbol: string;
+  name: string;
+  currency: "TWD" | "USD";
+  asset_class: "stock" | "etf" | "fund";
+  last_price: number;
+  last_price_at: number;
+  data_source_provider: string | null;
+  data_source_code: string | null;
+  last_synced_nav_date: string | null;
+  updated_at: number;
+  is_deleted: 0 | 1;
+};
+
+export type SharedPortfolioPosition = {
+  id: string;
+  book_id: string;
+  instrument_id: string;
+  quantity: number;
+  cost_basis: number;
+  updated_at: number;
+  is_deleted: 0 | 1;
+};
+
+export type SharedPortfolioTrade = {
+  id: string;
+  book_id: string;
+  instrument_id: string;
+  kind: "buy" | "sell" | "dividend";
+  date: string;
+  quantity: number;
+  unit_price: number;
+  amount: number;
+  fee: number;
+  realized_pnl: number | null;
+  currency: "TWD" | "USD";
+  note: string | null;
+  created_by: string | null;
+  updated_at: number;
+  is_deleted: 0 | 1;
+};
+
+export type SharedPortfolioHoldings = {
+  instruments: SharedPortfolioInstrument[];
+  positions: SharedPortfolioPosition[];
+  trades: SharedPortfolioTrade[];
+};
+
 export type SharedExpensePage = {
   expenses: SharedLedgerExpense[];
   nextCursor?: string;
@@ -386,4 +436,121 @@ export async function listSharedCapitalEvents(
     .bind(bookId)
     .all<Row>();
   return (results || []).map(toSharedCapitalEvent);
+}
+
+const PORTFOLIO_INSTRUMENT_COLUMNS = `id, book_id, symbol, name, currency, asset_class,
+       last_price, last_price_at, data_source_provider, data_source_code,
+       last_synced_nav_date, updated_at, is_deleted`;
+
+const PORTFOLIO_POSITION_COLUMNS =
+  "id, book_id, instrument_id, quantity, cost_basis, updated_at, is_deleted";
+
+const PORTFOLIO_TRADE_COLUMNS = `id, book_id, instrument_id, kind, date, quantity, unit_price,
+       amount, fee, realized_pnl, currency, note, created_by, updated_at, is_deleted`;
+
+export function toSharedPortfolioInstrument(
+  row: Row,
+): SharedPortfolioInstrument {
+  const assetClass =
+    row.asset_class === "etf" || row.asset_class === "fund"
+      ? row.asset_class
+      : "stock";
+  return {
+    id: text(row.id),
+    book_id: text(row.book_id),
+    symbol: text(row.symbol),
+    name: text(row.name),
+    currency: currency(row.currency),
+    asset_class: assetClass,
+    last_price: num(row.last_price),
+    last_price_at: num(row.last_price_at),
+    data_source_provider: nullableText(row.data_source_provider),
+    data_source_code: nullableText(row.data_source_code),
+    last_synced_nav_date: nullableText(row.last_synced_nav_date),
+    updated_at: num(row.updated_at),
+    is_deleted: flag(row.is_deleted),
+  };
+}
+
+export function toSharedPortfolioPosition(row: Row): SharedPortfolioPosition {
+  return {
+    id: text(row.id),
+    book_id: text(row.book_id),
+    instrument_id: text(row.instrument_id),
+    quantity: num(row.quantity),
+    cost_basis: num(row.cost_basis),
+    updated_at: num(row.updated_at),
+    is_deleted: flag(row.is_deleted),
+  };
+}
+
+export function toSharedPortfolioTrade(row: Row): SharedPortfolioTrade {
+  const kind =
+    row.kind === "sell" || row.kind === "dividend" ? row.kind : "buy";
+  const rawRealized = row.realized_pnl;
+  const realized =
+    rawRealized === null || rawRealized === undefined
+      ? null
+      : Number(rawRealized);
+  return {
+    id: text(row.id),
+    book_id: text(row.book_id),
+    instrument_id: text(row.instrument_id),
+    kind,
+    date: text(row.date),
+    quantity: num(row.quantity),
+    unit_price: num(row.unit_price),
+    amount: num(row.amount),
+    fee: num(row.fee),
+    realized_pnl:
+      kind === "sell" && realized !== null && Number.isFinite(realized)
+        ? realized
+        : null,
+    currency: currency(row.currency),
+    note: nullableText(row.note),
+    created_by: nullableText(row.created_by),
+    updated_at: num(row.updated_at),
+    is_deleted: flag(row.is_deleted),
+  };
+}
+
+/** Shared portfolio book holdings (instruments, positions, trades) for one book. */
+export async function listSharedPortfolioHoldings(
+  db: D1Database,
+  bookId: string,
+): Promise<SharedPortfolioHoldings> {
+  const [instrRes, posRes, tradeRes] = await db.batch([
+    db
+      .prepare(
+        `SELECT ${PORTFOLIO_INSTRUMENT_COLUMNS}
+           FROM portfolio_instruments
+           WHERE book_id = ?
+           ORDER BY symbol ASC, id ASC`,
+      )
+      .bind(bookId),
+    db
+      .prepare(
+        `SELECT ${PORTFOLIO_POSITION_COLUMNS}
+           FROM portfolio_positions
+           WHERE book_id = ?
+           ORDER BY id ASC`,
+      )
+      .bind(bookId),
+    db
+      .prepare(
+        `SELECT ${PORTFOLIO_TRADE_COLUMNS}
+           FROM portfolio_trades
+           WHERE book_id = ?
+           ORDER BY date DESC, updated_at DESC, id DESC`,
+      )
+      .bind(bookId),
+  ]);
+
+  return {
+    instruments: ((instrRes.results as Row[]) || []).map(
+      toSharedPortfolioInstrument,
+    ),
+    positions: ((posRes.results as Row[]) || []).map(toSharedPortfolioPosition),
+    trades: ((tradeRes.results as Row[]) || []).map(toSharedPortfolioTrade),
+  };
 }

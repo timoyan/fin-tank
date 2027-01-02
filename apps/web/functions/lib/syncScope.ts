@@ -35,6 +35,9 @@ export const LEDGER_CHANGE_KEYS = [
   "ledgerExpenses",
   "portfolioBooks",
   "portfolioCapitalEvents",
+  "portfolioInstruments",
+  "portfolioPositions",
+  "portfolioTrades",
 ] as const;
 
 export function parseSyncScope(raw: string | null | undefined): SyncScope {

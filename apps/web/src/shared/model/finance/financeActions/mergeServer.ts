@@ -21,6 +21,11 @@ import {
   normalizeInstrument,
   normalizePosition,
 } from "@/shared/model/finance/portfolio";
+import {
+  normalizePortfolioInstrument,
+  normalizePortfolioPosition,
+  normalizePortfolioTrade,
+} from "@/shared/model/finance/portfolioBookHoldings";
 import { normalizeSchedules } from "@/shared/model/finance/scheduleNormalize";
 import {
   mergeTankTypesWithDefaults,
@@ -42,6 +47,9 @@ import type {
   Loan,
   LoanRatePeriod,
   PortfolioBook,
+  PortfolioBookInstrument,
+  PortfolioBookPosition,
+  PortfolioBookTrade,
   PortfolioCapitalEvent,
   PortfolioMember,
   PortfolioParticipant,
@@ -304,6 +312,18 @@ export function createMergeServerActions(
         is_deleted: e.is_deleted === 1 ? 1 : 0,
       }));
 
+      const serverPortfolioInstruments: PortfolioBookInstrument[] = asRows(
+        serverData.portfolioInstruments,
+      ).map((i) => normalizePortfolioInstrument(i));
+
+      const serverPortfolioPositions: PortfolioBookPosition[] = asRows(
+        serverData.portfolioPositions,
+      ).map((p) => normalizePortfolioPosition(p));
+
+      const serverPortfolioTrades: PortfolioBookTrade[] = asRows(
+        serverData.portfolioTrades,
+      ).map((t) => normalizePortfolioTrade(t));
+
       set({
         banks: mergedBanks,
         fundingLocations: mergeList(
@@ -448,6 +468,18 @@ export function createMergeServerActions(
         portfolioCapitalEvents: mergeList(
           state.portfolioCapitalEvents || [],
           serverPortfolioEvents,
+        ),
+        portfolioInstruments: mergeList(
+          state.portfolioInstruments || [],
+          serverPortfolioInstruments,
+        ),
+        portfolioPositions: mergeList(
+          state.portfolioPositions || [],
+          serverPortfolioPositions,
+        ),
+        portfolioTrades: mergeList(
+          state.portfolioTrades || [],
+          serverPortfolioTrades,
         ),
         portfolioMembers: (() => {
           const map = new Map(

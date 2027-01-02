@@ -17,8 +17,10 @@ export {
 export {
   useMergedBookCapitalEvents,
   useMergedCapitalEventsForBooks,
+  useMergedPortfolioHoldings,
   useMergedSharedPortfolioBooks,
   useSharedBookCapitalEventsQuery,
+  useSharedBookHoldingsQuery,
   useSharedPortfolioBooksQuery,
 } from "@/shared/lib/sharedRead/useSharedPortfolioRead";
 export { useSharedReadsEnabled } from "@/shared/lib/sharedRead/useSharedReadsGate";

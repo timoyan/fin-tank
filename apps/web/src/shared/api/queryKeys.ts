@@ -78,6 +78,8 @@ export const queryKeys = {
       books: ["shared", "portfolio", "books"] as const,
       capitalEvents: (bookId: string) =>
         ["shared", "portfolio", "capital-events", bookId] as const,
+      holdings: (bookId: string) =>
+        ["shared", "portfolio", "holdings", bookId] as const,
       members: (bookId: string) =>
         ["shared", "portfolio", "members", bookId] as const,
       participants: (bookId: string) =>

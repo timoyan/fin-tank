@@ -12,9 +12,10 @@ DROP TABLE IF EXISTS loan_rate_periods;
 DROP TABLE IF EXISTS loans;
 DROP TABLE IF EXISTS portfolio_capital_events;
 DROP TABLE IF EXISTS portfolio_events;
+DROP TABLE IF EXISTS portfolio_trades;
 DROP TABLE IF EXISTS portfolio_positions;
 DROP TABLE IF EXISTS portfolio_instruments;
--- (events/positions/instruments dropped from product; keep DROP for legacy DBs)
+-- (portfolio_events dropped from product; keep DROP for legacy DBs)
 DROP TABLE IF EXISTS portfolio_invites;
 DROP TABLE IF EXISTS portfolio_participants;
 DROP TABLE IF EXISTS portfolio_members;
