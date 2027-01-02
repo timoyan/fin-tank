@@ -301,6 +301,7 @@ export function AssetPoolSection({
               })}
             </h3>
             <p style={retirementHintStyle}>{t("assetPool.externalHint")}</p>
+            <p style={retirementHintStyle}>{t("glossary.externalVsEvent")}</p>
           </div>
           {!formOpen && (
             <button

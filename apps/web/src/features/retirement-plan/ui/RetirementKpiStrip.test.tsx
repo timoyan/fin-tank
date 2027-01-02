@@ -42,32 +42,23 @@ describe("RetirementKpiStrip, chart, and table", () => {
     currentYear: 2026,
   });
 
-  it("renders KPIs and toggles real vs nominal display mode", () => {
+  it("renders KPIs without the target-mode bar and toggles real vs nominal display mode", () => {
     const onChangeDisplayMode = vi.fn();
-    const onUpdatePlan = vi.fn();
     render(
       <RetirementKpiStrip
         projection={projection}
         displayMode="real"
         onChangeDisplayMode={onChangeDisplayMode}
-        plan={plan}
-        onUpdatePlan={onUpdatePlan}
       />,
     );
 
     expect(screen.getByText("目前退休池總值")).toBeTruthy();
     expect(screen.getByText("FIRE 目標金額與達成率")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "每月被動收入" })).toBeNull();
+    expect(screen.getByText(/「實質金額」已扣除通膨/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "名目金額" }));
     expect(onChangeDisplayMode).toHaveBeenCalledWith("nominal");
-
-    fireEvent.click(screen.getByRole("button", { name: "3%" }));
-    expect(onUpdatePlan).toHaveBeenCalledWith({ swr_pct: 3 });
-
-    fireEvent.click(screen.getByRole("button", { name: "每月被動收入" }));
-    expect(onUpdatePlan).toHaveBeenCalledWith({
-      target_mode: "passive_income",
-    });
   });
 
   it("displays passive_income and final_asset target KPI breakdowns", () => {
@@ -106,8 +97,6 @@ describe("RetirementKpiStrip, chart, and table", () => {
         projection={passiveProj}
         displayMode="real"
         onChangeDisplayMode={vi.fn()}
-        plan={passivePlan}
-        onUpdatePlan={vi.fn()}
       />,
     );
     expect(screen.getByText("被動收入目標本金與達成率")).toBeTruthy();
@@ -149,8 +138,6 @@ describe("RetirementKpiStrip, chart, and table", () => {
         projection={finalProj}
         displayMode="real"
         onChangeDisplayMode={vi.fn()}
-        plan={finalPlan}
-        onUpdatePlan={vi.fn()}
       />,
     );
     expect(screen.getByText("最終資產目標與達成率")).toBeTruthy();

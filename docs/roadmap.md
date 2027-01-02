@@ -18,7 +18,7 @@
 | 共享 WS（dirty→invalidate；斷線 fallback sync） | **已完成**（P1–P4＋109–111） |
 | 共享投資簿（不扣水箱） | **已完成** |
 | 個人貸款 | **已完成** |
-| 個人退休試算與目標模式（124、125） | **已完成**；[124](../specs/124-retirement-plan.md)、[125](../specs/125-retirement-target-modes.md) |
+| 個人退休試算與目標模式／介面簡化（124、125、173） | **已完成**；[124](../specs/124-retirement-plan.md)、[125](../specs/125-retirement-target-modes.md)、[173](../specs/173-retirement-simplification.md) |
 | 雙儲蓄率追蹤（廣義／流動性儲蓄率，127） | **已完成**；[127](../specs/127-dual-savings-rate.md) |
 | 淨資產時間軸走勢圖＋月度自動快照（142） | **已完成**；[142](../specs/142-net-worth-history.md) |
 | 年度配息報表與股息月曆（137、141） | **已完成**；[141](../specs/141-annual-dividend-report.md) |

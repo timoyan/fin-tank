@@ -1,18 +1,9 @@
 import { useTranslation } from "react-i18next";
-import type {
-  RetirementAssetCheckpoint,
-  RetirementDisplayMode,
-  RetirementPlan,
-  RetirementTargetMode,
-} from "@/shared/model/finance/types";
-import AppSelect from "@/shared/ui/AppSelect";
+import type { RetirementDisplayMode } from "@/shared/model/finance/types";
 import { ft } from "@/shared/ui/tokens";
 import type { RetirementProjectionResult } from "../lib/projectionEngine";
-import { InlineNumericInput } from "./InlineNumericInput";
 import {
   retirementCardTitleStyle,
-  retirementCheckboxStyle,
-  retirementFieldLabelStyle,
   retirementHintStyle,
   retirementSectionStyle,
   retirementSubCardStyle,
@@ -23,33 +14,21 @@ export interface RetirementKpiStripProps {
   projection: RetirementProjectionResult;
   displayMode: RetirementDisplayMode;
   onChangeDisplayMode: (mode: RetirementDisplayMode) => void;
-  plan?: RetirementPlan;
-  onUpdatePlan?: (patch: Partial<Omit<RetirementPlan, "updated_at">>) => void;
 }
-
-const TARGET_MODE_IDS: RetirementTargetMode[] = [
-  "living_expense",
-  "passive_income",
-  "final_asset",
-];
-
-const SWR_PRESETS = [3, 3.5, 4, 5];
 
 function formatTwd(amount: number): string {
   return `NT$ ${Math.round(amount).toLocaleString("zh-TW")}`;
 }
 
 /**
- * Top KPI strip displaying current retirement pool, switchable calculation
- * strategy bar (living-expense SWR, monthly passive income, final asset target),
- * target progress bar, achievement age, depletion status, and pension coverage %.
+ * Top KPI strip displaying current retirement pool, target progress bar,
+ * achievement age, depletion status, pension coverage %, and real/nominal toggle.
+ * Target-mode strategy controls live in AdvancedAssumptionsSection.
  */
 export function RetirementKpiStrip({
   projection,
   displayMode,
   onChangeDisplayMode,
-  plan,
-  onUpdatePlan,
 }: RetirementKpiStripProps) {
   const { t } = useTranslation("retirement");
   const progressClamped = Math.min(
@@ -193,216 +172,7 @@ export function RetirementKpiStrip({
         </fieldset>
       </div>
 
-      {plan && onUpdatePlan && (
-        <section
-          className="glass-panel-light"
-          aria-label={t("kpi.strategyAria")}
-          style={{
-            ...retirementSubCardStyle,
-            gap: "12px",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "10px 14px",
-            }}
-          >
-            <fieldset
-              aria-label={t("kpi.targetModeAria")}
-              style={{
-                margin: 0,
-                display: "inline-flex",
-                flexWrap: "wrap",
-                gap: "4px",
-                padding: "3px",
-                borderRadius: ft.radiusMd,
-                background: ft.surfaceRaised,
-                border: `1px solid ${ft.border}`,
-              }}
-            >
-              {TARGET_MODE_IDS.map((id) => {
-                const active = plan.target_mode === id;
-                const label =
-                  id === "living_expense"
-                    ? t("kpi.modeLivingExpense")
-                    : id === "passive_income"
-                      ? t("kpi.modePassiveIncome")
-                      : t("kpi.modeFinalAsset");
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    className="ft-btn"
-                    aria-pressed={active}
-                    onClick={() => onUpdatePlan({ target_mode: id })}
-                    style={{
-                      height: 34,
-                      minHeight: 34,
-                      paddingInline: "12px",
-                      fontSize: "0.8125rem",
-                      borderRadius: ft.radiusSm,
-                      background: active ? ft.accent : "transparent",
-                      color: active ? "var(--ft-on-rail)" : ft.textMuted,
-                    }}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </fieldset>
-
-            {plan.target_mode !== "final_asset" && (
-              <div
-                style={{
-                  display: "inline-flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  gap: "6px",
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: "0.8rem",
-                    fontWeight: 600,
-                    color: ft.textMuted,
-                  }}
-                >
-                  {t("kpi.swrLabel")}
-                </span>
-                {SWR_PRESETS.map((rate) => {
-                  const active = Math.abs(plan.swr_pct - rate) < 0.001;
-                  return (
-                    <button
-                      key={rate}
-                      type="button"
-                      className="ft-btn ft-btn--ghost"
-                      aria-pressed={active}
-                      onClick={() => onUpdatePlan({ swr_pct: rate })}
-                      style={{
-                        height: 30,
-                        minHeight: 30,
-                        paddingInline: "10px",
-                        fontSize: "0.8rem",
-                        background: active ? ft.accent : "transparent",
-                        borderColor: active ? ft.accent : ft.border,
-                        color: active ? "var(--ft-on-rail)" : ft.textSecondary,
-                      }}
-                    >
-                      {rate}%
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
-              gap: "12px",
-              alignItems: "end",
-            }}
-          >
-            {plan.target_mode !== "final_asset" ? (
-              <>
-                <InlineNumericInput
-                  label={t("kpi.customSwr")}
-                  value={plan.swr_pct}
-                  min={0.5}
-                  max={20}
-                  step="0.1"
-                  onCommit={(next) => {
-                    if (next !== null) onUpdatePlan({ swr_pct: next });
-                  }}
-                />
-
-                {plan.target_mode === "passive_income" && (
-                  <InlineNumericInput
-                    label={t("kpi.targetMonthlyPassive")}
-                    value={plan.target_monthly_passive_income_twd}
-                    min={0}
-                    step="1000"
-                    onCommit={(next) => {
-                      if (next !== null) {
-                        onUpdatePlan({
-                          target_monthly_passive_income_twd: next,
-                        });
-                      }
-                    }}
-                  />
-                )}
-
-                <label
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    minHeight: 40,
-                    fontSize: "0.875rem",
-                    color: ft.text,
-                    cursor: "pointer",
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    style={retirementCheckboxStyle}
-                    checked={plan.deduct_pensions_from_target}
-                    onChange={(e) =>
-                      onUpdatePlan({
-                        deduct_pensions_from_target: e.target.checked,
-                      })
-                    }
-                  />
-                  <span>{t("kpi.deductPensions")}</span>
-                </label>
-              </>
-            ) : (
-              <>
-                <InlineNumericInput
-                  label={t("kpi.targetFinalAsset")}
-                  value={plan.target_final_asset_twd}
-                  min={0}
-                  step="100000"
-                  onCommit={(next) => {
-                    if (next !== null) {
-                      onUpdatePlan({ target_final_asset_twd: next });
-                    }
-                  }}
-                />
-
-                <div style={retirementFieldLabelStyle}>
-                  <span>{t("kpi.checkpointLabel")}</span>
-                  <AppSelect
-                    aria-label={t("kpi.checkpointLabel")}
-                    value={plan.final_asset_checkpoint}
-                    options={[
-                      {
-                        value: "life_expectancy",
-                        label: t("kpi.checkpointLifeExpectancy"),
-                      },
-                      {
-                        value: "retirement_age",
-                        label: t("kpi.checkpointRetirementAge"),
-                      },
-                    ]}
-                    onChange={(val) =>
-                      onUpdatePlan({
-                        final_asset_checkpoint:
-                          val as RetirementAssetCheckpoint,
-                      })
-                    }
-                  />
-                </div>
-              </>
-            )}
-          </div>
-        </section>
-      )}
+      <p style={retirementHintStyle}>{t("glossary.displayMode")}</p>
 
       <div
         style={{
