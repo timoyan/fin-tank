@@ -186,7 +186,13 @@ export function domainsFromOutboundChanges(
   if (has("ledgers") || has("ledgerCategories") || has("ledgerExpenses")) {
     add("ledgers");
   }
-  if (has("portfolioBooks") || has("portfolioCapitalEvents")) {
+  if (
+    has("portfolioBooks") ||
+    has("portfolioCapitalEvents") ||
+    has("portfolioInstruments") ||
+    has("portfolioPositions") ||
+    has("portfolioTrades")
+  ) {
     add("portfolio");
   }
   return out;

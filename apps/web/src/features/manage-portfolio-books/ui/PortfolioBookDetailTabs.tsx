@@ -2,7 +2,7 @@ import type React from "react";
 import { useTranslation } from "react-i18next";
 import { tabBtnStyle } from "./portfolioBooksDrawerStyles";
 
-export type PortfolioBookDetailTab = "capital" | "members";
+export type PortfolioBookDetailTab = "capital" | "holdings" | "members";
 
 type Props = {
   detailTab: PortfolioBookDetailTab;
@@ -10,6 +10,7 @@ type Props = {
   ariaLabel?: string;
   tablistStyle?: React.CSSProperties;
   includeCapitalTab?: boolean;
+  includeMembersTab?: boolean;
 };
 
 export default function PortfolioBookDetailTabs({
@@ -18,6 +19,7 @@ export default function PortfolioBookDetailTabs({
   ariaLabel,
   tablistStyle,
   includeCapitalTab = false,
+  includeMembersTab = true,
 }: Props) {
   const { t } = useTranslation("portfolioBooks");
   return (
@@ -44,15 +46,28 @@ export default function PortfolioBookDetailTabs({
           {t("tabs.capital")}
         </button>
       ) : null}
-      <button
-        type="button"
-        role="tab"
-        aria-selected={detailTab === "members"}
-        onClick={() => onDetailTabChange("members")}
-        style={tabBtnStyle(detailTab === "members")}
-      >
-        {t("tabs.members")}
-      </button>
+      {includeCapitalTab ? (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={detailTab === "holdings"}
+          onClick={() => onDetailTabChange("holdings")}
+          style={tabBtnStyle(detailTab === "holdings")}
+        >
+          {t("tabs.holdings")}
+        </button>
+      ) : null}
+      {includeMembersTab ? (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={detailTab === "members"}
+          onClick={() => onDetailTabChange("members")}
+          style={tabBtnStyle(detailTab === "members")}
+        >
+          {t("tabs.members")}
+        </button>
+      ) : null}
     </div>
   );
 }

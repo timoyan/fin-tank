@@ -18,6 +18,7 @@ import PortfolioBookDetailTabs, {
 import PortfolioBookManageDialog from "./PortfolioBookManageDialog";
 import PortfolioBookSelectedHeader from "./PortfolioBookSelectedHeader";
 import PortfolioCapitalPanel from "./PortfolioCapitalPanel";
+import PortfolioHoldingsPanel from "./PortfolioHoldingsPanel";
 import PortfolioMembersPanel from "./PortfolioMembersPanel";
 import { backBtnStyle, manageBtnStyle } from "./portfolioBooksDrawerStyles";
 
@@ -305,7 +306,7 @@ export default function PortfolioBooksDrawer({
                       flexWrap: "wrap",
                     }}
                   >
-                    {canEdit ? (
+                    {canEdit && detailTab === "capital" ? (
                       <button
                         type="button"
                         className="action-btn"
@@ -335,12 +336,12 @@ export default function PortfolioBooksDrawer({
                       className="action-btn"
                       onClick={() => {
                         setCapitalEntryOpen(false);
-                        setDetailTab("members");
                         setManageOpen(true);
                       }}
                       style={{
                         ...manageBtnStyle,
-                        flex: canEdit ? 1 : undefined,
+                        flex:
+                          canEdit && detailTab === "capital" ? 1 : undefined,
                         minWidth: 0,
                       }}
                     >
@@ -348,22 +349,41 @@ export default function PortfolioBooksDrawer({
                     </button>
                   </div>
 
+                  <PortfolioBookDetailTabs
+                    detailTab={detailTab === "members" ? "capital" : detailTab}
+                    onDetailTabChange={setDetailTab}
+                    includeCapitalTab={true}
+                    includeMembersTab={false}
+                  />
+
                   <div
                     style={{
                       flex: 1,
                       minHeight: 0,
-                      overflow: "hidden",
+                      overflowY: detailTab === "holdings" ? "auto" : "hidden",
                       display: "flex",
                       flexDirection: "column",
                     }}
                   >
-                    <PortfolioCapitalPanel
-                      key={`cap-${selectedBookId}`}
-                      bookId={selectedBookId}
-                      user={user}
-                      capitalEntryOpen={capitalEntryOpen}
-                      onCapitalEntryOpenChange={setCapitalEntryOpen}
-                    />
+                    {detailTab === "holdings" ? (
+                      <PortfolioHoldingsPanel
+                        key={`hold-${selectedBookId}`}
+                        bookId={selectedBookId}
+                        bookCurrency={
+                          selectedBook.currency === "USD" ? "USD" : "TWD"
+                        }
+                        canEdit={canEdit}
+                        userId={user?.id}
+                      />
+                    ) : (
+                      <PortfolioCapitalPanel
+                        key={`cap-${selectedBookId}`}
+                        bookId={selectedBookId}
+                        user={user}
+                        capitalEntryOpen={capitalEntryOpen}
+                        onCapitalEntryOpenChange={setCapitalEntryOpen}
+                      />
+                    )}
                   </div>
                 </div>
               ) : (
@@ -399,6 +419,16 @@ export default function PortfolioBooksDrawer({
                         key={`cap-${selectedBookId}`}
                         bookId={selectedBookId}
                         user={user}
+                      />
+                    ) : detailTab === "holdings" ? (
+                      <PortfolioHoldingsPanel
+                        key={`hold-${selectedBookId}`}
+                        bookId={selectedBookId}
+                        bookCurrency={
+                          selectedBook.currency === "USD" ? "USD" : "TWD"
+                        }
+                        canEdit={canEdit}
+                        userId={user?.id}
                       />
                     ) : (
                       membersPanel

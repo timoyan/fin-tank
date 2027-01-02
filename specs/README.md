@@ -65,6 +65,7 @@ Spec Kit 執行期產出在 `specs/<feature>/`（`spec.md`／`plan.md`／`tasks.
 | [171-dashboard-redesign.md](./171-dashboard-redesign.md) | 總覽水箱水位重設計（方向 A1：全寬月脈搏＋個人總淨資產、水箱水位列與桌機 4 格預設展開／手機橫向滑動、5 欄本月交易流水與全部／支出／收入／投資篩選、Top 5 支出分類＋「剩餘」、精簡 `不進水箱` 共享卡與 `/api/stats/recent` 水箱關聯） |
 | [172-chat-model-profile-fallback.md](./172-chat-model-profile-fallback.md) | 聊聊模型 Profile 抽象與 5xx 自動備援（`#fn/chatModel`、選用 `CHAT_MODEL_*` 環境變數覆寫、模態感知文字／圖片自動備援與 `extraParams`／`supportsTools` 隔離） |
 | [173-retirement-simplification.md](./173-retirement-simplification.md) | 退休試算介面簡化（方案 A：單頁核心 4 輸入＋一句話結論卡＋4 個預設收合進階區、`ParamsAndEventsSection`/`TaiwanPensionsSection` 拆分、4 語系術語說明與零 D1 異動） |
+| [174-shared-portfolio-holdings.md](./174-shared-portfolio-holdings.md) | 共享投資簿獨立「持倉」頁籤（方案 1A：`portfolio_instruments`/`portfolio_positions`/`portfolio_trades`、股票／ETF／基金分類、移動平均交易流水重播、複用台美股與基金報價同步、`GET /api/portfolio-books/:bookId/holdings` 與 `ledgers` sync，嚴格隔離個人水箱／淨資產／退休／資本帳並補齊 4 語系） |
 | [080-native-login.md](./080-native-login.md)–[084-native-transfer-payoff.md](./084-native-transfer-payoff.md) | Expo 登入／記帳／調撥繳卡 |
 
 ## 審查稿／總覽稿（尚未進 Spec Kit 或總覽索引）

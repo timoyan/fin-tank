@@ -7,13 +7,18 @@ import {
   capitalEventsFromApi,
   EMPTY_CAPITAL_EVENTS,
   EMPTY_PORTFOLIO_BOOKS,
+  EMPTY_PORTFOLIO_HOLDINGS,
   portfolioBooksFromApi,
+  portfolioHoldingsFromApi,
   type SharedQueryResult,
 } from "@/shared/lib/sharedRead/mapSharedRows";
 import { useMergedReadQuery } from "@/shared/lib/useMergedReadQuery";
 import { usePersonalGetQuery } from "@/shared/lib/usePersonalGetQuery";
 import type {
   PortfolioBook,
+  PortfolioBookInstrument,
+  PortfolioBookPosition,
+  PortfolioBookTrade,
   PortfolioCapitalEvent,
 } from "@/shared/model/finance/types";
 
@@ -105,4 +110,61 @@ export function useMergedCapitalEventsForBooks(
     loading: enabled && combined.isLoading,
     error: combined.isError ? "無法載入資本明細" : null,
   };
+}
+
+/** GET /api/portfolio-books/:bookId/holdings */
+export function useSharedBookHoldingsQuery(
+  bookId: string | null,
+  enabled = true,
+) {
+  return usePersonalGetQuery(
+    queryKeys.shared.portfolio.holdings(bookId ?? ""),
+    `portfolio-books/${bookId ?? ""}/holdings`,
+    portfolioHoldingsFromApi,
+    "無法載入投資持倉",
+    EMPTY_PORTFOLIO_HOLDINGS,
+    enabled && bookId != null,
+  );
+}
+
+/** Query + LWW overlay for one book's instruments, positions, and trades. */
+export function useMergedPortfolioHoldings(opts: {
+  bookId: string | null;
+  storeInstruments: readonly PortfolioBookInstrument[];
+  storePositions: readonly PortfolioBookPosition[];
+  storeTrades: readonly PortfolioBookTrade[];
+  enabled?: boolean;
+}): SharedQueryResult<{
+  instruments: PortfolioBookInstrument[];
+  positions: PortfolioBookPosition[];
+  trades: PortfolioBookTrade[];
+}> {
+  const {
+    bookId,
+    storeInstruments,
+    storePositions,
+    storeTrades,
+    enabled = true,
+  } = opts;
+  const query = useSharedBookHoldingsQuery(bookId, enabled);
+
+  const value = useMemo(() => {
+    if (!bookId) return EMPTY_PORTFOLIO_HOLDINGS;
+    return {
+      instruments: mergeLwwRows(
+        query.value.instruments.filter((i) => i.book_id === bookId),
+        storeInstruments.filter((i) => i.book_id === bookId),
+      ),
+      positions: mergeLwwRows(
+        query.value.positions.filter((p) => p.book_id === bookId),
+        storePositions.filter((p) => p.book_id === bookId),
+      ),
+      trades: mergeLwwRows(
+        query.value.trades.filter((t) => t.book_id === bookId),
+        storeTrades.filter((t) => t.book_id === bookId),
+      ),
+    };
+  }, [query.value, storeInstruments, storePositions, storeTrades, bookId]);
+
+  return { value, loading: query.loading, error: query.error };
 }

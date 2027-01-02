@@ -365,6 +365,83 @@ export interface PortfolioPartyCapitalYearView {
   years: PortfolioPartyCapitalYearRow[];
 }
 
+/** 174: Shared portfolio book-scoped instrument (stock / ETF / fund). */
+export interface PortfolioBookInstrument {
+  id: string;
+  book_id: string;
+  symbol: string;
+  name: string;
+  currency: "TWD" | "USD";
+  asset_class: PortfolioAssetClass;
+  last_price: number;
+  last_price_at: number;
+  data_source_provider: string | null;
+  data_source_code: string | null;
+  last_synced_nav_date: string | null;
+  updated_at: number;
+  is_deleted: number;
+}
+
+/** 174: Shared portfolio book-scoped moving-average position. */
+export interface PortfolioBookPosition {
+  id: string;
+  book_id: string;
+  instrument_id: string;
+  quantity: number;
+  cost_basis: number;
+  updated_at: number;
+  is_deleted: number;
+}
+
+export type PortfolioBookTradeKind = "buy" | "sell" | "dividend";
+
+/** 174: Shared portfolio book-scoped chronological trade event. */
+export interface PortfolioBookTrade {
+  id: string;
+  book_id: string;
+  instrument_id: string;
+  kind: PortfolioBookTradeKind;
+  date: string;
+  quantity: number;
+  unit_price: number;
+  amount: number;
+  fee: number;
+  realized_pnl: number | null;
+  currency: "TWD" | "USD";
+  note: string | null;
+  created_by: string | null;
+  updated_at: number;
+  is_deleted: number;
+}
+
+export interface PortfolioBookPositionView {
+  instrument: PortfolioBookInstrument;
+  position: PortfolioBookPosition | null;
+  quantity: number;
+  costBasis: number;
+  avgCost: number;
+  marketValue: number;
+  unrealizedPnl: number;
+  unrealizedPct: number | null;
+  realizedPnlTotal: number;
+  dividendTotal: number;
+  marketValueBookCcy: number;
+  costBasisBookCcy: number;
+  unrealizedPnlBookCcy: number;
+}
+
+export interface PortfolioBookHoldingsSummary {
+  bookCurrency: "TWD" | "USD";
+  totalMarketValue: number;
+  totalCostBasis: number;
+  totalUnrealizedPnl: number;
+  totalUnrealizedPct: number | null;
+  totalRealizedPnl: number;
+  totalDividends: number;
+  netCapitalInBookCcy: number;
+  uninvestedCashRef: number;
+}
+
 /** 一標的一持倉；quantity + cost_basis 採移動平均 */
 export interface Position {
   id: string;
@@ -974,6 +1051,9 @@ export interface SystemState {
   portfolioMembers: PortfolioMember[];
   portfolioParticipants: PortfolioParticipant[];
   portfolioCapitalEvents: PortfolioCapitalEvent[];
+  portfolioInstruments?: PortfolioBookInstrument[];
+  portfolioPositions?: PortfolioBookPosition[];
+  portfolioTrades?: PortfolioBookTrade[];
   bankBillPayments: BankBillPayment[];
   retirementPlans: RetirementPlan[];
   retirementExternalAssets: RetirementExternalAsset[];

@@ -20,6 +20,11 @@ import {
   normalizeInstrument,
   normalizePosition,
 } from "@/shared/model/finance/portfolio";
+import {
+  normalizePortfolioInstrument,
+  normalizePortfolioPosition,
+  normalizePortfolioTrade,
+} from "@/shared/model/finance/portfolioBookHoldings";
 import { normalizeSchedules } from "@/shared/model/finance/scheduleNormalize";
 import {
   DEFAULT_TANK_TYPES,
@@ -44,6 +49,9 @@ import type {
   Loan,
   LoanRatePeriod,
   PortfolioBook,
+  PortfolioBookInstrument,
+  PortfolioBookPosition,
+  PortfolioBookTrade,
   PortfolioCapitalEvent,
   PortfolioMember,
   PortfolioParticipant,
@@ -105,6 +113,9 @@ export const DEFAULT_STATE: SystemState = {
   portfolioMembers: [],
   portfolioParticipants: [],
   portfolioCapitalEvents: [],
+  portfolioInstruments: [],
+  portfolioPositions: [],
+  portfolioTrades: [],
   bankBillPayments: [],
   retirementPlans: [],
   retirementExternalAssets: [],
@@ -598,6 +609,15 @@ export function mergePersistedState(
     portfolioCapitalEvents: asRecords(
       parsed.portfolioCapitalEvents,
     ) as unknown as PortfolioCapitalEvent[],
+    portfolioInstruments: asRecords(parsed.portfolioInstruments).map((i) =>
+      normalizePortfolioInstrument(i),
+    ) as PortfolioBookInstrument[],
+    portfolioPositions: asRecords(parsed.portfolioPositions).map((p) =>
+      normalizePortfolioPosition(p),
+    ) as PortfolioBookPosition[],
+    portfolioTrades: asRecords(parsed.portfolioTrades).map((t) =>
+      normalizePortfolioTrade(t),
+    ) as PortfolioBookTrade[],
     bankBillPayments: asRecords(
       parsed.bankBillPayments,
     ) as unknown as BankBillPayment[],
@@ -643,6 +663,9 @@ export const FINANCE_PERSIST_ENTITY_KEYS = [
   "portfolioMembers",
   "portfolioParticipants",
   "portfolioCapitalEvents",
+  "portfolioInstruments",
+  "portfolioPositions",
+  "portfolioTrades",
   "bankBillPayments",
   "retirementPlans",
   "retirementExternalAssets",
