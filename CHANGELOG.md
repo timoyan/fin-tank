@@ -15,7 +15,7 @@
 
 ### Added
 
-- 擴充 MCP Server 唯讀能力（Spec `176-mcp-read-expansion`，工具數 20 → 29，零 D1 異動）：於既有 `finance:read` 新增 6 個個人進階唯讀工具（`get_portfolio_holdings`、`get_dividend_year`、`get_net_worth_history`、`get_loans`、`get_retirement_summary`、`list_schedules` 含 `fundingIds` 過濾）；新增獨立 OAuth scope `finance:portfolio-books:read` 與 3 個共享投資簿唯讀工具（`list_portfolio_books`、`get_portfolio_book_holdings`、`list_portfolio_book_trades`），接通 `allow_mcp_access` 開關、授權稽核與 `resource_constraints.portfolioBookIds`（優先於 MCP 開關防探測），並補齊 OAuth Consent／Grants UI 與 4 語系（`zh-TW`/`en`/`ja`/`ko`）及完整單測。
+- 擴充 MCP Server 唯讀能力（Spec `176-mcp-read-expansion`，工具數 20 → 29，零 D1 異動）：於既有 `finance:read` 新增 6 個個人進階唯讀工具（`get_portfolio_holdings`、`get_dividend_year`、`get_net_worth_history`、`get_loans`、`get_retirement_summary`、`list_schedules` 含 `fundingIds` 過濾）；新增獨立 OAuth scope `finance:portfolio-books:read` 與 3 個共享投資簿唯讀工具（`list_portfolio_books`、`get_portfolio_book_holdings`、`list_portfolio_book_trades`），接通 `allow_mcp_access` 開關、授權稽核與 `resource_constraints.portfolioBookIds`（優先於 MCP 開關防探測），並補齊 OAuth Consent／Grants UI 與 4 語系（`zh-TW`/`en`/`ja`/`ko`）及完整單測（[#38](https://github.com/timoyan/fin-tank/pull/38)）。
 
 ### Changed
 
