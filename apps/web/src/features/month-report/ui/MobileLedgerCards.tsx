@@ -1,13 +1,12 @@
-import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatMoney } from "@/shared/lib/formatMoney";
 import type { CategoryItem } from "@/shared/model/finance/types";
 import { formatMonthShortLabel } from "../lib/cashflowChartData";
 import { groupMonthTotal } from "../lib/groupMonthTotal";
 import { monthReportSummary } from "../lib/monthReportSummary";
 import type { DualSavingsContext, GroupConfig } from "../report.types";
-import { SavingsBreakdownDetails } from "./SavingsBreakdownDetails";
+import { MobileGroupCard, type MobileGroupStat } from "./MobileGroupCard";
+import { MobileMonthSummaryCard } from "./MobileMonthSummaryCard";
 
 interface MobileLedgerCardsProps {
   groupsConfig: GroupConfig[];
@@ -34,7 +33,7 @@ export default function MobileLedgerCards({
 }: MobileLedgerCardsProps) {
   const { t } = useTranslation("report");
   const [breakdownOpen, setBreakdownOpen] = useState(false);
-  // 決定初始選中月份
+
   const defaultSelectedMonth = useMemo(() => {
     if (initialMonth && months.includes(initialMonth)) {
       return initialMonth;
@@ -71,12 +70,9 @@ export default function MobileLedgerCards({
     }
   }, [activeMonth]);
 
-  // 記錄各分群展開/收合狀態
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
     {},
   );
-
-  // 是否顯示金額為 0 的分類與科目（預設隱藏）
   const [showZeroAmount, setShowZeroAmount] = useState(false);
 
   const toggleGroupExpand = (groupName: string) => {
@@ -88,7 +84,6 @@ export default function MobileLedgerCards({
 
   const monthData = projections[activeMonth] || {};
 
-  // 科目 ID 到名稱的速查映射
   const categoryNameMap = useMemo(() => {
     const map = new Map<string, string>();
     for (const c of categories) {
@@ -109,21 +104,10 @@ export default function MobileLedgerCards({
       ),
     [groupsConfig, monthData, dualSavingsContext, activeMonth],
   );
-  const {
-    totalIncome,
-    totalExpense,
-    netBalance,
-    broadSavingsRate,
-    liquiditySavingsRate,
-    savingsBreakdown,
-    investmentPnl,
-  } = monthSummary;
 
-  const groupStats = useMemo(() => {
+  const groupStats: MobileGroupStat[] = useMemo(() => {
     return groupsConfig.map((group) => {
       const val = groupMonthTotal(group, monthData);
-      const isIncomeGroup = val > 0;
-
       const allSubItems = group.subGroups
         .filter((s) => !s.isSummary)
         .map((s) => ({
@@ -131,7 +115,6 @@ export default function MobileLedgerCards({
           name: s.name || categoryNameMap.get(s.id) || s.id,
           amount: monthData[s.id] || 0,
         }));
-
       const nonZeroSubItems = allSubItems.filter((item) => item.amount !== 0);
 
       return {
@@ -139,12 +122,15 @@ export default function MobileLedgerCards({
         hideHeader: group.hideHeader,
         total: val,
         absTotal: Math.abs(val),
-        isIncome: isIncomeGroup,
+        isIncome: val > 0,
         subItems: showZeroAmount ? allSubItems : nonZeroSubItems,
-        allSubItems,
       };
     });
   }, [groupsConfig, monthData, categoryNameMap, showZeroAmount]);
+
+  const visibleGroups = groupStats.filter(
+    (g) => !g.hideHeader && (showZeroAmount || g.absTotal > 0),
+  );
 
   return (
     <div
@@ -208,208 +194,12 @@ export default function MobileLedgerCards({
         })}
       </div>
 
-      {/* 當月總覽摘要卡片 */}
-      <div
-        className="glass-panel"
-        data-testid="mobile-month-summary-card"
-        style={{
-          padding: "1.25rem",
-          display: "flex",
-          flexDirection: "column",
-          gap: "0.75rem",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            borderBottom: "1px solid var(--ft-glass-border)",
-            paddingBottom: "0.75rem",
-          }}
-        >
-          <span style={{ fontSize: "0.85rem", color: "var(--ft-text-faint)" }}>
-            {t("table.netBalance")}
-          </span>
-          <span
-            data-testid="summary-net-balance"
-            style={{
-              fontSize: "1.25rem",
-              fontWeight: 800,
-              fontVariantNumeric: "tabular-nums",
-              color:
-                netBalance > 0
-                  ? "var(--ft-success)"
-                  : netBalance < 0
-                    ? "var(--ft-danger-rose)"
-                    : "var(--ft-text-faint)",
-            }}
-          >
-            {formatMoney(netBalance, "TWD", { signed: true })}
-          </span>
-        </div>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "0.75rem",
-          }}
-        >
-          <div>
-            <div style={{ fontSize: "0.75rem", color: "var(--ft-text-faint)" }}>
-              {t("table.totalIncome")}
-            </div>
-            <div
-              data-testid="summary-total-income"
-              style={{
-                fontSize: "1rem",
-                fontWeight: 700,
-                color: "var(--ft-success)",
-                fontVariantNumeric: "tabular-nums",
-                marginTop: "2px",
-              }}
-            >
-              {formatMoney(totalIncome, "TWD")}
-            </div>
-          </div>
-
-          <div>
-            <div style={{ fontSize: "0.75rem", color: "var(--ft-text-faint)" }}>
-              {t("table.totalExpense")}
-            </div>
-            <div
-              data-testid="summary-total-expense"
-              style={{
-                fontSize: "1rem",
-                fontWeight: 700,
-                color: "var(--ft-danger-rose)",
-                fontVariantNumeric: "tabular-nums",
-                marginTop: "2px",
-              }}
-            >
-              {formatMoney(totalExpense, "TWD")}
-            </div>
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "6px",
-          }}
-        >
-          <div
-            data-testid="summary-broad-savings-rate"
-            style={{
-              fontSize: "0.75rem",
-              color: "var(--ft-text-secondary)",
-              display: "flex",
-              justifyContent: "space-between",
-              backgroundColor: "var(--ft-hover-wash)",
-              padding: "4px 8px",
-              borderRadius: "4px",
-              fontVariantNumeric: "tabular-nums",
-            }}
-          >
-            <span>{t("table.broadSavingsRate")}</span>
-            <span style={{ fontWeight: 600 }}>
-              {broadSavingsRate === null
-                ? "-"
-                : `${broadSavingsRate.toFixed(1)}%`}
-            </span>
-          </div>
-
-          <div
-            data-testid="summary-liquidity-savings-rate"
-            style={{
-              fontSize: "0.75rem",
-              color: "var(--ft-text-secondary)",
-              display: "flex",
-              justifyContent: "space-between",
-              backgroundColor: "var(--ft-hover-wash)",
-              padding: "4px 8px",
-              borderRadius: "4px",
-              fontVariantNumeric: "tabular-nums",
-            }}
-          >
-            <span>{t("table.liquiditySavingsRate")}</span>
-            <span style={{ fontWeight: 600 }}>
-              {liquiditySavingsRate === null
-                ? "-"
-                : `${liquiditySavingsRate.toFixed(1)}%`}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            data-testid="summary-savings-breakdown-toggle"
-            aria-expanded={breakdownOpen}
-            onClick={() => setBreakdownOpen((prev) => !prev)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              width: "100%",
-              minHeight: "var(--ft-touch-min)",
-              background: "transparent",
-              border: "none",
-              padding: "4px 8px",
-              fontSize: "0.75rem",
-              fontWeight: 600,
-              color: "var(--ft-text-muted)",
-              cursor: "pointer",
-            }}
-          >
-            <span>{t("savings.toggleLabel")}</span>
-            {breakdownOpen ? (
-              <ChevronUp size={14} aria-hidden />
-            ) : (
-              <ChevronDown size={14} aria-hidden />
-            )}
-          </button>
-
-          {breakdownOpen ? (
-            <SavingsBreakdownDetails
-              breakdown={savingsBreakdown}
-              title={t("savings.monthTitle", {
-                month: formatMonthShortLabel(activeMonth),
-              })}
-              dataTestId="summary-savings-breakdown"
-            />
-          ) : null}
-        </div>
-
-        {investmentPnl !== 0 && (
-          <div
-            data-testid="summary-investment-pnl"
-            style={{
-              fontSize: "0.75rem",
-              color: "var(--ft-text-secondary)",
-              display: "flex",
-              justifyContent: "space-between",
-              backgroundColor: "var(--ft-hover-wash)",
-              padding: "4px 8px",
-              borderRadius: "4px",
-            }}
-          >
-            <span>{t("table.investmentPnl")}</span>
-            <span
-              style={{
-                fontWeight: 700,
-                fontVariantNumeric: "tabular-nums",
-                color:
-                  investmentPnl > 0
-                    ? "var(--ft-success)"
-                    : "var(--ft-danger-rose)",
-              }}
-            >
-              {formatMoney(investmentPnl, "TWD", { signed: true })}
-            </span>
-          </div>
-        )}
-      </div>
+      <MobileMonthSummaryCard
+        activeMonth={activeMonth}
+        summary={monthSummary}
+        breakdownOpen={breakdownOpen}
+        onToggleBreakdown={() => setBreakdownOpen((prev) => !prev)}
+      />
 
       {/* 分類收支卡片列表 */}
       <div
@@ -466,9 +256,7 @@ export default function MobileLedgerCards({
           </button>
         </div>
 
-        {groupStats.filter(
-          (g) => !g.hideHeader && (showZeroAmount || g.absTotal > 0),
-        ).length === 0 ? (
+        {visibleGroups.length === 0 ? (
           <div
             className="glass-panel"
             style={{
@@ -481,194 +269,15 @@ export default function MobileLedgerCards({
             {t("mobileLedger.empty")}
           </div>
         ) : (
-          groupStats
-            .filter((g) => !g.hideHeader && (showZeroAmount || g.absTotal > 0))
-            .map((g) => {
-              const isExpanded = !!expandedGroups[g.groupName];
-              const pct =
-                totalExpense > 0 && !g.isIncome
-                  ? Math.min(100, (g.absTotal / totalExpense) * 100)
-                  : 0;
-
-              return (
-                <div
-                  key={g.groupName}
-                  className="glass-panel"
-                  data-testid={`group-card-${g.groupName}`}
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    overflow: "hidden",
-                    border: "1px solid var(--ft-border)",
-                  }}
-                >
-                  {/* 卡片標題（可點擊展開/收合） */}
-                  <button
-                    type="button"
-                    onClick={() => toggleGroupExpand(g.groupName)}
-                    style={{
-                      width: "100%",
-                      padding: "0.85rem 1rem",
-                      minHeight: "44px",
-                      background: "none",
-                      border: "none",
-                      color: "var(--ft-text)",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "6px",
-                      textAlign: "left",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        width: "100%",
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "6px",
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontSize: "0.95rem",
-                            fontWeight: 700,
-                            color: "var(--ft-text)",
-                          }}
-                        >
-                          {g.groupName}
-                        </span>
-                        {g.subItems.length > 0 && (
-                          <span
-                            style={{
-                              fontSize: "0.75rem",
-                              color: "var(--ft-text-muted)",
-                            }}
-                          >
-                            ({g.subItems.length})
-                          </span>
-                        )}
-                      </div>
-
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontSize: "0.95rem",
-                            fontWeight: 700,
-                            fontVariantNumeric: "tabular-nums",
-                            color: g.isIncome
-                              ? "var(--ft-success)"
-                              : "var(--ft-danger-rose)",
-                          }}
-                        >
-                          {formatMoney(g.total, "TWD", { signed: true })}
-                        </span>
-                        {isExpanded ? (
-                          <ChevronUp size={16} color="var(--ft-text-muted)" />
-                        ) : (
-                          <ChevronDown size={16} color="var(--ft-text-muted)" />
-                        )}
-                      </div>
-                    </div>
-
-                    {/* 支出佔比進度條 */}
-                    {!g.isIncome && totalExpense > 0 && (
-                      <div
-                        style={{
-                          width: "100%",
-                          height: "3px",
-                          backgroundColor: "var(--ft-border-subtle)",
-                          borderRadius: "4px",
-                          overflow: "hidden",
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: `${pct}%`,
-                            height: "100%",
-                            backgroundColor: "var(--ft-danger-rose)",
-                            borderRadius: "4px",
-                            opacity: 0.85,
-                          }}
-                        />
-                      </div>
-                    )}
-                  </button>
-
-                  {/* 展開之子科目明細 */}
-                  {isExpanded && (
-                    <div
-                      style={{
-                        backgroundColor: "var(--ft-surface)",
-                        borderTop: "1px solid var(--ft-glass-border)",
-                        padding: "0.5rem 1rem",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "6px",
-                      }}
-                    >
-                      {g.subItems.length === 0 ? (
-                        <div
-                          style={{
-                            fontSize: "0.8rem",
-                            color: "var(--ft-text-faint)",
-                            padding: "4px 0",
-                          }}
-                        >
-                          {t("mobileLedger.noSubItems")}
-                        </div>
-                      ) : (
-                        g.subItems.map((item) => (
-                          <div
-                            key={item.id}
-                            style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              fontSize: "0.85rem",
-                              padding: "4px 0",
-                              borderBottom: "1px solid var(--ft-hover-wash)",
-                            }}
-                          >
-                            <span style={{ color: "var(--ft-text-secondary)" }}>
-                              {item.name}
-                            </span>
-                            <span
-                              style={{
-                                fontWeight: 600,
-                                fontVariantNumeric: "tabular-nums",
-                                color:
-                                  item.amount > 0
-                                    ? "var(--ft-success)"
-                                    : item.amount < 0
-                                      ? "var(--ft-danger-rose)"
-                                      : "var(--ft-text-faint)",
-                              }}
-                            >
-                              {formatMoney(item.amount, "TWD", {
-                                signed: true,
-                              })}
-                            </span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })
+          visibleGroups.map((g) => (
+            <MobileGroupCard
+              key={g.groupName}
+              group={g}
+              totalExpense={monthSummary.totalExpense}
+              isExpanded={!!expandedGroups[g.groupName]}
+              onToggle={() => toggleGroupExpand(g.groupName)}
+            />
+          ))
         )}
       </div>
     </div>

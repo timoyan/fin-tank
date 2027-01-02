@@ -1,465 +1,78 @@
-import { jsonError } from "#fn/auth";
 import { authenticate } from "#fn/authn";
-import type { UserSessionPrincipal } from "#fn/authz";
+import { type ChatModelEnv, resolveChatModelRouting } from "#fn/chatModel";
+import { chatReadTools } from "#fn/chatReads";
 import {
-  buildChatUserContent,
-  chatLooksLikeImageFollowupConfirm,
-  parseChatImage,
-  stripImageDataUrlsForFollowup,
-} from "#fn/chatImage";
-import {
-  type ChatModelEnv,
-  resolveChatModelRouting,
-  runChatModelWithFallback,
-} from "#fn/chatModel";
-import {
-  chatPrior,
-  chatReadTools,
-  chatSystemPrompt,
-  chatToolArgs,
-  chatUserText,
-  priorEndedWithImageSummary,
-  runChatRead,
-} from "#fn/chatReads";
-import {
-  type ChatDraftView,
-  chatLooksLikeQuery,
-  chatLooksLikeWrite,
-  chatWriteTools,
-  DRAFT_CAP_REFUSAL,
-  expireStaleDrafts,
-  MASTER_DATA_REFUSAL,
-  NO_PAYABLE_TANK_REFUSAL,
-  proposeFinanceEvent,
-} from "#fn/chatWrites";
-import { resolveRequestLocale, type SupportedLocale } from "#fn/locale";
+  buildFinalChatMessages,
+  type ChatModelMessage,
+  callChatModel,
+  parseChatRequest,
+  runChatToolRounds,
+  streamChatSseResponse,
+} from "#fn/chatTurn";
+import { chatWriteTools, expireStaleDrafts } from "#fn/chatWrites";
+import { resolveRequestLocale } from "#fn/locale";
 
 interface Env extends ChatModelEnv {
   DB: D1Database;
   AI: Ai;
 }
 
-type ToolCall = {
-  id?: string;
-  type?: string;
-  function?: { name?: string; arguments?: unknown };
-};
-
-type NormalizedCall = {
-  id: string;
-  type: "function";
-  function: { name: string; arguments: string };
-};
-
-type ToolMessage = {
-  role: "tool";
-  tool_call_id: string;
-  content: string;
-};
-
-type ModelMessage = {
-  choices?: {
-    message?: { content?: string | null; tool_calls?: ToolCall[] };
-  }[];
-};
-
-const SSE = { "content-type": "text/event-stream" };
-
-function normalizeToolCalls(raw: ToolCall[] | undefined): NormalizedCall[] {
-  return (raw ?? [])
-    .filter((c) => c.type === "function" || c.function?.name)
-    .map((c, i) => ({
-      id: c.id || `call_${i}`,
-      type: "function" as const,
-      function: {
-        name: c.function?.name ?? "",
-        arguments: chatToolArgs(c.function?.arguments, c.function?.name ?? ""),
-      },
-    }));
-}
-
-type LocalizedNoteKey =
-  | "queryOnly"
-  | "draftExists"
-  | "draftPending"
-  | "retryWrite"
-  | "postTurnDraft"
-  | "postTurnNoDraft";
-
-const LOCALIZED_NOTES: Record<
-  LocalizedNoteKey,
-  Record<SupportedLocale, string>
-> = {
-  queryOnly: {
-    en: "This is a read-only query; do not record or propose an entry.",
-    "zh-TW": "這是查詢，不要入帳。",
-    ja: "これは読み取り専用の質問です。記帳や下書きの提案はしないでください。",
-    ko: "이것은 읽기 전용 질문입니다. 기록하거나 초안을 제안하지 마세요.",
-  },
-  draftExists: {
-    en: "A pending draft already exists for this turn. Please handle that draft first.",
-    "zh-TW": "本回合已有一筆待確認草稿，請先處理那一筆。",
-    ja: "このターンには既に確認待ちの下書きがあります。先にその下書きを処理してください。",
-    ko: "이번 턴에 이미 확인 대기 중인 초안이 있습니다. 먼저 해당 초안을 처리해 주세요.",
-  },
-  draftPending: {
-    en: "Not posted yet; ask the user to confirm the draft card.",
-    "zh-TW": "尚未入帳，請使用者確認草稿",
-    ja: "まだ記帳されていません。ユーザーに下書きカードの確認をお願いしてください。",
-    ko: "아직 기록되지 않았습니다. 사용자에게 초안 카드 확인을 요청하세요.",
-  },
-  retryWrite: {
-    en: "The user wants to record a financial entry. Please call propose_finance_event.",
-    "zh-TW": "使用者要記帳，請呼叫 propose_finance_event",
-    ja: "ユーザーは記帳を希望しています。propose_finance_event を呼び出してください。",
-    ko: "사용자가 기록을 원합니다. propose_finance_event를 호출하세요.",
-  },
-  postTurnDraft: {
-    en: 'A pending draft was created in this turn. Summarize the draft fields and ask the user to confirm or edit it on the draft card. Never claim it is already posted, and never ask the user to reply "confirm" to post.',
-    "zh-TW":
-      "本回合已產生待確認草稿。只說明草稿欄位並請使用者在草稿卡確認或改正，不得聲稱已入帳，也不要叫使用者回覆「確認」來入帳。",
-    ja: "このターンで確認待ちの下書きが作成されました。下書きの内容を説明し、下書きカードでの確認・修正のみを案内してください。既に記帳済みと言ったり、「確認」と返信するよう促してはいけません。",
-    ko: '이번 턴에 확인 대기 초안이 생성되었습니다. 초안 항목을 설명하고 초안 카드에서 확인 또는 수정하라고 안내하세요. 이미 기록되었다고 말하거나 "확인"이라고 답장하라고 요청하지 마세요.',
-  },
-  postTurnNoDraft: {
-    en: 'No pending draft was created in this turn. Do not claim a draft exists, and do not ask the user to reply "confirm" to post.',
-    "zh-TW":
-      "本回合沒有待確認草稿。不要聲稱已產生草稿，也不要叫使用者回覆「確認」來入帳。",
-    ja: "このターンでは確認待ちの下書きは作成されていません。下書きがあると言ったり、「確認」と返信するよう促してはいけません。",
-    ko: '이번 턴에는 확인 대기 초안이 생성되지 않았습니다. 초안이 있다고 말하거나 "확인"이라고 답장하라고 요청하지 마세요.',
-  },
-};
-
-function localizedNote(locale: SupportedLocale, key: LocalizedNoteKey): string {
-  return LOCALIZED_NOTES[key][locale] ?? LOCALIZED_NOTES[key].en;
-}
-
-async function applyToolCalls(input: {
-  env: Env;
-  userId: string;
-  principal: UserSessionPrincipal;
-  calls: NormalizedCall[];
-  queryOnly: boolean;
-  draft: ChatDraftView | null;
-  userText: string;
-  locale: SupportedLocale;
-}): Promise<{
-  draft: ChatDraftView | null;
-  toolMessages: ToolMessage[];
-  terminalRefusal: boolean;
-}> {
-  let draft = input.draft;
-  let terminalRefusal = false;
-  const toolMessages: ToolMessage[] = [];
-  for (const c of input.calls) {
-    if (c.function.name === "propose_finance_event") {
-      if (input.queryOnly) {
-        toolMessages.push({
-          role: "tool",
-          tool_call_id: c.id,
-          content: localizedNote(input.locale, "queryOnly"),
-        });
-        continue;
-      }
-      if (draft) {
-        toolMessages.push({
-          role: "tool",
-          tool_call_id: c.id,
-          content: localizedNote(input.locale, "draftExists"),
-        });
-        continue;
-      }
-      const proposed = await proposeFinanceEvent(
-        input.env.DB,
-        input.userId,
-        c.function.arguments,
-        Date.now(),
-        input.userText,
-      );
-      if (proposed.ok) {
-        draft = proposed.draft;
-        toolMessages.push({
-          role: "tool",
-          tool_call_id: c.id,
-          content: JSON.stringify({
-            draft: {
-              id: proposed.draft.id,
-              kind: proposed.draft.kind,
-              status: proposed.draft.status,
-              fields: proposed.draft.fields,
-              missing: proposed.draft.missing,
-            },
-            note: localizedNote(input.locale, "draftPending"),
-          }),
-        });
-      } else {
-        if (
-          proposed.message === MASTER_DATA_REFUSAL ||
-          proposed.message === DRAFT_CAP_REFUSAL ||
-          proposed.message === NO_PAYABLE_TANK_REFUSAL
-        ) {
-          terminalRefusal = true;
-        }
-        toolMessages.push({
-          role: "tool",
-          tool_call_id: c.id,
-          content: proposed.message,
-        });
-      }
-      continue;
-    }
-    toolMessages.push({
-      role: "tool",
-      tool_call_id: c.id,
-      content: await runChatRead(
-        input.env.DB,
-        input.userId,
-        c.function.name,
-        c.function.arguments,
-        input.principal,
-      ),
-    });
-  }
-  return { draft, toolMessages, terminalRefusal };
-}
-
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   const { env, request } = context;
   const principalOrRes = await authenticate(request, env);
   if (principalOrRes instanceof Response) return principalOrRes;
-  const userId = principalOrRes.userId;
-  await expireStaleDrafts(env.DB, userId);
+  await expireStaleDrafts(env.DB, principalOrRes.userId);
 
   const locale = resolveRequestLocale(request);
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonError("請傳送 JSON", 400, "invalid_json");
-  }
-  const text = chatUserText(body);
-  const parsedImage = parseChatImage(body);
-  if (!parsedImage.ok) return jsonError(parsedImage.error, 400);
-  if (!text && !parsedImage.image) {
-    return jsonError("請輸入內容或附上圖片", 400, "chat_input_required");
-  }
-  const userContent = buildChatUserContent(text, parsedImage.image, locale);
+  const parsed = await parseChatRequest(request, locale);
+  if (parsed instanceof Response) return parsed;
 
-  const priorMessages = chatPrior(body, locale);
-  const messages: Record<string, unknown>[] = [
-    { role: "system", content: chatSystemPrompt(Date.now(), locale) },
-    ...priorMessages,
-    { role: "user", content: userContent },
-  ];
   const modelRouting = resolveChatModelRouting(env);
   const tools = [...chatReadTools(), ...chatWriteTools()];
 
-  let first: ModelMessage;
-  try {
-    first = await runChatModelWithFallback<ModelMessage>(env.AI, modelRouting, {
-      messages,
-      tools,
-    });
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : "模型呼叫失敗";
-    return jsonError(detail, 500, "chat_model_error");
-  }
-  const message = first.choices?.[0]?.message;
-  const calls = normalizeToolCalls(message?.tool_calls);
-  const queryOnly = text
-    ? chatLooksLikeQuery(text)
-    : parsedImage.image !== null;
-  const followupImageWrite =
-    !parsedImage.image &&
-    priorEndedWithImageSummary(priorMessages) &&
-    chatLooksLikeImageFollowupConfirm(text);
-  const writeLike = text
-    ? chatLooksLikeWrite(text) || followupImageWrite
-    : false;
-
-  if (
-    calls.length === 0 &&
-    (queryOnly || (parsedImage.image !== null && !writeLike))
-  ) {
-    const chunk = { choices: [{ delta: { content: message?.content ?? "" } }] };
-    return new Response(`data: ${JSON.stringify(chunk)}\n\ndata: [DONE]\n\n`, {
-      headers: SSE,
-    });
-  }
-
-  // At most two tool rounds: catalog/read first, then one propose if needed.
-  // Extra round only for write-looking text that still has no draft, and not after a terminal refusal.
-  // Finance tables are never written here; propose only creates a pending draft.
-  let draft: ChatDraftView | null = null;
-  let terminalRefusal = false;
-  const toolMessages: ToolMessage[] = [];
-  const conversation: Record<string, unknown>[] = [...messages];
-  if (calls.length > 0) {
-    const firstRound = await applyToolCalls({
-      env,
-      userId,
-      principal: principalOrRes,
-      calls,
-      queryOnly,
-      draft: null,
-      userText: text,
-      locale,
-    });
-    draft = firstRound.draft;
-    terminalRefusal = firstRound.terminalRefusal;
-    toolMessages.push(...firstRound.toolMessages);
-    conversation.push(
-      {
-        role: "assistant",
-        content: message?.content ?? "",
-        tool_calls: calls,
-      },
-      ...firstRound.toolMessages,
-    );
-  } else {
-    conversation.push({
-      role: "assistant",
-      content: message?.content ?? "",
-    });
-  }
-
-  const firstRoundHasAssistantText = (message?.content?.trim().length ?? 0) > 0;
-  const firstRoundProcessedImage =
-    parsedImage.image !== null && firstRoundHasAssistantText;
-  if (writeLike && !draft && !terminalRefusal) {
-    if (calls.length === 0) {
-      conversation.push({
-        role: "system",
-        content: localizedNote(locale, "retryWrite"),
-      });
-    }
-    const secondMessages = firstRoundProcessedImage
-      ? stripImageDataUrlsForFollowup(conversation)
-      : conversation;
-    let second: ModelMessage;
-    try {
-      second = await runChatModelWithFallback<ModelMessage>(
-        env.AI,
-        modelRouting,
-        {
-          messages: secondMessages,
-          tools,
-        },
-      );
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : "模型呼叫失敗";
-      return jsonError(detail, 500, "chat_model_error");
-    }
-    const secondMessage = second.choices?.[0]?.message;
-    const secondCalls = normalizeToolCalls(secondMessage?.tool_calls);
-    conversation.push({
-      role: "assistant",
-      content: secondMessage?.content ?? "",
-      ...(secondCalls.length > 0 ? { tool_calls: secondCalls } : {}),
-    });
-    if (secondCalls.length > 0) {
-      const secondRound = await applyToolCalls({
-        env,
-        userId,
-        principal: principalOrRes,
-        calls: secondCalls,
-        queryOnly,
-        draft,
-        userText: text,
-        locale,
-      });
-      draft = secondRound.draft;
-      toolMessages.push(...secondRound.toolMessages);
-      conversation.push(...secondRound.toolMessages);
-    }
-  }
-
-  const hasCurrentTurnAssistantText = conversation
-    .slice(messages.length)
-    .some(
-      (m) =>
-        m.role === "assistant" &&
-        typeof m.content === "string" &&
-        m.content.trim().length > 0,
-    );
-  const finalBaseMessages =
-    parsedImage.image !== null &&
-    (draft !== null || hasCurrentTurnAssistantText)
-      ? stripImageDataUrlsForFollowup(conversation)
-      : conversation;
-  let stream: ReadableStream;
-  try {
-    stream = await runChatModelWithFallback<ReadableStream>(
-      env.AI,
-      modelRouting,
-      {
-        messages: [
-          ...finalBaseMessages,
-          ...(draft
-            ? [
-                {
-                  role: "system",
-                  content: localizedNote(locale, "postTurnDraft"),
-                },
-              ]
-            : [
-                {
-                  role: "system",
-                  content: localizedNote(locale, "postTurnNoDraft"),
-                },
-              ]),
-        ],
-        tools,
-        toolChoice: "none",
-        stream: true,
-      },
-    );
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : "模型呼叫失敗";
-    return jsonError(detail, 500, "chat_model_error");
-  }
-  // choices=[] so the bubble never paints this; client keeps it as prior.context.
-  // A non-JSON tool string stays a string in this array; the client stringifies the value.
-  const toolContext = toolMessages.map((m) => {
-    try {
-      return JSON.parse(m.content) as unknown;
-    } catch {
-      return m.content;
-    }
-  });
-  const contextPayload = draft ? { tools: toolContext, draft } : toolContext;
-  const preamble = new TextEncoder().encode(
-    `data: ${JSON.stringify({ choices: [], context: contextPayload })}\n\n`,
+  const firstResult = await callChatModel<ChatModelMessage>(
+    env.AI,
+    modelRouting,
+    { messages: parsed.messages, tools },
   );
-  // Lock the model stream only after the browser reads the preamble.
-  // Reading it earlier can fill the buffer and stall this isolate before the response returns.
-  // Keeping `reader ??= stream.getReader()` inside `try` ensures any `getReader()` failure also surfaces via `controller.error`.
-  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
-  let sentPreamble = false;
-  return new Response(
-    new ReadableStream({
-      async pull(controller) {
-        if (!sentPreamble) {
-          sentPreamble = true;
-          controller.enqueue(preamble);
-          return;
-        }
-        try {
-          reader ??= stream.getReader();
-          const { done, value } = await reader.read();
-          if (done) {
-            controller.close();
-            return;
-          }
-          controller.enqueue(value);
-        } catch (error) {
-          controller.error(error);
-        }
-      },
-      cancel(reason) {
-        return reader ? reader.cancel(reason) : stream.cancel(reason);
-      },
-    }),
-    { headers: SSE },
+  if (!firstResult.ok) return firstResult.response;
+
+  const rounds = await runChatToolRounds({
+    db: env.DB,
+    ai: env.AI,
+    modelRouting,
+    tools,
+    principal: principalOrRes,
+    parsed,
+    first: firstResult.value,
+    locale,
+  });
+  if (!rounds.ok) return rounds.response;
+  if (rounds.earlyResponse) return rounds.earlyResponse;
+
+  const finalMessages = buildFinalChatMessages({
+    initialLength: parsed.messages.length,
+    conversation: rounds.conversation,
+    hasImage: parsed.parsedImage.image !== null,
+    draft: rounds.draft,
+    locale,
+  });
+
+  const streamResult = await callChatModel<ReadableStream>(
+    env.AI,
+    modelRouting,
+    {
+      messages: finalMessages,
+      tools,
+      toolChoice: "none",
+      stream: true,
+    },
+  );
+  if (!streamResult.ok) return streamResult.response;
+
+  return streamChatSseResponse(
+    streamResult.value,
+    rounds.toolMessages,
+    rounds.draft,
   );
 };
