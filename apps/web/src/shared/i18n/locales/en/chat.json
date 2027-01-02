@@ -175,5 +175,55 @@
       "expense": "Expense",
       "income": "Income"
     }
+  },
+  "readWidgets": {
+    "moreTanks": "+{{count}} more tanks",
+    "moreHoldings": "+{{count}} more holdings",
+    "monthCashflow": {
+      "ariaLabel": "Monthly cashflow summary card",
+      "title": "{{month}} cashflow",
+      "income": "Income",
+      "expense": "Expense",
+      "net": "Net",
+      "emptyCategories": "No expense categories this month",
+      "shortcut": "Open dashboard"
+    },
+    "netWorth": {
+      "ariaLabel": "Net worth and tanks snapshot card",
+      "title": "Net worth & tanks",
+      "netWorth": "Net worth",
+      "tanksSubtotal": "Tanks subtotal",
+      "investmentsSubtotal": "Personal investments",
+      "shortcut": "Open personal workspace"
+    },
+    "portfolio": {
+      "ariaLabel": "Personal portfolio holdings card",
+      "title": "Personal holdings",
+      "totalMarket": "Total market value",
+      "unrealizedPnl": "Unrealized P&L",
+      "empty": "No active holdings",
+      "shortcut": "Open personal workspace"
+    },
+    "retirement": {
+      "ariaLabel": "Retirement progress card",
+      "title": "Retirement progress",
+      "progress": "Progress",
+      "surplus": "Surplus",
+      "gap": "Gap",
+      "ageHorizon": "Age horizon",
+      "ageRange": "Age {{current}} → {{target}}",
+      "shortcut": "Open retirement plan",
+      "status": {
+        "unconfigured": "Not set up",
+        "empty": "No assets yet",
+        "on_track": "On track",
+        "near": "Nearly there",
+        "gap": "Gap remains"
+      },
+      "setup": {
+        "unconfigured": "No retirement plan yet. Set a target age and asset pool to begin.",
+        "empty": "Plan exists but liquid assets are zero. Link tanks or instruments first."
+      }
+    }
   }
 }

@@ -66,6 +66,7 @@ Spec Kit 執行期產出在 `specs/<feature>/`（`spec.md`／`plan.md`／`tasks.
 | [172-chat-model-profile-fallback.md](./172-chat-model-profile-fallback.md) | 聊聊模型 Profile 抽象與 5xx 自動備援（`#fn/chatModel`、選用 `CHAT_MODEL_*` 環境變數覆寫、模態感知文字／圖片自動備援與 `extraParams`／`supportsTools` 隔離） |
 | [173-retirement-simplification.md](./173-retirement-simplification.md) | 退休試算介面簡化（方案 A：單頁核心 4 輸入＋一句話結論卡＋4 個預設收合進階區、`ParamsAndEventsSection`/`TaiwanPensionsSection` 拆分、4 語系術語說明與零 D1 異動） |
 | [174-shared-portfolio-holdings.md](./174-shared-portfolio-holdings.md) | 共享投資簿獨立「持倉」頁籤（方案 1A：`portfolio_instruments`/`portfolio_positions`/`portfolio_trades`、股票／ETF／基金分類、移動平均交易流水重播、複用台美股與基金報價同步、`GET /api/portfolio-books/:bookId/holdings` 與 `ledgers` sync，嚴格隔離個人水箱／淨資產／退休／資本帳並補齊 4 語系） |
+| [175-chat-read-widgets.md](./175-chat-read-widgets.md) | 聊聊唯讀資料卡片（A2UI 方案 B1：後端 `chatReads` 於 SSE preamble 決定性輸出最多 2 張去重唯讀卡——月度收支、水箱與淨資產、個人投資持倉、退休試算進度；零 D1 異動、零新依賴、完整支援三主題／4 語系／375px 窄螢幕與 `sessionStorage` 持久） |
 | [080-native-login.md](./080-native-login.md)–[084-native-transfer-payoff.md](./084-native-transfer-payoff.md) | Expo 登入／記帳／調撥繳卡 |
 
 ## 審查稿／總覽稿（尚未進 Spec Kit 或總覽索引）

@@ -74,5 +74,6 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     streamResult.value,
     rounds.toolMessages,
     rounds.draft,
+    rounds.widgets,
   );
 };

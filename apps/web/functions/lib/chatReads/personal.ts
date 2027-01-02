@@ -239,10 +239,14 @@ export async function findPersonalTx(
   return JSON.stringify({ items, more });
 }
 
-export async function getBalances(
+async function loadBalancesPayload(
   db: D1Database,
   userId: string,
-): Promise<string> {
+): Promise<{
+  content: string;
+  tanks: Awaited<ReturnType<typeof listFundingLocations>>;
+  positionsMarketTwd: number;
+}> {
   // Avoid getPersonalSnapshot: it also pulls month stats and the latest 10 txs.
   const rates = await loadExchangeRates(db);
   const [tanks, positionsMarketTwd, sharedBooksTwd] = await Promise.all([
@@ -251,15 +255,43 @@ export async function getBalances(
     sharedEquityForUser(db, userId, rates),
   ]);
   const tanksTwd = sumAssetTanksTwd(tanks);
-  return JSON.stringify({
-    net_worth_twd: sumNetWorthTwd(tanksTwd, positionsMarketTwd, sharedBooksTwd),
-    shared_books_twd: sharedBooksTwd,
-    tanks: tanks
-      .filter((t) => t.kind !== "credit_card")
-      .map((t) => ({
-        name: t.name,
-        currency: t.currency,
-        balance: t.balance_native,
-      })),
-  });
+  return {
+    tanks,
+    positionsMarketTwd,
+    content: JSON.stringify({
+      net_worth_twd: sumNetWorthTwd(
+        tanksTwd,
+        positionsMarketTwd,
+        sharedBooksTwd,
+      ),
+      shared_books_twd: sharedBooksTwd,
+      tanks: tanks
+        .filter((t) => t.kind !== "credit_card")
+        .map((t) => ({
+          name: t.name,
+          currency: t.currency,
+          balance: t.balance_native,
+        })),
+    }),
+  };
+}
+
+export async function getBalances(
+  db: D1Database,
+  userId: string,
+): Promise<string> {
+  const { content } = await loadBalancesPayload(db, userId);
+  return content;
+}
+
+/** Same JSON string as `getBalances`, plus raw rows for widget builders. */
+export async function getBalancesWithWidget(
+  db: D1Database,
+  userId: string,
+): Promise<{
+  content: string;
+  tanks: Awaited<ReturnType<typeof listFundingLocations>>;
+  positionsMarketTwd: number;
+}> {
+  return loadBalancesPayload(db, userId);
 }

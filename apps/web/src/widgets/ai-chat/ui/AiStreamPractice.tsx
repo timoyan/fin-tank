@@ -24,6 +24,7 @@ import {
 export {
   appendTurns,
   CHAT_PANEL_DEFAULT_SIZE,
+  type ChatReadWidget,
   contextOf,
   dropEmptyAssistant,
   extractVerifiedTxIds,
@@ -50,6 +51,7 @@ export {
   stickToBottom,
   type Turn,
   threadKey,
+  widgetsFromContext,
 } from "./chatHelpers";
 
 export function AiStreamPractice({

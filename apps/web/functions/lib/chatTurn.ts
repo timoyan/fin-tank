@@ -11,13 +11,15 @@ import {
   runChatModelWithFallback,
 } from "./chatModel";
 import {
+  type ChatReadWidget,
   chatPrior,
   chatSystemPrompt,
   chatToolArgs,
   chatUserText,
   priorEndedWithImageSummary,
-  runChatRead,
+  runChatReadWithWidget,
 } from "./chatReads";
+import { mergeChatReadWidgets } from "./chatReads/widgets";
 import {
   type ChatDraftView,
   chatLooksLikeQuery,
@@ -219,10 +221,12 @@ async function applyChatToolCalls(input: {
   draft: ChatDraftView | null;
   toolMessages: ChatToolMessage[];
   terminalRefusal: boolean;
+  widgets: ChatReadWidget[];
 }> {
   let draft = input.draft;
   let terminalRefusal = false;
   const toolMessages: ChatToolMessage[] = [];
+  const collectedWidgets: ChatReadWidget[] = [];
   for (const c of input.calls) {
     if (c.function.name === "propose_finance_event") {
       if (input.queryOnly) {
@@ -280,19 +284,26 @@ async function applyChatToolCalls(input: {
       }
       continue;
     }
+    const read = await runChatReadWithWidget(
+      input.db,
+      input.userId,
+      c.function.name,
+      c.function.arguments,
+      input.principal,
+    );
     toolMessages.push({
       role: "tool",
       tool_call_id: c.id,
-      content: await runChatRead(
-        input.db,
-        input.userId,
-        c.function.name,
-        c.function.arguments,
-        input.principal,
-      ),
+      content: read.content,
     });
+    if (read.widget) collectedWidgets.push(read.widget);
   }
-  return { draft, toolMessages, terminalRefusal };
+  return {
+    draft,
+    toolMessages,
+    terminalRefusal,
+    widgets: mergeChatReadWidgets(collectedWidgets),
+  };
 }
 
 export async function runChatToolRounds(input: {
@@ -312,6 +323,7 @@ export async function runChatToolRounds(input: {
       conversation: Record<string, unknown>[];
       draft: ChatDraftView | null;
       toolMessages: ChatToolMessage[];
+      widgets: ChatReadWidget[];
     }
   | { ok: false; response: Response }
 > {
@@ -338,6 +350,7 @@ export async function runChatToolRounds(input: {
   let draft: ChatDraftView | null = null;
   let terminalRefusal = false;
   const toolMessages: ChatToolMessage[] = [];
+  let widgets: ChatReadWidget[] = [];
   const conversation: Record<string, unknown>[] = [...parsed.messages];
 
   if (calls.length > 0) {
@@ -353,6 +366,7 @@ export async function runChatToolRounds(input: {
     });
     draft = firstRound.draft;
     terminalRefusal = firstRound.terminalRefusal;
+    widgets = firstRound.widgets;
     toolMessages.push(...firstRound.toolMessages);
     conversation.push(
       {
@@ -409,6 +423,7 @@ export async function runChatToolRounds(input: {
         locale,
       });
       draft = secondRound.draft;
+      widgets = mergeChatReadWidgets([...widgets, ...secondRound.widgets]);
       toolMessages.push(...secondRound.toolMessages);
       conversation.push(...secondRound.toolMessages);
     }
@@ -420,6 +435,7 @@ export async function runChatToolRounds(input: {
     conversation,
     draft,
     toolMessages,
+    widgets,
   };
 }
 
@@ -466,6 +482,7 @@ export function streamChatSseResponse(
   stream: ReadableStream,
   toolMessages: ChatToolMessage[],
   draft: ChatDraftView | null,
+  widgets: ChatReadWidget[] = [],
 ): Response {
   // choices=[] so the bubble never paints this; client keeps it as prior.context.
   // A non-JSON tool string stays a string in this array; the client stringifies the value.
@@ -476,7 +493,16 @@ export function streamChatSseResponse(
       return m.content;
     }
   });
-  const contextPayload = draft ? { tools: toolContext, draft } : toolContext;
+  const cappedWidgets = mergeChatReadWidgets(widgets);
+  const hasWidgets = cappedWidgets.length > 0;
+  const contextPayload =
+    draft || hasWidgets
+      ? {
+          tools: toolContext,
+          ...(draft ? { draft } : {}),
+          ...(hasWidgets ? { widgets: cappedWidgets } : {}),
+        }
+      : toolContext;
   const preamble = new TextEncoder().encode(
     `data: ${JSON.stringify({ choices: [], context: contextPayload })}\n\n`,
   );

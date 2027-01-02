@@ -14,7 +14,7 @@
        有工具呼叫 → 把 arguments 收成合法 JSON
                  → 查詢走 runChatRead；記帳可呼叫 propose_finance_event，只建立 pending 草稿
                  → 若這句像記帳、第一輪還沒有草稿、也不是終局拒絕，最多再開一輪工具
-                 → 串流前先送 context（有草稿時含 draft；不畫進回答）
+                 → 串流前先送 context（有草稿時含 `draft`、有唯讀資料卡片時含 `widgets`，最多 2 張去重；不畫進文字氣泡）
                  → 最後一次 AI.run，stream: true，而且 tool_choice: "none"
   → 瀏覽器用 getReader() 把 SSE 拼成氣泡裡的字；context 記在該則助手回合
 ```
@@ -42,13 +42,14 @@
 | `apps/web/functions/api/chat.ts` | 唯一的 HTTP 入口。登入、模型路由與自動備援呼叫、SSE |
 | `apps/web/functions/lib/chatModel.ts` | 模型 Profile 註冊表、環境變數覆寫（`CHAT_MODEL_PRIMARY`／`CHAT_MODEL_FALLBACK_TEXT`／`CHAT_MODEL_FALLBACK_VISION`）、payload 組裝與依模態自動 5xx 備援 |
 | `apps/web/functions/lib/chatModel.test.ts` | 模型 Profile、環境變數覆寫、模態偵測、payload 隔離與備援純函式測試 |
-| `apps/web/functions/lib/chatReads.ts` | 薄公開 barrel 與 `runChatRead` 路由分派（實作拆至 `functions/lib/chatReads/{tools,history,personal,ledgers}.ts`） |
+| `apps/web/functions/lib/chatReads.ts` | 薄公開 barrel 與 `runChatRead`／`runChatReadWithWidget` 路由分派（實作拆至 `functions/lib/chatReads/{tools,history,personal,ledgers,widgets}.ts`） |
 | `apps/web/functions/lib/chatReadDomains.ts` | 薄公開 barrel（5 項唯讀領域聚合實作拆至 `functions/lib/chatReads/domains/{shared,portfolio,loansAndNetWorth,retirement}.ts`） |
 | `apps/web/functions/lib/chatReads.test.ts` | 上面那些純函式、參數驗證、現金 `id` 暴露與工具路由分支 |
 | `apps/web/functions/lib/chatReadDomains.test.ts` | 5 項領域聚合器計算口徑、邊界截斷與台幣換算測試 |
 | `apps/web/src/widgets/ai-chat/ui/AiChatDock.tsx` | 輕量浮動入口：未點擊前僅渲染「聊聊」按鈕，點擊或 `Ctrl+K` 首次展開時才 `React.lazy` 載入 `AiStreamPractice`（含局部 `ChatDockErrorBoundary` 失敗重試） |
 | `apps/web/src/widgets/ai-chat/ui/AiStreamPractice.tsx` | 聊聊面板：送出、停止、SSE、Markdown／`?tx=` 驗證連結、快捷晶片、「新對話」、放到最大／恢復預設大小與草稿卡 |
 | `apps/web/src/widgets/ai-chat/ui/ChatDraftCard.tsx` | 待確認草稿：改正欄位、確認入帳、取消 |
+| `apps/web/src/widgets/ai-chat/ui/readWidgets/` | 聊聊唯讀資料卡片（月度收支、水箱與淨資產、個人投資持倉、退休試算進度 4 種封閉白名單卡與執行期 sanitizer） |
 | `apps/web/functions/lib/chatWrites/` | 提案、草稿、確認寫入；確認前不改財務表 |
 | `apps/web/functions/api/chat/drafts/` | `PATCH` 改正、`POST .../confirm`、`POST .../cancel` |
 | `sql/migrate_chat_event_drafts_149.sql` | 既有 D1 新增 `chat_event_drafts` |

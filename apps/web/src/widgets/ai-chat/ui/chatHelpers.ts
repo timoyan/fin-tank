@@ -5,6 +5,14 @@
  */
 
 import { i18n } from "@/shared/i18n";
+import {
+  type ChatReadWidget,
+  sanitizeChatReadWidgets,
+  widgetsFromContext,
+} from "./readWidgets/types";
+
+export type { ChatReadWidget };
+export { sanitizeChatReadWidgets, widgetsFromContext };
 
 export type Mode = "unknown" | "delta" | "full";
 
@@ -180,6 +188,8 @@ export type Turn = {
     status: "confirmed" | "cancelled";
     viewPath?: string;
   };
+  /** Read-only data cards from SSE context preamble (not sent in priorPayload). */
+  widgets?: ChatReadWidget[];
 };
 
 function sanitizeVerifiedTxIds(raw: unknown): string[] | undefined {
@@ -375,6 +385,7 @@ function sanitizeDraft(raw: unknown): ChatDraftCardModel | undefined {
 export function setLastContext(turns: Turn[], context: string): Turn[] {
   const verified = extractVerifiedTxIds(context);
   const draft = draftFromContext(context) ?? undefined;
+  const widgets = widgetsFromContext(context);
   return turns.map((t, i) => {
     if (i !== turns.length - 1) return t;
     const merged = sanitizeVerifiedTxIds([
@@ -384,7 +395,8 @@ export function setLastContext(turns: Turn[], context: string): Turn[] {
     const next: Turn = merged
       ? { ...t, context, verifiedTxIds: merged }
       : { ...t, context };
-    return draft ? { ...next, draft } : next;
+    const withDraft = draft ? { ...next, draft } : next;
+    return widgets ? { ...withDraft, widgets } : withDraft;
   });
 }
 
@@ -536,6 +548,7 @@ export function parseTurns(raw: string | null): Turn[] {
             verifiedTxIds,
             draft,
             draftSettled,
+            widgets: rawWidgets,
           } = t as Turn;
           const turnId =
             typeof id === "string" && id.trim() ? id.trim() : newTurnId();
@@ -557,13 +570,19 @@ export function parseTurns(raw: string | null): Turn[] {
           const withDraft = cleanDraft
             ? { ...withIds, draft: cleanDraft }
             : withIds;
+          const fromContext = widgetsFromContext(withDraft.context);
+          const cleanWidgets =
+            sanitizeChatReadWidgets(rawWidgets) ?? fromContext;
+          const withWidgets = cleanWidgets
+            ? { ...withDraft, widgets: cleanWidgets }
+            : withDraft;
           if (
             draftSettled &&
             (draftSettled.status === "confirmed" ||
               draftSettled.status === "cancelled")
           ) {
             return {
-              ...withDraft,
+              ...withWidgets,
               draftSettled: {
                 status: draftSettled.status,
                 viewPath:
@@ -573,7 +592,7 @@ export function parseTurns(raw: string | null): Turn[] {
               },
             };
           }
-          return withDraft;
+          return withWidgets;
         }),
     );
     return keepLatestContext(ensureTurnIds(kept));

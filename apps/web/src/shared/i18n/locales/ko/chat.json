@@ -175,5 +175,55 @@
       "expense": "지출",
       "income": "수입"
     }
+  },
+  "readWidgets": {
+    "moreTanks": "지갑 {{count}}개 더",
+    "moreHoldings": "보유 종목 {{count}}개 더",
+    "monthCashflow": {
+      "ariaLabel": "월간 현금흐름 요약 카드",
+      "title": "{{month}} 수입·지출",
+      "income": "수입",
+      "expense": "지출",
+      "net": "순액",
+      "emptyCategories": "이번 달 지출 카테고리가 없습니다",
+      "shortcut": "대시보드로"
+    },
+    "netWorth": {
+      "ariaLabel": "순자산·지갑 요약 카드",
+      "title": "순자산과 지갑",
+      "netWorth": "순자산",
+      "tanksSubtotal": "지갑 소계",
+      "investmentsSubtotal": "개인 투자 시가",
+      "shortcut": "개인 계정으로"
+    },
+    "portfolio": {
+      "ariaLabel": "개인 포트폴리오 보유 카드",
+      "title": "개인 투자 보유",
+      "totalMarket": "시가 총액",
+      "unrealizedPnl": "미실현 손익",
+      "empty": "활성 보유 종목 없음",
+      "shortcut": "개인 계정으로"
+    },
+    "retirement": {
+      "ariaLabel": "은퇴 계획 진행 카드",
+      "title": "은퇴 진행률",
+      "progress": "달성률",
+      "surplus": "잉여",
+      "gap": "부족",
+      "ageHorizon": "연령 구간",
+      "ageRange": "{{current}}세 → {{target}}세",
+      "shortcut": "은퇴 계획으로",
+      "status": {
+        "unconfigured": "미설정",
+        "empty": "자산 없음",
+        "on_track": "달성",
+        "near": "근접",
+        "gap": "미달"
+      },
+      "setup": {
+        "unconfigured": "은퇴 계획이 없습니다. 목표 연령과 자산 풀을 설정하세요.",
+        "empty": "계획은 있으나 가용 자산이 0입니다. 지갑이나 종목을 연결하세요."
+      }
+    }
   }
 }

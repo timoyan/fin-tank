@@ -175,5 +175,55 @@
       "expense": "支出",
       "income": "収入"
     }
+  },
+  "readWidgets": {
+    "moreTanks": "ほか {{count}} 件のウォレット",
+    "moreHoldings": "ほか {{count}} 件の保有",
+    "monthCashflow": {
+      "ariaLabel": "月次キャッシュフロー要約カード",
+      "title": "{{month}} の収支",
+      "income": "収入",
+      "expense": "支出",
+      "net": "収支差",
+      "emptyCategories": "今月は支出カテゴリがありません",
+      "shortcut": "ダッシュボードへ"
+    },
+    "netWorth": {
+      "ariaLabel": "純資産とウォレット要約カード",
+      "title": "純資産とウォレット",
+      "netWorth": "純資産",
+      "tanksSubtotal": "ウォレット小計",
+      "investmentsSubtotal": "個人投資時価",
+      "shortcut": "個人口座へ"
+    },
+    "portfolio": {
+      "ariaLabel": "個人ポートフォリオ保有カード",
+      "title": "個人投資保有",
+      "totalMarket": "時価合計",
+      "unrealizedPnl": "含み損益",
+      "empty": "保有銘柄がありません",
+      "shortcut": "個人口座へ"
+    },
+    "retirement": {
+      "ariaLabel": "退職計画の進捗カード",
+      "title": "退職進捗",
+      "progress": "達成率",
+      "surplus": "余剰",
+      "gap": "不足",
+      "ageHorizon": "年齢レンジ",
+      "ageRange": "{{current}} 歳 → {{target}} 歳",
+      "shortcut": "退職計画へ",
+      "status": {
+        "unconfigured": "未設定",
+        "empty": "資産なし",
+        "on_track": "達成",
+        "near": "間近",
+        "gap": "未達"
+      },
+      "setup": {
+        "unconfigured": "退職計画がまだありません。目標年齢と資産プールを設定してください。",
+        "empty": "計画はありますが可動資産がゼロです。ウォレットまたは銘柄をリンクしてください。"
+      }
+    }
   }
 }
