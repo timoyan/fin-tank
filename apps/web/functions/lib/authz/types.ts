@@ -8,6 +8,7 @@ export type { UserSessionPrincipal };
 export type GrantResourceConstraints = {
   ledgerIds?: readonly string[];
   fundingIds?: readonly string[];
+  portfolioBookIds?: readonly string[];
 };
 
 export type OAuthGrantPrincipal = {

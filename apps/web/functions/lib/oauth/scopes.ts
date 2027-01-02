@@ -8,6 +8,9 @@ export const SCOPE_FINANCE_LEDGERS_READ = "finance:ledgers:read";
 /** One new shared-ledger expense or income. Not implied by finance:transactions:create. */
 export const SCOPE_FINANCE_LEDGER_EXPENSES_CREATE =
   "finance:ledger-expenses:create";
+/** Shared portfolio books the member belongs to. Not implied by finance:read. */
+export const SCOPE_FINANCE_PORTFOLIO_BOOKS_READ =
+  "finance:portfolio-books:read";
 
 export const ALL_SCOPES = [
   SCOPE_FINANCE_READ,
@@ -15,6 +18,7 @@ export const ALL_SCOPES = [
   SCOPE_FINANCE_CATEGORIES_CREATE,
   SCOPE_FINANCE_LEDGERS_READ,
   SCOPE_FINANCE_LEDGER_EXPENSES_CREATE,
+  SCOPE_FINANCE_PORTFOLIO_BOOKS_READ,
 ] as const;
 
 export type FinTankScope = (typeof ALL_SCOPES)[number];

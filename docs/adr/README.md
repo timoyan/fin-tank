@@ -67,6 +67,7 @@ Converge 後從 feature plan／research 抽出的**決策庫**（唯讀）。細
 | [173](./173-retirement-simplification.md) | 退休試算介面簡化（方案 A：單頁核心 4 輸入＋一句話結論＋4 個預設收合進階區、`ParamsAndEventsSection`/`TaiwanPensionsSection` 拆分與零 D1 異動） |
 | [174](./174-shared-portfolio-holdings.md) | 共享投資簿獨立「持倉」頁籤（方案 1A：`portfolio_instruments`/`portfolio_positions`/`portfolio_trades`、移動平均重播、複用台美股／基金報價同步與嚴格隔離個人淨資產） |
 | [175](./175-chat-read-widgets.md) | 聊聊唯讀資料卡片（A2UI 方案 B1：後端 `chatReads` 於 SSE preamble 決定性輸出 4 種封閉白名單卡片、零額外 LLM token、零 D1 異動與零新依賴） |
+| [176](./176-mcp-read-expansion.md) | MCP 唯讀能力擴充（個人進階 6 唯讀工具歸屬 `finance:read`＋共享投資簿 3 唯讀工具獨立 `finance:portfolio-books:read`、`portfolioBookIds` 資源限縮優先於 `allow_mcp_access`、4 語系 Consent/Grants UI 與零 D1 異動） |
 
 現況架構總覽：[../react-query-read-model.md](../react-query-read-model.md)、[../store.md](../store.md)。結構下一刀：[../codebase-health.md](../codebase-health.md)。
 

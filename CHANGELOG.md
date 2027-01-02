@@ -13,6 +13,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 擴充 MCP Server 唯讀能力（Spec `176-mcp-read-expansion`，工具數 20 → 29，零 D1 異動）：於既有 `finance:read` 新增 6 個個人進階唯讀工具（`get_portfolio_holdings`、`get_dividend_year`、`get_net_worth_history`、`get_loans`、`get_retirement_summary`、`list_schedules` 含 `fundingIds` 過濾）；新增獨立 OAuth scope `finance:portfolio-books:read` 與 3 個共享投資簿唯讀工具（`list_portfolio_books`、`get_portfolio_book_holdings`、`list_portfolio_book_trades`），接通 `allow_mcp_access` 開關、授權稽核與 `resource_constraints.portfolioBookIds`（優先於 MCP 開關防探測），並補齊 OAuth Consent／Grants UI 與 4 語系（`zh-TW`/`en`/`ja`/`ko`）及完整單測。
+
 ### Changed
 
 - 最佳化前端首屏載入與 Mobile LCP：將 `AuthenticatedApp` 從 `App.tsx` 抽出並改為 `React.lazy`、`useInviteAcceptOnLoad` 改於 URL 含 `?invite=`／`?bookInvite=` 時動態載入 `manage-ledgers`／`manage-portfolio-books`、`useSessionBootstrap` 改為快取動態載入 `sessionStore`（含冷快取 `clearSession`／`logout` 失敗防呆與平行測試隔離），使未登入首屏 Entry JS 由 `37.64 KB` 降至 `11.77 KB` gzip（-68.7%）、Total initial JS 由 `285.69 KB`（28 chunks）腰斬至 `143.61 KB`（7 chunks）；並移除 `index.html` 的 Google Fonts `Noto Sans TC` 139 KB 外連與 `preconnect`，改用原生系統繁中字體棧（`PingFang TC`／`Microsoft JhengHei` 優先，保留本機 `Noto Sans TC` fallback）（[#37](https://github.com/timoyan/fin-tank/pull/37)）。

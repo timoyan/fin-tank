@@ -14,13 +14,22 @@ type ConsentResourceSelectorProps = {
 const FILTER_THRESHOLD = 6;
 
 function buildNextConstraints(
-  fundingIds: string[] | undefined,
-  ledgerIds: string[] | undefined,
+  prev: GrantResourceConstraints | null,
+  patch: Partial<GrantResourceConstraints>,
 ): GrantResourceConstraints | null {
-  if (fundingIds === undefined && ledgerIds === undefined) return null;
   const out: GrantResourceConstraints = {};
+  const fundingIds =
+    patch.fundingIds !== undefined ? patch.fundingIds : prev?.fundingIds;
+  const ledgerIds =
+    patch.ledgerIds !== undefined ? patch.ledgerIds : prev?.ledgerIds;
+  const portfolioBookIds =
+    patch.portfolioBookIds !== undefined
+      ? patch.portfolioBookIds
+      : prev?.portfolioBookIds;
   if (fundingIds !== undefined) out.fundingIds = fundingIds;
   if (ledgerIds !== undefined) out.ledgerIds = ledgerIds;
+  if (portfolioBookIds !== undefined) out.portfolioBookIds = portfolioBookIds;
+  if (Object.keys(out).length === 0) return null;
   return out;
 }
 
@@ -32,15 +41,20 @@ export function ConsentResourceSelector({
   const { t } = useTranslation("oauth");
   const [fundingQuery, setFundingQuery] = useState("");
   const [ledgerQuery, setLedgerQuery] = useState("");
+  const [portfolioBookQuery, setPortfolioBookQuery] = useState("");
+  const portfolioBooks = resources.shared_portfolio_books ?? [];
 
   const fundingRestricted = value?.fundingIds !== undefined;
   const selectedFundings = value?.fundingIds ?? [];
   const ledgerRestricted = value?.ledgerIds !== undefined;
   const selectedLedgers = value?.ledgerIds ?? [];
+  const portfolioBookRestricted = value?.portfolioBookIds !== undefined;
+  const selectedPortfolioBooks = value?.portfolioBookIds ?? [];
 
   const showFundingFilter =
     resources.funding_locations.length > FILTER_THRESHOLD;
   const showLedgerFilter = resources.shared_ledgers.length > FILTER_THRESHOLD;
+  const showPortfolioBookFilter = portfolioBooks.length > FILTER_THRESHOLD;
 
   const filteredFundings = useMemo(() => {
     const q = fundingQuery.trim().toLowerCase();
@@ -61,22 +75,29 @@ export function ConsentResourceSelector({
     );
   }, [ledgerQuery, resources.shared_ledgers]);
 
+  const filteredPortfolioBooks = useMemo(() => {
+    const q = portfolioBookQuery.trim().toLowerCase();
+    if (!q) return portfolioBooks;
+    return portfolioBooks.filter((book) => book.name.toLowerCase().includes(q));
+  }, [portfolioBookQuery, portfolioBooks]);
+
   const hasAnyResource =
     resources.funding_locations.length > 0 ||
-    resources.shared_ledgers.length > 0;
+    resources.shared_ledgers.length > 0 ||
+    portfolioBooks.length > 0;
   if (!hasAnyResource) return null;
 
   const toggleFundingMode = (restricted: boolean) => {
     const nextFundings = restricted ? [] : undefined;
     if (!restricted) setFundingQuery("");
-    onChange(buildNextConstraints(nextFundings, value?.ledgerIds));
+    onChange(buildNextConstraints(value, { fundingIds: nextFundings }));
   };
 
   const toggleFundingId = (id: string, checked: boolean) => {
     const current = new Set(selectedFundings);
     if (checked) current.add(id);
     else current.delete(id);
-    onChange(buildNextConstraints([...current], value?.ledgerIds));
+    onChange(buildNextConstraints(value, { fundingIds: [...current] }));
   };
 
   const selectAllVisibleFundings = () => {
@@ -84,24 +105,24 @@ export function ConsentResourceSelector({
     for (const loc of filteredFundings) {
       merged.add(loc.id);
     }
-    onChange(buildNextConstraints([...merged], value?.ledgerIds));
+    onChange(buildNextConstraints(value, { fundingIds: [...merged] }));
   };
 
   const clearFundings = () => {
-    onChange(buildNextConstraints([], value?.ledgerIds));
+    onChange(buildNextConstraints(value, { fundingIds: [] }));
   };
 
   const toggleLedgerMode = (restricted: boolean) => {
     const nextLedgers = restricted ? [] : undefined;
     if (!restricted) setLedgerQuery("");
-    onChange(buildNextConstraints(value?.fundingIds, nextLedgers));
+    onChange(buildNextConstraints(value, { ledgerIds: nextLedgers }));
   };
 
   const toggleLedgerId = (id: string, checked: boolean) => {
     const current = new Set(selectedLedgers);
     if (checked) current.add(id);
     else current.delete(id);
-    onChange(buildNextConstraints(value?.fundingIds, [...current]));
+    onChange(buildNextConstraints(value, { ledgerIds: [...current] }));
   };
 
   const selectAllVisibleLedgers = () => {
@@ -109,11 +130,36 @@ export function ConsentResourceSelector({
     for (const ledger of filteredLedgers) {
       merged.add(ledger.id);
     }
-    onChange(buildNextConstraints(value?.fundingIds, [...merged]));
+    onChange(buildNextConstraints(value, { ledgerIds: [...merged] }));
   };
 
   const clearLedgers = () => {
-    onChange(buildNextConstraints(value?.fundingIds, []));
+    onChange(buildNextConstraints(value, { ledgerIds: [] }));
+  };
+
+  const togglePortfolioBookMode = (restricted: boolean) => {
+    const nextBooks = restricted ? [] : undefined;
+    if (!restricted) setPortfolioBookQuery("");
+    onChange(buildNextConstraints(value, { portfolioBookIds: nextBooks }));
+  };
+
+  const togglePortfolioBookId = (id: string, checked: boolean) => {
+    const current = new Set(selectedPortfolioBooks);
+    if (checked) current.add(id);
+    else current.delete(id);
+    onChange(buildNextConstraints(value, { portfolioBookIds: [...current] }));
+  };
+
+  const selectAllVisiblePortfolioBooks = () => {
+    const merged = new Set(selectedPortfolioBooks);
+    for (const book of filteredPortfolioBooks) {
+      merged.add(book.id);
+    }
+    onChange(buildNextConstraints(value, { portfolioBookIds: [...merged] }));
+  };
+
+  const clearPortfolioBooks = () => {
+    onChange(buildNextConstraints(value, { portfolioBookIds: [] }));
   };
 
   return (
@@ -331,6 +377,108 @@ export function ConsentResourceSelector({
               {selectedLedgers.length === 0 ? (
                 <div className="oauth-consent-empty-warn">
                   {t("resources.emptyLedgersWarn")}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </fieldset>
+      ) : null}
+
+      {portfolioBooks.length > 0 ? (
+        <fieldset className="oauth-consent-resource-group">
+          <legend className="oauth-consent-resource-legend">
+            {t("resources.portfolioBooksLegend")}
+          </legend>
+          <label className="oauth-consent-resource-mode">
+            <input
+              type="checkbox"
+              className="oauth-consent-checkbox"
+              data-testid="restrict-portfolio-books-toggle"
+              checked={portfolioBookRestricted}
+              onChange={(e) => togglePortfolioBookMode(e.target.checked)}
+            />
+            <span>
+              {t("resources.restrictPortfolioBooks", {
+                detail: portfolioBookRestricted
+                  ? t("resources.selectedCountPortfolioBooks", {
+                      count: selectedPortfolioBooks.length,
+                    })
+                  : t("resources.all"),
+              })}
+            </span>
+          </label>
+          {portfolioBookRestricted ? (
+            <div>
+              <div className="oauth-consent-resource-toolbar">
+                <span className="oauth-consent-resource-count">
+                  {t("resources.counterPortfolioBooks", {
+                    selected: selectedPortfolioBooks.length,
+                    total: portfolioBooks.length,
+                  })}
+                </span>
+                <div className="oauth-consent-resource-actions">
+                  <button
+                    type="button"
+                    className="oauth-consent-mini-btn"
+                    onClick={selectAllVisiblePortfolioBooks}
+                  >
+                    {t("resources.selectAll")}
+                  </button>
+                  <button
+                    type="button"
+                    className="oauth-consent-mini-btn"
+                    onClick={clearPortfolioBooks}
+                  >
+                    {t("resources.clear")}
+                  </button>
+                </div>
+              </div>
+
+              {showPortfolioBookFilter ? (
+                <input
+                  type="search"
+                  className="oauth-consent-filter-input"
+                  value={portfolioBookQuery}
+                  onChange={(e) => setPortfolioBookQuery(e.target.value)}
+                  placeholder={t("resources.filterPortfolioBooksPlaceholder")}
+                  aria-label={t("resources.filterPortfolioBooksAria")}
+                />
+              ) : null}
+
+              <div className="oauth-consent-resource-list">
+                {filteredPortfolioBooks.length > 0 ? (
+                  filteredPortfolioBooks.map((book) => (
+                    <label
+                      key={book.id}
+                      className="oauth-consent-resource-item"
+                    >
+                      <input
+                        type="checkbox"
+                        className="oauth-consent-checkbox"
+                        checked={selectedPortfolioBooks.includes(book.id)}
+                        onChange={(e) =>
+                          togglePortfolioBookId(book.id, e.target.checked)
+                        }
+                      />
+                      <span className="oauth-consent-resource-name-wrap">
+                        <span className="oauth-consent-resource-name">
+                          {book.name}
+                        </span>
+                      </span>
+                    </label>
+                  ))
+                ) : (
+                  <div className="oauth-consent-empty-filter">
+                    {t("resources.noMatchingPortfolioBooks", {
+                      query: portfolioBookQuery,
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {selectedPortfolioBooks.length === 0 ? (
+                <div className="oauth-consent-empty-warn">
+                  {t("resources.emptyPortfolioBooksWarn")}
                 </div>
               ) : null}
             </div>

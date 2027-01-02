@@ -4,6 +4,7 @@ import {
   SCOPE_FINANCE_CATEGORIES_CREATE,
   SCOPE_FINANCE_LEDGER_EXPENSES_CREATE,
   SCOPE_FINANCE_LEDGERS_READ,
+  SCOPE_FINANCE_PORTFOLIO_BOOKS_READ,
   SCOPE_FINANCE_READ,
   SCOPE_FINANCE_TX_CREATE,
 } from "#fn/oauth/scopes";
@@ -22,6 +23,12 @@ const LEDGER_READ = new Set([
   "list_ledger_parties",
   "list_ledger_expenses",
   "get_ledger_settlement",
+]);
+
+const PORTFOLIO_BOOK_READ = new Set([
+  "list_portfolio_books",
+  "get_portfolio_book_holdings",
+  "list_portfolio_book_trades",
 ]);
 
 describe("requiredScopeForTool", () => {
@@ -45,6 +52,10 @@ describe("requiredScopeForTool", () => {
         );
       } else if (LEDGER_READ.has(name)) {
         expect(requiredScopeForTool(name)).toBe(SCOPE_FINANCE_LEDGERS_READ);
+      } else if (PORTFOLIO_BOOK_READ.has(name)) {
+        expect(requiredScopeForTool(name)).toBe(
+          SCOPE_FINANCE_PORTFOLIO_BOOKS_READ,
+        );
       } else {
         expect(requiredScopeForTool(name)).toBe(SCOPE_FINANCE_READ);
       }
@@ -193,9 +204,9 @@ describe("handleMcpRequest tools/list scope filtering", () => {
     expect(await listToolsForScopes([])).toEqual([]);
   });
 
-  it("returns only the 10 personal read tools for finance:read", async () => {
+  it("returns only the 16 personal read tools for finance:read", async () => {
     const tools = await listToolsForScopes([SCOPE_FINANCE_READ]);
-    expect(tools).toHaveLength(10);
+    expect(tools).toHaveLength(16);
     expect(tools).toContain("get_personal_snapshot");
     expect(tools).not.toContain("list_shared_ledgers");
     expect(tools).not.toContain("create_personal_transaction");
@@ -211,7 +222,7 @@ describe("handleMcpRequest tools/list scope filtering", () => {
       SCOPE_FINANCE_READ,
       SCOPE_FINANCE_TX_CREATE,
     ]);
-    expect(tools).toHaveLength(12);
+    expect(tools).toHaveLength(18);
     expect(tools).toContain("create_personal_transaction");
     expect(tools).toContain("update_personal_transaction");
     expect(tools).not.toContain("create_category");

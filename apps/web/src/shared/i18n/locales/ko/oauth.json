@@ -23,13 +23,15 @@
       "txCreate": "개인 거래 / 이체 생성 (finance:transactions:create)",
       "categoriesCreate": "개인 카테고리 및 그룹 생성 (finance:categories:create)",
       "ledgersRead": "참여 중인 공유 장부 읽기",
-      "ledgerExpenses": "편집 가능한 공유 장부에 내역 추가"
+      "ledgerExpenses": "편집 가능한 공유 장부에 내역 추가",
+      "portfolioBooksRead": "참여 중인 공유 포트폴리오 북 읽기"
     },
     "summary": {
       "selectedScopes": "{{count}}개 권한 선택됨",
       "restrictedFundings": "{{count}}개 계좌로 제한됨",
       "unrestrictedFundings": "모든 계좌",
-      "restrictedLedgers": "{{count}}개 장부로 제한됨"
+      "restrictedLedgers": "{{count}}개 장부로 제한됨",
+      "restrictedPortfolioBooks": "{{count}}개 포트폴리오 북으로 제한됨"
     },
     "actions": {
       "deny": "거부",
@@ -62,7 +64,15 @@
     "filterLedgersPlaceholder": "공유 장부 필터…",
     "filterLedgersAria": "공유 장부 필터",
     "noMatchingLedgers": "\"{{query}}\"와(과) 일치하는 공유 장부가 없습니다",
-    "emptyLedgersWarn": "선택된 장부가 없습니다 (이 에이전트는 어떤 공유 장부에도 접근할 수 없습니다)"
+    "emptyLedgersWarn": "선택된 장부가 없습니다 (이 에이전트는 어떤 공유 장부에도 접근할 수 없습니다)",
+    "portfolioBooksLegend": "공유 포트폴리오 북",
+    "restrictPortfolioBooks": "지정한 포트폴리오 북으로 제한 ({{detail}})",
+    "selectedCountPortfolioBooks": "{{count}}개 선택",
+    "counterPortfolioBooks": "{{selected}} / {{total}}개 선택",
+    "filterPortfolioBooksPlaceholder": "포트폴리오 북 검색…",
+    "filterPortfolioBooksAria": "포트폴리오 북 검색",
+    "noMatchingPortfolioBooks": "\"{{query}}\"와 일치하는 포트폴리오 북이 없습니다",
+    "emptyPortfolioBooksWarn": "선택된 포트폴리오 북이 없습니다 (이 에이전트는 공유 포트폴리오 북에 접근할 수 없습니다)"
   },
   "grants": {
     "intro": "승인된 AI 에이전트 / MCP 클라이언트. 철회하면 액세스 및 리프레시 토큰이 즉시 무효화됩니다.",
@@ -72,6 +82,7 @@
     "noScope": "(범위 없음)",
     "tanksLabel": "계좌: ",
     "ledgersLabel": "공유 장부: ",
+    "portfolioBooksLabel": "포트폴리오 북: ",
     "noneBlockedAll": "없음 (모두 차단됨)",
     "unrestricted": "리소스 범위: 사용 가능한 모든 리소스 (제한 없음)",
     "revoke": "철회",

@@ -10,6 +10,18 @@ import {
   recordAuthzAuditEvent,
   requiredCapabilityForMcpTool,
 } from "#fn/authz";
+import {
+  LOAN_STATUS_ERROR,
+  NET_WORTH_LIMIT_ERROR,
+  parseLoanStatusFilter,
+  readLoans,
+  readNetWorthHistory,
+} from "#fn/chatReads/domains/loansAndNetWorth";
+import {
+  readDividendYear,
+  readPortfolioHoldings,
+} from "#fn/chatReads/domains/portfolio";
+import { readRetirementSummary } from "#fn/chatReads/domains/retirement";
 import type { LedgerNotifyEnv } from "#fn/ledgerNotify";
 import {
   listCategories,
@@ -33,11 +45,17 @@ import {
   listSharedLedgers,
 } from "#fn/mcp/ledgerReads";
 import {
+  getPortfolioBookHoldings,
+  listPortfolioBooks,
+  listPortfolioBookTrades,
+} from "#fn/mcp/portfolioBookReads";
+import {
   currentTaipeiMonth,
   getMonthStats,
   getPersonalSnapshot,
   loadExchangeRates,
 } from "#fn/mcp/projections";
+import { listSchedules } from "#fn/mcp/scheduleReads";
 import {
   listSpendCalendarMonth,
   parseCalendarMonth,
@@ -76,6 +94,15 @@ export const TOOL_NAMES = [
   "list_ledger_expenses",
   "get_ledger_settlement",
   "create_ledger_expense",
+  "get_portfolio_holdings",
+  "get_dividend_year",
+  "get_net_worth_history",
+  "get_loans",
+  "get_retirement_summary",
+  "list_schedules",
+  "list_portfolio_books",
+  "get_portfolio_book_holdings",
+  "list_portfolio_book_trades",
 ] as const;
 
 /**
@@ -405,6 +432,111 @@ export function registerFinTankTools(
   );
 
   registerIfAllowed(
+    "get_portfolio_holdings",
+    {
+      title: "個人持倉摘要",
+      description: "個人標的持倉與市值摘要（不含共享投資簿明細）",
+      inputSchema: {},
+    },
+    async () => {
+      const denied = requireTool(auth, "get_portfolio_holdings");
+      if (denied) return denied;
+      return mcpTextResult(await readPortfolioHoldings(db, auth.userId));
+    },
+  );
+
+  registerIfAllowed(
+    "get_dividend_year",
+    {
+      title: "年度配息統計",
+      description:
+        "指定年度個人配息彙總（year 為 1970-2100 的四位數字，省略為台北當年）",
+      inputSchema: { year: yearField },
+    },
+    async (args) => {
+      const denied = requireTool(auth, "get_dividend_year");
+      if (denied) return denied;
+      const year = parseYearArg(args.year);
+      if (year === null) return mcpTextResult(YEAR_ERROR, true);
+      return mcpTextResult(await readDividendYear(db, auth.userId, year));
+    },
+  );
+
+  registerIfAllowed(
+    "get_net_worth_history",
+    {
+      title: "淨資產歷史",
+      description: "最近 N 個月淨資產快照（limit 為 1-24 整數，預設 12）",
+      inputSchema: { limit: z.number().optional() },
+    },
+    async (args) => {
+      const denied = requireTool(auth, "get_net_worth_history");
+      if (denied) return denied;
+      const raw = args.limit;
+      const limit =
+        raw === undefined
+          ? 12
+          : Number.isInteger(raw) && raw >= 1 && raw <= 24
+            ? raw
+            : null;
+      if (limit === null) return mcpTextResult(NET_WORTH_LIMIT_ERROR, true);
+      return mcpTextResult(await readNetWorthHistory(db, auth.userId, limit));
+    },
+  );
+
+  registerIfAllowed(
+    "get_loans",
+    {
+      title: "貸款清單",
+      description: "個人貸款摘要（status 為 open、paid_off 或 all，預設 open）",
+      inputSchema: {
+        status: z.enum(["open", "paid_off", "all"]).optional(),
+      },
+    },
+    async (args) => {
+      const denied = requireTool(auth, "get_loans");
+      if (denied) return denied;
+      const status = parseLoanStatusFilter(args.status);
+      if (status === null) return mcpTextResult(LOAN_STATUS_ERROR, true);
+      return mcpTextResult(await readLoans(db, auth.userId, status));
+    },
+  );
+
+  registerIfAllowed(
+    "get_retirement_summary",
+    {
+      title: "退休規劃摘要",
+      description: "退休目標與進度摘要（與 /retirement 同口徑）",
+      inputSchema: {},
+    },
+    async () => {
+      const denied = requireTool(auth, "get_retirement_summary");
+      if (denied) return denied;
+      return mcpTextResult(await readRetirementSummary(db, auth.userId));
+    },
+  );
+
+  registerIfAllowed(
+    "list_schedules",
+    {
+      title: "定期排程清單",
+      description:
+        "個人定期排程（預設僅啟用中；設 fundingIds 限縮時僅回傳授權水箱相關排程）",
+      inputSchema: { include_disabled: z.boolean().optional() },
+    },
+    async (args) => {
+      const denied = requireTool(auth, "list_schedules");
+      if (denied) return denied;
+      return mcpTextResult(
+        await listSchedules(db, auth.userId, {
+          includeDisabled: args.include_disabled === true,
+          allowedFundingIds,
+        }),
+      );
+    },
+  );
+
+  registerIfAllowed(
     "list_shared_ledgers",
     {
       title: "共享帳本清單",
@@ -684,6 +816,75 @@ export function registerFinTankTools(
         resourceId: result.data.id,
         decision: "allow",
       });
+      return mcpTextResult(result.data);
+    },
+  );
+
+  registerIfAllowed(
+    "list_portfolio_books",
+    {
+      title: "共享投資簿清單",
+      description: "列出已開放外部 Agent 且我有權限的共享投資簿",
+      inputSchema: {},
+    },
+    async () => {
+      const denied = requireTool(auth, "list_portfolio_books");
+      if (denied) return denied;
+      const result = await listPortfolioBooks(db, auth);
+      if (!result.ok) return mcpTextResult(result.message, true);
+      return mcpTextResult(result.data);
+    },
+  );
+
+  registerIfAllowed(
+    "get_portfolio_book_holdings",
+    {
+      title: "共享投資簿持倉",
+      description: "指定共享投資簿的持倉與市值摘要",
+      inputSchema: {
+        book_id: z.string(),
+        asset_class: z.enum(["stock", "etf", "fund"]).optional(),
+      },
+    },
+    async (args) => {
+      const denied = requireTool(auth, "get_portfolio_book_holdings");
+      if (denied) return denied;
+      const result = await getPortfolioBookHoldings(
+        db,
+        auth,
+        args.book_id,
+        args.asset_class,
+      );
+      if (!result.ok) return mcpTextResult(result.message, true);
+      return mcpTextResult(result.data);
+    },
+  );
+
+  registerIfAllowed(
+    "list_portfolio_book_trades",
+    {
+      title: "共享投資簿交易流水",
+      description: "指定共享投資簿的買賣與配息流水（limit 1-200，預設 50）",
+      inputSchema: {
+        book_id: z.string(),
+        instrument_id: z.string().optional(),
+        type: z.enum(["buy", "sell", "dividend"]).optional(),
+        from: z.string().optional(),
+        to: z.string().optional(),
+        limit: z.number().optional(),
+      },
+    },
+    async (args) => {
+      const denied = requireTool(auth, "list_portfolio_book_trades");
+      if (denied) return denied;
+      const result = await listPortfolioBookTrades(db, auth, args.book_id, {
+        instrument_id: args.instrument_id,
+        type: args.type,
+        from: args.from,
+        to: args.to,
+        limit: args.limit,
+      });
+      if (!result.ok) return mcpTextResult(result.message, true);
       return mcpTextResult(result.data);
     },
   );

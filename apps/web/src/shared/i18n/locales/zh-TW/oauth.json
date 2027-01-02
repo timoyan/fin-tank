@@ -23,13 +23,15 @@
       "txCreate": "建立個人收支／轉帳（finance:transactions:create）",
       "categoriesCreate": "建立個人科目與群組（finance:categories:create）",
       "ledgersRead": "讀取我參與的共享帳本",
-      "ledgerExpenses": "在我有權限的共享帳本新增一筆"
+      "ledgerExpenses": "在我有權限的共享帳本新增一筆",
+      "portfolioBooksRead": "讀取我參與的共享投資簿"
     },
     "summary": {
       "selectedScopes": "已選 {{count}} 項權限",
       "restrictedFundings": "限縮 {{count}} 個水箱",
       "unrestrictedFundings": "不限水箱",
-      "restrictedLedgers": "限縮 {{count}} 本帳本"
+      "restrictedLedgers": "限縮 {{count}} 本帳本",
+      "restrictedPortfolioBooks": "限縮 {{count}} 本投資簿"
     },
     "actions": {
       "deny": "拒絕",
@@ -62,7 +64,15 @@
     "filterLedgersPlaceholder": "篩選共享帳本…",
     "filterLedgersAria": "篩選共享帳本",
     "noMatchingLedgers": "找不到符合「{{query}}」的共享帳本",
-    "emptyLedgersWarn": "未選取任何帳本（此代理將無法存取任何共享帳本）"
+    "emptyLedgersWarn": "未選取任何帳本（此代理將無法存取任何共享帳本）",
+    "portfolioBooksLegend": "共享投資簿",
+    "restrictPortfolioBooks": "限縮為指定投資簿（{{detail}}）",
+    "selectedCountPortfolioBooks": "{{count}} 本已選",
+    "counterPortfolioBooks": "已選 {{selected}} / {{total}} 本",
+    "filterPortfolioBooksPlaceholder": "篩選共享投資簿…",
+    "filterPortfolioBooksAria": "篩選共享投資簿",
+    "noMatchingPortfolioBooks": "找不到符合「{{query}}」的共享投資簿",
+    "emptyPortfolioBooksWarn": "未選取任何投資簿（此代理將無法存取任何共享投資簿）"
   },
   "grants": {
     "intro": "已授權的 AI 代理／MCP 客戶端。撤銷後其 access／refresh token 立刻失效。",
@@ -72,6 +82,7 @@
     "noScope": "（無 scope）",
     "tanksLabel": "水箱：",
     "ledgersLabel": "共享帳本：",
+    "portfolioBooksLabel": "共享投資簿：",
     "noneBlockedAll": "無（禁止全部）",
     "unrestricted": "資源範圍：全部可用資源（不限縮）",
     "revoke": "撤銷",
