@@ -4,6 +4,12 @@ import { defineConfig } from "vitest/config";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
+/** App shell tests share Vitest-hoisted authApi mocks across worker threads. */
+const WEB_DOM_SERIAL_APP_TESTS = [
+  "src/app/App*.test.tsx",
+  "src/app/useSessionBootstrap.test.tsx",
+];
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -18,10 +24,20 @@ export default defineConfig({
     projects: [
       {
         test: {
+          name: "web-dom-serial-app",
+          environment: "jsdom",
+          setupFiles: ["./src/test/setup.ts"],
+          include: WEB_DOM_SERIAL_APP_TESTS,
+          fileParallelism: false,
+        },
+      },
+      {
+        test: {
           name: "web-dom",
           environment: "jsdom",
           setupFiles: ["./src/test/setup.ts"],
           include: ["src/**/*.test.tsx", "src/**/use*.test.ts"],
+          exclude: WEB_DOM_SERIAL_APP_TESTS,
         },
       },
       {

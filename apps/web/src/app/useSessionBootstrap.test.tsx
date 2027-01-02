@@ -10,6 +10,7 @@ import {
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  resetSessionStoreLoaderForTests,
   SESSION_EXPIRED_NOTICE,
   useSessionBootstrap,
   VISIBILITY_REVALIDATE_INTERVAL_MS,
@@ -58,16 +59,16 @@ function GateProbe() {
 describe("useSessionBootstrap", () => {
   afterEach(() => {
     cleanup();
-    vi.restoreAllMocks();
   });
 
   beforeEach(() => {
-    fetchMe.mockReset();
-    bindStoreToUser.mockReset();
-    logoutRequest.mockReset();
-    resetFinanceStoreForLogout.mockReset();
+    resetSessionStoreLoaderForTests();
+    fetchMe.mockClear();
+    bindStoreToUser.mockClear();
+    logoutRequest.mockClear();
+    resetFinanceStoreForLogout.mockClear();
     apiGet.mockClear();
-    apiGetJson.mockReset();
+    apiGetJson.mockClear();
     bindStoreToUser.mockResolvedValue(undefined);
     logoutRequest.mockResolvedValue(undefined);
     apiGetJson.mockResolvedValue({
@@ -129,44 +130,48 @@ describe("useSessionBootstrap", () => {
     applyTheme("water-drop", { persistLocal: false });
 
     let now = 1_000_000;
-    vi.spyOn(Date, "now").mockImplementation(() => now);
+    const nowSpy = vi.spyOn(Date, "now").mockImplementation(() => now);
     Object.defineProperty(document, "visibilityState", {
       configurable: true,
       value: "visible",
     });
 
-    fetchMe.mockResolvedValue({
-      id: "u1",
-      email: "a@b.com",
-      nickname: "N",
-      theme: "deep-reservoir",
-    });
-
-    const { result } = renderHook(() => useSessionBootstrap());
-    await waitFor(() => expect(result.current.user?.id).toBe("u1"));
-
-    expect(document.documentElement.dataset.theme).toBe("deep-reservoir");
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe(
-      "deep-reservoir",
-    );
-
-    apiGetJson.mockResolvedValueOnce({
-      user: {
+    try {
+      fetchMe.mockResolvedValue({
         id: "u1",
         email: "a@b.com",
         nickname: "N",
-        theme: "warm-paper",
-      },
-    });
-    now += VISIBILITY_REVALIDATE_INTERVAL_MS + 1_000;
-    await act(async () => {
-      document.dispatchEvent(new Event("visibilitychange"));
-      await Promise.resolve();
-      await Promise.resolve();
-    });
+        theme: "deep-reservoir",
+      });
 
-    expect(document.documentElement.dataset.theme).toBe("warm-paper");
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("warm-paper");
+      const { result } = renderHook(() => useSessionBootstrap());
+      await waitFor(() => expect(result.current.user?.id).toBe("u1"));
+
+      expect(document.documentElement.dataset.theme).toBe("deep-reservoir");
+      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe(
+        "deep-reservoir",
+      );
+
+      apiGetJson.mockResolvedValueOnce({
+        user: {
+          id: "u1",
+          email: "a@b.com",
+          nickname: "N",
+          theme: "warm-paper",
+        },
+      });
+      now += VISIBILITY_REVALIDATE_INTERVAL_MS + 1_000;
+      await act(async () => {
+        document.dispatchEvent(new Event("visibilitychange"));
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(document.documentElement.dataset.theme).toBe("warm-paper");
+      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("warm-paper");
+    } finally {
+      nowSpy.mockRestore();
+    }
   });
 
   it("hydrates theme on onAuthenticated (direct and fetchMe fallback) and refreshUser", async () => {
@@ -298,38 +303,42 @@ describe("useSessionBootstrap", () => {
 
   it("throttles visibilitychange auth/me checks and keeps user on transient error", async () => {
     let now = 1_000_000;
-    vi.spyOn(Date, "now").mockImplementation(() => now);
+    const nowSpy = vi.spyOn(Date, "now").mockImplementation(() => now);
     Object.defineProperty(document, "visibilityState", {
       configurable: true,
       value: "visible",
     });
 
-    fetchMe.mockResolvedValue({
-      id: "u1",
-      email: "a@b.com",
-      nickname: "N",
-    });
-    const { result } = renderHook(() => useSessionBootstrap());
-    await waitFor(() => expect(result.current.user?.id).toBe("u1"));
+    try {
+      fetchMe.mockResolvedValue({
+        id: "u1",
+        email: "a@b.com",
+        nickname: "N",
+      });
+      const { result } = renderHook(() => useSessionBootstrap());
+      await waitFor(() => expect(result.current.user?.id).toBe("u1"));
 
-    // Within throttle window: should NOT call auth/me
-    now += VISIBILITY_REVALIDATE_INTERVAL_MS - 1_000;
-    act(() => {
-      document.dispatchEvent(new Event("visibilitychange"));
-    });
-    expect(apiGet).not.toHaveBeenCalled();
+      // Within throttle window: should NOT call auth/me
+      now += VISIBILITY_REVALIDATE_INTERVAL_MS - 1_000;
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      expect(apiGet).not.toHaveBeenCalled();
 
-    // Past throttle window with transient network error: calls auth/me and keeps user
-    apiGetJson.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-    now += 2_000;
-    await act(async () => {
-      document.dispatchEvent(new Event("visibilitychange"));
-      await Promise.resolve();
-    });
-    expect(apiGet).toHaveBeenCalledTimes(1);
-    expect(apiGet).toHaveBeenCalledWith("auth/me");
-    expect(result.current.user?.id).toBe("u1");
-    expect(result.current.sessionNotice).toBeNull();
+      // Past throttle window with transient network error: calls auth/me and keeps user
+      apiGetJson.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+      now += 2_000;
+      await act(async () => {
+        document.dispatchEvent(new Event("visibilitychange"));
+        await Promise.resolve();
+      });
+      expect(apiGet).toHaveBeenCalledTimes(1);
+      expect(apiGet).toHaveBeenCalledWith("auth/me");
+      expect(result.current.user?.id).toBe("u1");
+      expect(result.current.sessionNotice).toBeNull();
+    } finally {
+      nowSpy.mockRestore();
+    }
   });
 
   it("signs out without notice on cross-tab logout broadcast", async () => {
@@ -382,5 +391,37 @@ describe("useSessionBootstrap", () => {
     } finally {
       globalThis.BroadcastChannel = originalBroadcastChannel;
     }
+  });
+
+  it("logout still clears user when sessionStore dynamic import rejects", async () => {
+    fetchMe.mockResolvedValue({
+      id: "u1",
+      email: "a@b.com",
+      nickname: "N",
+    });
+    const client = new QueryClient();
+    const clearSpy = vi.spyOn(client, "clear");
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+
+    const { result } = renderHook(() => useSessionBootstrap(), { wrapper });
+    await waitFor(() => expect(result.current.user?.id).toBe("u1"));
+
+    resetSessionStoreLoaderForTests();
+    vi.doMock("@/shared/auth/sessionStore", () =>
+      Promise.reject(new Error("chunk failed")),
+    );
+
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(result.current.user).toBeNull();
+    expect(logoutRequest).toHaveBeenCalledTimes(1);
+    expect(clearSpy).toHaveBeenCalledTimes(1);
+
+    vi.doUnmock("@/shared/auth/sessionStore");
+    resetSessionStoreLoaderForTests();
   });
 });

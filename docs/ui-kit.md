@@ -87,7 +87,7 @@
 | `--ft-touch-min`（44px） | 窄螢幕觸控下限 |
 | `--ft-z-overlay`／`--ft-z-drawer`／`--ft-z-portal` | 層級 |
 
-字體：`"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", …` on `html, body`（見 `apps/web/src/index.css` 與 `apps/web/DESIGN.md`）。
+字體：`"PingFang TC", "Microsoft JhengHei", "Noto Sans TC", …` 原生系統繁中字體棧 on `html, body`（不外連 Google Fonts；見 `apps/web/src/index.css` 與 `apps/web/DESIGN.md`）。
 
 **禁止：** 裸 hex／rgba（feature 內）；粉紅／紫系 primary；表單列任意矮 padding 自訂 input；把 `md:flex` 當成 Tailwind 已安裝、再寫 `md:grid`／`flex-col` 等死 class；平行第二套皮。Token 字面值只允許出現在 `apps/web/theme/ft-token-values.ts`。
 

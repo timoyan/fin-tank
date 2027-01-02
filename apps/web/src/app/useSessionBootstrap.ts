@@ -7,16 +7,37 @@ import {
   onSessionExpired,
   onSessionLogout,
 } from "@/shared/auth/sessionEvents";
-import {
-  bindStoreToUser,
-  resetFinanceStoreForLogout,
-} from "@/shared/auth/sessionStore";
 import { i18n } from "@/shared/i18n";
 import {
   applyTheme,
   getLocalThemeSelectionVersion,
   isThemePreset,
 } from "@/shared/theme";
+
+type SessionStoreModule = typeof import("@/shared/auth/sessionStore");
+let loadedSessionStore: SessionStoreModule | null = null;
+let sessionStorePromise: Promise<SessionStoreModule> | null = null;
+function loadSessionStore(): Promise<SessionStoreModule> {
+  if (loadedSessionStore) return Promise.resolve(loadedSessionStore);
+  if (!sessionStorePromise) {
+    sessionStorePromise = import("@/shared/auth/sessionStore")
+      .then((mod) => {
+        loadedSessionStore = mod;
+        return mod;
+      })
+      .catch((err) => {
+        sessionStorePromise = null;
+        throw err;
+      });
+  }
+  return sessionStorePromise;
+}
+
+/** Clears cached dynamic import between tests (Vitest shares mocks across files). */
+export function resetSessionStoreLoaderForTests(): void {
+  loadedSessionStore = null;
+  sessionStorePromise = null;
+}
 
 export const SESSION_EXPIRED_NOTICE =
   "此裝置的登入階段已失效或已由其他裝置登出，請重新登入。";
@@ -48,7 +69,13 @@ export function useSessionBootstrap() {
       handlingClearRef.current = true;
       try {
         userRef.current = null;
-        resetFinanceStoreForLogout(current.id);
+        if (loadedSessionStore) {
+          loadedSessionStore.resetFinanceStoreForLogout(current.id);
+        } else {
+          void loadSessionStore()
+            .then((m) => m.resetFinanceStoreForLogout(current.id))
+            .catch(() => undefined);
+        }
         queryClient?.clear();
         setUser(null);
         setSessionNotice(
@@ -89,6 +116,7 @@ export function useSessionBootstrap() {
           ) {
             applyTheme(me.theme);
           }
+          const { bindStoreToUser } = await loadSessionStore();
           await bindStoreToUser(me.id);
           if (!cancelled) {
             userRef.current = me;
@@ -145,6 +173,7 @@ export function useSessionBootstrap() {
   }, [user]);
 
   const onAuthenticated = useCallback(async (next: AuthUser) => {
+    const { bindStoreToUser } = await loadSessionStore();
     await bindStoreToUser(next.id);
     loggingOutRef.current = false;
     lastAuthCheckRef.current = Date.now();
@@ -210,7 +239,16 @@ export function useSessionBootstrap() {
     try {
       await logoutRequest();
     } finally {
-      resetFinanceStoreForLogout(id);
+      if (loadedSessionStore) {
+        loadedSessionStore.resetFinanceStoreForLogout(id);
+      } else {
+        try {
+          const { resetFinanceStoreForLogout } = await loadSessionStore();
+          resetFinanceStoreForLogout(id);
+        } catch {
+          // ignore dynamic chunk failure during logout
+        }
+      }
       queryClient?.clear();
       setUser(null);
       setSessionNotice(null);
