@@ -13,6 +13,8 @@
 
 ## [Unreleased]
 
+## [1.5.2] - 2027-01-02
+
 ### Refactor
 
 - 拆分剩餘 8 個高複雜度／過長模組（純重構、零行為變更）：將 `apps/web/src/features/retirement-plan/lib/projectionEngine.ts` 步進與指標計算抽至 `projectionSteps.ts`；將 `LoginPage.tsx` 聚合為 `useLoginForm.ts` 與表單／頁尾／樣式子模組；將 `AppHeader.tsx` 拆出 `AppHeaderNav.tsx` 與 `AppHeaderFooter.tsx`；將 `dashboardActivityRows.ts` 與 `scheduleNormalize.ts` 拆分為高內聚內部 helper；將 `apps/web/functions/api/chat.ts` 請求解析、模型呼叫錯誤包裝、工具迴圈與 SSE 組裝抽至 `functions/lib/chatTurn.ts`（`#fn/chatTurn`）；將 `PositionDetailDialog.tsx` 拆出摘要／列／編輯表單子元件，並將 `MobileLedgerCards.tsx` 拆出月摘要與群組卡片子元件，完整保留所有既有公開介面、匯入路徑與行為（[#33](https://github.com/timoyan/fin-tank/pull/33)）。
