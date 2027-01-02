@@ -15,7 +15,7 @@
 
 ### Fixed
 
-- 修正 `/retirement` 退休資產池「個人水箱」清單同名帳戶難以辨識所屬銀行的問題：`LinkedTankItem` 補上 active bank 解析的 `bankName`，`AssetPoolSection` 改以 `銀行名 · 帳戶名` 顯示（與 `formatFundingLabel` 一致，外幣維持附加幣別並防止長名稱擠壓金額換行），並補齊單元與 UI 測試。
+- 修正 `/retirement` 退休資產池「個人水箱」清單同名帳戶難以辨識所屬銀行的問題：`LinkedTankItem` 補上 active bank 解析的 `bankName`，`AssetPoolSection` 改以 `銀行名 · 帳戶名` 顯示（與 `formatFundingLabel` 一致，外幣維持附加幣別並防止長名稱擠壓金額換行），並補齊單元與 UI 測試（[#32](https://github.com/timoyan/fin-tank/pull/32)）。
 
 ## [1.5.0] - 2027-01-02
 
