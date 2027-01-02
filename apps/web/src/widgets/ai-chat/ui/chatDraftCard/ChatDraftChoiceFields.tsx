@@ -1,6 +1,15 @@
+import { QueryClientContext } from "@tanstack/react-query";
+import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import AppSelect from "@/shared/ui/AppSelect";
 import type { ChatDraftCardModel } from "../chatHelpers";
+import {
+  ChatDraftPersonalCategoryField,
+  ChatDraftPersonalTankField,
+  FlatChoiceFallback,
+  isPersonalCategoryChoice,
+  isPersonalTankChoice,
+} from "./ChatDraftGroupedSelects";
 import {
   CHOICE_NAME_KEY,
   choiceIdKey,
@@ -23,6 +32,7 @@ export function ChatDraftChoiceFields({
   onPatch,
 }: ChatDraftChoiceFieldsProps) {
   const { t } = useTranslation("chat");
+  const hasQueryClient = Boolean(useContext(QueryClientContext));
   const kindChoices = choiceLabelsForKind(draft.kind);
   const extraMissing = draft.missing.filter(
     (label) => !kindChoices.includes(label),
@@ -52,35 +62,53 @@ export function ChatDraftChoiceFields({
           defaultValue: label,
         });
         const missing = draft.missing.includes(label);
-        if (options.length === 0) {
-          if (!missing) return null;
-          return (
-            <p key={label} role="alert" className="ft-text-danger">
-              {t("draft.missingField", { field: fieldLabel })}
-            </p>
-          );
-        }
         const idKey = choiceIdKey(draft.kind, label);
         const nameKey = CHOICE_NAME_KEY[label] || `${label}_name`;
-        return (
-          <div key={label} style={{ marginTop: "var(--ft-space-3)" }}>
-            <AppSelect
-              aria-label={fieldLabel}
-              value={String(draft.fields[idKey] || "")}
-              placeholder={t("draft.selectField", { field: fieldLabel })}
-              disabled={disabled}
+        if (hasQueryClient && isPersonalCategoryChoice(draft.kind, label)) {
+          return (
+            <ChatDraftPersonalCategoryField
+              key={label}
+              draft={draft}
+              label={label}
+              idKey={idKey}
+              nameKey={nameKey}
+              fieldLabel={fieldLabel}
               options={options}
-              onChange={(id) => {
-                const picked = (draft.choices[label] || []).find(
-                  (row) => row.id === id,
-                );
-                void onPatch({
-                  [idKey]: id,
-                  [nameKey]: picked?.name,
-                });
-              }}
+              missing={missing}
+              disabled={disabled}
+              onPatch={onPatch}
             />
-          </div>
+          );
+        }
+        if (hasQueryClient && isPersonalTankChoice(label)) {
+          return (
+            <ChatDraftPersonalTankField
+              key={label}
+              draft={draft}
+              label={label}
+              idKey={idKey}
+              nameKey={nameKey}
+              fieldLabel={fieldLabel}
+              options={options}
+              missing={missing}
+              disabled={disabled}
+              onPatch={onPatch}
+            />
+          );
+        }
+        return (
+          <FlatChoiceFallback
+            key={label}
+            draft={draft}
+            label={label}
+            idKey={idKey}
+            nameKey={nameKey}
+            fieldLabel={fieldLabel}
+            options={options}
+            missing={missing}
+            disabled={disabled}
+            onPatch={onPatch}
+          />
         );
       })}
       {extraMissing.map((label) => {

@@ -5,16 +5,23 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { setPersonalReadsReady } from "@/shared/lib/personalReadsGate";
+import { DEFAULT_STATE } from "@/shared/model/finance/persistMerge";
 import { utcInstantToLocalYmd } from "@/shared/model/finance/scheduleTime";
+import { useFinanceStore } from "@/shared/model/finance/store";
+import { createQueryClientWrapper } from "@/test/withQueryClient";
 import { ChatDraftCard } from "./ChatDraftCard";
 import type { ChatDraftCardModel } from "./chatHelpers";
 
 afterEach(() => {
   cleanup();
+  setPersonalReadsReady(false);
+  useFinanceStore.getState().importState({ ...DEFAULT_STATE });
   vi.restoreAllMocks();
 });
 
@@ -1215,6 +1222,351 @@ describe("ChatDraftCard", () => {
         (_, el) =>
           el?.tagName === "P" && el.textContent === "已入帳。查看這筆紀錄",
       ),
+    ).toBeInTheDocument();
+  });
+
+  it("uses grouped PersonalCategorySelect for personal_cash and filters by cash_flow", async () => {
+    const user = userEvent.setup();
+    setPersonalReadsReady(false);
+    useFinanceStore.getState().importState({
+      ...DEFAULT_STATE,
+      groups: [
+        { id: "g-food", name: "餐飲", updated_at: 1, is_deleted: 0 },
+        { id: "g-trans", name: "交通", updated_at: 1, is_deleted: 0 },
+        { id: "g-salary", name: "薪資", updated_at: 1, is_deleted: 0 },
+      ],
+      categories: [
+        {
+          id: "cat-food-other",
+          group_id: "g-food",
+          name: "其他",
+          type: "expense",
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "cat-trans-other",
+          group_id: "g-trans",
+          name: "其他",
+          type: "expense",
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "cat-food-lunch",
+          group_id: "g-food",
+          name: "午餐",
+          type: "expense",
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "cat-salary",
+          group_id: "g-salary",
+          name: "月薪",
+          type: "income",
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+    });
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ draft: draft({ missing: [] }) }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+
+    const Wrapper = createQueryClientWrapper();
+    render(
+      <Wrapper>
+        <MemoryRouter>
+          <ChatDraftCard
+            draft={draft({
+              missing: ["category"],
+              fields: {
+                date: "2026-12-24",
+                amount: 120,
+                cash_flow: "expense",
+                description: "其他",
+              },
+              choices: {
+                category: [
+                  { id: "cat-food-other", name: "餐飲 · 其他" },
+                  { id: "cat-trans-other", name: "交通 · 其他" },
+                ],
+              },
+            })}
+            dock="desk"
+            onUpdated={() => undefined}
+            onSettled={() => undefined}
+          />
+        </MemoryRouter>
+      </Wrapper>,
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "科目" }));
+    expect(await screen.findByText("餐飲")).toBeInTheDocument();
+    expect(screen.getByText("交通")).toBeInTheDocument();
+    expect(screen.getAllByRole("option", { name: "其他 (支出)" })).toHaveLength(
+      2,
+    );
+    expect(
+      screen.getByRole("option", { name: "午餐 (支出)" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("option", { name: "月薪 (收入)" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("option", { name: "午餐 (支出)" }));
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+    expect(
+      JSON.parse(
+        String((fetchMock.mock.calls[0]?.[1] as RequestInit | undefined)?.body),
+      ),
+    ).toEqual({
+      fields: { category_id: "cat-food-lunch", category_name: "餐飲 · 午餐" },
+    });
+  });
+
+  it("groups personal tank options by bank and restricts to backend draft choices", async () => {
+    const user = userEvent.setup();
+    setPersonalReadsReady(false);
+    useFinanceStore.getState().importState({
+      ...DEFAULT_STATE,
+      banks: [
+        {
+          id: "b-cathay",
+          name: "國泰世華銀行",
+          typical_statement_day: null,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "b-first",
+          name: "第一銀行",
+          typical_statement_day: null,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+      fundingLocations: [
+        {
+          id: "t-cathay",
+          name: "活存",
+          kind: "bank_account",
+          bank_id: "b-cathay",
+          currency: "TWD",
+          balance: 5000,
+          card_last4: null,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "t-first-usd",
+          name: "外幣活存",
+          kind: "bank_account",
+          bank_id: "b-first",
+          currency: "USD",
+          balance: 100,
+          card_last4: null,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "t-cash",
+          name: "錢包",
+          kind: "cash",
+          bank_id: null,
+          currency: "TWD",
+          balance: 1000,
+          card_last4: null,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+    });
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ draft: draft({ missing: [] }) }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+
+    const Wrapper = createQueryClientWrapper();
+    render(
+      <Wrapper>
+        <MemoryRouter>
+          <ChatDraftCard
+            draft={draft({
+              kind: "personal_transfer",
+              missing: ["source", "dest"],
+              fields: { date: "2026-12-24", amount: 500 },
+              choices: {
+                source: [
+                  { id: "t-cathay", name: "(帳號)(TWD) 國泰世華銀行 · 活存" },
+                  { id: "t-cash", name: "(現金)(TWD) 錢包" },
+                ],
+                dest: [
+                  { id: "t-cathay", name: "(帳號)(TWD) 國泰世華銀行 · 活存" },
+                  { id: "t-cash", name: "(現金)(TWD) 錢包" },
+                ],
+              },
+            })}
+            dock="desk"
+            onUpdated={() => undefined}
+            onSettled={() => undefined}
+          />
+        </MemoryRouter>
+      </Wrapper>,
+    );
+
+    const sourceTrigger = screen.getByRole("combobox", { name: "轉出水箱" });
+    await user.click(sourceTrigger);
+    const listboxId = sourceTrigger.getAttribute("aria-controls");
+    const listbox = listboxId ? document.getElementById(listboxId) : null;
+    expect(listbox).not.toBeNull();
+    if (!listbox) return;
+    expect(within(listbox).getByText("國泰世華銀行")).toBeInTheDocument();
+    expect(within(listbox).getByText("其他")).toBeInTheDocument();
+    expect(within(listbox).queryByText(/外幣活存/)).not.toBeInTheDocument();
+    await user.click(
+      within(listbox).getByRole("option", {
+        name: "(帳號)(TWD) 國泰世華銀行 · 活存",
+      }),
+    );
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+    expect(
+      JSON.parse(
+        String((fetchMock.mock.calls[0]?.[1] as RequestInit | undefined)?.body),
+      ),
+    ).toEqual({
+      fields: {
+        source_funding_id: "t-cathay",
+        tank_name: "(帳號)(TWD) 國泰世華銀行 · 活存",
+      },
+    });
+  });
+
+  it("falls back to flat draft.choices when QueryClientProvider is present but store is empty", async () => {
+    const user = userEvent.setup();
+    setPersonalReadsReady(false);
+    useFinanceStore.getState().importState({ ...DEFAULT_STATE });
+
+    const Wrapper = createQueryClientWrapper();
+    render(
+      <Wrapper>
+        <MemoryRouter>
+          <ChatDraftCard
+            draft={draft({
+              missing: ["tank", "category"],
+              fields: {
+                date: "2026-12-24",
+                amount: 120,
+                cash_flow: "expense",
+              },
+              choices: {
+                tank: [{ id: "cash-1", name: "預設現金" }],
+                category: [{ id: "cat-1", name: "預設科目" }],
+              },
+            })}
+            dock="desk"
+            onUpdated={() => undefined}
+            onSettled={() => undefined}
+          />
+        </MemoryRouter>
+      </Wrapper>,
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "水箱" }));
+    expect(
+      await screen.findByRole("option", { name: "預設現金" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("combobox", { name: "科目" }));
+    expect(
+      await screen.findByRole("option", { name: "預設科目" }),
+    ).toBeInTheDocument();
+  });
+
+  it("falls back to flat tank options when the local store is missing a server-offered tank", async () => {
+    const user = userEvent.setup();
+    setPersonalReadsReady(false);
+    useFinanceStore.getState().importState({
+      ...DEFAULT_STATE,
+      banks: [
+        {
+          id: "b-cathay",
+          name: "國泰世華銀行",
+          typical_statement_day: null,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+      fundingLocations: [
+        {
+          id: "t-cathay",
+          name: "活存",
+          kind: "bank_account",
+          bank_id: "b-cathay",
+          currency: "TWD",
+          balance: 5000,
+          card_last4: null,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+    });
+
+    const Wrapper = createQueryClientWrapper();
+    render(
+      <Wrapper>
+        <MemoryRouter>
+          <ChatDraftCard
+            draft={draft({
+              missing: ["tank"],
+              fields: {
+                date: "2026-12-24",
+                amount: 120,
+                cash_flow: "expense",
+              },
+              choices: {
+                tank: [
+                  { id: "t-cathay", name: "(帳號)(TWD) 國泰世華銀行 · 活存" },
+                  { id: "t-new", name: "(現金)(TWD) 新建錢包" },
+                ],
+              },
+            })}
+            dock="desk"
+            onUpdated={() => undefined}
+            onSettled={() => undefined}
+          />
+        </MemoryRouter>
+      </Wrapper>,
+    );
+
+    const trigger = screen.getByRole("combobox", { name: "水箱" });
+    await user.click(trigger);
+    const listboxId = trigger.getAttribute("aria-controls");
+    const listbox = listboxId ? document.getElementById(listboxId) : null;
+    expect(listbox).not.toBeNull();
+    if (!listbox) return;
+    expect(
+      within(listbox).getByRole("option", {
+        name: "(帳號)(TWD) 國泰世華銀行 · 活存",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(listbox).getByRole("option", {
+        name: "(現金)(TWD) 新建錢包",
+      }),
     ).toBeInTheDocument();
   });
 });

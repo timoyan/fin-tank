@@ -1,14 +1,14 @@
 /** Proposal resolvers for personal cash and transfer drafts. */
 import {
   type ChatTankMatchRow,
-  matchByName,
+  matchCategory,
   matchTank,
   matchTankFromUtterance,
   payableTanks,
   tankChoices,
 } from "#fn/chatWrites/resolve";
 import {
-  pickNamed,
+  pickCategory,
   pickTank,
   type ResolveContext,
   type ResolveOut,
@@ -17,8 +17,8 @@ import {
 
 function resolveCashFlow(ctx: ResolveContext): "income" | "expense" {
   const { args, catalog } = ctx;
-  const namedCategory = matchByName(
-    catalog.categories.map((c) => ({ id: c.id, name: c.name })),
+  const namedCategory = matchCategory(
+    catalog.categories,
     args.category ?? args.category_name,
   );
   const explicitFlow = str(args, "cash_flow");
@@ -86,9 +86,9 @@ export function resolvePersonalCash(ctx: ResolveContext): ResolveOut {
   resolveCashTank(ctx, payable);
 
   const cats = catalog.categories.filter((c) => c.type === cashFlow);
-  pickNamed(
+  pickCategory(
     "category",
-    cats.map((c) => ({ id: c.id, name: c.name })),
+    cats,
     args.category ?? args.category_name ?? args.description,
     fields,
     missing,

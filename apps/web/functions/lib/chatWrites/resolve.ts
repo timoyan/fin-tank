@@ -67,6 +67,80 @@ export function choicesOf(rows: readonly NamedRow[]): DraftChoice[] {
   return dedupeById(namedRows(rows)).map((r) => ({ id: r.id, name: r.name }));
 }
 
+export type ChatCategoryMatchRow = {
+  id: string;
+  name: string;
+  group_name?: string | null;
+};
+
+/** 站內科目顯示名稱，讓同名「其他」能靠群組分辨。 */
+export function formatChatCategoryLabel(cat: ChatCategoryMatchRow): string {
+  const group = cat.group_name?.trim();
+  return group ? `${group} · ${cat.name}` : cat.name;
+}
+
+export function categoryChoices(
+  categories: readonly ChatCategoryMatchRow[],
+): DraftChoice[] {
+  return choicesOf(
+    categories.map((cat) => ({
+      id: cat.id,
+      name: formatChatCategoryLabel(cat),
+    })),
+  );
+}
+
+/** 科目對名：先比對完整「群組 · 科目」標籤，再比對原始科目名稱，回傳帶群組前綴的顯示名稱。 */
+export function matchCategory(
+  categories: readonly ChatCategoryMatchRow[],
+  raw: unknown,
+): MatchResult {
+  if (typeof raw !== "string" || !raw.trim()) return { status: "none" };
+  const needle = raw.trim().toLowerCase();
+  const labelById = new Map(
+    categories.map((c) => [c.id, formatChatCategoryLabel(c)] as const),
+  );
+  const exactLabel = dedupeById(
+    categories
+      .filter((c) => {
+        const group = c.group_name?.trim();
+        const label = labelById.get(c.id) ?? c.name;
+        if (label.toLowerCase() === needle) return true;
+        if (group && `${group} ${c.name}`.toLowerCase() === needle) return true;
+        if (group && `${group}·${c.name}`.toLowerCase() === needle) return true;
+        if (group && `${group}${c.name}`.toLowerCase() === needle) return true;
+        return false;
+      })
+      .map((c) => ({ id: c.id, name: labelById.get(c.id) ?? c.name })),
+  );
+  if (exactLabel.length === 1) return { status: "unique", row: exactLabel[0] };
+  if (exactLabel.length > 1) return { status: "many", rows: exactLabel };
+
+  const byRawName = matchByName(
+    categories.map((c) => ({ id: c.id, name: c.name })),
+    raw,
+  );
+  if (byRawName.status === "unique") {
+    return {
+      status: "unique",
+      row: {
+        id: byRawName.row.id,
+        name: labelById.get(byRawName.row.id) ?? byRawName.row.name,
+      },
+    };
+  }
+  if (byRawName.status === "many") {
+    return {
+      status: "many",
+      rows: byRawName.rows.map((r) => ({
+        id: r.id,
+        name: labelById.get(r.id) ?? r.name,
+      })),
+    };
+  }
+  return { status: "none" };
+}
+
 const DIGITS: Record<string, number> = {
   零: 0,
   〇: 0,

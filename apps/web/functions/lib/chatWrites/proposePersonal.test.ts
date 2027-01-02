@@ -421,4 +421,55 @@ describe("propose personal cash drafts", () => {
     if (!result.ok) return;
     expect(result.draft.fields.date).toBe("2026-12-26");
   });
+
+  it("includes group_name in category choices when multiple groups share the same name", async () => {
+    const userId = await registerUser(env, "propose-cat-group@example.com");
+    await seedCash(env.DB, userId, [{ id: "cash1", name: "現金" }]);
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO category_groups (user_id, id, name, updated_at, is_deleted)
+         VALUES (?, 'g-food', '餐飲', ?, 0)`,
+      ).bind(userId, now),
+      env.DB.prepare(
+        `INSERT INTO category_groups (user_id, id, name, updated_at, is_deleted)
+         VALUES (?, 'g-trans', '交通', ?, 0)`,
+      ).bind(userId, now),
+      env.DB.prepare(
+        `INSERT INTO categories (user_id, id, group_id, name, type, updated_at, is_deleted)
+         VALUES (?, 'cat-food-other', 'g-food', '其他', 'expense', ?, 0)`,
+      ).bind(userId, now),
+      env.DB.prepare(
+        `INSERT INTO categories (user_id, id, group_id, name, type, updated_at, is_deleted)
+         VALUES (?, 'cat-trans-other', 'g-trans', '其他', 'expense', ?, 0)`,
+      ).bind(userId, now),
+    ]);
+
+    const ambiguous = await proposeFinanceEvent(env.DB, userId, {
+      kind: "personal_cash",
+      amount: 120,
+      tank: "現金",
+      category: "其他",
+      description: "其他支出",
+    });
+    expect(ambiguous.ok).toBe(true);
+    if (!ambiguous.ok) return;
+    expect(ambiguous.draft.missing).toContain("category");
+    expect(ambiguous.draft.choices.category?.map((row) => row.name)).toEqual(
+      expect.arrayContaining(["餐飲 · 其他", "交通 · 其他"]),
+    );
+
+    const exactGroup = await proposeFinanceEvent(env.DB, userId, {
+      kind: "personal_cash",
+      amount: 120,
+      tank: "現金",
+      category: "餐飲 · 其他",
+      description: "餐飲其他",
+    });
+    expect(exactGroup.ok).toBe(true);
+    if (!exactGroup.ok) return;
+    expect(exactGroup.draft.missing).toEqual([]);
+    expect(exactGroup.draft.fields.category_id).toBe("cat-food-other");
+    expect(exactGroup.draft.fields.category_name).toBe("餐飲 · 其他");
+  });
 });

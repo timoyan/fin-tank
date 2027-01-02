@@ -17,6 +17,10 @@
 
 - 共享投資簿新增「投資持倉」獨立頁籤（Spec `174-shared-portfolio-holdings`，方案 1A）：新增 book-scoped D1 表 `portfolio_instruments`、`portfolio_positions`、`portfolio_trades` 與 migration `sql/migrate_portfolio_holdings_174.sql`，支援股票／ETF／基金分類篩選、完整買賣與配息交易流水、時間順序移動平均重播（防賣超與已實現損益計算）、手動更新與自動價格同步（複用 `tw_stock`／`us_stock`／`sitca_fund`／`tdcc_fund`）、本位幣換算總覽與未投入現金參考值；透過 `ledgers` sync scope、`GET /api/portfolio-books/:bookId/holdings` 與 `portfolio` WS dirty invalidation 同步，嚴格隔離個人水箱、個人流水、資本帳戶權益、淨資產與退休計算，並補齊 4 語系（`zh-TW`/`en`/`ja`/`ko`）、API 與元件測試（[#34](https://github.com/timoyan/fin-tank/pull/34)）。
 
+### Changed
+
+- 聊聊草稿卡（`ChatDraftCard`）改為對齊記帳抽屜的分組下拉選單：個人科目（`personal_cash` 科目與 `personal_invest_sell` 已實現損益科目）複用 `PersonalCategorySelect` 依科目群組分組顯示並依收支類型過濾，個人水箱（`tank`/`source`/`dest`）複用 `buildFundingSelectGroups` 依銀行／類型分組顯示（保留後端可支付與台幣限制，並在本地快取不完整時回退平鋪選單）；後端草稿候選同步在個人科目加上 `群組 · 科目` 標籤並支援無空白群組名稱拼接比對，解決多群組同名「其他」無法辨識的問題（[#35](https://github.com/timoyan/fin-tank/pull/35)）。
+
 ## [1.5.2] - 2027-01-02
 
 ### Refactor
