@@ -45,33 +45,25 @@ function nonNegInt(raw: unknown, fallback: number): number {
   return Math.floor(n);
 }
 
-/** 正規化排程（localStorage / D1 snake_case / UTC ISO → 本地日） */
-export function normalizeSchedule(raw: unknown): ScheduleRule {
-  const s = (raw || {}) as Record<string, unknown>;
-  const timezone =
-    typeof s.timezone === "string" && s.timezone
-      ? s.timezone
-      : getBrowserTimeZone();
+function readNullableFiniteNumber(
+  primary: unknown,
+  fallback: unknown,
+): number | null {
+  const raw = primary != null ? primary : fallback;
+  if (raw == null) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
 
-  const dayOfMonth =
-    s.dayOfMonth != null
-      ? Number(s.dayOfMonth)
-      : s.day_of_month != null
-        ? Number(s.day_of_month)
-        : null;
-  const weekday =
-    s.weekday != null
-      ? Number(s.weekday)
-      : s.day_of_week != null
-        ? Number(s.day_of_week)
-        : null;
-  const monthOfYear =
-    s.monthOfYear != null
-      ? Number(s.monthOfYear)
-      : s.month_of_year != null
-        ? Number(s.month_of_year)
-        : null;
+function normalizeOptionalStringId(raw: unknown): string | null {
+  if (raw === undefined || raw === null) return null;
+  return String(raw);
+}
 
+function normalizeScheduleDates(
+  s: Record<string, unknown>,
+  timezone: string,
+): { startDate: string; endDate: string | null } {
   const startRaw =
     typeof s.startDate === "string"
       ? s.startDate
@@ -87,9 +79,22 @@ export function normalizeSchedule(raw: unknown): ScheduleRule {
           ? s.end_date
           : null;
 
-  const startDate = coerceToLocalYmd(startRaw, timezone) || todayLocalYmd();
-  const endDate = coerceToLocalYmd(endRaw, timezone);
+  return {
+    startDate: coerceToLocalYmd(startRaw, timezone) || todayLocalYmd(),
+    endDate: coerceToLocalYmd(endRaw, timezone),
+  };
+}
 
+function normalizeScheduleIntervals(
+  s: Record<string, unknown>,
+  frequency: ScheduleFrequency,
+): {
+  interval: number;
+  intervalYears: number;
+  intervalMonths: number;
+  intervalWeeks: number;
+  intervalDays: number;
+} {
   const intervalRaw = s.interval != null ? Number(s.interval) : 1;
   const interval =
     Number.isFinite(intervalRaw) && intervalRaw > 0 ? intervalRaw : 1;
@@ -101,7 +106,7 @@ export function normalizeSchedule(raw: unknown): ScheduleRule {
 
   // 舊版 custom 只存 interval（天）
   if (
-    asFrequency(s.frequency) === "custom" &&
+    frequency === "custom" &&
     intervalYears === 0 &&
     intervalMonths === 0 &&
     intervalWeeks === 0 &&
@@ -110,6 +115,20 @@ export function normalizeSchedule(raw: unknown): ScheduleRule {
     intervalDays = interval;
   }
 
+  return {
+    interval,
+    intervalYears,
+    intervalMonths,
+    intervalWeeks,
+    intervalDays,
+  };
+}
+
+function normalizeRuleMeta(s: Record<string, unknown>): {
+  rule_model: ScheduleRuleModel;
+  is_paused: 0 | 1;
+  legacy_status: ScheduleLegacyStatus | null;
+} {
   const rule_model = asRuleModel(s.rule_model);
   const pausedRaw = s.is_paused ?? s.isPaused;
   const is_paused =
@@ -121,6 +140,20 @@ export function normalizeSchedule(raw: unknown): ScheduleRule {
   if (rule_model === "v2") {
     legacy_status = null;
   }
+  return { rule_model, is_paused, legacy_status };
+}
+
+/** 正規化排程（localStorage / D1 snake_case / UTC ISO → 本地日） */
+export function normalizeSchedule(raw: unknown): ScheduleRule {
+  const s = (raw || {}) as Record<string, unknown>;
+  const timezone =
+    typeof s.timezone === "string" && s.timezone
+      ? s.timezone
+      : getBrowserTimeZone();
+  const frequency = asFrequency(s.frequency);
+  const dates = normalizeScheduleDates(s, timezone);
+  const intervals = normalizeScheduleIntervals(s, frequency);
+  const meta = normalizeRuleMeta(s);
 
   return {
     id: String(s.id || ""),
@@ -128,38 +161,20 @@ export function normalizeSchedule(raw: unknown): ScheduleRule {
     kind: asKind(s.kind ?? s.action_type),
     amount: Number(s.amount) || 0,
     currency: s.currency === "USD" ? "USD" : "TWD",
-    frequency: asFrequency(s.frequency),
-    interval,
-    intervalYears,
-    intervalMonths,
-    intervalWeeks,
-    intervalDays,
-    dayOfMonth:
-      dayOfMonth != null && Number.isFinite(dayOfMonth) ? dayOfMonth : null,
-    weekday: weekday != null && Number.isFinite(weekday) ? weekday : null,
-    monthOfYear:
-      monthOfYear != null && Number.isFinite(monthOfYear) ? monthOfYear : null,
-    startDate,
-    endDate,
+    frequency,
+    ...intervals,
+    dayOfMonth: readNullableFiniteNumber(s.dayOfMonth, s.day_of_month),
+    weekday: readNullableFiniteNumber(s.weekday, s.day_of_week),
+    monthOfYear: readNullableFiniteNumber(s.monthOfYear, s.month_of_year),
+    ...dates,
     timezone,
     source_funding_id: String(s.source_funding_id || s.source_tank_id || ""),
-    dest_funding_id: (() => {
-      const raw =
-        s.dest_funding_id !== undefined ? s.dest_funding_id : s.dest_tank_id;
-      if (raw === undefined || raw === null) return null;
-      return String(raw);
-    })(),
-    category_id:
-      s.category_id === undefined || s.category_id === null
-        ? null
-        : String(s.category_id),
-    instrument_id:
-      s.instrument_id === undefined || s.instrument_id === null
-        ? null
-        : String(s.instrument_id),
-    rule_model,
-    is_paused,
-    legacy_status,
+    dest_funding_id: normalizeOptionalStringId(
+      s.dest_funding_id !== undefined ? s.dest_funding_id : s.dest_tank_id,
+    ),
+    category_id: normalizeOptionalStringId(s.category_id),
+    instrument_id: normalizeOptionalStringId(s.instrument_id),
+    ...meta,
     updated_at: Number(s.updated_at) || Date.now(),
     is_deleted: Number(s.is_deleted) || 0,
   };

@@ -6,8 +6,6 @@ import {
   buildFundingSelectGroups,
   listInvestmentFunding,
 } from "@/entities/bank";
-import { PersonalCategorySelect } from "@/entities/category";
-import { displayMoney } from "@/shared/lib/displayMoney";
 import { usePersonalReadsEnabled } from "@/shared/lib/personalReadsGate";
 import { useMergedPositionTransactions } from "@/shared/lib/useMergedPositionTransactions";
 import {
@@ -19,24 +17,18 @@ import {
   useMergedPositions,
 } from "@/shared/lib/usePersonalDomainQuery";
 import {
-  isInstrumentPriceSyncable,
-  isStockPriceProvider,
-} from "@/shared/model/finance/fundNavSync";
-import {
-  canRecordDividendAssetClass,
   formatInstrumentLabel,
   getPositionViews,
   listPositionTradeDetails,
   sumPositionDividends,
 } from "@/shared/model/finance/portfolio";
-import { normalizePortfolioAssetClass } from "@/shared/model/finance/portfolioBooks";
 import { useFinanceStore } from "@/shared/model/finance/store";
 import type { PositionView } from "@/shared/model/finance/types";
-import AppSelect from "@/shared/ui/AppSelect";
-import { DateField } from "@/shared/ui/DateField";
 import { DialogShell } from "@/shared/ui/DialogShell";
-import { ft } from "@/shared/ui/tokens";
-import { btnGhost, btnPrimary, inputStyle } from "./personalPortfolioStyles";
+import { PositionSummaryList } from "./PositionSummaryList";
+import type { PositionEditFormState } from "./PositionTradeEditForm";
+import { PositionTradeRow } from "./PositionTradeRow";
+import { btnGhost, btnPrimary } from "./personalPortfolioStyles";
 
 type PositionDetailDialogProps = {
   view: PositionView;
@@ -44,125 +36,6 @@ type PositionDetailDialogProps = {
   amountsVisible?: boolean;
   onClose: () => void;
 };
-
-type EditFormState = {
-  txId: string;
-  kind: "buy" | "sell";
-  date: string;
-  quantity: string;
-  amount: string;
-  cashTankId: string;
-  realizedCategoryId: string;
-};
-
-const rowActionBtnStyle: React.CSSProperties = {
-  ...btnGhost,
-  padding: `${ft.space1} ${ft.space2}`,
-  margin: `${ft.space2} ${ft.space3} ${ft.space2} 0`,
-  fontSize: ft.fontSm,
-  flexShrink: 0,
-};
-
-function TradeRowBody({
-  row,
-  cur,
-  amountsVisible,
-  editable,
-  onEdit,
-}: {
-  row: {
-    id: string;
-    kind: string;
-    quantity?: number | null;
-    date: string;
-    description?: string | null;
-    fundingLabel: string;
-    categoryLabel: string;
-    amount: number;
-  };
-  cur: string;
-  amountsVisible: boolean;
-  editable: boolean;
-  onEdit: () => void;
-}) {
-  const { t } = useTranslation("portfolio");
-  const customNote =
-    row.kind === "dividend" &&
-    row.description?.trim() &&
-    row.description.trim() !== "配息"
-      ? row.description.trim()
-      : null;
-  const kindLabel = t(`tradeKinds.${row.kind}`, { defaultValue: row.kind });
-  const rowContent = (
-    <>
-      <span style={{ display: "block", minWidth: 0 }}>
-        <span
-          style={{
-            display: "block",
-            color: "var(--ft-text-secondary)",
-            fontWeight: 600,
-          }}
-        >
-          <span>{kindLabel}</span>
-          {row.quantity != null ? (
-            <span>
-              {" "}
-              · {t("metrics.quantity")} {row.quantity}
-            </span>
-          ) : null}
-        </span>
-        <span style={{ display: "block", color: "var(--ft-text-faint)" }}>
-          {row.date} · {row.fundingLabel}
-          {row.categoryLabel !== "—" ? ` · ${row.categoryLabel}` : ""}
-          {customNote ? ` · ${customNote}` : ""}
-        </span>
-      </span>
-      <span
-        style={{
-          display: "block",
-          color:
-            row.amount >= 0 ? "var(--ft-success)" : "var(--ft-danger-text)",
-          fontWeight: 600,
-          flexShrink: 0,
-        }}
-      >
-        {displayMoney(amountsVisible, row.amount, cur, {
-          signed: true,
-        })}
-      </span>
-    </>
-  );
-  const hasTrailingAction =
-    (row.kind === "buy" && !row.id.startsWith("drip-")) ||
-    row.kind === "dividend";
-  const rowStyle = {
-    flex: "1 1 auto",
-    minWidth: 0,
-    display: "flex",
-    justifyContent: "space-between",
-    gap: 8,
-    padding: hasTrailingAction ? "0.5rem 0 0.5rem 0.6rem" : "0.5rem 0.6rem",
-  };
-  return editable ? (
-    <button
-      type="button"
-      onClick={onEdit}
-      style={{
-        ...rowStyle,
-        background: "transparent",
-        border: 0,
-        textAlign: "left",
-        font: "inherit",
-        color: "inherit",
-        cursor: "pointer",
-      }}
-    >
-      {rowContent}
-    </button>
-  ) : (
-    <div style={rowStyle}>{rowContent}</div>
-  );
-}
 
 export function PositionDetailDialog({
   view,
@@ -253,70 +126,17 @@ export function PositionDetailDialog({
     );
   }, [fundingLocations, banks]);
 
-  const [editForm, setEditForm] = useState<EditFormState | null>(null);
+  const [editForm, setEditForm] = useState<PositionEditFormState | null>(null);
   const [editError, setEditError] = useState<string | null>(null);
   const [cancelError, setCancelError] = useState<string | null>(null);
 
-  const cls = normalizePortfolioAssetClass(liveView.instrument.asset_class);
   const cur = liveView.instrument.currency;
-  const summaryRows: { label: string; value: string }[] = [
-    {
-      label: t("metrics.instrument"),
-      value: formatInstrumentLabel(liveView.instrument),
-    },
-    { label: t("metrics.assetClass"), value: t(`assetClasses.${cls}`) },
-    { label: t("metrics.currency"), value: cur },
-    { label: t("metrics.quantity"), value: String(liveView.quantity) },
-    {
-      label: t("metrics.cost"),
-      value: displayMoney(amountsVisible, liveView.cost_basis, cur),
-    },
-    {
-      label: t("metrics.price"),
-      value: displayMoney(amountsVisible, liveView.instrument.last_price, cur, {
-        decimals: true,
-      }),
-    },
-    {
-      label: t("metrics.marketValue"),
-      value: displayMoney(amountsVisible, liveView.market_value, cur),
-    },
-    {
-      label: t("metrics.unrealizedPnl"),
-      value: displayMoney(amountsVisible, liveView.unrealized_pnl, cur, {
-        signed: true,
-      }),
-    },
-    ...(canRecordDividendAssetClass(cls) || totalDividends > 0
-      ? [
-          {
-            label: t("metrics.totalDividends"),
-            value: displayMoney(amountsVisible, totalDividends, cur),
-          },
-        ]
-      : []),
-    ...(isInstrumentPriceSyncable(liveView.instrument) &&
-    liveView.instrument.data_source_provider
-      ? [
-          {
-            label: isStockPriceProvider(
-              liveView.instrument.data_source_provider,
-            )
-              ? t("metrics.closePriceSource")
-              : t("metrics.navSource"),
-            value: liveView.instrument.last_synced_nav_date
-              ? `${liveView.instrument.last_synced_nav_date} · ${t(`providers.${liveView.instrument.data_source_provider}`)}`
-              : t("metrics.notSynced"),
-          },
-        ]
-      : []),
-  ];
 
   function findRealizedCategoryId(sellTxId: string): string {
     if (!sellTxId.startsWith("sell-")) return "";
     const realizedId = `realized-${sellTxId.slice("sell-".length)}`;
     const realizedTx = mergedTransactions.find(
-      (t) => t.id === realizedId && t.is_deleted !== 1,
+      (tx) => tx.id === realizedId && tx.is_deleted !== 1,
     );
     return realizedTx?.category_id || "";
   }
@@ -328,7 +148,7 @@ export function PositionDetailDialog({
     ) {
       return;
     }
-    const tx = mergedTransactions.find((t) => t.id === row.id);
+    const tx = mergedTransactions.find((item) => item.id === row.id);
     if (!tx) return;
     setEditError(null);
     setCancelError(null);
@@ -371,11 +191,11 @@ export function PositionDetailDialog({
     const hasPairedDrip =
       txId.startsWith("div-") &&
       mergedTransactions.some(
-        (t) =>
-          t.id === `drip-${txId.slice("div-".length)}` &&
-          t.is_deleted !== 1 &&
-          t.kind === "buy" &&
-          t.position_id === view.id,
+        (item) =>
+          item.id === `drip-${txId.slice("div-".length)}` &&
+          item.is_deleted !== 1 &&
+          item.kind === "buy" &&
+          item.position_id === view.id,
       );
     const confirmMsg = hasPairedDrip
       ? t("confirm.deleteDividendWithDrip")
@@ -473,32 +293,12 @@ export function PositionDetailDialog({
           {t("actions.close")}
         </button>
       </div>
-      <dl
-        style={{
-          margin: 0,
-          display: "grid",
-          gap: "0.45rem",
-          fontSize: "0.85rem",
-        }}
-      >
-        {summaryRows.map((r) => (
-          <div
-            key={r.label}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "7rem 1fr",
-              gap: 8,
-            }}
-          >
-            <dt style={{ margin: 0, color: "var(--ft-text-muted)" }}>
-              {r.label}
-            </dt>
-            <dd style={{ margin: 0, color: "var(--ft-text-secondary)" }}>
-              {r.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+
+      <PositionSummaryList
+        liveView={liveView}
+        totalDividends={totalDividends}
+        amountsVisible={amountsVisible}
+      />
 
       <div
         style={{
@@ -540,233 +340,24 @@ export function PositionDetailDialog({
           </p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {rows.map((row) => {
-              const editable =
-                (row.kind === "buy" && !row.id.startsWith("drip-")) ||
-                row.kind === "sell";
-              const isEditing = editForm?.txId === row.id;
-              return (
-                <div key={row.id}>
-                  <div
-                    style={{
-                      padding: 0,
-                      borderRadius: 6,
-                      border: isEditing
-                        ? "1px solid var(--ft-accent-soft)"
-                        : "1px solid var(--ft-border-subtle)",
-                      background: isEditing
-                        ? "var(--ft-accent-soft)"
-                        : "var(--ft-glass-bg)",
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: 8,
-                      fontSize: "0.75rem",
-                    }}
-                  >
-                    <TradeRowBody
-                      row={row}
-                      cur={cur}
-                      amountsVisible={amountsVisible}
-                      editable={editable}
-                      onEdit={() => openEdit(row)}
-                    />
-                    {row.kind === "buy" && !row.id.startsWith("drip-") ? (
-                      <button
-                        type="button"
-                        style={rowActionBtnStyle}
-                        onClick={() => cancelBuy(row.id)}
-                      >
-                        {t("actions.cancelBuy")}
-                      </button>
-                    ) : null}
-                    {row.kind === "dividend" ? (
-                      <button
-                        type="button"
-                        style={rowActionBtnStyle}
-                        onClick={() => deleteDividend(row.id)}
-                      >
-                        {t("actions.deleteDividend")}
-                      </button>
-                    ) : null}
-                  </div>
-
-                  {isEditing && editForm ? (
-                    <form
-                      onSubmit={submitEdit}
-                      style={{
-                        marginTop: 6,
-                        padding: "0.6rem",
-                        borderRadius: 6,
-                        border: "1px solid var(--ft-accent-soft-strong)",
-                        background: "var(--ft-accent-soft)",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 8,
-                      }}
-                    >
-                      <label
-                        htmlFor={editDateId}
-                        style={{
-                          fontSize: "0.7rem",
-                          color: "var(--ft-text-dim)",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 4,
-                        }}
-                      >
-                        {t("forms.date")}
-                        <DateField
-                          id={editDateId}
-                          value={editForm.date}
-                          onChange={(date) =>
-                            setEditForm({
-                              ...editForm,
-                              date,
-                            })
-                          }
-                          required
-                        />
-                      </label>
-                      <label
-                        style={{
-                          fontSize: "0.7rem",
-                          color: "var(--ft-text-dim)",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 4,
-                        }}
-                      >
-                        {t("forms.quantity")}
-                        <input
-                          type="number"
-                          step="any"
-                          min="0"
-                          value={editForm.quantity}
-                          onChange={(e) =>
-                            setEditForm({
-                              ...editForm,
-                              quantity: e.target.value,
-                            })
-                          }
-                          required
-                          style={inputStyle}
-                        />
-                      </label>
-                      <label
-                        style={{
-                          fontSize: "0.7rem",
-                          color: "var(--ft-text-dim)",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 4,
-                        }}
-                      >
-                        {t("forms.tradeAmount")}
-                        <input
-                          type="number"
-                          step="any"
-                          min="0"
-                          value={editForm.amount}
-                          onChange={(e) =>
-                            setEditForm({
-                              ...editForm,
-                              amount: e.target.value,
-                            })
-                          }
-                          required
-                          style={inputStyle}
-                        />
-                      </label>
-                      <div
-                        style={{
-                          fontSize: "0.7rem",
-                          color: "var(--ft-text-dim)",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 4,
-                        }}
-                      >
-                        <span>
-                          {editForm.kind === "buy"
-                            ? t("forms.debitTank")
-                            : t("forms.creditTank")}
-                        </span>
-                        <AppSelect
-                          value={editForm.cashTankId}
-                          onChange={(v) =>
-                            setEditForm({ ...editForm, cashTankId: v })
-                          }
-                          required
-                          options={cashTankOpts}
-                          aria-label={
-                            editForm.kind === "buy"
-                              ? t("forms.debitTank")
-                              : t("forms.creditTank")
-                          }
-                        />
-                      </div>
-                      {editForm.kind === "sell" ? (
-                        <div
-                          style={{
-                            fontSize: "0.7rem",
-                            color: "var(--ft-text-dim)",
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: 4,
-                          }}
-                        >
-                          <span>{t("forms.realizedCategory")}</span>
-                          <PersonalCategorySelect
-                            mode="payment"
-                            value={editForm.realizedCategoryId}
-                            onChange={(v) =>
-                              setEditForm({
-                                ...editForm,
-                                realizedCategoryId: v,
-                              })
-                            }
-                            required
-                            aria-label={t("forms.realizedCategory")}
-                          />
-                        </div>
-                      ) : null}
-
-                      {editError ? (
-                        <p
-                          role="alert"
-                          style={{
-                            margin: 0,
-                            fontSize: "0.75rem",
-                            color: "var(--ft-danger-text)",
-                          }}
-                        >
-                          {editError}
-                        </p>
-                      ) : null}
-
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "flex-end",
-                          gap: 6,
-                        }}
-                      >
-                        <button
-                          type="button"
-                          style={btnGhost}
-                          onClick={closeEdit}
-                        >
-                          {t("actions.cancel")}
-                        </button>
-                        <button type="submit" style={btnPrimary}>
-                          {t("actions.save")}
-                        </button>
-                      </div>
-                    </form>
-                  ) : null}
-                </div>
-              );
-            })}
+            {rows.map((row) => (
+              <PositionTradeRow
+                key={row.id}
+                row={row}
+                cur={cur}
+                amountsVisible={amountsVisible}
+                editDateId={editDateId}
+                editForm={editForm}
+                editError={editError}
+                cashTankOpts={cashTankOpts}
+                onOpenEdit={() => openEdit(row)}
+                onCancelBuy={() => cancelBuy(row.id)}
+                onDeleteDividend={() => deleteDividend(row.id)}
+                onChangeEdit={setEditForm}
+                onSubmitEdit={submitEdit}
+                onCloseEdit={closeEdit}
+              />
+            ))}
           </div>
         )}
       </div>

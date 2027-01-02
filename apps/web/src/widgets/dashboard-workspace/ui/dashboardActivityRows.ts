@@ -30,8 +30,106 @@ export type BuildDashboardActivityRowsInput = {
   investLabel?: string;
 };
 
+type ActivityRowContext = {
+  categoryName: ReadonlyMap<string, string>;
+  tankNameMap: ReadonlyMap<string, string>;
+  fallbackUncategorized: string;
+  fallbackInvest: string;
+};
+
+function trimText(value: string | null | undefined): string {
+  return (value || "").trim();
+}
+
 function byNearest(a: DashboardActivityRow, b: DashboardActivityRow): number {
   return b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
+}
+
+function buildStoreTxRow(
+  tx: Transaction,
+  ctx: ActivityRowContext,
+): DashboardActivityRow {
+  const tankLabel = ctx.tankNameMap.get(tx.source_funding_id) ?? null;
+  const note = trimText(tx.description);
+  const cat = trimText(ctx.categoryName.get(tx.category_id));
+  const currency = tx.currency || "TWD";
+
+  if (isPersonalInvestmentTransaction(tx)) {
+    return {
+      id: tx.id,
+      date: tx.date,
+      summary: note || cat || ctx.fallbackInvest,
+      categoryLabel: cat || ctx.fallbackInvest,
+      tankLabel,
+      amount: tx.amount,
+      currency,
+      filterKind: "invest",
+    };
+  }
+
+  return {
+    id: tx.id,
+    date: tx.date,
+    summary: note || cat || ctx.fallbackUncategorized,
+    categoryLabel: cat || ctx.fallbackUncategorized,
+    tankLabel,
+    amount: tx.amount,
+    currency,
+    filterKind: tx.amount < 0 ? "expense" : "income",
+  };
+}
+
+function mergeRecentCashRow(
+  tx: RecentCashDisplay,
+  existing: DashboardActivityRow | undefined,
+  ctx: ActivityRowContext,
+): DashboardActivityRow {
+  const note = trimText(tx.description);
+  const cat =
+    trimText(tx.category_name) ||
+    trimText(ctx.categoryName.get(tx.category_id || ""));
+  const tankLabel =
+    trimText(tx.funding_name) ||
+    ctx.tankNameMap.get(tx.source_funding_id || "") ||
+    existing?.tankLabel ||
+    null;
+
+  return {
+    id: tx.id,
+    date: tx.date,
+    summary: note || cat || ctx.fallbackUncategorized,
+    categoryLabel: cat || existing?.categoryLabel || ctx.fallbackUncategorized,
+    tankLabel,
+    amount: tx.amount,
+    currency: tx.currency || "TWD",
+    filterKind: tx.amount < 0 ? "expense" : "income",
+  };
+}
+
+function mergeRecentInvestRow(
+  tx: DashboardInvestTxRow,
+  existing: DashboardActivityRow | undefined,
+  ctx: ActivityRowContext,
+): DashboardActivityRow {
+  const kindLabel = trimText(tx.kindLabel);
+  const instrument = trimText(tx.instrumentLabel);
+  const summaryParts = [kindLabel, instrument].filter(Boolean);
+  const tankLabel =
+    trimText(tx.funding_name) ||
+    ctx.tankNameMap.get(tx.source_funding_id || "") ||
+    existing?.tankLabel ||
+    null;
+
+  return {
+    id: tx.id,
+    date: tx.date,
+    summary: summaryParts.join(" ") || existing?.summary || ctx.fallbackInvest,
+    categoryLabel: kindLabel || existing?.categoryLabel || ctx.fallbackInvest,
+    tankLabel,
+    amount: tx.amount,
+    currency: tx.currency || "TWD",
+    filterKind: "invest",
+  };
 }
 
 /**
@@ -50,108 +148,40 @@ export function buildDashboardActivityRows(
     tankNameMap,
   } = input;
 
-  const fallbackUncategorized =
-    input.uncategorizedLabel ??
-    i18n.t("fallback.uncategorized", {
-      ns: "dashboard",
-      defaultValue: "未分類",
-    });
-  const fallbackInvest =
-    input.investLabel ??
-    i18n.t("cash.investLabel", {
-      ns: "dashboard",
-      defaultValue: "投資",
-    });
+  const ctx: ActivityRowContext = {
+    categoryName,
+    tankNameMap,
+    fallbackUncategorized:
+      input.uncategorizedLabel ??
+      i18n.t("fallback.uncategorized", {
+        ns: "dashboard",
+        defaultValue: "未分類",
+      }),
+    fallbackInvest:
+      input.investLabel ??
+      i18n.t("cash.investLabel", {
+        ns: "dashboard",
+        defaultValue: "投資",
+      }),
+  };
 
   const normalizedMonth = monthKey.replace(".", "-");
   const rows = new Map<string, DashboardActivityRow>();
 
   for (const tx of transactions) {
-    if (tx.is_deleted === 1) continue;
-    if (!tx.date.startsWith(normalizedMonth)) continue;
-
-    const tankLabel = tankNameMap.get(tx.source_funding_id) ?? null;
-    const isInvest = isPersonalInvestmentTransaction(tx);
-    const note = (tx.description || "").trim();
-
-    if (isInvest) {
-      const cat = (categoryName.get(tx.category_id) || "").trim();
-      rows.set(tx.id, {
-        id: tx.id,
-        date: tx.date,
-        summary: note || cat || fallbackInvest,
-        categoryLabel: cat || fallbackInvest,
-        tankLabel,
-        amount: tx.amount,
-        currency: tx.currency || "TWD",
-        filterKind: "invest",
-      });
-      continue;
-    }
-
-    const cat = (categoryName.get(tx.category_id) || "").trim();
-    rows.set(tx.id, {
-      id: tx.id,
-      date: tx.date,
-      summary: note || cat || fallbackUncategorized,
-      categoryLabel: cat || fallbackUncategorized,
-      tankLabel,
-      amount: tx.amount,
-      currency: tx.currency || "TWD",
-      filterKind: tx.amount < 0 ? "expense" : "income",
-    });
+    if (tx.is_deleted === 1 || !tx.date.startsWith(normalizedMonth)) continue;
+    rows.set(tx.id, buildStoreTxRow(tx, ctx));
   }
 
   for (const tx of recentCashTx) {
     if (!tx.date.startsWith(normalizedMonth)) continue;
-    const kind = tx.kind ?? "cash";
-    if (kind !== "cash") continue;
-
-    const existing = rows.get(tx.id);
-    const note = (tx.description || "").trim();
-    const cat =
-      (tx.category_name || "").trim() ||
-      (categoryName.get(tx.category_id || "") || "").trim();
-    const tankLabel =
-      (tx.funding_name || "").trim() ||
-      tankNameMap.get(tx.source_funding_id || "") ||
-      existing?.tankLabel ||
-      null;
-    rows.set(tx.id, {
-      id: tx.id,
-      date: tx.date,
-      summary: note || cat || fallbackUncategorized,
-      categoryLabel: cat || existing?.categoryLabel || fallbackUncategorized,
-      tankLabel,
-      amount: tx.amount,
-      currency: tx.currency || "TWD",
-      filterKind: tx.amount < 0 ? "expense" : "income",
-    });
+    if ((tx.kind ?? "cash") !== "cash") continue;
+    rows.set(tx.id, mergeRecentCashRow(tx, rows.get(tx.id), ctx));
   }
 
   for (const tx of recentInvestTx) {
     if (!tx.date.startsWith(normalizedMonth)) continue;
-    const existing = rows.get(tx.id);
-    const kindLabel = (tx.kindLabel || "").trim();
-    const instrument = (tx.instrumentLabel || "").trim();
-    const summaryParts = [kindLabel, instrument].filter(Boolean);
-    const summary =
-      summaryParts.join(" ") || existing?.summary || fallbackInvest;
-    const tankLabel =
-      (tx.funding_name || "").trim() ||
-      tankNameMap.get(tx.source_funding_id || "") ||
-      existing?.tankLabel ||
-      null;
-    rows.set(tx.id, {
-      id: tx.id,
-      date: tx.date,
-      summary,
-      categoryLabel: kindLabel || existing?.categoryLabel || fallbackInvest,
-      tankLabel,
-      amount: tx.amount,
-      currency: tx.currency || "TWD",
-      filterKind: "invest",
-    });
+    rows.set(tx.id, mergeRecentInvestRow(tx, rows.get(tx.id), ctx));
   }
 
   return [...rows.values()].sort(byNearest);

@@ -14,6 +14,15 @@ import {
   type LaborPensionResult,
   type NationalPensionResult,
 } from "./pensions";
+import {
+  applyNetFlowAndGrowth,
+  computeFireTarget,
+  computeProjectionSummary,
+  createInitialBuckets,
+  eventAnnualAmountNominal,
+  getBucketTotal,
+  resolvePensionAtAge,
+} from "./projectionSteps";
 
 export type SimulationMarker =
   "retire" | "loan_paid_off" | "pension_start" | "depleted";
@@ -74,24 +83,6 @@ export interface RetirementProjectionResult {
   rows: RetirementYearProjectionRow[];
 }
 
-function eventAnnualAmountNominal(
-  ev: RetirementCashflowEvent,
-  age: number,
-  deflator: number,
-): number {
-  if (ev.is_deleted === 1 || !(ev.amount_twd > 0)) return 0;
-  if (ev.frequency === "one_time") {
-    if (age !== ev.start_age) return 0;
-  } else {
-    if (age < ev.start_age) return 0;
-    if (ev.end_age !== null && age > ev.end_age) return 0;
-  }
-  const baseAnnual =
-    ev.frequency === "monthly" ? ev.amount_twd * 12 : ev.amount_twd;
-  const indexed = ev.adjust_for_inflation ? baseAnnual * deflator : baseAnnual;
-  return ev.direction === "inflow" ? indexed : -indexed;
-}
-
 /**
  * Deterministic multi-bucket retirement simulation from current age through
  * life expectancy age, enforcing zero growth on depleted pools and computing
@@ -123,91 +114,31 @@ export function runRetirementProjection(opts: {
     plan.labor_insurance,
   );
 
-  let cashBucket = assetPool.selectedTanksTwd;
-  let investBucket =
-    assetPool.selectedInstrumentsTwd + assetPool.selectedBooksTwd;
-  const externalBuckets = assetPool.externalAssets.map((a) => ({
-    value: a.current_value_twd || 0,
-    rate: (a.expected_return_pct || 0) / 100,
-  }));
-  // Tracks cumulative negative shortfall when total liquid assets are depleted.
-  let deficit = 0;
-
-  const bucketTotal = () =>
-    cashBucket +
-    investBucket +
-    externalBuckets.reduce((sum, b) => sum + b.value, 0) -
-    deficit;
-
-  // Normalize initial negative cash tanks cleanly so negative debt does not compound at +return
-  if (cashBucket < 0) {
-    deficit += -cashBucket;
-    cashBucket = 0;
-  }
-
+  const buckets = createInitialBuckets(assetPool);
   const payoffYearSet = new Set(loanSchedule.payoffYears);
+  const activeEvents = events.filter((e) => e.is_deleted !== 1);
   const rows: RetirementYearProjectionRow[] = [];
-
-  let depletionAge: number | null = null;
-  let depletionYear: number | null = null;
-
-  const targetMode: RetirementTargetMode =
-    plan.target_mode === "passive_income" || plan.target_mode === "final_asset"
-      ? plan.target_mode
-      : "living_expense";
-  const rawSwr = Number(plan.swr_pct);
-  const swrPct = Number.isFinite(rawSwr)
-    ? Math.min(20, Math.max(0.5, rawSwr))
-    : 4.0;
-  const deductPensionsFromTarget = Boolean(plan.deduct_pensions_from_target);
-  const finalAssetCheckpoint: RetirementAssetCheckpoint =
-    plan.final_asset_checkpoint === "retirement_age"
-      ? "retirement_age"
-      : "life_expectancy";
 
   const totalMonthlyPensionTwd =
     laborInsurance.monthlyAmount +
     (laborPension.payoutMode === "monthly" ? laborPension.monthlyAmount : 0) +
     nationalPension.monthlyAmount;
 
-  let targetMonthlyBasisTwd = 0;
-  let netMonthlyGapAfterPensionsTwd = 0;
-  let pensionFullyCoversTarget = false;
-  let fireTargetTwd = 0;
+  const fire = computeFireTarget(plan, totalMonthlyPensionTwd);
 
-  if (targetMode === "final_asset") {
-    fireTargetTwd = Math.max(0, Math.round(plan.target_final_asset_twd || 0));
-  } else {
-    targetMonthlyBasisTwd =
-      targetMode === "passive_income"
-        ? Math.max(0, plan.target_monthly_passive_income_twd || 0)
-        : Math.max(0, plan.post_retire_monthly_expense || 0);
-    netMonthlyGapAfterPensionsTwd = deductPensionsFromTarget
-      ? Math.max(0, targetMonthlyBasisTwd - totalMonthlyPensionTwd)
-      : targetMonthlyBasisTwd;
-    pensionFullyCoversTarget =
-      deductPensionsFromTarget &&
-      targetMonthlyBasisTwd > 0 &&
-      netMonthlyGapAfterPensionsTwd === 0;
-    fireTargetTwd = Math.max(
-      0,
-      Math.round(netMonthlyGapAfterPensionsTwd * 12 * (100 / swrPct)),
-    );
-  }
-
+  let depletionAge: number | null = null;
+  let depletionYear: number | null = null;
   let targetAchievedAge: number | null = null;
   let targetAchievedYear: number | null = null;
 
   if (
-    fireTargetTwd === 0 ||
-    assetPool.liquidPoolTwd >= fireTargetTwd ||
-    pensionFullyCoversTarget
+    fire.fireTargetTwd === 0 ||
+    assetPool.liquidPoolTwd >= fire.fireTargetTwd ||
+    fire.pensionFullyCoversTarget
   ) {
     targetAchievedAge = currentAge;
     targetAchievedYear = currentYear;
   }
-
-  const activeEvents = events.filter((e) => e.is_deleted !== 1);
 
   for (let age = currentAge; age <= endAge; age++) {
     const t = age - currentAge;
@@ -217,7 +148,7 @@ export function runRetirementProjection(opts: {
     const phase =
       age < plan.target_retirement_age ? "accumulation" : "retirement";
 
-    const startTotalNominal = bucketTotal();
+    const startTotalNominal = getBucketTotal(buckets);
     const contributionNominal =
       phase === "accumulation" ? plan.pre_retire_monthly_contribution * 12 : 0;
     const livingExpenseNominal =
@@ -226,105 +157,41 @@ export function runRetirementProjection(opts: {
         : 0;
     const loanPaymentNominal = loanSchedule.yearlyPaymentsByYear[year] || 0;
 
-    let pensionMonthlyAtAge = 0;
-    if (laborInsurance.enabled && age >= plan.labor_insurance.claimAge) {
-      pensionMonthlyAtAge += laborInsurance.monthlyAmount;
-    }
-    if (
-      laborPension.enabled &&
-      laborPension.payoutMode === "monthly" &&
-      age >= laborPension.claimAge
-    ) {
-      pensionMonthlyAtAge += laborPension.monthlyAmount;
-    }
-    if (nationalPension.enabled && age >= plan.national_pension.claimAge) {
-      pensionMonthlyAtAge += nationalPension.monthlyAmount;
-    }
-    const pensionIncomeNominal = pensionMonthlyAtAge * 12;
-
-    const lumpSumInflowNominal =
-      laborPension.enabled &&
-      laborPension.payoutMode === "lump_sum" &&
-      age === laborPension.claimAge
-        ? laborPension.lumpSumAmount
-        : 0;
+    const { pensionIncomeNominal, lumpSumInflowNominal, pensionStartsThisAge } =
+      resolvePensionAtAge({
+        plan,
+        laborInsurance,
+        laborPension,
+        nationalPension,
+        age,
+      });
 
     let milestoneNetNominal = 0;
     for (const ev of activeEvents) {
       milestoneNetNominal += eventAnnualAmountNominal(ev, age, deflatorStart);
     }
 
-    // Apply inflows into investment bucket and resolve net cashflows
-    investBucket += contributionNominal + lumpSumInflowNominal;
     const netFlow =
       pensionIncomeNominal +
       milestoneNetNominal -
       livingExpenseNominal -
       loanPaymentNominal;
 
-    if (netFlow >= 0) {
-      if (deficit > 0) {
-        const payDeficit = Math.min(deficit, netFlow);
-        deficit -= payDeficit;
-        investBucket += netFlow - payDeficit;
-      } else {
-        investBucket += netFlow;
-      }
-    } else {
-      let remaining = -netFlow;
-      if (cashBucket > 0) {
-        const take = Math.min(cashBucket, remaining);
-        cashBucket -= take;
-        remaining -= take;
-      }
-      if (remaining > 0 && investBucket > 0) {
-        const take = Math.min(investBucket, remaining);
-        investBucket -= take;
-        remaining -= take;
-      }
-      if (remaining > 0) {
-        for (const ext of externalBuckets) {
-          if (ext.value > 0 && remaining > 0) {
-            const take = Math.min(ext.value, remaining);
-            ext.value -= take;
-            remaining -= take;
-          }
-        }
-      }
-      if (remaining > 0) {
-        deficit += remaining;
-      }
-    }
+    const investmentReturnNominal = applyNetFlowAndGrowth(buckets, {
+      contributionNominal,
+      lumpSumInflowNominal,
+      netFlow,
+      cashRate,
+      investRate: phase === "accumulation" ? investPreRate : investPostRate,
+    });
 
-    const investRate =
-      phase === "accumulation" ? investPreRate : investPostRate;
-    const cashGain = cashBucket > 0 ? cashBucket * cashRate : 0;
-    const investGain = investBucket > 0 ? investBucket * investRate : 0;
-    let extGain = 0;
-    for (const ext of externalBuckets) {
-      if (ext.value > 0) {
-        const gain = ext.value * ext.rate;
-        ext.value += gain;
-        extGain += gain;
-      }
-    }
-    cashBucket += cashGain;
-    investBucket += investGain;
-
-    const investmentReturnNominal = cashGain + investGain + extGain;
-    const endTotalNominal = bucketTotal();
+    const endTotalNominal = getBucketTotal(buckets);
     const isDepleted = endTotalNominal <= 0;
 
     const markers: SimulationMarker[] = [];
     if (age === plan.target_retirement_age) markers.push("retire");
     if (payoffYearSet.has(year)) markers.push("loan_paid_off");
-    if (
-      (laborInsurance.enabled && age === plan.labor_insurance.claimAge) ||
-      (laborPension.enabled && age === laborPension.claimAge) ||
-      (nationalPension.enabled && age === plan.national_pension.claimAge)
-    ) {
-      markers.push("pension_start");
-    }
+    if (pensionStartsThisAge) markers.push("pension_start");
     if (isDepleted && depletionAge === null) {
       depletionAge = age;
       depletionYear = year;
@@ -334,10 +201,10 @@ export function runRetirementProjection(opts: {
     const startTotalReal = startTotalNominal / deflatorStart;
     const endTotalReal = endTotalNominal / deflatorEnd;
 
-    if (targetAchievedAge === null && fireTargetTwd > 0) {
+    if (targetAchievedAge === null && fire.fireTargetTwd > 0) {
       const targetMetric =
         plan.display_mode === "real" ? endTotalReal : endTotalNominal;
-      if (targetMetric >= fireTargetTwd) {
+      if (targetMetric >= fire.fireTargetTwd) {
         targetAchievedAge = age;
         targetAchievedYear = year;
       }
@@ -370,84 +237,39 @@ export function runRetirementProjection(opts: {
     });
   }
 
-  const currentPoolTwd =
-    assetPool.liquidPoolTwd +
-    (plan.labor_pension.enabled ? plan.labor_pension.currentBalance || 0 : 0);
-
-  const currentPortfolioMonthlyPassiveTwd = Math.max(
-    0,
-    Math.round((Math.max(0, assetPool.liquidPoolTwd) * (swrPct / 100)) / 12),
-  );
-  const combinedMonthlyPassiveWithPensionTwd =
-    currentPortfolioMonthlyPassiveTwd + Math.round(totalMonthlyPensionTwd);
-
-  let checkpointProjectedTwd: number | null = null;
-  let checkpointSurplusTwd: number | null = null;
-  if (targetMode === "final_asset" && rows.length > 0) {
-    const checkpointRow =
-      finalAssetCheckpoint === "retirement_age"
-        ? (rows.find((r) => r.age === plan.target_retirement_age) ?? rows[0])
-        : rows[rows.length - 1];
-    if (checkpointRow) {
-      checkpointProjectedTwd = Math.round(
-        plan.display_mode === "real"
-          ? checkpointRow.endTotalReal
-          : checkpointRow.endTotalNominal,
-      );
-      checkpointSurplusTwd = checkpointProjectedTwd - fireTargetTwd;
-    }
-  }
-
-  let fireProgressPct = 0;
-  if (targetMode === "final_asset") {
-    if (fireTargetTwd === 0) {
-      fireProgressPct = 100;
-    } else if (checkpointProjectedTwd !== null) {
-      fireProgressPct = Math.max(
-        0,
-        (checkpointProjectedTwd / fireTargetTwd) * 100,
-      );
-    }
-  } else if (fireTargetTwd === 0 || pensionFullyCoversTarget) {
-    fireProgressPct = 100;
-  } else {
-    fireProgressPct = Math.max(
-      0,
-      (assetPool.liquidPoolTwd / fireTargetTwd) * 100,
-    );
-  }
-
-  const pensionCoveragePct =
-    plan.post_retire_monthly_expense > 0
-      ? Math.max(
-          0,
-          (totalMonthlyPensionTwd / plan.post_retire_monthly_expense) * 100,
-        )
-      : 0;
+  const summary = computeProjectionSummary({
+    plan,
+    assetPool,
+    fire,
+    totalMonthlyPensionTwd,
+    rows,
+  });
 
   return {
     currentAge,
     currentYear,
-    currentPoolTwd,
+    currentPoolTwd: summary.currentPoolTwd,
     liquidPoolTwd: assetPool.liquidPoolTwd,
-    targetMode,
-    swrPct,
-    deductPensionsFromTarget,
-    targetMonthlyBasisTwd,
-    netMonthlyGapAfterPensionsTwd,
-    currentPortfolioMonthlyPassiveTwd,
-    combinedMonthlyPassiveWithPensionTwd,
-    finalAssetCheckpoint,
-    checkpointProjectedTwd,
-    checkpointSurplusTwd,
-    pensionFullyCoversTarget,
-    fireTargetTwd,
-    fireProgressPct,
+    targetMode: fire.targetMode,
+    swrPct: fire.swrPct,
+    deductPensionsFromTarget: fire.deductPensionsFromTarget,
+    targetMonthlyBasisTwd: fire.targetMonthlyBasisTwd,
+    netMonthlyGapAfterPensionsTwd: fire.netMonthlyGapAfterPensionsTwd,
+    currentPortfolioMonthlyPassiveTwd:
+      summary.currentPortfolioMonthlyPassiveTwd,
+    combinedMonthlyPassiveWithPensionTwd:
+      summary.combinedMonthlyPassiveWithPensionTwd,
+    finalAssetCheckpoint: fire.finalAssetCheckpoint,
+    checkpointProjectedTwd: summary.checkpointProjectedTwd,
+    checkpointSurplusTwd: summary.checkpointSurplusTwd,
+    pensionFullyCoversTarget: fire.pensionFullyCoversTarget,
+    fireTargetTwd: fire.fireTargetTwd,
+    fireProgressPct: summary.fireProgressPct,
     targetAchievedAge,
     targetAchievedYear,
     depletionAge,
     depletionYear,
-    pensionCoveragePct,
+    pensionCoveragePct: summary.pensionCoveragePct,
     totalMonthlyPensionTwd,
     laborInsurance,
     laborPension,
