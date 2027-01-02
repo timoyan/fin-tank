@@ -13,6 +13,8 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2027-01-02
+
 ### Changed
 
 - 簡化 `/retirement`（及手機 `/more?tab=retirement`）退休試算介面（Spec `173-retirement-simplification`，零 D1／API／Sync 異動）：移除三組子分頁改為單頁流程，頂部新增一句話結論卡（`RetirementVerdictBanner`＋`verdictSummary.ts`，含零資產 3 步快速開始引導）與核心 4 項輸入（`RetirementCoreInputsCard`），將目標策略與報酬假設、連結資產池與外部資產、現金流事件、台灣退休年金（標示選填）收納至 4 個預設收合且帶現況摘要的進階折疊區（`RetirementCollapsibleSection`）；拆解 `ParamsAndEventsSection.tsx` 並抽出 `PensionPillarCard.tsx`，補齊 4 語系（`zh-TW`/`en`/`ja`/`ko`）術語一行說明與單測／E2E（[#31](https://github.com/timoyan/fin-tank/pull/31)）。
