@@ -17,6 +17,8 @@
 
 - 簡化 `/retirement`（及手機 `/more?tab=retirement`）退休試算介面（Spec `173-retirement-simplification`，零 D1／API／Sync 異動）：移除三組子分頁改為單頁流程，頂部新增一句話結論卡（`RetirementVerdictBanner`＋`verdictSummary.ts`，含零資產 3 步快速開始引導）與核心 4 項輸入（`RetirementCoreInputsCard`），將目標策略與報酬假設、連結資產池與外部資產、現金流事件、台灣退休年金（標示選填）收納至 4 個預設收合且帶現況摘要的進階折疊區（`RetirementCollapsibleSection`）；拆解 `ParamsAndEventsSection.tsx` 並抽出 `PensionPillarCard.tsx`，補齊 4 語系（`zh-TW`/`en`/`ja`/`ko`）術語一行說明與單測／E2E（[#31](https://github.com/timoyan/fin-tank/pull/31)）。
 
+## [1.4.7] - 2027-01-02
+
 ### Refactor
 
 - 拆分高複雜度模組（純重構、零行為變更）：將 `apps/web/src/shared/model/finance/scheduleEngine.ts` 的 `enumerateOccurrences` 依頻率拆為獨立內部 helper；將 `apps/web/src/features/portfolio-actions/ui/PersonalPortfolioPanel.tsx` 拆為精簡容器與 `PersonalPortfolio{Header,Row,Dialogs}.tsx`；將 `apps/web/src/shared/model/finance/financeActions/personalPortfolio.ts` 拆為精簡編排器與 `personalPortfolio{Instruments,Trades,Edits,Rows}.ts`，保留原有匯出介面、匯入路徑與所有既有行為（[#30](https://github.com/timoyan/fin-tank/pull/30)）。
