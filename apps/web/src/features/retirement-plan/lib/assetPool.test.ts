@@ -205,4 +205,96 @@ describe("resolveRetirementAssetPool", () => {
     expect(pool.selectedTanksTwd).toBe(0);
     expect(pool.missingRateCurrencies).toEqual([]);
   });
+
+  it("populates bankName only for active banks and leaves it null for deleted banks or tanks without bank_id", () => {
+    const pool = resolveRetirementAssetPool({
+      banks: [
+        {
+          id: "b_active",
+          name: "玉山銀行",
+          typical_statement_day: null,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "b_deleted",
+          name: "已刪除銀行",
+          typical_statement_day: null,
+          updated_at: 1,
+          is_deleted: 1,
+        },
+      ],
+      fundingLocations: [
+        {
+          id: "f_active_bank",
+          name: "台幣活存",
+          kind: "bank_account",
+          bank_id: "b_active",
+          currency: "TWD",
+          balance: 100000,
+          card_last4: null,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "f_deleted_bank",
+          name: "台幣活存",
+          kind: "bank_account",
+          bank_id: "b_deleted",
+          currency: "TWD",
+          balance: 50000,
+          card_last4: null,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "f_cash",
+          name: "現金錢包",
+          kind: "cash",
+          bank_id: null,
+          currency: "TWD",
+          balance: 10000,
+          card_last4: null,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+        {
+          id: "f_other",
+          name: "其他帳戶",
+          kind: "other",
+          bank_id: null,
+          currency: "TWD",
+          balance: 20000,
+          card_last4: null,
+          can_pay: 1,
+          updated_at: 1,
+          is_deleted: 0,
+        },
+      ],
+      instruments: [],
+      positions: [],
+      portfolioBooks: [],
+      portfolioMembers: [],
+      portfolioParticipants: [],
+      portfolioCapitalEvents: [],
+      rates: { TWD: 1 },
+      userId: "user_me",
+      linkedFundingIds: [],
+      linkedInstrumentIds: [],
+      linkedBookIds: [],
+      externalAssets: [],
+    });
+
+    expect(pool.tanks.map((t) => ({ id: t.id, bankName: t.bankName }))).toEqual(
+      [
+        { id: "f_active_bank", bankName: "玉山銀行" },
+        { id: "f_deleted_bank", bankName: null },
+        { id: "f_cash", bankName: null },
+        { id: "f_other", bankName: null },
+      ],
+    );
+  });
 });
